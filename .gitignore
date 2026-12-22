@@ -1,0 +1,27 @@
+# IDE
+.vs/
+.vscode/
+.idea/
+*.user
+
+# OS
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Personal settings of Claude Code
+.claude/settings.local.json
+CLAUDE.local.md
+
+# Logs
+*.log
+
+# ROMs and firmware are protected by copyright and never belong into the repository.
+*.rom
+/firmware/
+/roms/

@@ -1,0 +1,10 @@
+[core]
+project_name = "Calcseum"
+output_folder = "{project-root}/_bmad-output"
+standalone = true
+
+[modules.core-tools]
+design_system = ""
+
+[modules.method]
+repo_topology = "monorepo"
