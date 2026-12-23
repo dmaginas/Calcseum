@@ -366,6 +366,48 @@ Outside them, Error 2 appears. n is an integer.
 | NOT | as above, but PEN only up to 2222222221 and HEX up to 2540BE3FE |
 | NEG | as above, but BIN from 1000000001 and OCT from 4000000001 |
 
+## Functions and memories in the display (guide)
+
+The upper line shows each function in this form. A form takes as many of the 12 places and of the 142 characters as it has signs; `⁻¹` is one sign, as `tan⁻¹(80÷100)` shows.
+
+| Function | Form | Source |
+|---|---|---|
+| sin, cos, tan, ln, log | `sin`, `cos`, `tan`, `ln`, `log` | guide p. 14, 15, 22; manual, Display |
+| sin⁻¹, cos⁻¹, tan⁻¹ | `sin⁻¹`, `cos⁻¹`, `tan⁻¹` | guide p. 23 |
+| yˣ, 10ˣ, eˣ | `^`, `10^`, `e^` | guide p. 13 to 15 |
+| √, ˣ√ | `√`, `x√` | guide p. 13, 21 |
+| n!, nPr, nCr | `!`, `P`, `C` | guide p. 16, 17 |
+| % | `125+10%` without = | guide p. 12 |
+| STO, M+, RCL | `110⇒Y`, `25×27M+`, `M=` | guide p. 20 |
+| ALPHA or RCL inside an equation | `26510÷Y=`, `4÷ANS=` | guide p. 20, 21 |
+| DRG▶ | `90▶RAD`, `ANS▶GRAD` | guide p. 6 |
+| →rθ, →xy | `r=`, after ←,→ `θ=`; `x=`, `y=` | guide p. 25 |
+
+- DRG▶ also changes the angular unit of the calculator (guide p. 6).
+- The sign M is lit while M is not 0 (guide p. 20: after 0 STO M it is out).
+- =, %, STO, M+, M−, DRG▶, →rθ, and →xy end a calculation. The result goes into ANS (manual, Last answer memory).
+- STO, M+, and M− first calculate the equation, and then use the result (manual [6]).
+- →rθ and →xy also store r or x in X, and θ or y in Y (manual, Memory Calculations).
+- RANDOM stores its number in Y. The menu has the items 0 to 3; the digit and ENT give the first number, each further ENT the next one, and ON/C ends it (manual, Random Function). The numbers have three places, 0 to 0.999.
+- RCL and ALPHA recall a memory with all 14 digits (manual, Memory Calculations).
+- After ON/C, a function still continues with the last result (manual, Chain Calculations).
+
+### Further examples (guide)
+
+| Keys | Display |
+|---|---|
+| 2 yˣ 4 = ; 4 2ndF ˣ√ 16 = (p. 13) | 16. ; 2. |
+| 2ndF 10ˣ 3 = ; log 1000 = (p. 14) | 1'000. ; 3. |
+| 2ndF eˣ 5 = ; ln 10 = (p. 15) | 148.4131591 ; 2.302585093 |
+| 7 2ndF n! = (p. 16) | 5'040. |
+| 6 2ndF nPr 4 = ; 6 2ndF nCr 4 = (p. 17) | 360. ; 15. |
+| 0 STO M ; 25 × 27 M+ ; 7 × 3 M+ ; RCL M (p. 20) | 0. ; 675. ; 21. ; 696. |
+| √ 2 + 3 = ; 4 ÷ ALPHA ANS = (p. 21) | 4.414213562 ; 0.906163678 |
+| tan 45 × 15 + 1.5 = (p. 22) | 16.5 |
+| 2ndF tan⁻¹ ( 80 ÷ 100 ) = (p. 23) | 38.65980825 |
+| 7 2ndF , 3 2ndF →rθ ; 2ndF ←,→ (p. 25) | 7.615773106 ; 23.19859051 |
+| 7.6 2ndF , 23.2 2ndF →xy ; 2ndF ←,→ (p. 25) | 6.985428578 ; 2.993958513 |
+
 ## Own choices for story 1
 
 No source shows these cases. Tests name them "own choice".
@@ -420,3 +462,26 @@ The build added these:
 - **OFF** clears ANS too, because only M and the settings stay.
 - **2ndF** pressed twice has no effect, and neither has 2ndF before a key without a second label: the key works as usual.
 - **Menus:** They show their items above and the digits below, with the rectangle on the first character of the item for ENT. The words `NORMAL STAT`, `TAB 0-9`, `CLEAR MEM?`, and `RESET?` are our own. TAB is chosen only by its digit. HOME, MODE, SET UP, CA, M-CLR, OFF, and RESET also work inside a menu.
+
+## Own choices for story 2
+
+No source shows these cases. The user approved them on 2026-12-23. Tests name them "own choice".
+
+- **Minus sign and power:** The sign from +/− ranks below the powers and the functions after their argument, and above ×: `-2²` is −4, `(-2)²` is 4. In an exponent it belongs to the exponent: `8^-2`.
+- **Percent:** % works on the last operation outside all parentheses. With + and −, it takes the percentage of everything before: 100 + 200 + 10 % is 330. With × and ÷, only this product: 10 + 200 × 5 % is 20. Without an operation, it divides by 100.
+- **Function without an argument:** If the equation is only a function before its argument, = fills in ANS: √ = shows `√ANS=`. Anywhere else a missing argument is Error 1.
+- **Function after a result:** x², x³, x⁻¹, n!, yˣ, ˣ√, nPr, and nCr continue with `ANS`, also with a cleared display. The functions before their argument, π, and memories begin a new equation.
+- **Function names:** hyp shows `sinh`, `cosh`, `tanh`, and with 2ndF `sinh⁻¹` and so on. x², x³, and x⁻¹ show `²`, `³`, and `⁻¹`, and ³√ shows `³√`. M− shows `M-`.
+- **Cursor:** It steps over a function or a memory at once, and DEL deletes it as a whole.
+- **Exact angles:** An argument in RAD that equals a multiple of π/2, rounded to 14 digits, counts as this multiple: sin π is 0, and tan of π ÷ 2 is Error 2. The key π has 14 digits.
+- **Roots of negative numbers:** An exponent that equals 1 ÷ n, rounded to 14 digits, counts as 1/n: ( +/− 8 ) yˣ ( 1 ÷ 3 ) is −2.
+- **Limits:** The table [16] decides, also where mathematics allows more.
+- **Constant:** Only + − × ÷ are repeated. An equation with another operation or function last does not change the constant.
+- **Place of the error:** Error 2 of a function points to the function. A conversion without `,` is Error 1.
+- **STO, RCL, and ALPHA** wait for a memory key and light ALPHA. Another key cancels them and works as usual. ALPHA before a statistics value has no effect in story 2.
+- **RCL** with a cleared display or after a result shows the value at once, `M=`. Inside an equation it does the same as ALPHA.
+- **hyp** waits for sin, cos, or tan and lights HYP. Another key cancels it.
+- **DRG** during an entry or after a result changes only the unit, not the number.
+- **MDF** changes ANS and the result to the number that the display shows, also where it was cut. Without a result it has no effect.
+- **←,→** works only directly after a conversion.
+- **RANDOM** shows `RAN DICE` with 0 and 1 and, with ▼, `COIN INT` with 2 and 3. The item is chosen with its digit or ◀ ▶, then ENT. The number does not go into ANS. While a number is shown, only ENT, ON/C, and the keys that clear everything work.
