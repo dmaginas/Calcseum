@@ -13,8 +13,8 @@ namespace Calcseum.Datamath.Plugin.Tests;
 /// <summary>Clicks the keys in a window without a screen and reads the display. "M p." is a page of the manual.</summary>
 public class DatamathWindowTests
 {
-    /// <summary>The dark pane of the display.</summary>
-    private static readonly Rect DisplayPane = new(75, 130, 680, 200);
+    /// <summary>The red window of the display (datamath-look.md, Drawing area).</summary>
+    private static readonly Rect DisplayPane = new(120, 293, 590, 82);
 
     [AvaloniaFact]
     public void WindowShowsEachKeyOnceAndAZero()

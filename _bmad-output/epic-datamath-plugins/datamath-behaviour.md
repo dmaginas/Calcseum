@@ -33,7 +33,7 @@ Our own choice, close to that of the HP-35:
 | Backspace | CE |
 | Delete | C |
 
-A key counts when it goes down, and a key that is held down counts once, as on the HP-35.
+A key counts when it goes down, and a key that is held down counts once, as on the HP-35. The calculator key stays down as long as one of its computer keys, and goes up when the window loses the focus.
 
 ## Display
 

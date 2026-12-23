@@ -4,26 +4,36 @@ using Avalonia.Media;
 
 namespace Calcseum.Datamath.Plugin;
 
-/// <summary>The red digits in 9 positions. A decimal point stands in the position of the digit before it.</summary>
+/// <summary>
+/// The red digits in 9 positions (datamath-look.md, Display). A decimal point stands in the position of the digit
+/// before it. Unlit segments are invisible.
+/// </summary>
 public sealed class SevenSegmentDisplay : Control
 {
     public static readonly StyledProperty<string> TextProperty =
         AvaloniaProperty.Register<SevenSegmentDisplay, string>(nameof(Text), "");
 
-    /// <summary>The dark pane in the drawing.</summary>
-    internal static readonly Rect Pane = new(75, 130, 680, 200);
+    private const double PositionDistance = 48;
+    private const double LineWidth = 5;
+    private const double PointDistance = 17;
+    private const double PointRadius = 4;
 
-    private const double PositionDistance = 70;
-    private const double FirstCenterX = 55;
-    private const double Side = 18;
-    private const double Top = 62;
-    private const double Middle = 100;
-    private const double Bottom = 138;
-    private const double PointDistance = 34;
-    private const double PointRadius = 6;
+    /// <summary>The dark red window in the drawing; the measures of the digits are relative to its corner.</summary>
+    private static readonly Rect Pane = CaseDrawing.DisplayWindow;
 
-    private static readonly IBrush LitBrush = new SolidColorBrush(Color.Parse("#FF2A3C")).ToImmutable();
-    private static readonly IPen LitPen = new Pen(LitBrush, 8, lineCap: PenLineCap.Round).ToImmutable();
+    private static readonly double FirstCenterX = 223 - Pane.X;
+    private static readonly double PointY = 358 - Pane.Y - PointRadius;
+
+    // The middle of the lines of a digit that is 25 wide and 40 high from edge to edge.
+    private static readonly double Top = 318 - Pane.Y + LineWidth / 2;
+    private static readonly double Bottom = 358 - Pane.Y - LineWidth / 2;
+    private static readonly double Middle = (Top + Bottom) / 2;
+    private static readonly double Side = (25 - LineWidth) / 2;
+
+    private static readonly IBrush LitBrush = Paint.Solid("#FF2A2A");
+    private static readonly IBrush GlowBrush = Paint.Solid("#FF2A2A", 0.12);
+    private static readonly IPen LitPen = Paint.Line(LitBrush, LineWidth);
+    private static readonly IPen[] GlowPens = [Paint.Line(GlowBrush, LineWidth * 4), Paint.Line(GlowBrush, LineWidth * 2.4)];
 
     /// <summary>The ends of the segments, from the centre of the position: a to f clockwise from the top, g in the middle.</summary>
     private static readonly Dictionary<char, (Point Start, Point End)> Segments = new()
@@ -59,19 +69,27 @@ public sealed class SevenSegmentDisplay : Control
         var position = -1;
         foreach (var character in Text)
         {
-            if (character == '.')
+            if (character != '.')
             {
-                var center = new Point(FirstCenterX + position * PositionDistance + PointDistance, Bottom);
-                context.DrawEllipse(LitBrush, null, center, PointRadius, PointRadius);
-                continue;
+                position++;
             }
 
-            position++;
             using var shift = context.PushTransform(
                 Matrix.CreateTranslation(FirstCenterX + position * PositionDistance, 0));
-            foreach (var segment in LitSegments(character))
+            if (character == '.')
             {
-                context.DrawLine(LitPen, Segments[segment].Start, Segments[segment].End);
+                var center = new Point(PointDistance, PointY);
+                context.DrawEllipse(GlowBrush, null, center, PointRadius * 2, PointRadius * 2);
+                context.DrawEllipse(LitBrush, null, center, PointRadius, PointRadius);
+            }
+            else if (CreateShape(character) is { } shape)
+            {
+                foreach (var pen in GlowPens)
+                {
+                    context.DrawGeometry(null, pen, shape);
+                }
+
+                context.DrawGeometry(null, LitPen, shape);
             }
         }
     }
@@ -89,9 +107,30 @@ public sealed class SevenSegmentDisplay : Control
         '8' => "abcdefg",
         '9' => "abcdfg",
         '-' => "g",
-        'C' => "afed",
+        'C' => "ged", // The sign of an overflow is a low, square C (M p. 3).
         'E' => "afged",
         ' ' => "",
         _ => throw new ArgumentOutOfRangeException(nameof(character), character, "The display cannot show this character."),
     };
+
+    private static StreamGeometry? CreateShape(char character)
+    {
+        var segments = LitSegments(character);
+        if (segments.Length == 0)
+        {
+            return null;
+        }
+
+        var shape = new StreamGeometry();
+        using var lines = shape.Open();
+        foreach (var segment in segments)
+        {
+            var (start, end) = Segments[segment];
+            lines.BeginFigure(start, isFilled: false);
+            lines.LineTo(end);
+            lines.EndFigure(false);
+        }
+
+        return shape;
+    }
 }
