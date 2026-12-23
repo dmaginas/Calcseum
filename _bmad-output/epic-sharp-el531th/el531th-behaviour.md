@@ -435,6 +435,45 @@ The upper line shows each function in this form. A form takes as many of the 12 
 - The manual [9] shows A to F, NOT, AND, OR, XOR, XNOR, and NEG as keys without ALPHA before them. RANDOM cannot be selected in a base (manual, Random Function).
 - "Conversion to seconds and minutes notation" is possible with sexagesimal numbers (manual, Time, Decimal and Sexagesimal Calculations). No example shows it.
 
+### Statistics (guide, manual)
+
+| Keys | Upper line | Lower line |
+|---|---|---|
+| MODE 1 0 (p. 27) | `Stat 0` | 0. |
+| 30 (x,y) 2 DATA | `DATA SET=` | 1. |
+| 40 (x,y) 4 DATA ; 50 (x,y) 5 DATA ; 60 (x,y) 7 DATA ; 70 (x,y) 12 DATA ; 80 (x,y) 10 DATA ; 90 (x,y) 8 DATA ; 100 (x,y) 2 DATA | `DATA SET=` | 2. to 8. |
+| RCL x̄ ; sx ; σx ; n ; Σx (p. 28) | not shown | 69. ; 17.75686128 ; 17.57839583 ; 50. ; 3'450. |
+| MODE 1 0 ; 30 DATA ; 40 (x,y) 2 DATA ; 50 DATA (p. 29) | `Stat 0` ; `DATA SET=` | 0. ; 1. ; 2. ; 3. |
+| then ▼ ▼ ▼ (p. 30) | `X2=` with ▲ and ▼ | 40. |
+| then 45 (x,y) 3 DATA ; ▼ | `X2=` ; `N2=`, both with ▲ and ▼ | 45. ; 3. |
+| then ▼ 60 DATA | `X3=` with ▲ and ▼ | 60. |
+| MODE 1 1 ; 6.2 (x,y) 13 DATA ; 7 (x,y) 9 DATA ; 6.8 (x,y) 11 DATA ; 8.7 (x,y) 5 DATA ; 7.9 (x,y) 7 DATA ; 6.5 (x,y) 12 DATA ; 6.1 (x,y) 15 DATA ; 8.2 (x,y) 7 DATA (p. 31) | `Stat 1` ; `DATA SET=` | 0. ; 1. to 8. |
+| RCL x̄ ; sx ; σx (p. 32) | not shown | 7.175 ; 0.973579551 ; 0.91070028 |
+| RCL ȳ ; sy ; σy | not shown | 9.875 ; 3.440826313 ; 3.218598297 |
+| RCL n ; Σx ; Σx² ; Σxy ; Σy ; Σy² | not shown | 8. ; 57.4 ; 418.48 ; 544.1 ; 79. ; 863. |
+
+All numbers of the tables [13] and [14] and of these pages were calculated anew on 2026-12-23 and agree.
+
+- STAT is lit in the statistics mode (guide p. 27).
+- The sub-modes are 0 SD, 1 LINE, 2 QUAD, 3 EXP, 4 LOG, 5 PWR, and 6 INV. Another one is chosen with MODE 1 again. A choice clears the data, A to F, X, Y, and ANS, also if it is the same mode (manual, Mode Selection).
+- In the statistics mode, the key STO is (x,y), M+ is DATA, and 2ndF M+ is CD (guide p. 3). A to F, X, Y, and M are only available in the normal mode (manual, Memory Calculations). RANDOM works in both modes.
+- The sums and all other values except a and b come from the converted data in EXP, LOG, PWR, and INV, for example from ln x (manual, Statistical Calculations). QUAD has no r.
+- If there are two values x' in QUAD, 2ndF ←,→ changes between them. Only one number can wait in a calculation with a, b, and c (manual, Quadratic regression).
+- DATA without a new entry enters the last data set again (manual [13]).
+- A data set without a frequency counts as 1 data item in SD and 2 in the other modes, one with a frequency as 2 and 3. Up to 100 items fit (manual, Data Entry).
+- ▼ shows the oldest item first, ▲ goes back. Three times ▼ leads to X2, so N1 is shown too, although 30 was entered without a frequency.
+- DATA with an item in the display corrects this item, and with (x,y) the following ones of its set too. The corrected item stays in the display. CD deletes the whole set of the item. ON/C and new values add a set (manual, Data Correction).
+- An error occurs from 10¹⁰⁰ on, also in between, for a denominator of 0, for the root of a negative number, and if QUAD has no solution (manual, Statistical Calculation Formulas).
+
+No source has an example for EXP, LOG, PWR, and INV. These values are calculated (mathematics) with the formulas [15] from the data 1 (x,y) 2.5 ; 2 (x,y) 4 ; 3 (x,y) 7 (x,y) 2 ; 5 (x,y) 18:
+
+| Mode | a | b | r | 4 y' | 10 x' | x̄ | Σxy |
+|---|---|---|---|---|---|---|---|
+| 3 EXP | 1.527593357 | 0.497593536 | 0.999249763 | 11.1793427 | 3.775956534 | 2.8 | 29.81619914 |
+| 4 LOG | −0.123490477 | 8.693134877 | 0.856569719 | 11.92775338 | 3.204443775 | 0.899961934 | 47.12304319 |
+| 5 PWR | 2.102216408 | 1.193342928 | 0.967713429 | 10.99363855 | 3.694742613 | 0.899961934 | 9.888381521 |
+| 6 INV | 14.2888322 | −13.92006803 | −0.716881171 | 10.80881519 | 3.245654616 | 0.473333333 | 12.76666667 |
+
 ## Own choices for story 1
 
 No source shows these cases. Tests name them "own choice".
@@ -657,3 +696,58 @@ The build added these:
 - **Digits after ▶DEC:** The equation that ◀ leads into has all digits of the new number, also if the notation shows fewer: with SCI and TAB 0, 1AC ▶DEC shows `4. 02`, and ◀ shows `428`. A fraction or a time that ▶DEC converts keeps its 14 digits.
 - **Failed conversion after a result:** ◀ leads into the equation of the result, not to its number. ANS stays.
 - **Constant:** A number whose sign NEG changed during its entry counts as a number, so K joins it. NEG in the equation is a function, so K does not.
+
+## Own choices for story 4 (statistics)
+
+No source shows these cases. The user approved them on 2026-12-23. Tests name them "own choice".
+
+The user decided these on 2026-12-23:
+
+- **Number bases:** ▶BIN, ▶PEN, ▶OCT, ▶HEX, and ▶DEC have no effect in the statistics mode.
+- **One number in QUAD:** If an equation in QUAD contains a, b, or c, only one number can wait: 1 + 2 × a x² is Error 3. In all other equations of the statistics mode, 5 numbers can wait.
+- **Unsuitable data:** A value that the formula cannot convert is Error 2 at DATA, and the data set is not stored: x ≤ 0 in LOG and PWR, y ≤ 0 in EXP and PWR, x = 0 in INV. This also counts for a correction.
+- **Frequency:** Only whole numbers from 1 on. Everything else is Error 2 at DATA. A calculated value that is almost whole counts as whole, as in the number bases.
+
+Mode and clearing:
+
+- **Menu:** MODE 1 shows `SD LINE QUAD` with 0 to 2, ▼ leads to `EXP LOG PWR` with 3 to 5, and to `INV` with 6. Only the choice of a sub-mode clears; ON/C leaves the menu, and everything stays. The choice also leads back to decimal numbers and ends the constant.
+- **After the choice,** `Stat 0` to `Stat 6` stands in the upper line until the next entry or ON/C.
+- **CA and M-CLR 0** clear the data and keep the statistics mode. MODE 0, HOME, OFF, RESET, and M-CLR 1 lead back to the normal mode.
+- **M** keeps its value in the statistics mode, and its sign stays lit. MODE and the statistics do not change it.
+
+Entering data:
+
+- **Upper line:** (x,y) is shown as a comma: 75 (x,y) 3 shows `75,_` and `3.` 2ndF `,` is the same symbol, and →rθ and →xy work as in the normal mode.
+- **Each value can be an equation:** 2 + 3 DATA enters 5. A fraction or a time is entered as a decimal number. After a result, DATA enters this result, and (x,y) and operations continue with `ANS`.
+- **Number of values:** In SD, one value and a frequency; in the other modes, x and y, and a frequency. Too few or too many values are Error 1, as is = with a comma.
+- **DATA again** enters the last data set with its frequency directly after DATA. With a cleared display and directly after CD, it has no effect.
+- **Too many items:** The data set that would lead above 100 items is Error 3 and is not stored. A frequency of 1 that is typed counts as an item too.
+- **An error at DATA** changes no data. ◀ and ▶ lead into the entry: for Error 2 and 3 to its end, unless the calculation of a value failed. If DATA repeats a set, they lead to the cleared display. A selected item stays selected after an error.
+- **ANS** gets the number in the display after DATA, while browsing, and after CD, so an operation continues with it: with `X2=` 40 in the display, + 5 DATA corrects X2 to 45.
+- **The constant K** stays as it is, and a value for DATA does not use it.
+- **FIX, SCI, and ENG** count for all numbers of the statistics too, also for `DATA SET=`.
+
+Browsing and correcting:
+
+- **▲ and ▼** browse the data, except in a menu, after an error, and while RANDOM shows a number; an entry is lost. The first ▼ shows X1, the first ▲ the last item, and 2ndF ▲ always X1. At the ends they have no effect. Without data they have none either. Equations cannot be recalled in this mode, as the manual names the playback only for the normal mode.
+- **The signs ▲ and ▼** are lit only while an item is shown, if there is another one above or below.
+- **Order:** X1, N1, X2 … in SD, and X1, Y1, N1, X2 … in the other modes. N shows 1 for a set without a frequency.
+- **Selected item:** It stays selected while the user types. ON/C, a choice in the menu MODE, and = or another ending of a calculation, but not DATA, end this. RCL ends it only where it shows a value at once; inside an equation it does the same as ALPHA.
+- **Correcting:** Values that are not typed stay as they are: 60 DATA at X3 keeps N3. More values than the set has from this item on are Error 1. A frequency that is typed for a set without one counts as an item from then on. DATA without a new entry has no effect.
+- **CD** deletes the set, shows `DATA SET=` and the number of sets that are left, and the later sets move up. Without an item in the display, it has no effect.
+- **◀, ▶, DEL, =, ab/c, d/c, ↔DEG, and MDF** have no effect directly after DATA and CD, and while an item is shown; the item stays selected.
+
+Values:
+
+- **RCL and ALPHA** work as with the memories: RCL x̄ shows `x̄=`, and the equation goes on with this symbol: `sx²=`. ANS stays. Each value is one symbol for the cursor and DEL. It multiplies without × like a memory value.
+- **Forms:** `x̄`, `sx`, `σx`, `n`, `Σx`, `Σx²`, `ȳ`, `sy`, `σy`, `Σy`, `Σy²`, `Σxy`, `r`, `a`, `b`, `c`. x̄ and ȳ take one place.
+- **Available values:** SD has only those of x. The other modes have all but c, QUAD has c but not r. RCL and ALPHA with a value that the mode does not have have no effect. In the normal mode, ALPHA with them has no effect, and RCL is cancelled and the key works as usual, as in story 2.
+- **Memories:** After RCL and ALPHA, only ANS and the statistics values work. The keys of A to F, X, Y, and M cancel RCL and ALPHA and work as usual.
+- **Precision:** Each value is calculated exactly from the data and then rounded to 14 digits. In EXP, LOG, PWR, and INV, the converted data have 14 digits. x' and y' use a, b, and c before their rounding, so QUAD with 1 (x,y) 0 ; 4 (x,y) 3 ; −2 (x,y) 3 has only one value 0 x', `1.`
+- **Too large in between:** If n or a sum in the formula of a value is 10¹⁰⁰ or more, the value is Error 2: sx of 1E60 and 2E60, but not x̄. x̄ uses n and Σx, sx and σx also Σx², and those of y in the same way. a and b use n, Σx, Σx², Σy, and Σxy, r also Σy², and a, b, and c in QUAD also Σx³, Σx⁴, and Σx²y. x' and y' use the sums of the coefficients.
+- **Missing data:** n and the sums are 0 without data. A value whose denominator is 0 is Error 2: x̄ without data, sx with n = 1, a, b, x', and y' without data or if all x are equal, r also if all y are equal. QUAD needs three different x.
+- **x' and y'** end a calculation, as DRG▶ does. The upper line shows `3y'` and `46x'`, and ANS gets the result. With a cleared display they use ANS. In SD they have no effect. They do not change the constant.
+- **Two values x' in QUAD:** The first one is (−b + √(b² − 4c(a − y))) ÷ (2c), so that the example [13] fits. ←,→ shows the other one, which goes into ANS; the upper line stays `22x'`. With one value it has no effect. If c is 0, x' is that of the line. If there is none, Error 2 appears.
+- **Place of the error:** If a statistics value fails, the cursor goes to its symbol, also after RCL. If x' or y' fails, it goes to the end.
+- **Limits of x' and y':** Error 2 appears for y' with x ≤ 0 in LOG and PWR and x = 0 in INV, and for x' with y ≤ 0 in EXP and PWR and y = a in INV. If b is 0, x' is Error 2, except in QUAD with c.
+- **Other functions,** fractions, times, π, DRG, MDF, and RANDOM work as in the normal mode. The label STAT VAR of the key ALPHA has no effect, because no source explains it.

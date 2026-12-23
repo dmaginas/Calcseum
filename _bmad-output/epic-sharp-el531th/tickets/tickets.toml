@@ -63,9 +63,10 @@ description = "The statistics mode takes up to 100 data items, lets the user cor
 verify = "The examples [13] and [14] show the listed displays."
 covers = ["REQ-21", "REQ-22"]
 invariants = ["INV-1", "INV-2", "INV-3", "INV-4"]
+context = ["_bmad-output/epic-sharp-el531th/el531th-behaviour.md"]
 after = [6]
 hitl = false
-risk = "low"
+risk = "medium"
 refine = true
 
 [[entry]]
