@@ -1,0 +1,40 @@
+# Table order is build order. `id` is permanent, never reused.
+
+[[entry]]
+id = 1
+type = "story"
+title = "The owner decides about names and designs"
+description = "A report lists what registers and other sources say about the names, logos, and cases of the four models and about the name Calcseum. The owner decides each finding, and the app, the package, and the README follow."
+verify = "Each finding in the report has a source, a rating, and a decision of the owner, and the package shows no logo and the names as decided."
+covers = ["REQ-01", "REQ-02", "REQ-03", "REQ-04", "REQ-05", "REQ-06", "REQ-07", "REQ-08", "REQ-09", "REQ-23"]
+invariants = ["INV-1", "INV-2", "INV-3"]
+after = []
+hitl = true
+risk = "high"
+refine = true
+
+[[entry]]
+id = 2
+type = "story"
+title = "Authors write a calculator outside of the repository"
+description = "With the package of the app and a guide, an author builds a calculator in a folder of their own, and it appears in the menu."
+verify = "In an empty folder outside of the repository, the steps of the guide alone lead to a calculator that the unpacked app shows and that calculates."
+covers = ["REQ-10", "REQ-11", "REQ-12", "REQ-13", "REQ-14", "REQ-15", "REQ-24"]
+invariants = ["INV-1", "INV-3"]
+after = [1]
+hitl = false
+risk = "medium"
+refine = true
+
+[[entry]]
+id = 3
+type = "story"
+title = "Only the owner changes the repository"
+description = "GitHub takes no pull requests, the documents explain why and point to the plugin guide, and the whole history is checked for what must not become public. The owner changes the settings on GitHub and decides the findings."
+verify = "GitHub reports that pull requests are off and only the owner can write; each finding of the history check is decided; the list of the last steps is complete."
+covers = ["REQ-16", "REQ-17", "REQ-18", "REQ-19", "REQ-20", "REQ-21", "REQ-22"]
+invariants = ["INV-1", "INV-2"]
+after = [1, 2]
+hitl = true
+risk = "medium"
+refine = true
