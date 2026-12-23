@@ -90,12 +90,15 @@ public sealed class El531thCalculator
     /// <summary>False in a menu, after an error, and while RANDOM shows a number: then most keys do nothing.</summary>
     private bool IsEquationShown => _menu is null && _state is not (State.Error or State.Random);
 
+    /// <summary>A result, a recalled equation, or a memory: then ab/c, d/c, and ↔DEG change the form of the value.</summary>
+    private bool IsAnswerShown => _menu is null && _state is State.Result or State.Recalled or State.Memory;
+
     private bool IsCleared => _state == State.Entry && _equation.IsEmpty && _entry is null;
 
     private AngularUnit NextUnit => _unit == AngularUnit.Grad ? AngularUnit.Deg : _unit + 1;
 
     private DisplaySigns SettingSigns => DisplaySigns.None
-        | (_memories[Memory.M].IsZero ? 0 : DisplaySigns.Memory)
+        | (_memories[Memory.M].Number.IsZero ? 0 : DisplaySigns.Memory)
         | _unit switch
         {
             AngularUnit.Rad => DisplaySigns.Rad,
@@ -252,6 +255,15 @@ public sealed class El531thCalculator
             case El531thKey.Digit7 when IsEquationShown:
                 _menu = new(MenuKind.Random);
                 break;
+            case El531thKey.Fraction when IsAnswerShown: // d/c
+                ShowForm(_shown.Value.ExchangeImproperFraction());
+                break;
+            case El531thKey.Sexagesimal when IsAnswerShown: // ↔DEG
+                ExchangeTime();
+                break;
+            case El531thKey.Sexagesimal when IsEquationShown:
+                Calculate(new(EndingKind.ConvertTime));
+                break;
         }
     }
 
@@ -366,13 +378,22 @@ public sealed class El531thCalculator
                 EnterNumberPart(entry => entry.AppendDigit((int)key), new(SymbolKind.Digit, (int)key));
                 break;
             case El531thKey.DecimalPoint:
-                EnterNumberPart(entry => entry.AppendPoint(), new(SymbolKind.Point));
+                EnterNumberPart(entry => entry.AppendPoint(), new(SymbolKind.Point), splitsFraction: true);
                 break;
             case El531thKey.Exponent:
-                EnterNumberPart(entry => entry.StartExponent(), new(SymbolKind.Exponent));
+                EnterNumberPart(entry => entry.StartExponent(), new(SymbolKind.Exponent), splitsFraction: true);
                 break;
             case El531thKey.ChangeSign:
                 EnterNumberPart(entry => entry.ChangeSign(), new(SymbolKind.Sign));
+                break;
+            case El531thKey.Fraction when IsAnswerShown:
+                ShowForm(_shown.Value.ExchangeFraction());
+                break;
+            case El531thKey.Fraction:
+                EnterFractionSign();
+                break;
+            case El531thKey.Sexagesimal:
+                EnterSexagesimalSign();
                 break;
             case El531thKey.Hyperbolic:
                 _prefix = KeyPrefix.Hyperbolic;
@@ -424,13 +445,24 @@ public sealed class El531thCalculator
     /// At the end of the equation, a number is typed in the lower line. Inside the equation, or if it ends with a
     /// number, the symbol goes into it.
     /// </summary>
-    private void EnterNumberPart(Func<NumberEntry, NumberEntry?> change, Symbol symbol)
+    /// <param name="splitsFraction">
+    /// Only whole numbers stay together as a fraction in the lower line, so the parts before the last one go into the
+    /// equation.
+    /// </param>
+    private void EnterNumberPart(Func<NumberEntry, NumberEntry?> change, Symbol symbol, bool splitsFraction = false)
     {
         StartTyping(needsValueBefore: false);
         var (equation, entry) = (_equation, _entry);
         if (entry is not null || (equation.IsCursorAtEnd && equation.BeforeCursor is not { IsPartOfNumber: true }))
         {
-            _entry = change(entry ?? new NumberEntry());
+            var number = entry ?? new NumberEntry();
+            if (splitsFraction && number.SplitFraction() is var (before, last))
+            {
+                _equation = equation.Append(before.Symbols);
+                number = last;
+            }
+
+            _entry = change(number);
         }
         else
         {
@@ -438,6 +470,50 @@ public sealed class El531thCalculator
         }
 
         CheckLength(equation, entry);
+    }
+
+    /// <summary>
+    /// ab/c continues the number in the lower line, or enters <c>r</c> behind a value in the equation. Elsewhere it has no
+    /// effect.
+    /// </summary>
+    private void EnterFractionSign()
+    {
+        var (equation, entry) = (_equation, _entry);
+        if (equation.BeforeCursor is not { Kind: SymbolKind.Fraction } && entry?.AppendFractionSign() is { } fraction)
+        {
+            _entry = fraction;
+        }
+        else
+        {
+            CloseEntry();
+            if (!_equation.TakesFractionSign)
+            {
+                (_equation, _entry) = (equation, entry);
+                return;
+            }
+
+            _equation = _equation.Enter(new(SymbolKind.Fraction), _isOverwriting);
+        }
+
+        CheckLength(equation, entry);
+    }
+
+    /// <summary>D°M'S continues the number in the lower line, or enters ° behind a digit in the equation.</summary>
+    private void EnterSexagesimalSign()
+    {
+        if (_entry is null && _state is State.Entry or State.Recalled)
+        {
+            var equation = _state == State.Recalled ? _equation.MoveToEnd() : _equation;
+            if (equation.BeforeCursor is { Kind: SymbolKind.Digit })
+            {
+                EnterSymbol(new(SymbolKind.Sexagesimal));
+            }
+        }
+        else if (_entry is { } entry)
+        {
+            _entry = entry.AppendSexagesimalSign();
+            CheckLength(_equation, entry);
+        }
     }
 
     private void EnterSymbol(Symbol symbol)
@@ -547,11 +623,16 @@ public sealed class El531thCalculator
             return;
         }
 
-        _constant = evaluation.LastOperation ?? _constant;
+        _constant = ending.Kind == EndingKind.ConvertTime ? _constant : evaluation.LastOperation ?? _constant;
         ShowResult(new(_equation, ending, evaluation.Value, evaluation.Other));
         if (isStored)
         {
             _playback.Store(_shown);
+        }
+
+        if (ending.Kind == EndingKind.ConvertTime)
+        {
+            ExchangeTime();
         }
     }
 
@@ -566,7 +647,9 @@ public sealed class El531thCalculator
             case EndingKind.MemoryAdd or EndingKind.MemorySubtract:
                 try
                 {
-                    _memories[Memory.M] += ending.Kind == EndingKind.MemoryAdd ? evaluation.Value : -evaluation.Value;
+                    var m = _memories[Memory.M];
+                    var value = ending.Kind == EndingKind.MemoryAdd ? evaluation.Value : -evaluation.Value;
+                    _memories[Memory.M] = m.Number.IsZero ? value : (m.ToOperand() + value.ToOperand()).ToResult();
                 }
                 catch (OverflowException)
                 {
@@ -574,6 +657,8 @@ public sealed class El531thCalculator
                 }
 
                 break;
+            case EndingKind.ConvertTime when !evaluation.Value.HasOtherTimeForm:
+                return new(2, _equation.Symbols.Count);
             case EndingKind.ConvertAngle:
                 _unit = ending.Unit;
                 break;
@@ -586,7 +671,36 @@ public sealed class El531thCalculator
         return null;
     }
 
-    /// <summary>The number in the display is the last result.</summary>
+    /// <summary>↔DEG for the value in the display.</summary>
+    private void ExchangeTime()
+    {
+        if (_shown.Value.HasOtherTimeForm)
+        {
+            ShowForm(_shown.Value.ExchangeTime());
+        }
+        else
+        {
+            ShowError(new(2, _equation.Symbols.Count));
+        }
+    }
+
+    /// <summary>
+    /// Shows the value in another form. ANS follows a result; a memory and a stored answer keep their own form.
+    /// </summary>
+    private void ShowForm(El531thValue value)
+    {
+        var shown = _shown with { Value = value };
+        if (_state == State.Result)
+        {
+            ShowResult(shown);
+        }
+        else
+        {
+            _shown = shown;
+        }
+    }
+
+    /// <summary>The value in the display is the last result, in the form that is shown.</summary>
     private void ShowResult(Calculation result)
     {
         _state = State.Result;
@@ -613,7 +727,7 @@ public sealed class El531thCalculator
     private void ShowRandomNumber()
     {
         Edit(Equation.Empty);
-        var number = _random.Draw();
+        var number = new El531thValue(_random.Draw());
         _memories[Memory.Y] = number;
         _state = State.Random;
         _shown = new(_equation, default, number);

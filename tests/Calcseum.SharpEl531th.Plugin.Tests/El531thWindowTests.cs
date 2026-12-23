@@ -146,6 +146,35 @@ public class El531thWindowTests
         Assert.True(numbers.Count > 1);
     }
 
+    /// <summary>REQ-18, REQ-19: a fraction and a time with their conversions.</summary>
+    [AvaloniaFact]
+    public void ClicksConvertFractionsAndTimes()
+    {
+        var window = Open();
+
+        // M [8]
+        Click(window, El531thKey.Digit3, El531thKey.Fraction, El531thKey.Digit1, El531thKey.Fraction, El531thKey.Digit2);
+        Assert.Equal(("", "3r1r2."), Text(window));
+        Click(window, El531thKey.Add, El531thKey.Digit4, El531thKey.Fraction, El531thKey.Digit3, El531thKey.Equals);
+        Assert.Equal(("3r1r2+4r3=", "4r5r6."), Text(window));
+        CapturePixels(window); // A character without a drawing would end the app.
+        Click(window, El531thKey.Fraction);
+        Assert.Equal(("3r1r2+4r3=", "4.833333333"), Text(window));
+        Click(window, El531thKey.SecondFunction, El531thKey.Fraction);
+        Assert.Equal(("3r1r2+4r3=", "29r6."), Text(window));
+
+        // G p. 18
+        Click(window, El531thKey.Digit2, El531thKey.Digit4, El531thKey.Sexagesimal, El531thKey.Digit2, El531thKey.Digit8);
+        Click(window, El531thKey.Sexagesimal, El531thKey.Digit3, El531thKey.Digit5);
+        Assert.Equal(("", "24°28′35\""), Text(window));
+        Click(window, El531thKey.SecondFunction, El531thKey.Sexagesimal);
+        Assert.Equal(("24°28°35°=", "24.47638889"), Text(window));
+        CapturePixels(window);
+        Click(window, El531thKey.SecondFunction, El531thKey.Sexagesimal);
+        Assert.Equal(("24°28°35°=", "24°28′35\""), Text(window));
+        CapturePixels(window);
+    }
+
     /// <summary>A character without a drawing would end the app, so each form of the upper line is drawn once.</summary>
     [AvaloniaFact]
     public void FunctionsAndEndingsCanBeDrawn()
@@ -224,7 +253,7 @@ public class El531thWindowTests
     [AvaloniaFact]
     public void UpperLineDrawsEachCharacterDifferently()
     {
-        const string characters = " 0123456789.E-−+×÷()=ANSKFTBIXCGORMLro?!%,^√⇒▶πθ²³⁻DPYaceghilnstxy";
+        const string characters = " 0123456789.E-−+×÷()=ANSKFTBIXCGORMLro?!%,^√⇒▶πθ²³⁻DPYaceghilnstxy°";
         AssertAllDifferent(characters.Select(character => Dark with { Equation = character.ToString() }));
         AssertAllDifferent([Dark, Dark with { Equation = "1" }, Dark with { Equation = " 1" }, Dark with { Equation = "           1" }]);
     }
@@ -232,7 +261,8 @@ public class El531thWindowTests
     [AvaloniaFact]
     public void LowerLineDrawsEachCharacterDifferently()
     {
-        string[] numbers = ["", "0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "-", "0.", "1'000", "1000", "1000.", "-1'234'567'890."];
+        string[] numbers = ["", "0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "-", "0.", "1'000", "1000", "1000.", "-1'234'567'890.",
+            "r", "1r2.", "112.", "4r5r6.", "-16807r3125.", "1°", "1′", "1\"", "1°0′0\"", "1000′", "1′000", "1.5\"", "1.5′", "-1234°56′47\""];
         AssertAllDifferent(numbers.Select(number => Dark with { Number = number }));
         string[] exponents = ["", "00", "01", "10", "-01", "99", "-99"];
         AssertAllDifferent(exponents.Select(exponent => Dark with { Number = "1.", Exponent = exponent }));

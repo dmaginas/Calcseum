@@ -8,7 +8,7 @@ namespace Calcseum.SharpEl531th;
 internal sealed record EquationError(int Number, int Place);
 
 /// <summary>The operation that was calculated last, with the number that stays for the next calculation.</summary>
-internal sealed record Constant(SymbolKind Operation, El531thNumber Number)
+internal sealed record Constant(SymbolKind Operation, El531thValue Number)
 {
     /// <summary>Completes a number to an equation: × keeps its first number, the other operations their second one.</summary>
     public Equation Complete(Equation number)
@@ -25,7 +25,7 @@ internal sealed record Constant(SymbolKind Operation, El531thNumber Number)
 /// <param name="LastOperation">Null if + − × ÷ was not the last thing that was calculated.</param>
 /// <param name="Error">If it is not null, there is no value.</param>
 internal sealed record Evaluation(
-    El531thNumber Value, El531thNumber? Other, Constant? LastOperation, EquationError? Error = null);
+    El531thValue Value, El531thValue? Other, Constant? LastOperation, EquationError? Error = null);
 
 /// <summary>
 /// Calculates an equation with its ending from left to right in one pass. What has to wait for a parenthesis or a higher level is
@@ -44,7 +44,7 @@ internal sealed class Evaluator
     private readonly Memories _memories;
     private readonly AngularUnit _unit;
     private readonly List<Waiting> _waiting = [];
-    private readonly Stack<El531thNumber> _numbers = [];
+    private readonly Stack<El531thValue> _numbers = [];
     private Constant? _lastOperation;
     private int _place;
 
@@ -78,6 +78,9 @@ internal sealed class Evaluator
         /// <summary>yˣ and ˣ√.</summary>
         Power,
         SignOfExponent,
+
+        /// <summary>The sign <c>r</c>.</summary>
+        Fraction,
     }
 
     private SymbolKind? Current => _place < _symbols.Count ? _symbols[_place].Kind : null;
@@ -118,6 +121,9 @@ internal sealed class Evaluator
                 case SymbolKind.Power or SymbolKind.Root:
                     ReadOperation(kind, Level.Power);
                     break;
+                case SymbolKind.Fraction:
+                    ReadFractionSign();
+                    break;
                 case SymbolKind.Close:
                     CloseParenthesis();
                     break;
@@ -125,6 +131,7 @@ internal sealed class Evaluator
                     ReadComma();
                     break;
                 case var _ when _symbols[_place].IsFunctionAfterArgument:
+                    CalculateDownTo(Level.Fraction);
                     CheckPending(_waiting.Count);
                     CalculateFunction(kind, _place);
                     _place++;
@@ -149,32 +156,35 @@ internal sealed class Evaluator
     {
         if (_ending.Kind == EndingKind.Percent)
         {
-            return new(CalculatePercent(), null, null);
+            return new(new(CalculatePercent()), null, null);
         }
 
         CalculateDownTo(Level.Parenthesis);
-        var value = _numbers.Pop();
+        var result = _numbers.Pop();
+        var value = result.Number;
         if (_ending.Kind == EndingKind.ConvertAngle)
         {
-            return new(CheckRange(() => El531thFunctions.ConvertToNextUnit(value, _unit), _place), null, null);
+            return new(new(CheckRange(() => El531thFunctions.ConvertToNextUnit(value, _unit), _place)), null, null);
         }
 
         if (!_ending.TakesPair)
         {
-            return new(value, null, _lastOperation);
+            return new(result.ToResult(), null, _lastOperation);
         }
 
-        if (!_numbers.TryPop(out var first)) // There was no comma.
+        if (!_numbers.TryPop(out var x)) // There was no comma.
         {
             throw Invalid();
         }
+
+        var first = x.Number;
 
         var (left, right) = CheckRange(
             () => _ending.Kind == EndingKind.ToPolar
                 ? El531thFunctions.ToPolar(first, value, _unit)
                 : El531thFunctions.ToRectangular(first, value, _unit),
             _place);
-        return new(left, right, null);
+        return new(new(left), new El531thValue(right), null);
     }
 
     /// <summary>The percentage belongs to the last operation + − × ÷ outside all parentheses.</summary>
@@ -187,7 +197,7 @@ internal sealed class Evaluator
         }
 
         CalculateDownTo(Level.Selection);
-        var percentage = _numbers.Pop();
+        var percentage = _numbers.Pop().Number;
         if (_waiting.Count == 0)
         {
             return El531thFunctions.TakePercent(El531thNumber.Create(1, 0), percentage);
@@ -195,8 +205,8 @@ internal sealed class Evaluator
 
         var last = _waiting[^1];
         _waiting.RemoveAt(_waiting.Count - 1);
-        var value = _numbers.Pop();
-        _numbers.Push(CheckRange(
+        var value = _numbers.Pop().Number;
+        _numbers.Push(new(CheckRange(
             () => last.Kind switch
             {
                 SymbolKind.Add => El531thFunctions.AddPercent(value, percentage),
@@ -205,9 +215,9 @@ internal sealed class Evaluator
                 SymbolKind.Divide => El531thFunctions.DivideByPercent(value, percentage),
                 _ => throw new InvalidOperationException($"{last.Kind} takes no percentage."),
             },
-            last.Place));
+            last.Place)));
         CalculateDownTo(Level.Sum);
-        return _numbers.Pop();
+        return _numbers.Pop().Number;
     }
 
     /// <summary>One comma, outside all parentheses, separates two coordinates. The first one stays below the second.</summary>
@@ -227,6 +237,40 @@ internal sealed class Evaluator
     {
         Push(new(kind, level, _place));
         _place++;
+        ReadValue();
+    }
+
+    /// <summary>
+    /// Reads the <c>r</c> of a fraction and the value after it. The parts wait together until something else follows, so
+    /// that a second <c>r</c> can make a mixed number of them.
+    /// </summary>
+    private void ReadFractionSign()
+    {
+        if (_symbols[_place - 1].IsFunctionAfterArgument)
+        {
+            throw Invalid();
+        }
+
+        if (_waiting.Count == 0 || _waiting[^1].Kind != SymbolKind.Fraction)
+        {
+            Push(new(SymbolKind.Fraction, Level.Fraction, _place));
+        }
+        else if (!_waiting[^1].HasWholePart)
+        {
+            _waiting[^1] = _waiting[^1] with { Place = _place, HasWholePart = true };
+        }
+        else
+        {
+            throw Invalid();
+        }
+
+        _place++;
+        if (Current is not (SymbolKind.Digit or SymbolKind.Point or SymbolKind.Memory or SymbolKind.Pi
+            or SymbolKind.Constant or SymbolKind.Open))
+        {
+            throw Invalid();
+        }
+
         ReadValue();
     }
 
@@ -251,9 +295,9 @@ internal sealed class Evaluator
                     var symbol = _symbols[_place];
                     _numbers.Push(symbol.Kind switch
                     {
-                        SymbolKind.Memory => _memories[symbol.Memory],
-                        SymbolKind.Pi => El531thFunctions.Pi,
-                        _ => symbol.Value,
+                        SymbolKind.Memory => _memories[symbol.Memory].ToOperand(),
+                        SymbolKind.Pi => new(El531thFunctions.Pi),
+                        _ => symbol.Value, // K is still the operand that it was, with its exact fraction.
                     });
                     _place++;
                     return;
@@ -273,20 +317,13 @@ internal sealed class Evaluator
         }
     }
 
-    private El531thNumber ReadNumber()
+    private El531thValue ReadNumber()
     {
         var start = _place;
-        var whole = ReadDigits();
-        var places = "";
-        if (Current == SymbolKind.Point)
+        var (significand, places) = ReadDecimal();
+        if (Current == SymbolKind.Sexagesimal)
         {
-            _place++;
-            places = ReadDigits();
-        }
-
-        if (whole.Length + places.Length == 0)
-        {
-            throw Invalid();
+            return ReadTime(start, significand, places);
         }
 
         var exponent = 0;
@@ -309,8 +346,66 @@ internal sealed class Evaluator
             exponent = isNegative ? -exponent : exponent;
         }
 
-        var significand = BigInteger.Parse(whole + places, CultureInfo.InvariantCulture);
-        return CheckRange(() => El531thNumber.Create(significand, exponent - places.Length), start);
+        return CheckRange(
+            () => new El531thValue(El531thNumber.Create(significand, exponent - (places ?? 0))).ToOperand(), start);
+    }
+
+    /// <summary>Reads the rest of a time. Behind a number with a decimal point, only the seconds can have a °.</summary>
+    /// <param name="start">The place of the degrees, which are read already.</param>
+    private El531thValue ReadTime(int start, BigInteger degrees, int? places)
+    {
+        var (sum, power, unit) = (degrees, 0, 1);
+        for (; Current == SymbolKind.Sexagesimal && unit < 3600; unit *= 60)
+        {
+            if (places is not null)
+            {
+                throw Invalid();
+            }
+
+            _place++;
+            if (Current is not (SymbolKind.Digit or SymbolKind.Point))
+            {
+                return CreateTime();
+            }
+
+            (var part, places) = ReadDecimal();
+            power = places ?? 0;
+            sum = (sum * 60 * BigInteger.Pow(10, power)) + part;
+        }
+
+        if (Current == SymbolKind.Sexagesimal)
+        {
+            _place++;
+        }
+
+        return CreateTime();
+
+        El531thValue CreateTime() => CheckRange(
+            () =>
+            {
+                var number = El531thNumber.FromRatio(sum, unit, -power);
+                return Sexagesimal.IsInRange(number)
+                    ? new El531thValue(number, ValueForm.Time)
+                    : throw new ArithmeticException("The time is outside the range.");
+            },
+            start);
+    }
+
+    /// <summary>Reads digits with or without a decimal point.</summary>
+    /// <returns>All digits, and the number of those behind the decimal point; null without one.</returns>
+    private (BigInteger Significand, int? Places) ReadDecimal()
+    {
+        var digits = ReadDigits();
+        int? places = null;
+        if (Current == SymbolKind.Point)
+        {
+            _place++;
+            var rest = ReadDigits();
+            digits += rest;
+            places = rest.Length;
+        }
+
+        return digits.Length > 0 ? (BigInteger.Parse(digits, CultureInfo.InvariantCulture), places) : throw Invalid();
     }
 
     private string ReadDigits()
@@ -359,11 +454,24 @@ internal sealed class Evaluator
             {
                 CalculateFunction(operation.Kind, operation.Place);
             }
+            else if (operation.Kind == SymbolKind.Fraction)
+            {
+                CalculateFraction(operation);
+            }
             else if (operation.Kind != SymbolKind.Open)
             {
                 Calculate(operation);
             }
         }
+    }
+
+    private void CalculateFraction(Waiting sign)
+    {
+        var denominator = _numbers.Pop();
+        var numerator = _numbers.Pop();
+        El531thValue? whole = sign.HasWholePart ? _numbers.Pop() : null;
+        _numbers.Push(CheckRange(() => El531thValue.CreateFraction(whole, numerator, denominator), sign.Place));
+        _lastOperation = null;
     }
 
     private void Calculate(Waiting operation)
@@ -377,10 +485,10 @@ internal sealed class Evaluator
                 SymbolKind.Subtract => left - right,
                 SymbolKind.Multiply => left * right,
                 SymbolKind.Divide => left / right,
-                SymbolKind.Power => El531thFunctions.Power(left, right),
-                SymbolKind.Root => El531thFunctions.Root(left, right),
-                SymbolKind.Permutations => El531thFunctions.Permutations(left, right),
-                SymbolKind.Combinations => El531thFunctions.Combinations(left, right),
+                SymbolKind.Power => El531thValue.Power(left, right),
+                SymbolKind.Root => El531thValue.Root(left, right),
+                SymbolKind.Permutations => new(El531thFunctions.Permutations(left.Number, right.Number)),
+                SymbolKind.Combinations => new(El531thFunctions.Combinations(left.Number, right.Number)),
                 _ => throw new InvalidOperationException($"{operation.Kind} is not an operation."),
             },
             operation.Place));
@@ -392,37 +500,43 @@ internal sealed class Evaluator
     /// <summary>Calculates a function of one argument.</summary>
     private void CalculateFunction(SymbolKind function, int place)
     {
-        var x = _numbers.Pop();
+        var value = _numbers.Pop();
         _numbers.Push(CheckRange(
             () => function switch
             {
-                SymbolKind.Factorial => El531thFunctions.Factorial(x),
-                SymbolKind.Square => El531thFunctions.Square(x),
-                SymbolKind.Cube => El531thFunctions.Cube(x),
-                SymbolKind.Reciprocal => El531thFunctions.Reciprocal(x),
-                SymbolKind.SquareRoot => El531thFunctions.SquareRoot(x),
-                SymbolKind.CubeRoot => El531thFunctions.CubeRoot(x),
-                SymbolKind.CommonLogarithm => El531thFunctions.CommonLogarithm(x),
-                SymbolKind.NaturalLogarithm => El531thFunctions.NaturalLogarithm(x),
-                SymbolKind.PowerOfTen => El531thFunctions.PowerOfTen(x),
-                SymbolKind.Exponential => El531thFunctions.Exponential(x),
-                SymbolKind.Sine => El531thFunctions.Sine(x, _unit),
-                SymbolKind.Cosine => El531thFunctions.Cosine(x, _unit),
-                SymbolKind.Tangent => El531thFunctions.Tangent(x, _unit),
-                SymbolKind.ArcSine => El531thFunctions.ArcSine(x, _unit),
-                SymbolKind.ArcCosine => El531thFunctions.ArcCosine(x, _unit),
-                SymbolKind.ArcTangent => El531thFunctions.ArcTangent(x, _unit),
-                SymbolKind.HyperbolicSine => El531thFunctions.HyperbolicSine(x),
-                SymbolKind.HyperbolicCosine => El531thFunctions.HyperbolicCosine(x),
-                SymbolKind.HyperbolicTangent => El531thFunctions.HyperbolicTangent(x),
-                SymbolKind.ArcHyperbolicSine => El531thFunctions.ArcHyperbolicSine(x),
-                SymbolKind.ArcHyperbolicCosine => El531thFunctions.ArcHyperbolicCosine(x),
-                SymbolKind.ArcHyperbolicTangent => El531thFunctions.ArcHyperbolicTangent(x),
-                _ => throw new InvalidOperationException($"{function} is not a function of one argument."),
+                SymbolKind.Square => value.Square(),
+                SymbolKind.Cube => value.Cube(),
+                SymbolKind.Reciprocal => value.Reciprocal(),
+                SymbolKind.SquareRoot => value.SquareRoot(),
+                SymbolKind.CubeRoot => value.CubeRoot(),
+                _ => new(CalculateDecimalFunction(function, value.Number)),
             },
             place));
         _lastOperation = null;
     }
+
+    /// <summary>These functions take no fraction and give none.</summary>
+    private El531thNumber CalculateDecimalFunction(SymbolKind function, El531thNumber x) => function switch
+    {
+        SymbolKind.Factorial => El531thFunctions.Factorial(x),
+        SymbolKind.CommonLogarithm => El531thFunctions.CommonLogarithm(x),
+        SymbolKind.NaturalLogarithm => El531thFunctions.NaturalLogarithm(x),
+        SymbolKind.PowerOfTen => El531thFunctions.PowerOfTen(x),
+        SymbolKind.Exponential => El531thFunctions.Exponential(x),
+        SymbolKind.Sine => El531thFunctions.Sine(x, _unit),
+        SymbolKind.Cosine => El531thFunctions.Cosine(x, _unit),
+        SymbolKind.Tangent => El531thFunctions.Tangent(x, _unit),
+        SymbolKind.ArcSine => El531thFunctions.ArcSine(x, _unit),
+        SymbolKind.ArcCosine => El531thFunctions.ArcCosine(x, _unit),
+        SymbolKind.ArcTangent => El531thFunctions.ArcTangent(x, _unit),
+        SymbolKind.HyperbolicSine => El531thFunctions.HyperbolicSine(x),
+        SymbolKind.HyperbolicCosine => El531thFunctions.HyperbolicCosine(x),
+        SymbolKind.HyperbolicTangent => El531thFunctions.HyperbolicTangent(x),
+        SymbolKind.ArcHyperbolicSine => El531thFunctions.ArcHyperbolicSine(x),
+        SymbolKind.ArcHyperbolicCosine => El531thFunctions.ArcHyperbolicCosine(x),
+        SymbolKind.ArcHyperbolicTangent => El531thFunctions.ArcHyperbolicTangent(x),
+        _ => throw new InvalidOperationException($"{function} is not a function of one argument."),
+    };
 
     /// <summary>Error 3 points to the first operation that is too many. A number waits together with its operation.</summary>
     /// <param name="count">So many operations are pending, from the first one on.</param>
@@ -460,7 +574,8 @@ internal sealed class Evaluator
     private EquationException Invalid() => new(new(1, _place));
 
     /// <summary>An operation, a function, a sign, or an open parenthesis that is not finished.</summary>
-    private readonly record struct Waiting(SymbolKind Kind, Level Level, int Place);
+    /// <param name="HasWholePart">Only for a mixed number, whose two signs <c>r</c> wait as one; the place is that of the second.</param>
+    private readonly record struct Waiting(SymbolKind Kind, Level Level, int Place, bool HasWholePart = false);
 
     private sealed class EquationException(EquationError error) : Exception
     {

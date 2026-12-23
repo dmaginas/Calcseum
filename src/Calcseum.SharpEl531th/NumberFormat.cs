@@ -35,6 +35,26 @@ internal readonly record struct NumberFormat(Notation Notation, int Tab)
         _ => throw new InvalidOperationException($"Unknown notation {Notation}."),
     };
 
+    /// <summary>A fraction and a time look the same in all notations.</summary>
+    public NumberText Format(El531thValue value) => value.Form switch
+    {
+        ValueForm.Decimal => Format(value.Number),
+        ValueForm.Time => new(FormatTime(value.Number), ""),
+        _ => new(JoinFraction(value.Number.IsNegative, value.FractionText), ""),
+    };
+
+    /// <summary>The value that the display shows. A fraction is exact already.</summary>
+    public El531thValue Modify(El531thValue value)
+    {
+        if (value.Form == ValueForm.Time)
+        {
+            var shown = Sexagesimal.FromNumber(value.Number).Number;
+            return value with { Number = value.Number.IsNegative ? -shown : shown };
+        }
+
+        return value.IsFraction ? value : new(Modify(value.Number));
+    }
+
     /// <summary>The number that the display shows for a value.</summary>
     public El531thNumber Modify(El531thNumber value)
     {
@@ -55,6 +75,22 @@ internal readonly record struct NumberFormat(Notation Notation, int Tab)
         }
 
         return $"{(isNegative ? "-" : "")}{whole}.{places}";
+    }
+
+    /// <summary>A fraction ends with a decimal point.</summary>
+    /// <param name="parts">The numbers with <c>r</c> between them.</param>
+    public static string JoinFraction(bool isNegative, string parts) => $"{(isNegative ? "-" : "")}{parts}.";
+
+    /// <param name="parts">Degrees, minutes, and seconds. The later ones can be missing or empty; then they have no mark.</param>
+    public static string JoinTime(bool isNegative, IEnumerable<string> parts) => (isNegative ? "-" : "")
+        + string.Concat(parts.Zip("°′\"", (part, mark) => part.Length > 0 ? $"{part}{mark}" : ""));
+
+    private static string FormatTime(El531thNumber value)
+    {
+        var time = Sexagesimal.FromNumber(value);
+        return JoinTime(
+            value.IsNegative,
+            [$"{time.Degrees}", $"{time.Minutes}", time.Places.Length > 0 ? $"{time.Seconds}.{time.Places}" : $"{time.Seconds}"]);
     }
 
     /// <summary>NORM1 and NORM2: rounded to 10 digits, then cut to the places of the display.</summary>

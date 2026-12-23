@@ -10,6 +10,12 @@ internal enum SymbolKind
 
     /// <summary>The minus sign from +/−; the operation − is another symbol.</summary>
     Sign,
+
+    /// <summary>The ° behind degrees, minutes, and seconds.</summary>
+    Sexagesimal,
+
+    /// <summary>The <c>r</c> between the parts of a fraction.</summary>
+    Fraction,
     Add,
     Subtract,
     Multiply,
@@ -66,13 +72,14 @@ internal enum SymbolKind
 /// <param name="Digit">Only for a digit.</param>
 /// <param name="Memory">Only for a memory.</param>
 /// <param name="Value">Only for K: it carries its number, so that a recalled equation gives the same answer.</param>
-internal readonly record struct Symbol(SymbolKind Kind, int Digit = 0, Memory Memory = default, El531thNumber Value = default)
+internal readonly record struct Symbol(SymbolKind Kind, int Digit = 0, Memory Memory = default, El531thValue Value = default)
 {
     public bool IsOperation =>
         Kind is SymbolKind.Add or SymbolKind.Subtract or SymbolKind.Multiply or SymbolKind.Divide;
 
+    /// <summary>A fraction is made of several numbers.</summary>
     public bool IsPartOfNumber =>
-        Kind is SymbolKind.Digit or SymbolKind.Point or SymbolKind.Exponent or SymbolKind.Sign;
+        Kind is SymbolKind.Digit or SymbolKind.Point or SymbolKind.Exponent or SymbolKind.Sign or SymbolKind.Sexagesimal;
 
     public bool IsFunctionAfterArgument =>
         Kind is SymbolKind.Factorial or SymbolKind.Square or SymbolKind.Cube or SymbolKind.Reciprocal;
@@ -91,6 +98,8 @@ internal readonly record struct Symbol(SymbolKind Kind, int Digit = 0, Memory Me
         SymbolKind.Point => ".",
         SymbolKind.Exponent => "E",
         SymbolKind.Sign => "-",
+        SymbolKind.Sexagesimal => "°",
+        SymbolKind.Fraction => "r",
         SymbolKind.Add => "+",
         SymbolKind.Subtract => "−",
         SymbolKind.Multiply => "×",

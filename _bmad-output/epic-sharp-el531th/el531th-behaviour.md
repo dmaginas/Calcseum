@@ -590,3 +590,18 @@ Both:
 - **Constant:** A fraction or a time alone counts as a number, and K can be one: after 1r2 + 1r2 =, 2r4 = shows `2r4+K=` and `1.`
 - **DRG▶, →rθ, and →xy** give decimal numbers.
 - **Cursor and DEL:** Each `r` and each ° is one character. DEL takes the last one of the entry away.
+
+The build added these:
+
+- **Minutes with a decimal point** are possible as the last part: 3 D°M'S 45.5 = is `3°45'30"`. In the equation they have no °, `3°45.5=`, because a ° there gives Error 1.
+- **Form of a single value:** Only a calculation makes a mixed number. A memory, ANS, or K alone keeps the form of an improper fraction: 1.65 =, 2ndF d/c, STO A shows `33r20.`, and so does RCL A.
+- **Fraction with a time:** Only time ÷ number is a time. Any other fraction with a time, also a mixed number, is a decimal number.
+- **ab/c behind an `r` in the equation** moves the number from the lower line into the equation: after `1.2r_`, 5 ab/c shows `1.2r5r_`. +/− there belongs to this number and gives Error 1.
+- **D°M'S** has no effect after a result or RCL. After a recalled equation it goes on at its end, like a digit.
+- **Error of ↔DEG:** The cursor goes to the end. During an entry, the equation is not stored then, and ANS stays.
+- **Playback after ↔DEG** shows the answer that = would show: 1 ÷ 4 2ndF ↔DEG, ON/C, ▲ shows `0.25`.
+- **M− with M = 0** takes the form of the value too, with the other sign.
+- **Constant:** A fraction as the last thing that is calculated, like `(1+2)r3`, does not change the constant, like a function.
+- **Exact constant:** K is the same operand as in the calculation before, with its exact fraction: after 1r2 + 1 ÷ 3 =, 1r2 = shows `5r6.` again.
+- **Error 3:** The parts of a fraction wait only for a parenthesis. The whole number and the numerator count as one.
+- **Marks in the lower line:** °, ', and " stand behind their digit, like a decimal point, and `r` has a place of its own. The mark for minutes is drawn longer than the high stroke.

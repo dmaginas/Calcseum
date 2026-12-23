@@ -7,8 +7,8 @@ namespace Calcseum.SharpEl531th;
 /// </param>
 /// <param name="CursorPlace">The place of the cursor in the upper line, from 0; null without a cursor.</param>
 /// <param name="Number">
-/// The lower line, right-justified in 11 places: a sign and 10 digits. A decimal point and a high stroke <c>'</c>
-/// belong to the digit before them.
+/// The lower line, right-justified in 11 places: a sign and 10 digits. In a fraction, <c>r</c> stands between the
+/// numbers. The <see cref="Marks"/> belong to the digit before them.
 /// </param>
 /// <param name="Exponent">Two digits with a sign before them if it is negative, or empty.</param>
 public sealed record El531thDisplay(
@@ -16,6 +16,12 @@ public sealed record El531thDisplay(
 {
     public const int EquationPlaces = 12;
     public const int NumberPlaces = 11;
+
+    /// <summary>
+    /// The characters of the lower line without a place of their own: a decimal point, the high stroke <c>'</c> between
+    /// thousands, and the marks for degrees, minutes, and seconds. The mark for minutes is not the high stroke.
+    /// </summary>
+    public const string Marks = ".'°′\"";
 }
 
 /// <summary>

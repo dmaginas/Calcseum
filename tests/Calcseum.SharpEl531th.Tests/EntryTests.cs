@@ -139,6 +139,8 @@ public class EntryTests
     [InlineData("+")]
     [InlineData("▶ 7")]
     [InlineData("◀ (")]
+    [InlineData("ab/c")]
+    [InlineData("D°M'S")]
     public void Character143IsError4(string keys)
     {
         var calculator = Keys.Create();
@@ -240,16 +242,14 @@ public class EntryTests
     public void MenusShowTheirItems(string source, string steps) => Keys.Check(source, steps);
 
     /// <summary>
-    /// Own choice: the keys of the later stories have no effect: fractions, time, number bases, and statistics, also as
-    /// labels for 2ndF and ALPHA.
+    /// Own choice: the keys of the later stories have no effect: number bases and statistics, as labels for 2ndF and ALPHA.
     /// </summary>
     [Fact]
     public void KeysOfLaterStoriesDoNothing()
     {
-        El531thKey[] alone = [El531thKey.Fraction, El531thKey.Sexagesimal];
         El531thKey[] afterSecondFunction =
         [
-            .. alone, El531thKey.Alpha, El531thKey.Add, El531thKey.Subtract, El531thKey.Multiply, El531thKey.Divide,
+            El531thKey.Alpha, El531thKey.Add, El531thKey.Subtract, El531thKey.Multiply, El531thKey.Divide,
             El531thKey.OpenParenthesis, El531thKey.CloseParenthesis, El531thKey.Equals,
         ];
         El531thKey[] afterAlpha =
@@ -261,7 +261,6 @@ public class EntryTests
         ];
         El531thKey[][] sequences =
         [
-            .. alone.Select(key => new[] { key }),
             .. afterSecondFunction.Select(key => new[] { El531thKey.SecondFunction, key }),
             .. afterAlpha.Select(key => new[] { El531thKey.Alpha, key }),
         ];
@@ -296,7 +295,7 @@ public class EntryTests
         string[] keys =
         [
             "hyp", "archyp", "sin", "sin⁻¹", "π", "DRG", "DRG▶", "yˣ", "ˣ√", "√", "x²", "x⁻¹", "n!", "nCr", "nPr", "%", "MDF",
-            "RANDOM", ",", "→rθ", "→xy", "←,→", "M+", "M−", "ALPHA", "STO", "RCL",
+            "RANDOM", ",", "→rθ", "→xy", "←,→", "M+", "M−", "ALPHA", "STO", "RCL", "ab/c", "d/c", "D°M'S", "↔DEG",
         ];
         foreach (var key in keys)
         {

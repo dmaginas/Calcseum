@@ -8,7 +8,7 @@ namespace Calcseum.SharpEl531th.Tests;
 /// space, <c>_</c> stands before the symbol with the cursor, and <c>←</c> and <c>→</c> show hidden parts. The signs of
 /// the display are in braces: <c>{FIX DEG}</c>. Spaces between the keys do not count. A second label stands for 2ndF and
 /// its key: <c>x⁻¹</c>, <c>%</c>; <c>archyp</c> is arc hyp, and <c>A</c> to <c>F</c>, <c>X</c>, <c>Y</c>, <c>M</c>, and
-/// <c>ANS</c> are the keys with these labels.
+/// <c>ANS</c> are the keys with these labels. The mark for minutes is written as <c>'</c>, like the high stroke.
 /// </summary>
 internal static class Keys
 {
@@ -72,6 +72,10 @@ internal static class Keys
         ["→rθ"] = [El531thKey.SecondFunction, El531thKey.Digit8],
         ["→xy"] = [El531thKey.SecondFunction, El531thKey.Digit9],
         ["←,→"] = [El531thKey.SecondFunction, El531thKey.Exponent],
+        ["ab/c"] = [El531thKey.Fraction],
+        ["d/c"] = [El531thKey.SecondFunction, El531thKey.Fraction],
+        ["D°M'S"] = [El531thKey.Sexagesimal],
+        ["↔DEG"] = [El531thKey.SecondFunction, El531thKey.Sexagesimal],
         ["M+"] = [El531thKey.MemoryAdd],
         ["M−"] = [El531thKey.SecondFunction, El531thKey.MemoryAdd],
         ["ALPHA"] = [El531thKey.Alpha],
@@ -149,8 +153,8 @@ internal static class Keys
     private static string ReadNumber(El531thCalculator calculator)
     {
         var display = calculator.Display;
-        Assert.InRange(display.Number.Count(character => character is not ('.' or '\'')), 0, El531thDisplay.NumberPlaces);
-        return $"{display.Number} {display.Exponent}".Trim();
+        Assert.InRange(display.Number.Count(character => character is not ('.' or '\'' or '°' or '′' or '"')), 0, El531thDisplay.NumberPlaces);
+        return $"{display.Number.Replace('′', '\'')} {display.Exponent}".Trim();
     }
 
     /// <summary>The signs without ← and →, which stand beside the equation.</summary>

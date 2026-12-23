@@ -45,6 +45,9 @@ public sealed class LiquidCrystalDisplay : Control
     private static readonly IPen SegmentPen = Paint.Line(DarkBrush, SegmentWidth);
     private static readonly IPen CursorPen = Paint.Line(DarkBrush, 3);
 
+    /// <summary>For the high stroke and the marks of a time.</summary>
+    private static readonly IPen MarkPen = Paint.Line(DarkBrush, 3);
+
     private static readonly (DisplaySigns Sign, string Label, double X)[] Signs =
     [
         (DisplaySigns.MoreLeft, "←", 22),
@@ -150,25 +153,15 @@ public sealed class LiquidCrystalDisplay : Control
         context.DrawGeometry(DarkBrush, null, triangle);
     }
 
-    /// <summary>The number ends at the last place. The point and the high stroke stand behind their digit.</summary>
+    /// <summary>The number ends at the last place. The marks stand behind their digit.</summary>
     private static void DrawNumber(DrawingContext context, string number)
     {
-        var place = El531thDisplay.NumberPlaces - number.Count(character => character is not ('.' or '\''));
+        var place = El531thDisplay.NumberPlaces - number.Count(character => !El531thDisplay.Marks.Contains(character));
         foreach (var character in number)
         {
-            if (character is '.' or '\'')
+            if (El531thDisplay.Marks.Contains(character))
             {
-                var x = PlaceCenter(place - 1) + PointDistance;
-                if (character == '.')
-                {
-                    context.DrawEllipse(DarkBrush, null, new Point(x, NumberMiddle + HalfHeight), SegmentWidth / 2, SegmentWidth / 2);
-                }
-                else
-                {
-                    var top = NumberMiddle - HalfHeight;
-                    context.DrawLine(CursorPen, new Point(x + 1, top - 4), new Point(x - 1, top + 8));
-                }
-
+                DrawMark(context, character, PlaceCenter(place - 1) + PointDistance);
                 continue;
             }
 
@@ -177,6 +170,37 @@ public sealed class LiquidCrystalDisplay : Control
         }
 
         static double PlaceCenter(int place) => Left + ((place + 0.5) * PlaceWidth);
+    }
+
+    /// <summary>
+    /// Draws a character without a place of its own in the middle between two digits. The marks of a time are longer than
+    /// the high stroke, so that a time does not look like a number.
+    /// </summary>
+    private static void DrawMark(DrawingContext context, char mark, double x)
+    {
+        const double top = NumberMiddle - HalfHeight;
+        switch (mark)
+        {
+            case '.':
+                context.DrawEllipse(DarkBrush, null, new Point(x, NumberMiddle + HalfHeight), SegmentWidth / 2, SegmentWidth / 2);
+                break;
+            case '\'':
+                context.DrawLine(MarkPen, new Point(x + 1, top - 4), new Point(x - 1, top + 8));
+                break;
+            case '°':
+                context.DrawEllipse(null, MarkPen, new Point(x, top + 1), 5, 5);
+                break;
+            case '′':
+                DrawStroke(0);
+                break;
+            case '"':
+                DrawStroke(-3.5);
+                DrawStroke(3.5);
+                break;
+        }
+
+        void DrawStroke(double distance) => context.DrawLine(
+            MarkPen, new Point(x + distance + 2, top - 5), new Point(x + distance - 2, top + 17));
     }
 
     private static void DrawExponent(DrawingContext context, string exponent)
@@ -215,6 +239,7 @@ public sealed class LiquidCrystalDisplay : Control
         '8' => "abcdefg",
         '9' => "abcdfg",
         '-' => "g",
+        'r' => "eg",
         ' ' => "",
         _ => throw new ArgumentOutOfRangeException(nameof(character), character, "The display cannot show this character."),
     };

@@ -19,9 +19,9 @@ internal enum Memory
 /// <summary>The ten memories. After the start, all are 0.</summary>
 internal sealed class Memories
 {
-    private readonly El531thNumber[] _values = new El531thNumber[Enum.GetValues<Memory>().Length];
+    private readonly El531thValue[] _values = new El531thValue[Enum.GetValues<Memory>().Length];
 
-    public El531thNumber this[Memory memory]
+    public El531thValue this[Memory memory]
     {
         get => _values[(int)memory];
         set => _values[(int)memory] = value;

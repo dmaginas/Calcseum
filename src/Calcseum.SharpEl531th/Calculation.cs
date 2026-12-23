@@ -12,6 +12,9 @@ internal enum EndingKind
     /// <summary>DRG▶</summary>
     ConvertAngle,
 
+    /// <summary>↔DEG during an entry. It ends the equation like =, and then the result gets its other form.</summary>
+    ConvertTime,
+
     /// <summary>→rθ</summary>
     ToPolar,
 
@@ -28,7 +31,7 @@ internal readonly record struct Ending(EndingKind Kind, Memory Memory = default,
     public bool TakesPair => Kind is EndingKind.ToPolar or EndingKind.ToRectangular;
 
     /// <summary>The others convert or store a value, which clears the stored equations.</summary>
-    public bool KeepsStoredEquations => Kind is EndingKind.Equals or EndingKind.Percent;
+    public bool KeepsStoredEquations => Kind is EndingKind.Equals or EndingKind.Percent or EndingKind.ConvertTime;
 
     /// <summary>With a cleared display, these take 0, the others the last result.</summary>
     public bool TakesZero => Kind is EndingKind.Store or EndingKind.MemoryAdd or EndingKind.MemorySubtract;
@@ -38,7 +41,7 @@ internal readonly record struct Ending(EndingKind Kind, Memory Memory = default,
 
     public string Text => Kind switch
     {
-        EndingKind.Equals or EndingKind.ToPolar or EndingKind.ToRectangular => "=",
+        EndingKind.Equals or EndingKind.ConvertTime or EndingKind.ToPolar or EndingKind.ToRectangular => "=",
         EndingKind.Percent => "%",
         EndingKind.Store => $"⇒{Memory}",
         EndingKind.MemoryAdd => "M+",
@@ -49,11 +52,11 @@ internal readonly record struct Ending(EndingKind Kind, Memory Memory = default,
 }
 
 /// <summary>A finished calculation, as the display shows it.</summary>
-/// <param name="Value">The number in the lower line.</param>
+/// <param name="Value">The value in the lower line, in the form that is shown.</param>
 /// <param name="Other">The other one of two coordinates; null after all other calculations.</param>
 /// <param name="IsSecondShown">Only with coordinates: the value is θ or y.</param>
 internal sealed record Calculation(
-    Equation Equation, Ending Ending, El531thNumber Value, El531thNumber? Other = null, bool IsSecondShown = false)
+    Equation Equation, Ending Ending, El531thValue Value, El531thValue? Other = null, bool IsSecondShown = false)
 {
     /// <summary>The upper line. After a conversion of coordinates it names the value.</summary>
     public string Text => (Ending.Kind, IsSecondShown) switch

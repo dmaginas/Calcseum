@@ -53,7 +53,9 @@ public enum El531thKey
     Store,
     MemoryAdd,
 
-    // The keys of the later stories. They do nothing yet.
+    /// <summary>a b/c</summary>
     Fraction,
+
+    /// <summary>D°M'S</summary>
     Sexagesimal,
 }
