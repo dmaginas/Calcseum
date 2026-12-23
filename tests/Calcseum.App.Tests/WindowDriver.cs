@@ -1,0 +1,89 @@
+using System.Diagnostics;
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Headless;
+using Avalonia.Input;
+using Avalonia.Threading;
+using Avalonia.VisualTree;
+using Calcseum.Hp35;
+
+namespace Calcseum.App.Tests;
+
+/// <summary>Operates the window like a person: clicks, types, and reads the display.</summary>
+internal static class WindowDriver
+{
+    private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(10);
+
+    public static MainWindow Open()
+    {
+        var window = new MainWindow();
+        window.Show();
+        Dispatcher.UIThread.RunJobs(); // The keys get their final places.
+        return window;
+    }
+
+    public static void Click(MainWindow window, Hp35Key key) => Click(window, FindKey(window, key));
+
+    public static void Click(MainWindow window, Control control)
+    {
+        var center = Center(window, control);
+        window.MouseDown(center, MouseButton.Left);
+        window.MouseUp(center, MouseButton.Left);
+    }
+
+    public static void ClickSwitch(MainWindow window) =>
+        Click(window, window.FindControl<PowerSwitch>("PowerSwitch")!);
+
+    public static void Type(MainWindow window, Key key, string? symbol, RawInputModifiers modifiers = RawInputModifiers.None)
+    {
+        window.KeyPress(key, modifiers, PhysicalKey.None, symbol);
+        window.KeyRelease(key, modifiers, PhysicalKey.None, symbol);
+    }
+
+    /// <summary>
+    /// Tells whether the display became dark during the action. It is dark for only 50 ms, so on a busy machine
+    /// it can be lit again when the action returns.
+    /// </summary>
+    public static bool DarkensDisplay(MainWindow window, Action action)
+    {
+        var wasDark = false;
+        var display = window.FindControl<SevenSegmentDisplay>("DisplayText")!;
+        display.PropertyChanged += Watch;
+        action();
+        display.PropertyChanged -= Watch;
+        return wasDark;
+
+        void Watch(object? sender, AvaloniaPropertyChangedEventArgs e) =>
+            wasDark |= e.Property == SevenSegmentDisplay.TextProperty && Text(window).Length == 0;
+    }
+
+    public static CalculatorKey FindKey(MainWindow window, Hp35Key key) =>
+        window.GetVisualDescendants().OfType<CalculatorKey>().Single(b => b.Name == key.ToString());
+
+    public static Point Center(MainWindow window, Control control) =>
+        control.TranslatePoint(new Point(control.Bounds.Width / 2, control.Bounds.Height / 2), window)!.Value;
+
+    public static string Text(MainWindow window) =>
+        window.FindControl<SevenSegmentDisplay>("DisplayText")!.Text.Trim();
+
+    /// <summary>Longer than one blinking period of 400 ms.</summary>
+    public static async Task AssertStays(MainWindow window, string display)
+    {
+        var watch = Stopwatch.StartNew();
+        while (watch.ElapsedMilliseconds < 700)
+        {
+            Assert.Equal(display, Text(window));
+            await Task.Delay(10, TestContext.Current.CancellationToken);
+        }
+    }
+
+    public static async Task WaitUntil(MainWindow window, bool dark)
+    {
+        var watch = Stopwatch.StartNew();
+        while (Text(window).Length == 0 != dark)
+        {
+            Assert.True(watch.Elapsed < Timeout, $"The display did not become {(dark ? "dark" : "lit")}.");
+            await Task.Delay(5, TestContext.Current.CancellationToken);
+        }
+    }
+}

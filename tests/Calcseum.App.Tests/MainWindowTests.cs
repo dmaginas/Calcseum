@@ -1,28 +1,21 @@
 using System.Diagnostics;
-using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
-using Avalonia.Input;
-using Avalonia.Threading;
 using Avalonia.VisualTree;
 using Calcseum.Hp35;
+using static Calcseum.App.Tests.WindowDriver;
 
 namespace Calcseum.App.Tests;
 
 /// <summary>Clicks the keys in a window without a screen and reads the display.</summary>
 public class MainWindowTests
 {
-    private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(10);
-
     [AvaloniaFact]
     public void WindowShowsEachKeyOnceAndAZero()
     {
         var window = Open();
 
-        var names = window.GetVisualDescendants().OfType<Button>()
-            .Where(button => button.Parent is Grid { Name: "KeyGrid" })
-            .Select(button => button.Name!);
+        var names = window.GetVisualDescendants().OfType<CalculatorKey>().Select(key => key.Name!);
 
         Assert.Equal(Enum.GetNames<Hp35Key>().Order(), names.Order());
         Assert.Equal("0.", Text(window)); // M p. 24
@@ -49,8 +42,7 @@ public class MainWindowTests
 
         foreach (var (key, display) in steps)
         {
-            Click(window, key);
-            Assert.Equal("", Text(window)); // E: every key darkens the display for a moment.
+            Assert.True(DarkensDisplay(window, () => Click(window, key))); // E: every key does so for a moment.
             await WaitUntil(window, dark: false);
             Assert.Equal(display, Text(window));
         }
@@ -71,7 +63,7 @@ public class MainWindowTests
                 Click(window, next);
                 engine.Press(next);
                 await WaitUntil(window, dark: false);
-                Assert.Equal(engine.Display, window.FindControl<TextBlock>("DisplayText")!.Text);
+                Assert.Equal(engine.Display, window.FindControl<SevenSegmentDisplay>("DisplayText")!.Text);
             }
 
             window.Close();
@@ -102,7 +94,7 @@ public class MainWindowTests
 
         Click(window, Hp35Key.ClearX);
         await WaitUntil(window, dark: false);
-        await AssertStaysLit(window, "0.");
+        await AssertStays(window, "0.");
     }
 
     /// <summary>The rows from top to bottom, each from left to right (M cover).</summary>
@@ -111,7 +103,7 @@ public class MainWindowTests
     {
         var window = Open();
 
-        var rows = window.FindControl<Grid>("KeyGrid")!.Children.OfType<Button>()
+        var rows = window.GetVisualDescendants().OfType<CalculatorKey>()
             .GroupBy(button => button.Bounds.Y)
             .OrderBy(row => row.Key)
             .Select(row => string.Join(' ', row.OrderBy(button => button.Bounds.X).Select(button => button.Content)));
@@ -167,46 +159,6 @@ public class MainWindowTests
 
         Click(window, nextKey);
         await WaitUntil(window, dark: false);
-        await AssertStaysLit(window, display);
-    }
-
-    private static MainWindow Open()
-    {
-        var window = new MainWindow();
-        window.Show();
-        Dispatcher.UIThread.RunJobs(); // The keys get their final places.
-        return window;
-    }
-
-    private static void Click(MainWindow window, Hp35Key key)
-    {
-        var button = window.GetVisualDescendants().OfType<Button>().Single(b => b.Name == key.ToString());
-        var center = button.TranslatePoint(new Point(button.Bounds.Width / 2, button.Bounds.Height / 2), window)!.Value;
-        window.MouseDown(center, MouseButton.Left);
-        window.MouseUp(center, MouseButton.Left);
-    }
-
-    private static string Text(MainWindow window) =>
-        (window.FindControl<TextBlock>("DisplayText")!.Text ?? "").Trim();
-
-    /// <summary>Longer than one blinking period of 400 ms.</summary>
-    private static async Task AssertStaysLit(MainWindow window, string display)
-    {
-        var watch = Stopwatch.StartNew();
-        while (watch.ElapsedMilliseconds < 700)
-        {
-            Assert.Equal(display, Text(window));
-            await Task.Delay(10, TestContext.Current.CancellationToken);
-        }
-    }
-
-    private static async Task WaitUntil(MainWindow window, bool dark)
-    {
-        var watch = Stopwatch.StartNew();
-        while (Text(window).Length == 0 != dark)
-        {
-            Assert.True(watch.Elapsed < Timeout, $"The display did not become {(dark ? "dark" : "lit")}.");
-            await Task.Delay(5, TestContext.Current.CancellationToken);
-        }
+        await AssertStays(window, display);
     }
 }

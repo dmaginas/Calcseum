@@ -2,7 +2,7 @@
 
 One app for several real pocket calculators. Each model has its own display, its own keys, and its own way of calculating, and you switch between them.
 
-> Status: early development. The HP-35 has all of its 35 keys and calculates with the stack, the functions, and the memory, in a simple window.
+> Status: early development. The HP-35 is complete: it looks like the original, has its switch and all of its 35 keys, and starts from a package without an installed .NET.
 
 The first version contains one model: the HP-35 from 1972 as a simulator. It behaves like the original (stack, keys, display format, errors) but calculates with modern mathematics, so the last digits can differ. More models follow later, some of them as emulators that need a ROM of your own. This repository contains no ROMs.
 
@@ -23,8 +23,36 @@ dotnet test Calcseum.slnx
 dotnet run --project src/Calcseum.App
 ```
 
+## Use
+
+The switch at the top left turns the HP-35 off and on. It is on when the app starts. Switching it off clears the stack and the memory. The drawing grows and shrinks with the window.
+
+The mouse presses all keys. These also work on the computer keyboard:
+
+| Computer keyboard | Calculator key |
+|---|---|
+| 0 to 9, also on the number pad | the digit |
+| . or , | decimal point |
+| + − * / | + − × ÷ |
+| Enter | ENTER↑ |
+| Backspace | CLx |
+| Delete | CLR |
+| E | EEX |
+| N | CHS |
+| P | π |
+
+## Package for Windows
+
+```sh
+powershell -ExecutionPolicy Bypass -File scripts/package.ps1
+```
+
+This creates `artifacts/Calcseum-win-x64.zip` with `Calcseum.exe` and the licences of the parts inside. The executable runs on Windows x64 without an installed .NET. It is not signed, so Windows can show a warning at the first start.
+
 ## License
 
 [MIT](LICENSE) © 2026 Dimos Maginas.
+
+The fonts Arimo and Tinos are under the [SIL Open Font License](src/Calcseum.App/Assets/Fonts/Arimo-OFL.txt). [licenses](licenses) contains the licences of the libraries that do not bring their own file.
 
 Calcseum is an independent project and is not connected with any calculator manufacturer. Product names belong to their owners.

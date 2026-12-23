@@ -1,28 +1,20 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:app="using:Calcseum.App"
         x:Class="Calcseum.App.MainWindow"
         Title="Calcseum"
-        SizeToContent="WidthAndHeight"
-        CanResize="False">
-  <Window.Styles>
-    <!-- The computer keyboard is not supported yet, so a key does not take the focus. -->
-    <Style Selector="Grid#KeyGrid > Button">
-      <Setter Property="Focusable" Value="False" />
-      <Setter Property="Margin" Value="3" />
-      <Setter Property="Height" Value="40" />
-      <Setter Property="HorizontalAlignment" Value="Stretch" />
-      <Setter Property="HorizontalContentAlignment" Value="Center" />
-      <Setter Property="VerticalContentAlignment" Value="Center" />
-    </Style>
-  </Window.Styles>
-  <StackPanel Margin="12" Spacing="12">
-    <Border Background="#1A0505" Padding="12,8" Width="300" Height="52">
-      <TextBlock Name="DisplayText"
-                 Foreground="#FF3B30"
-                 FontFamily="Consolas, Menlo, DejaVu Sans Mono, monospace"
-                 FontSize="28"
-                 VerticalAlignment="Center" />
-    </Border>
-    <Grid Name="KeyGrid" Width="300" />
-  </StackPanel>
+        Width="458" Height="760"
+        MinWidth="230" MinHeight="380"
+        Background="#CFCBC2">
+  <!-- 760 is as high as a 1080p screen at 125 % allows. One unit in the drawing is one unit in hp35-look.md. -->
+  <!-- The labels are part of the drawing: no coloured edges, and the same shape at each size. -->
+  <Viewbox TextOptions.TextRenderingMode="Antialias" TextOptions.TextHintingMode="None">
+    <Canvas Name="Drawing"
+            Width="{x:Static app:CaseDrawing.DrawingWidth}"
+            Height="{x:Static app:CaseDrawing.DrawingHeight}">
+      <app:CaseDrawing />
+      <app:SevenSegmentDisplay Name="DisplayText" />
+      <app:PowerSwitch Name="PowerSwitch" IsChecked="True" />
+    </Canvas>
+  </Viewbox>
 </Window>

@@ -43,10 +43,15 @@ Our own choice, not from the manual:
 
 The other calculator keys have no key on the computer keyboard.
 
+### Key press
+
+Also our own choice, without a source: a key counts when it goes down, not when it is released. A key that is held down counts once; the repeats of the system are ignored.
+
 ## Display
 
 - Positions: sign, 10 digits with a separate position for the decimal point, exponent sign, 2 exponent digits (M p. 23).
 - Power-on shows a zero with a decimal point (M p. 24).
+- The switch of E is no source for power-on: it only darkens the display, and the calculator goes on calculating with its old registers. Observed on 2026-12-23. That switching on empties the stack and the memory is our own decision (REQ-13), without a source.
 - No leading zero: `.04` (M p. 8). Results have no trailing zeros: `37.5` (M p. 4). Entry keeps them: `9.10` (M p. 13). Integers end with a point: `12.` (M p. 1).
 - Results above 10^10 or below 10^-2 use scientific notation (M p. 12, 22): `9.754604237   11`, `1.025156916-12`. Exactly 10^10 uses scientific notation, exactly 10^-2 does not: `.01` (E).
 - Results from 10^-2 up to 10^-1 show ten places after the point; further digits are cut off, not rounded, and stay in X: `2↑30÷` shows `.0666666666`, `1.234567891↑100÷` shows `.0123456789` (E).
