@@ -2,7 +2,7 @@
 
 One app for several real pocket calculators. Each model has its own display, its own keys, and its own way of calculating, and you switch between them.
 
-> Status: early development. The HP-35 is complete: it looks like the original, has its switch and all of its 35 keys, and starts from a package without an installed .NET. With a ROM file of your own, an emulator runs the original program instead of the simulator. It is the first plugin of the app. The second one, the Texas Instruments Datamath II, is complete too: it calculates and looks like the original, with its switch and all of its 19 keys. The third one, the Casio MG-880, is complete too: it looks like the original, calculates, plays its game and its melodies with sound, and has its switch and all of its 23 keys. The fourth one, the Sharp EL-531TH, is in progress: it calculates with whole equations of the four operations, in a plain drawing.
+> Status: early development. The HP-35 is complete: it looks like the original, has its switch and all of its 35 keys, and starts from a package without an installed .NET. With a ROM file of your own, an emulator runs the original program instead of the simulator. It is the first plugin of the app. The second one, the Texas Instruments Datamath II, is complete too: it calculates and looks like the original, with its switch and all of its 19 keys. The third one, the Casio MG-880, is complete too: it looks like the original, calculates, plays its game and its melodies with sound, and has its switch and all of its 23 keys. The fourth one, the Sharp EL-531TH, is in progress: it calculates with whole equations, scientific functions, and memories, in a plain drawing.
 
 The HP-35 from 1972 is a simulator. It behaves like the original (stack, keys, display format, errors) but calculates with modern mathematics, so the last digits can differ. If you supply [a ROM file](#rom-file), an emulator of the original processor runs the original program at its original speed instead. The Datamath II (TI-2500 II) from 1974 is a simulator too, with 8 digits that are cut and not rounded, constants, and percent. The MG-880 from 1980 is a simulator too, with 8 digits, constants, percent, a memory, the game Digital Invader, and a melody mode. Its tones are calculated; there is no recording. The EL-531TH, a scientific school calculator of the 2010s, is a simulator too. It calculates with 14 digits and shows 10. More models follow later. This repository contains no ROMs.
 
@@ -180,21 +180,28 @@ There is a package only for Windows; on the other systems, start the app from th
 
 ### Sharp EL-531TH
 
-This model is not finished. The four operations, parentheses, the editor, and the notations work. The keys for functions, memories, fractions, time, number bases, and statistics are there but do nothing yet. Only the mouse presses the keys.
+This model is not finished. The four operations, parentheses, the editor, the notations, functions, memories, and random numbers work. The keys for fractions, time, number bases, and statistics are there but do nothing yet. Only the mouse presses the keys.
 
-Enter a whole equation and press =. The upper line shows the equation, the lower one the number that you are typing or the result. × and ÷ come before + and −, and `2(1+2)` multiplies without ×, even before ÷: `6÷2(1+2)=` shows `1.` 2ndF chooses the orange label above a key. The green labels belong to functions that are not there yet.
+Enter a whole equation and press =. The upper line shows the equation, the lower one the number that you are typing or the result. × and ÷ come before + and −, and `2(1+2)` multiplies without ×, even before ÷: `6÷2(1+2)=` shows `1.` 2ndF chooses the orange label above a key, ALPHA the green one. Of the green labels, only the memories A to F, X, Y, M, and ANS work yet.
 
 - **Correct:** ◀ and ▶ move the cursor, also after a result. DEL deletes the character at the cursor, or the last one at the end. 2ndF INS changes between inserting (a triangle as cursor) and overwriting (a rectangle).
 - **Earlier equations:** ▲ and ▼ show them with their results, 2ndF ▲ the oldest one. Together they have at most 142 characters.
 - **Go on with a result:** an operation continues with it; the equation then begins with `ANS`. This clears the earlier equations.
 - **Constant:** after a result, enter only a number and press =. The last operation is repeated: `34+57=` shows `91.`, then `45=` shows `102.` The constant is shown as K. ON/C ends it.
+- **Functions:** enter them as you write them: `sin 60 =`, `√ 49 =`, `8 x³ =`, `2 yˣ 4 =`, `4 2ndF ˣ√ 81 =`. hyp and 2ndF arc hyp come before sin, cos, or tan. `2sin30` multiplies without ×. +/− before a power belongs to the result: `-2²` is −4, `(-2)²` is 4. After a result, `√ =` calculates its root.
+- **Angles:** DRG changes the unit: DEG, RAD, GRAD. 2ndF DRG▶ also converts the number to the next unit.
+- **Percent:** 2ndF % ends the equation instead of =: `500×25%` shows `125.`, `500+25%` shows `625.`
+- **Memories:** STO and a green letter store the result, RCL and the letter show it, ALPHA and the letter enter it into the equation: `56 STO A`, then `ALPHA A ÷ 2 =`. M+ and 2ndF M− add to the memory M and subtract from it. ON/C STO M clears it.
+- **Coordinates:** separate the two values with 2ndF `,` and convert them with 2ndF →rθ or →xy: `6 , 4 →rθ` shows r, and 2ndF ←,→ then shows θ. X and Y keep both values.
+- **Rounding:** 2ndF MDF changes the result to the number in the display, and the calculation goes on with it.
+- **Random numbers:** 2ndF RANDOM, then 0 for 0 to 0.999, 1 for a die, 2 for a coin, or 3 for 0 to 99. = shows the first number and each further one. ON/C ends it.
 - **Notation:** SET UP 0 and then 0 FIX, 1 SCI, 2 ENG, 3 NORM1, or 4 NORM2. SET UP 1 and a digit set the places after the decimal point for FIX, SCI, and ENG. ◀ ▶ and = choose an item too, and ON/C leaves the menu.
-- **Clearing:** ON/C clears the equation. 2ndF CA, HOME, and MODE 0 also clear ANS and the earlier equations. RESET sets everything back, also the notation. 2ndF OFF makes the display empty; ON/C switches on again.
+- **Clearing:** ON/C clears the equation. 2ndF CA, HOME, and MODE 0 also clear the earlier equations and all memories but M. 2ndF M-CLR 0 0 clears M too. RESET sets everything back, also the notation and the angular unit. 2ndF OFF makes the display empty; ON/C switches on again.
 
 | Error | Cause |
 |---|---|
 | `Error 1` | The equation is not complete or not valid |
-| `Error 2` | A division by zero, or a number that is too large |
+| `Error 2` | A division by zero, a number that is too large, or a number that the function does not take |
 | `Error 3` | Too many parentheses and operations that wait for each other |
 | `Error 4` | More than 142 characters |
 

@@ -36,7 +36,6 @@ public enum El531thKey
     Home,
     Reset,
 
-    // The keys of the later stories. They do nothing yet.
     Alpha,
     Hyperbolic,
     Sine,
@@ -50,9 +49,11 @@ public enum El531thKey
     Cube,
     Logarithm,
     NaturalLogarithm,
-    Fraction,
-    Sexagesimal,
     Recall,
     Store,
     MemoryAdd,
+
+    // The keys of the later stories. They do nothing yet.
+    Fraction,
+    Sexagesimal,
 }

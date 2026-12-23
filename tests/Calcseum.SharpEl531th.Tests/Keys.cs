@@ -6,9 +6,11 @@ namespace Calcseum.SharpEl531th.Tests;
 /// Presses keys that are written as in el531th-behaviour.md; <c>−</c> is the operation. A display in brackets is
 /// expected at this point: <c>[21.]</c> for the lower line, <c>[3×5+2=|17.]</c> for both. The exponent follows after a
 /// space, <c>_</c> stands before the symbol with the cursor, and <c>←</c> and <c>→</c> show hidden parts. The signs of
-/// the display are in braces: <c>{FIX DEG}</c>. Spaces between the keys do not count.
+/// the display are in braces: <c>{FIX DEG}</c>. Spaces between the keys do not count. A second label stands for 2ndF and
+/// its key: <c>x⁻¹</c>, <c>%</c>; <c>archyp</c> is arc hyp, and <c>A</c> to <c>F</c>, <c>X</c>, <c>Y</c>, <c>M</c>, and
+/// <c>ANS</c> are the keys with these labels.
 /// </summary>
-internal static partial class Keys
+internal static class Keys
 {
     private static readonly Dictionary<string, El531thKey[]> Names = new()
     {
@@ -38,12 +40,66 @@ internal static partial class Keys
         ["CA"] = [El531thKey.SecondFunction, El531thKey.Mode],
         ["OFF"] = [El531thKey.SecondFunction, El531thKey.OnClear],
         ["M-CLR"] = [El531thKey.SecondFunction, El531thKey.ChangeSign],
+        ["hyp"] = [El531thKey.Hyperbolic],
+        ["archyp"] = [El531thKey.SecondFunction, El531thKey.Hyperbolic],
+        ["sin"] = [El531thKey.Sine],
+        ["sin⁻¹"] = [El531thKey.SecondFunction, El531thKey.Sine],
+        ["cos"] = [El531thKey.Cosine],
+        ["cos⁻¹"] = [El531thKey.SecondFunction, El531thKey.Cosine],
+        ["tan"] = [El531thKey.Tangent],
+        ["tan⁻¹"] = [El531thKey.SecondFunction, El531thKey.Tangent],
+        ["π"] = [El531thKey.Pi],
+        ["DRG"] = [El531thKey.AngularUnit],
+        ["DRG▶"] = [El531thKey.SecondFunction, El531thKey.Pi],
+        ["yˣ"] = [El531thKey.Power],
+        ["ˣ√"] = [El531thKey.SecondFunction, El531thKey.Power],
+        ["√"] = [El531thKey.SquareRoot],
+        ["x²"] = [El531thKey.Square],
+        ["x⁻¹"] = [El531thKey.SecondFunction, El531thKey.Square],
+        ["x³"] = [El531thKey.Cube],
+        ["³√"] = [El531thKey.SecondFunction, El531thKey.Cube],
+        ["log"] = [El531thKey.Logarithm],
+        ["10ˣ"] = [El531thKey.SecondFunction, El531thKey.Logarithm],
+        ["ln"] = [El531thKey.NaturalLogarithm],
+        ["eˣ"] = [El531thKey.SecondFunction, El531thKey.NaturalLogarithm],
+        ["n!"] = [El531thKey.SecondFunction, El531thKey.Digit4],
+        ["nCr"] = [El531thKey.SecondFunction, El531thKey.Digit5],
+        ["nPr"] = [El531thKey.SecondFunction, El531thKey.Digit6],
+        ["%"] = [El531thKey.SecondFunction, El531thKey.Digit1],
+        ["MDF"] = [El531thKey.SecondFunction, El531thKey.Digit0],
+        ["RANDOM"] = [El531thKey.SecondFunction, El531thKey.Digit7],
+        [","] = [El531thKey.SecondFunction, El531thKey.Store],
+        ["→rθ"] = [El531thKey.SecondFunction, El531thKey.Digit8],
+        ["→xy"] = [El531thKey.SecondFunction, El531thKey.Digit9],
+        ["←,→"] = [El531thKey.SecondFunction, El531thKey.Exponent],
+        ["M+"] = [El531thKey.MemoryAdd],
+        ["M−"] = [El531thKey.SecondFunction, El531thKey.MemoryAdd],
+        ["ALPHA"] = [El531thKey.Alpha],
+        ["STO"] = [El531thKey.Store],
+        ["RCL"] = [El531thKey.Recall],
+        ["A"] = [El531thKey.Power],
+        ["B"] = [El531thKey.SquareRoot],
+        ["C"] = [El531thKey.Square],
+        ["D"] = [El531thKey.Cube],
+        ["E"] = [El531thKey.Logarithm],
+        ["F"] = [El531thKey.NaturalLogarithm],
+        ["X"] = [El531thKey.Recall],
+        ["Y"] = [El531thKey.Store],
+        ["M"] = [El531thKey.MemoryAdd],
+        ["ANS"] = [El531thKey.Equals],
     };
+
+    /// <summary>A display in brackets, the signs in braces, or a key; the longest name counts.</summary>
+    private static readonly Regex Step = new(
+        @"\[[^\]]*\]|\{[^}]*\}|" + string.Join('|', Names.Keys.OrderByDescending(name => name.Length).Select(Regex.Escape)) + "|[0-9]");
+
+    /// <summary>A calculator whose random numbers are always the smallest ones.</summary>
+    public static El531thCalculator Create() => new(_ => 0);
 
     /// <summary>Presses the keys on a new calculator, checks the displays, and returns the calculator.</summary>
     public static El531thCalculator Check(string source, string steps)
     {
-        var calculator = new El531thCalculator();
+        var calculator = Create();
         Check(calculator, source, steps);
         return calculator;
     }
@@ -52,7 +108,7 @@ internal static partial class Keys
     {
         var end = 0;
         var checks = 0;
-        foreach (Match step in Step().Matches(steps))
+        foreach (Match step in Step.Matches(steps))
         {
             Assert.True(string.IsNullOrWhiteSpace(steps[end..step.Index]), $"Unknown key in {steps}");
             end = step.Index + step.Length;
@@ -87,7 +143,7 @@ internal static partial class Keys
         var equation = display.CursorPlace is { } place ? display.Equation.Insert(place, "_") : display.Equation;
         var left = display.Signs.HasFlag(DisplaySigns.MoreLeft) ? "←" : "";
         var right = display.Signs.HasFlag(DisplaySigns.MoreRight) ? "→" : "";
-        return $"{left}{equation}{right}|{ReadNumber(calculator)}";
+        return $"{left}{equation.Replace("⁻", "⁻¹")}{right}|{ReadNumber(calculator)}";
     }
 
     private static string ReadNumber(El531thCalculator calculator)
@@ -103,11 +159,10 @@ internal static partial class Keys
         (DisplaySigns Sign, string Text)[] signs =
         [
             (DisplaySigns.SecondFunction, "2ndF"), (DisplaySigns.Fix, "FIX"), (DisplaySigns.Sci, "SCI"),
-            (DisplaySigns.Eng, "ENG"), (DisplaySigns.Deg, "DEG"), (DisplaySigns.MoreAbove, "▲"), (DisplaySigns.MoreBelow, "▼"),
+            (DisplaySigns.Eng, "ENG"), (DisplaySigns.Hyperbolic, "HYP"), (DisplaySigns.Alpha, "ALPHA"),
+            (DisplaySigns.Deg, "DEG"), (DisplaySigns.Rad, "RAD"), (DisplaySigns.Grad, "GRAD"), (DisplaySigns.Memory, "M"),
+            (DisplaySigns.MoreAbove, "▲"), (DisplaySigns.MoreBelow, "▼"),
         ];
         return string.Join(' ', signs.Where(sign => calculator.Display.Signs.HasFlag(sign.Sign)).Select(sign => sign.Text));
     }
-
-    [GeneratedRegex(@"\[[^\]]*\]|\{[^}]*\}|\+/−|Exp|ENT|ON/C|2ndF|DEL|SETUP|MODE|HOME|RESET|INS|CA|OFF|M-CLR|[0-9.+−×÷()=◀▶▲▼]")]
-    private static partial Regex Step();
 }

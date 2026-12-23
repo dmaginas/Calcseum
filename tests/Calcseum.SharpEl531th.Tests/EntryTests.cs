@@ -101,7 +101,7 @@ public class EntryTests
     [InlineData(48, "[2+0000000000→|2.]")]
     public void OldestEquationsGoFirst(int length, string oldest)
     {
-        var calculator = new El531thCalculator();
+        var calculator = Keys.Create();
         foreach (var first in new[] { 1, 2, 3 })
         {
             EnterLong(calculator, $"{first}+", length - 1);
@@ -115,7 +115,7 @@ public class EntryTests
     [Fact]
     public void EquationWith142CharactersIsAccepted()
     {
-        var calculator = new El531thCalculator();
+        var calculator = Keys.Create();
         EnterLong(calculator, "1+", 141);
 
         Keys.Check(calculator, "M Error 4; the = counts: own choice", "=[1+0000000000→|1.] ON/C ▲[1+0000000000→|1.]");
@@ -125,7 +125,7 @@ public class EntryTests
     [Fact]
     public void EqualsAsCharacter143IsError4()
     {
-        var calculator = new El531thCalculator();
+        var calculator = Keys.Create();
         EnterLong(calculator, "1+", 142);
 
         Keys.Check(
@@ -141,7 +141,7 @@ public class EntryTests
     [InlineData("◀ (")]
     public void Character143IsError4(string keys)
     {
-        var calculator = new El531thCalculator();
+        var calculator = Keys.Create();
         EnterLong(calculator, "1+", 142);
         if (keys.Length > 1)
         {
@@ -155,7 +155,7 @@ public class EntryTests
     [Fact]
     public void NumberUnderEntryCounts()
     {
-        var calculator = new El531thCalculator();
+        var calculator = Keys.Create();
         EnterLong(calculator, "1+", 138);
         Keys.Check(calculator, "Own choice: Error 4 at the entry", "+1[←0000000000+_|1.] Exp[Error 4|] ◀[←000000000+1_|0.]");
     }
@@ -164,7 +164,7 @@ public class EntryTests
     [Fact]
     public void AnswerCountsAsThreeCharacters()
     {
-        var calculator = new El531thCalculator();
+        var calculator = Keys.Create();
         calculator.Press(El531thKey.Add);
         for (var i = 0; i < 68; i++)
         {
@@ -239,39 +239,77 @@ public class EntryTests
     [InlineData("Own choice: 2ndF in a menu", "1+2 SETUP INS 2ndF▲[_FSE TAB|0   1] M-CLR[_MEM RESET|0   1] SETUP[_FSE TAB|0   1] CA[|0.]")]
     public void MenusShowTheirItems(string source, string steps) => Keys.Check(source, steps);
 
-    /// <summary>Own choice: the keys of the later stories have no effect, also with 2ndF.</summary>
+    /// <summary>
+    /// Own choice: the keys of the later stories have no effect: fractions, time, number bases, and statistics, also as
+    /// labels for 2ndF and ALPHA.
+    /// </summary>
     [Fact]
     public void KeysOfLaterStoriesDoNothing()
     {
-        var functions = Enum.GetValues<El531thKey>().Where(key => key >= El531thKey.Alpha).Select(key => (key, false));
-        El531thKey[] withSecondLabel =
+        El531thKey[] alone = [El531thKey.Fraction, El531thKey.Sexagesimal];
+        El531thKey[] afterSecondFunction =
         [
-            .. Enum.GetValues<El531thKey>().Where(key => key >= El531thKey.Alpha),
-            El531thKey.Digit0, El531thKey.Digit1, El531thKey.Digit4, El531thKey.Digit5, El531thKey.Digit6,
-            El531thKey.Digit7, El531thKey.Digit8, El531thKey.Digit9, El531thKey.Add, El531thKey.Subtract,
-            El531thKey.Multiply, El531thKey.Divide, El531thKey.OpenParenthesis, El531thKey.CloseParenthesis,
-            El531thKey.Exponent, El531thKey.Equals,
+            .. alone, El531thKey.Alpha, El531thKey.Add, El531thKey.Subtract, El531thKey.Multiply, El531thKey.Divide,
+            El531thKey.OpenParenthesis, El531thKey.CloseParenthesis, El531thKey.Equals,
         ];
-        foreach (var (key, isSecond) in functions.Concat(withSecondLabel.Select(key => (key, true))))
+        El531thKey[] afterAlpha =
+        [
+            .. Enum.GetValues<El531thKey>().Where(key => key <= El531thKey.Digit9), El531thKey.DecimalPoint,
+            El531thKey.ChangeSign, El531thKey.Multiply, El531thKey.Divide, El531thKey.OpenParenthesis,
+            El531thKey.CloseParenthesis, El531thKey.Hyperbolic, El531thKey.Sine, El531thKey.Cosine, El531thKey.Tangent,
+            El531thKey.Pi,
+        ];
+        El531thKey[][] sequences =
+        [
+            .. alone.Select(key => new[] { key }),
+            .. afterSecondFunction.Select(key => new[] { El531thKey.SecondFunction, key }),
+            .. afterAlpha.Select(key => new[] { El531thKey.Alpha, key }),
+        ];
+        foreach (var keys in sequences)
         {
             foreach (var before in new[] { "[|0.]", "3+4[3+_|4.]", "3+4=[3+4=|7.]", "1÷0=[Error 2|]", "SETUP[_FSE TAB|0   1]" })
             {
-                var calculator = Keys.Check("Own choice", before);
-                var expected = calculator.Display;
-                if (isSecond)
+                if (keys[0] == El531thKey.Alpha && before.StartsWith("SETUP", StringComparison.Ordinal))
                 {
-                    calculator.Press(El531thKey.SecondFunction);
+                    continue; // In a menu there is no ALPHA, so a digit after it chooses an item.
                 }
 
-                calculator.Press(key);
-                Assert.True(expected == calculator.Display, $"{key}, 2ndF: {isSecond}, after {before}");
+                var calculator = Keys.Check("Own choice", before);
+                var expected = calculator.Display;
+                foreach (var key in keys)
+                {
+                    calculator.Press(key);
+                }
+
+                Assert.True(expected == calculator.Display, $"{string.Join(' ', keys)} after {before}");
             }
+        }
+    }
+
+    /// <summary>Own choice: after an error and in a menu, the keys for functions and memories have no effect.</summary>
+    [Theory]
+    [InlineData("1÷0=[Error 2|]")]
+    [InlineData("SETUP[_FSE TAB|0   1]")]
+    [InlineData("RANDOM ENT[RAN|0.]")]
+    public void FunctionsNeedAnEquation(string before)
+    {
+        string[] keys =
+        [
+            "hyp", "archyp", "sin", "sin⁻¹", "π", "DRG", "DRG▶", "yˣ", "ˣ√", "√", "x²", "x⁻¹", "n!", "nCr", "nPr", "%", "MDF",
+            "RANDOM", ",", "→rθ", "→xy", "←,→", "M+", "M−", "ALPHA", "STO", "RCL",
+        ];
+        foreach (var key in keys)
+        {
+            var calculator = Keys.Check("Own choice", before);
+            var expected = calculator.Display;
+            Keys.Check(calculator, $"Own choice: {key}", $"{key}{before[before.IndexOf('[')..]}");
+            Assert.Equal(expected, calculator.Display);
         }
     }
 
     [Fact]
     public void UnknownKeyIsRejected() =>
-        Assert.Throws<ArgumentOutOfRangeException>(() => new El531thCalculator().Press((El531thKey)99));
+        Assert.Throws<ArgumentOutOfRangeException>(() => Keys.Create().Press((El531thKey)99));
 
     /// <summary>Enters an equation of this length whose value is its first number: zeros fill it.</summary>
     private static void EnterLong(El531thCalculator calculator, string start, int length)

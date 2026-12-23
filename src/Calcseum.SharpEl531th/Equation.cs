@@ -14,7 +14,7 @@ internal sealed record Equation(ImmutableList<Symbol> Symbols, int Cursor)
 
     public bool IsCursorAtEnd => Cursor == Symbols.Count;
 
-    /// <summary>The number of characters: ANS has three.</summary>
+    /// <summary>The number of characters: ANS and sin have three.</summary>
     public int Length => Symbols.Sum(symbol => symbol.Text.Length);
 
     public string Text => string.Concat(Symbols.Select(symbol => symbol.Text));
@@ -25,7 +25,9 @@ internal sealed record Equation(ImmutableList<Symbol> Symbols, int Cursor)
     /// <summary>The characters at the cursor; at the end, the cursor needs a place of its own.</summary>
     public int CursorWidth => IsCursorAtEnd ? 1 : Symbols[Cursor].Text.Length;
 
-    public bool ContainsAnswer => Symbols.Any(symbol => symbol.Kind == SymbolKind.Answer);
+    public bool ContainsMemory => Symbols.Any(symbol => symbol.Kind == SymbolKind.Memory);
+
+    public bool IsOnlyAFunctionBeforeArgument => Symbols.Count == 1 && Symbols[0].IsFunctionBeforeArgument;
 
     public bool IsOnlyANumber => !IsEmpty && Symbols.All(symbol => symbol.IsPartOfNumber);
 

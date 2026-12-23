@@ -7,6 +7,7 @@ As of 2026-12-23. The user owns no EL-531TH. Where no source shows a case, it is
 1. **Manual:** Sharp, operation manual EL-531TG/TH, https://www.sharp-calculators.com/wp-content/uploads/manuals/1136-el531tg-el531th_om_en.pdf (4 large pages, file of May 2021). The examples [1] to [14], the formulas [15], and the ranges [16] are on pages 3 and 4.
 2. **Guide:** Sharp, operation guide EL-531TH series, September 2017, https://global.sharp/contents/calculator/support/guidebook/documents/OperationGuide_EL531TH.pdf (33 pages, with drawings of keys and displays).
 3. **Product page:** Sharp, https://global.sharp/products/calculators/sc_calculator/el-531th_531tg/index.html. Upper line 12 digits, lower line 10 + 2 digits, 273 functions.
+4. **Mathematics:** calculated with mpmath, https://mpmath.org, with far more than 14 digits, and rounded to 14. Only for the digits of a function that no other source shows; it follows from the 14 digits of mantissa in the manual (Specifications).
 
 In the tables, "2ndF x" is the key with the second label x.
 
@@ -473,7 +474,7 @@ No source shows these cases. The user approved them on 2026-12-23. Tests name th
 - **Function after a result:** x², x³, x⁻¹, n!, yˣ, ˣ√, nPr, and nCr continue with `ANS`, also with a cleared display. The functions before their argument, π, and memories begin a new equation.
 - **Function names:** hyp shows `sinh`, `cosh`, `tanh`, and with 2ndF `sinh⁻¹` and so on. x², x³, and x⁻¹ show `²`, `³`, and `⁻¹`, and ³√ shows `³√`. M− shows `M-`.
 - **Cursor:** It steps over a function or a memory at once, and DEL deletes it as a whole.
-- **Exact angles:** An argument in RAD that equals a multiple of π/2, rounded to 14 digits, counts as this multiple: sin π is 0, and tan of π ÷ 2 is Error 2. The key π has 14 digits.
+- **Exact angles:** An argument in RAD counts as a multiple of π/2 other than 0 if it differs from this multiple, rounded to 14 digits, by at most 2 units of the 14th digit: sin π and sin 17π are 0, and tan of π ÷ 2 and of 7π ÷ 2 is Error 2. The key π has 14 digits, and each step of the calculation rounds again. The user decided the tolerance on 2026-12-23.
 - **Roots of negative numbers:** An exponent that equals 1 ÷ n, rounded to 14 digits, counts as 1/n: ( +/− 8 ) yˣ ( 1 ÷ 3 ) is −2.
 - **Limits:** The table [16] decides, also where mathematics allows more.
 - **Constant:** Only + − × ÷ are repeated. An equation with another operation or function last does not change the constant.
@@ -485,3 +486,33 @@ No source shows these cases. The user approved them on 2026-12-23. Tests name th
 - **MDF** changes ANS and the result to the number that the display shows, also where it was cut. Without a result it has no effect.
 - **←,→** works only directly after a conversion.
 - **RANDOM** shows `RAN DICE` with 0 and 1 and, with ▼, `COIN INT` with 2 and 3. The item is chosen with its digit or ◀ ▶, then ENT. The number does not go into ANS. While a number is shown, only ENT, ON/C, and the keys that clear everything work.
+
+The user decided these on 2026-12-23:
+
+- **After ←,→:** The value in the display goes into ANS, so the calculation goes on with it.
+- **After RCL:** The equation goes on with the memory: `M×5%`. ANS stays as it is.
+- **Cleared display:** STO, M+, and M− use 0 (STO: manual). DRG▶ and % use ANS, like the functions after their argument.
+- **RANDOM:** The upper line shows the name of the item: `RAN`, `DICE`, `COIN`, or `INT`.
+
+The build added these:
+
+- **Endings after a result:** %, STO, M+, M−, and DRG▶ continue with `ANS`, for example `ANS⇒A`, and after RCL with the memory, `A⇒B`. After a recalled equation they calculate this equation anew, without its %.
+- **Missing argument:** All keys that end a calculation fill in ANS after a single function: `√ANS%`.
+- **Constant:** M+, M−, and STO change it like =. %, DRG▶, →rθ, and →xy do not.
+- **Length:** An ending counts as many characters as it shows: `▶GRAD` five, `⇒A` two. →rθ and →xy count as one, like =.
+- **Implied multiplication:** A number, a parenthesis, π, or a memory after a function after its argument multiplies like a memory value: `2²3` is 12.
+- **π** multiplies without × like a memory value: `6÷2π` is 6 ÷ (2π), and `cos2π` is cos(2π).
+- **Playback of %:** An equation that ends with % is stored too, and ▲ shows it with its %. ◀ leads into the equation without it.
+- **Minus sign after ˣ√** belongs to the number there, as in an exponent: `3x√-8` is −2.
+- **Percent** closes the open parentheses first: `200×(5+5%` is 20.
+- **Error 3:** A function before its argument waits only if another function, a parenthesis, or a higher level follows it.
+- **Place of the error:** If a conversion fails, or if M gets too large, the cursor goes to the end. Then neither the unit nor a memory changes.
+- **`,`** continues with `ANS` like an operation. It is Error 1 inside a parenthesis, a second time, and with every key but →rθ and →xy.
+- **θ of →rθ** is above −180° and at most 180°, also in the other units. The origin has θ = 0.
+- **RCL ANS** shows `ANS=`. Nothing can be stored in ANS.
+- **RCL** keeps the stored equations until a calculation uses the memory. = after RCL has no effect.
+- **ALPHA and hyp** pressed twice have no effect. ALPHA before a logical operation has none either, as before a statistics value.
+- **MDF** has no effect after RCL and after a recalled equation. After a conversion of coordinates it changes only the value in the display.
+- **RANDOM:** In its menu, a digit only selects the item. MODE and M-CLR also work while a number is shown; ON/C then leads from their menu back to the number.
+- **DRG** has no effect in a menu, after an error, and while RANDOM shows a number.
+- **CA, HOME, MODE 0, and OFF** keep the angular unit. RESET and M-CLR 1 set DEG.

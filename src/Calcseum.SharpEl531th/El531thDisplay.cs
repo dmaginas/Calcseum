@@ -2,7 +2,8 @@ namespace Calcseum.SharpEl531th;
 
 /// <summary>What the display shows. The drawing needs no rules of the calculator.</summary>
 /// <param name="Equation">
-/// The visible part of the upper line, up to 12 characters. <c>-</c> is the sign of a number, <c>−</c> the operation.
+/// The visible part of the upper line, up to 12 characters. <c>-</c> is the sign of a number, <c>−</c> the operation, and
+/// <c>⁻</c> is ⁻¹ in one place.
 /// </param>
 /// <param name="CursorPlace">The place of the cursor in the upper line, from 0; null without a cursor.</param>
 /// <param name="Number">
@@ -54,4 +55,15 @@ public enum DisplaySigns
     Sci = 64,
     Eng = 128,
     Deg = 256,
+    Rad = 512,
+    Grad = 1024,
+
+    /// <summary>HYP: the next key is a hyperbolic function.</summary>
+    Hyperbolic = 2048,
+
+    /// <summary>ALPHA: the next key is a memory.</summary>
+    Alpha = 4096,
+
+    /// <summary>M: the memory M is not 0.</summary>
+    Memory = 8192,
 }

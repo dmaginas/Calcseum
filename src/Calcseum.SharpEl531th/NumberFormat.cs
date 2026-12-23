@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.Numerics;
 
 namespace Calcseum.SharpEl531th;
 
@@ -33,6 +34,17 @@ internal readonly record struct NumberFormat(Notation Notation, int Tab)
         Notation.Norm2 => FormatNormal(value, -2),
         _ => throw new InvalidOperationException($"Unknown notation {Notation}."),
     };
+
+    /// <summary>The number that the display shows for a value.</summary>
+    public El531thNumber Modify(El531thNumber value)
+    {
+        var (number, exponent) = Format(value);
+        var parts = number.Replace("'", "", StringComparison.Ordinal).TrimStart('-').Split('.');
+        var shown = El531thNumber.Create(
+            BigInteger.Parse(parts[0] + parts[1], CultureInfo.InvariantCulture),
+            (exponent.Length > 0 ? int.Parse(exponent, CultureInfo.InvariantCulture) : 0) - parts[1].Length);
+        return value.IsNegative ? -shown : shown;
+    }
 
     /// <summary>Joins the parts of a number: the decimal point is always there, and high strokes set apart three digits.</summary>
     public static string Join(bool isNegative, string whole, string places)

@@ -11,6 +11,7 @@ internal enum MenuKind
     MemoryClear,
     ConfirmMemory,
     ConfirmReset,
+    Random,
 }
 
 /// <summary>A menu in the display: its items in the upper line and their digits below.</summary>
@@ -27,6 +28,7 @@ internal sealed record Menu(MenuKind Kind, int Selected = 0)
         MenuKind.MemoryClear => [["MEM", "RESET"]],
         MenuKind.ConfirmMemory => [["CLEAR MEM?"]],
         MenuKind.ConfirmReset => [["RESET?"]],
+        MenuKind.Random => [[.. RandomNumbers.Items.Take(2)], [.. RandomNumbers.Items.Skip(2)]],
         _ => throw new InvalidOperationException($"Unknown menu {Kind}."),
     };
 
@@ -61,6 +63,9 @@ internal sealed record Menu(MenuKind Kind, int Selected = 0)
             return line.ToString();
         }
     }
+
+    /// <summary>With RANDOM, a digit only selects its item; the numbers begin with ENT.</summary>
+    public bool NeedsConfirmation => Kind == MenuKind.Random;
 
     /// <summary>True if ENT or this digit chooses something.</summary>
     public bool HasItem(int digit) => Kind == MenuKind.Tab || digit < ItemCount;

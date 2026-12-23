@@ -7,12 +7,15 @@ namespace Calcseum.SharpEl531th;
 public sealed class El531thCalculator
 {
     private readonly Playback _playback = new();
+    private readonly Memories _memories = new();
+    private readonly RandomNumbers _random;
 
     private bool _isOn = true;
     private State _state;
-    private bool _isSecondFunction;
+    private KeyPrefix _prefix;
     private bool _isOverwriting;
     private NumberFormat _format = NumberFormat.Default;
+    private AngularUnit _unit;
 
     /// <summary>It lies over the equation, which stays as it is.</summary>
     private Menu? _menu;
@@ -22,16 +25,24 @@ public sealed class El531thCalculator
     /// <summary>The number that the user is typing at the end of the equation.</summary>
     private NumberEntry? _entry;
 
-    /// <summary>The number in the display with <see cref="State.Result"/> and <see cref="State.Recalled"/>.</summary>
-    private El531thNumber _shown;
+    /// <summary>The display in all states but <see cref="State.Entry"/> and <see cref="State.Error"/>.</summary>
+    private Calculation _shown = new(Equation.Empty, default, default);
 
     /// <summary>Only with <see cref="State.Error"/>.</summary>
     private EquationError? _error;
 
-    /// <summary>The memory ANS.</summary>
-    private El531thNumber _answer;
-
     private Constant? _constant;
+
+    /// <param name="nextRandomNumber">
+    /// The source of RANDOM: it gives a random integer from 0 to below its argument.
+    /// </param>
+    public El531thCalculator(Func<int, int> nextRandomNumber)
+    {
+        ArgumentNullException.ThrowIfNull(nextRandomNumber);
+        _random = new(nextRandomNumber);
+    }
+
+    private static Symbol Answer => new(SymbolKind.Memory, Memory: Memory.Answer);
 
     private enum State
     {
@@ -39,6 +50,12 @@ public sealed class El531thCalculator
         Entry,
         Result,
         Recalled,
+
+        /// <summary>RCL shows a memory. The equation is this memory, so a calculation goes on with it.</summary>
+        Memory,
+
+        /// <summary>RANDOM shows a number.</summary>
+        Random,
         Error,
     }
 
@@ -70,8 +87,28 @@ public sealed class El531thCalculator
         }
     }
 
-    private DisplaySigns SettingSigns => DisplaySigns.Deg
-        | (_isSecondFunction ? DisplaySigns.SecondFunction : 0)
+    /// <summary>False in a menu, after an error, and while RANDOM shows a number: then most keys do nothing.</summary>
+    private bool IsEquationShown => _menu is null && _state is not (State.Error or State.Random);
+
+    private bool IsCleared => _state == State.Entry && _equation.IsEmpty && _entry is null;
+
+    private AngularUnit NextUnit => _unit == AngularUnit.Grad ? AngularUnit.Deg : _unit + 1;
+
+    private DisplaySigns SettingSigns => DisplaySigns.None
+        | (_memories[Memory.M].IsZero ? 0 : DisplaySigns.Memory)
+        | _unit switch
+        {
+            AngularUnit.Rad => DisplaySigns.Rad,
+            AngularUnit.Grad => DisplaySigns.Grad,
+            _ => DisplaySigns.Deg,
+        }
+        | _prefix switch
+        {
+            KeyPrefix.SecondFunction => DisplaySigns.SecondFunction,
+            KeyPrefix.Hyperbolic or KeyPrefix.ArcHyperbolic => DisplaySigns.Hyperbolic,
+            KeyPrefix.Alpha or KeyPrefix.Store or KeyPrefix.Recall => DisplaySigns.Alpha,
+            _ => DisplaySigns.None,
+        }
         | _format.Notation switch
         {
             Notation.Fix => DisplaySigns.Fix,
@@ -93,13 +130,15 @@ public sealed class El531thCalculator
             return;
         }
 
-        var isSecondFunction = _isSecondFunction;
-        _isSecondFunction = key == El531thKey.SecondFunction && !isSecondFunction;
-        if (isSecondFunction && HasSecondFunction(key))
+        var prefix = _prefix;
+        _prefix = key == El531thKey.SecondFunction && prefix != KeyPrefix.SecondFunction
+            ? KeyPrefix.SecondFunction
+            : KeyPrefix.None;
+        if (prefix == KeyPrefix.SecondFunction && HasSecondFunction(key))
         {
             PressSecondFunction(key);
         }
-        else if (!PressControl(key))
+        else if (!PressAfterPrefix(prefix, key) && !PressControl(key))
         {
             if (_menu is { } menu)
             {
@@ -112,10 +151,45 @@ public sealed class El531thCalculator
                     Edit(_equation.MoveTo(error.Place));
                 }
             }
+            else if (_state == State.Random)
+            {
+                if (key == El531thKey.Equals) // ENT
+                {
+                    ShowRandomNumber();
+                }
+            }
             else
             {
                 PressInEquation(key);
             }
+        }
+    }
+
+    /// <summary>
+    /// Completes hyp, ALPHA, STO, or RCL, which wait only while an equation is shown. False if the key cancels them and
+    /// works as usual.
+    /// </summary>
+    private bool PressAfterPrefix(KeyPrefix prefix, El531thKey key)
+    {
+        switch (prefix)
+        {
+            case KeyPrefix.Hyperbolic or KeyPrefix.ArcHyperbolic when KeyMeaning.FindSymbol(prefix, key) is { } function:
+                EnterSymbol(new(function));
+                return true;
+            case KeyPrefix.Alpha when KeyMeaning.FindMemory(prefix, key) is { } memory:
+                EnterSymbol(new(SymbolKind.Memory, Memory: memory));
+                return true;
+            case KeyPrefix.Store when KeyMeaning.FindMemory(prefix, key) is { } memory:
+                Calculate(new(EndingKind.Store, Memory: memory));
+                return true;
+            case KeyPrefix.Recall when KeyMeaning.FindMemory(prefix, key) is { } memory:
+                RecallMemory(memory);
+                return true;
+            case KeyPrefix.Hyperbolic when key == El531thKey.Hyperbolic: // Pressed twice, like 2ndF.
+            case KeyPrefix.Alpha when key == El531thKey.Alpha || KeyMeaning.HasUnusedAlphaLabel(key):
+                return true;
+            default:
+                return false;
         }
     }
 
@@ -127,7 +201,12 @@ public sealed class El531thCalculator
 
     private void PressSecondFunction(El531thKey key)
     {
-        var isEquationShown = _menu is null && _error is null;
+        if (IsEquationShown && KeyMeaning.FindSymbol(KeyPrefix.SecondFunction, key) is { } symbol)
+        {
+            EnterSymbol(new(symbol));
+            return;
+        }
+
         switch (key)
         {
             case El531thKey.OnClear: // OFF
@@ -140,11 +219,38 @@ public sealed class El531thCalculator
             case El531thKey.ChangeSign: // M-CLR
                 _menu = new(MenuKind.MemoryClear);
                 break;
-            case El531thKey.Delete when isEquationShown: // INS
+            case El531thKey.Delete when IsEquationShown: // INS
                 _isOverwriting = !_isOverwriting;
                 break;
-            case El531thKey.Up when isEquationShown:
+            case El531thKey.Up when IsEquationShown:
                 Recall(_playback.ShowOldest());
+                break;
+            case El531thKey.Hyperbolic when IsEquationShown:
+                _prefix = KeyPrefix.ArcHyperbolic;
+                break;
+            case El531thKey.Digit1 when IsEquationShown:
+                Calculate(new(EndingKind.Percent));
+                break;
+            case El531thKey.Digit8 when IsEquationShown:
+                Calculate(new(EndingKind.ToPolar));
+                break;
+            case El531thKey.Digit9 when IsEquationShown:
+                Calculate(new(EndingKind.ToRectangular));
+                break;
+            case El531thKey.MemoryAdd when IsEquationShown: // M−
+                Calculate(new(EndingKind.MemorySubtract));
+                break;
+            case El531thKey.Pi when IsEquationShown: // DRG▶
+                Calculate(new(EndingKind.ConvertAngle, Unit: NextUnit));
+                break;
+            case El531thKey.Exponent when _state == State.Result && _menu is null && _shown.Other is not null: // ←,→
+                ShowResult(_shown.Exchange());
+                break;
+            case El531thKey.Digit0 when _state == State.Result && _menu is null: // MDF
+                ShowResult(_shown with { Value = _format.Modify(_shown.Value) });
+                break;
+            case El531thKey.Digit7 when IsEquationShown:
+                _menu = new(MenuKind.Random);
                 break;
         }
     }
@@ -169,7 +275,7 @@ public sealed class El531thCalculator
             case El531thKey.Mode:
                 _menu = new(MenuKind.Mode);
                 return true;
-            case El531thKey.SetUp when _error is null:
+            case El531thKey.SetUp when _state is not (State.Error or State.Random):
                 _menu = new(MenuKind.SetUp);
                 return true;
             default:
@@ -181,6 +287,9 @@ public sealed class El531thCalculator
     {
         switch (key)
         {
+            case <= El531thKey.Digit9 when menu.HasItem((int)key) && menu.NeedsConfirmation:
+                _menu = menu with { Selected = (int)key };
+                break;
             case <= El531thKey.Digit9 when menu.HasItem((int)key):
                 Choose(menu.Kind, (int)key);
                 break;
@@ -230,15 +339,27 @@ public sealed class El531thCalculator
                 break;
             case (MenuKind.ConfirmMemory, _):
                 ClearAll();
+                _memories[Memory.M] = default;
                 break;
             case (MenuKind.ConfirmReset, _):
                 Reset();
+                break;
+            case (MenuKind.Random, _):
+                _random.Choose(item);
+                _playback.Clear();
+                ShowRandomNumber();
                 break;
         }
     }
 
     private void PressInEquation(El531thKey key)
     {
+        if (KeyMeaning.FindSymbol(KeyPrefix.None, key) is { } symbol)
+        {
+            EnterSymbol(new(symbol));
+            return;
+        }
+
         switch (key)
         {
             case <= El531thKey.Digit9:
@@ -253,26 +374,26 @@ public sealed class El531thCalculator
             case El531thKey.ChangeSign:
                 EnterNumberPart(entry => entry.ChangeSign(), new(SymbolKind.Sign));
                 break;
-            case El531thKey.Add:
-                EnterSymbol(SymbolKind.Add);
+            case El531thKey.Hyperbolic:
+                _prefix = KeyPrefix.Hyperbolic;
                 break;
-            case El531thKey.Subtract:
-                EnterSymbol(SymbolKind.Subtract);
+            case El531thKey.Alpha:
+                _prefix = KeyPrefix.Alpha;
                 break;
-            case El531thKey.Multiply:
-                EnterSymbol(SymbolKind.Multiply);
+            case El531thKey.Store:
+                _prefix = KeyPrefix.Store;
                 break;
-            case El531thKey.Divide:
-                EnterSymbol(SymbolKind.Divide);
+            case El531thKey.Recall:
+                _prefix = KeyPrefix.Recall;
                 break;
-            case El531thKey.OpenParenthesis:
-                EnterSymbol(SymbolKind.Open);
+            case El531thKey.MemoryAdd:
+                Calculate(new(EndingKind.MemoryAdd));
                 break;
-            case El531thKey.CloseParenthesis:
-                EnterSymbol(SymbolKind.Close);
+            case El531thKey.AngularUnit:
+                _unit = NextUnit;
                 break;
             case El531thKey.Equals when _state == State.Entry:
-                Calculate();
+                Calculate(new(EndingKind.Equals));
                 break;
             case El531thKey.Delete:
                 Delete();
@@ -305,7 +426,7 @@ public sealed class El531thCalculator
     /// </summary>
     private void EnterNumberPart(Func<NumberEntry, NumberEntry?> change, Symbol symbol)
     {
-        StartTyping(isOperation: false);
+        StartTyping(needsValueBefore: false);
         var (equation, entry) = (_equation, _entry);
         if (entry is not null || (equation.IsCursorAtEnd && equation.BeforeCursor is not { IsPartOfNumber: true }))
         {
@@ -319,10 +440,9 @@ public sealed class El531thCalculator
         CheckLength(equation, entry);
     }
 
-    private void EnterSymbol(SymbolKind kind)
+    private void EnterSymbol(Symbol symbol)
     {
-        var symbol = new Symbol(kind);
-        StartTyping(symbol.IsOperation);
+        StartTyping(symbol.NeedsValueBefore);
         var (equation, entry) = (_equation, _entry);
         CloseEntry();
         _equation = _equation.Enter(symbol, _isOverwriting);
@@ -330,19 +450,20 @@ public sealed class El531thCalculator
     }
 
     /// <summary>
-    /// A result starts a new equation, a recalled one goes on at its end. An operation at the beginning continues with
-    /// the last result.
+    /// A result starts a new equation, a recalled one goes on at its end. What needs a value before it continues with the
+    /// memory from RCL, or else with the last result.
     /// </summary>
-    private void StartTyping(bool isOperation)
+    private void StartTyping(bool needsValueBefore)
     {
         if (_state != State.Entry)
         {
-            Edit(_state == State.Result ? Equation.Empty : _equation.MoveToEnd());
+            var goesOn = _state == State.Recalled || (_state == State.Memory && needsValueBefore);
+            Edit(goesOn ? _equation.MoveToEnd() : Equation.Empty);
         }
 
-        if (isOperation && _equation.IsEmpty && _entry is null)
+        if (needsValueBefore && IsCleared)
         {
-            _equation = Equation.Empty.Append([new(SymbolKind.Answer)]);
+            _equation = Equation.Empty.Append([Answer]);
         }
     }
 
@@ -374,16 +495,38 @@ public sealed class El531thCalculator
         }
     }
 
-    private void Calculate()
+    /// <summary>
+    /// Ends the equation. Without an entry, = has no effect, and the other endings take the last result, the memory from
+    /// RCL, or 0.
+    /// </summary>
+    private void Calculate(Ending ending)
     {
+        if (IsCleared && ending.TakesZero)
+        {
+            _equation = Equation.Empty.Append([new(SymbolKind.Digit)]);
+        }
+        else if (ending.Kind != EndingKind.Equals)
+        {
+            StartTyping(needsValueBefore: true);
+        }
+
         CloseEntry();
         if (_equation.IsEmpty)
         {
             return;
         }
 
-        var completed = _constant is not null && _equation.IsOnlyANumber ? _constant.Complete(_equation) : _equation;
-        if (completed.Length + 1 > Equation.MaxLength) // With its =.
+        var completed = _equation;
+        if (_equation.IsOnlyAFunctionBeforeArgument)
+        {
+            completed = _equation.Append([Answer]);
+        }
+        else if (ending.Kind == EndingKind.Equals && _constant is not null && _equation.IsOnlyANumber)
+        {
+            completed = _constant.Complete(_equation);
+        }
+
+        if (completed.Length + ending.Length > Equation.MaxLength)
         {
             ShowError(new(4, _equation.Symbols.Count));
             return;
@@ -391,25 +534,89 @@ public sealed class El531thCalculator
 
         _equation = completed;
 
-        if (_equation.ContainsAnswer)
+        var isStored = ending.KeepsStoredEquations && !_equation.ContainsMemory;
+        if (!isStored)
         {
             _playback.Clear();
         }
 
-        var evaluation = Evaluator.Evaluate(_equation.Symbols, _answer);
-        if (evaluation.Error is { } error)
+        var evaluation = Evaluator.Evaluate(_equation.Symbols, ending, _memories, _unit);
+        if ((evaluation.Error ?? Store(ending, evaluation)) is { } error)
         {
             ShowError(error);
             return;
         }
 
-        _state = State.Result;
-        _shown = _answer = evaluation.Value;
         _constant = evaluation.LastOperation ?? _constant;
-        if (!_equation.ContainsAnswer)
+        ShowResult(new(_equation, ending, evaluation.Value, evaluation.Other));
+        if (isStored)
         {
-            _playback.Store(_equation, _answer);
+            _playback.Store(_shown);
         }
+    }
+
+    /// <summary>What an ending does with the result, except for ANS. The memory M can overflow; then nothing changes.</summary>
+    private EquationError? Store(Ending ending, Evaluation evaluation)
+    {
+        switch (ending.Kind)
+        {
+            case EndingKind.Store:
+                _memories[ending.Memory] = evaluation.Value;
+                break;
+            case EndingKind.MemoryAdd or EndingKind.MemorySubtract:
+                try
+                {
+                    _memories[Memory.M] += ending.Kind == EndingKind.MemoryAdd ? evaluation.Value : -evaluation.Value;
+                }
+                catch (OverflowException)
+                {
+                    return new(2, _equation.Symbols.Count);
+                }
+
+                break;
+            case EndingKind.ConvertAngle:
+                _unit = ending.Unit;
+                break;
+            case EndingKind.ToPolar or EndingKind.ToRectangular:
+                _memories[Memory.X] = evaluation.Value;
+                _memories[Memory.Y] = evaluation.Other!.Value;
+                break;
+        }
+
+        return null;
+    }
+
+    /// <summary>The number in the display is the last result.</summary>
+    private void ShowResult(Calculation result)
+    {
+        _state = State.Result;
+        _shown = result;
+        _memories[Memory.Answer] = result.Value;
+    }
+
+    /// <summary>RCL: inside an equation it enters the memory, otherwise it shows its value at once.</summary>
+    private void RecallMemory(Memory memory)
+    {
+        var symbol = new Symbol(SymbolKind.Memory, Memory: memory);
+        if (!IsCleared && _state is not (State.Result or State.Memory))
+        {
+            EnterSymbol(symbol);
+            return;
+        }
+
+        Edit(Equation.Empty.Append([symbol]));
+        _state = State.Memory;
+        _shown = new(_equation, new(EndingKind.Equals), _memories[memory]);
+    }
+
+    /// <summary>The number goes into Y, but not into ANS.</summary>
+    private void ShowRandomNumber()
+    {
+        Edit(Equation.Empty);
+        var number = _random.Draw();
+        _memories[Memory.Y] = number;
+        _state = State.Random;
+        _shown = new(_equation, default, number);
     }
 
     private void ShowError(EquationError error)
@@ -419,14 +626,14 @@ public sealed class El531thCalculator
         _constant = null;
     }
 
-    private void Recall((Equation Equation, El531thNumber Answer)? stored)
+    private void Recall(Calculation? stored)
     {
-        if (stored is var (equation, answer))
+        if (stored is not null)
         {
             _state = State.Recalled;
-            _equation = equation;
+            _equation = stored.Equation;
             _entry = null;
-            _shown = answer;
+            _shown = stored;
         }
     }
 
@@ -457,12 +664,12 @@ public sealed class El531thCalculator
         _constant = null;
     }
 
-    /// <summary>CA, MODE 0, HOME, OFF, and M-CLR 0: everything but the settings.</summary>
+    /// <summary>CA, MODE 0, HOME, OFF, and M-CLR 0: everything but the settings and M, which only M-CLR clears.</summary>
     private void ClearAll()
     {
         _menu = null;
         ClearEquation();
-        _answer = default;
+        _memories.ClearAllButM();
         _playback.Clear();
     }
 
@@ -470,7 +677,9 @@ public sealed class El531thCalculator
     private void Reset()
     {
         ClearAll();
+        _memories[Memory.M] = default;
         _format = NumberFormat.Default;
+        _unit = AngularUnit.Deg;
         _isOverwriting = false;
     }
 
@@ -480,17 +689,16 @@ public sealed class El531thCalculator
         var column = _equation.CursorColumn;
         var start = Math.Max(column + _equation.CursorWidth - El531thDisplay.EquationPlaces, 0);
         var number = _entry?.Text ?? new NumberEntry().Text;
-        var isCleared = _equation.IsEmpty && _entry is null;
         return new(
-            CutLine(_equation.Text, start, ref signs), isCleared ? null : column - start,
+            CutLine(_equation.Text, start, ref signs), IsCleared ? null : column - start,
             _isOverwriting ? CursorForm.Overwrite : CursorForm.Insert, number.Number, number.Exponent, signs);
     }
 
     private El531thDisplay ShowAnswer(DisplaySigns signs)
     {
-        var number = _format.Format(_shown);
+        var number = _format.Format(_shown.Value);
         return new(
-            CutLine(_equation.Text + "=", 0, ref signs), null, CursorForm.Insert, number.Number, number.Exponent, signs);
+            CutLine(_state == State.Random ? _random.Name : _shown.Text, 0, ref signs), null, CursorForm.Insert, number.Number, number.Exponent, signs);
     }
 
     private static string CutLine(string text, int start, ref DisplaySigns signs)

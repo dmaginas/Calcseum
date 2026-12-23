@@ -35,7 +35,7 @@ public readonly record struct El531thNumber
 
     public bool IsZero => Mantissa == 0;
 
-    private BigInteger SignedMantissa => IsNegative ? -Mantissa : Mantissa;
+    internal BigInteger SignedMantissa => IsNegative ? -Mantissa : Mantissa;
 
     /// <summary>
     /// Creates <paramref name="significand"/> × 10^<paramref name="powerOfTen"/>, rounded. Below 10^-99 it is zero.
@@ -71,7 +71,8 @@ public readonly record struct El531thNumber
             ? throw new DivideByZeroException()
             : FromRatio(left.SignedMantissa, right.SignedMantissa, left.Exponent - right.Exponent);
 
-    private static El531thNumber FromRatio(BigInteger numerator, BigInteger denominator, int powerOfTen)
+    /// <summary>The quotient × 10^<paramref name="powerOfTen"/>, rounded.</summary>
+    internal static El531thNumber FromRatio(BigInteger numerator, BigInteger denominator, int powerOfTen)
     {
         if (numerator.IsZero)
         {

@@ -47,14 +47,19 @@ public sealed class LiquidCrystalDisplay : Control
 
     private static readonly (DisplaySigns Sign, string Label, double X)[] Signs =
     [
-        (DisplaySigns.MoreLeft, "←", 28),
-        (DisplaySigns.MoreAbove, "▲", 70),
-        (DisplaySigns.MoreBelow, "▼", 102),
-        (DisplaySigns.SecondFunction, "2ndF", 170),
-        (DisplaySigns.Fix, "FIX", 290),
-        (DisplaySigns.Sci, "SCI", 350),
-        (DisplaySigns.Eng, "ENG", 412),
-        (DisplaySigns.Deg, "DEG", 500),
+        (DisplaySigns.MoreLeft, "←", 22),
+        (DisplaySigns.MoreAbove, "▲", 48),
+        (DisplaySigns.MoreBelow, "▼", 72),
+        (DisplaySigns.SecondFunction, "2ndF", 114),
+        (DisplaySigns.Hyperbolic, "HYP", 168),
+        (DisplaySigns.Alpha, "ALPHA", 228),
+        (DisplaySigns.Fix, "FIX", 288),
+        (DisplaySigns.Sci, "SCI", 331),
+        (DisplaySigns.Eng, "ENG", 380),
+        (DisplaySigns.Deg, "DEG", 436),
+        (DisplaySigns.Rad, "RAD", 491),
+        (DisplaySigns.Grad, "GRAD", 554),
+        (DisplaySigns.Memory, "M", 612),
         (DisplaySigns.MoreRight, "→", 660),
     ];
 

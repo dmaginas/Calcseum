@@ -6,7 +6,7 @@ namespace Calcseum.SharpEl531th.Plugin;
 /// <summary>The EL-531TH: passes clicks to the engine and shows its display.</summary>
 public sealed class El531thView : CalculatorView
 {
-    private readonly El531thCalculator _calculator = new();
+    private readonly El531thCalculator _calculator = new(Random.Shared.Next);
     private readonly LiquidCrystalDisplay _display = new() { Name = "Display" };
 
     public El531thView()

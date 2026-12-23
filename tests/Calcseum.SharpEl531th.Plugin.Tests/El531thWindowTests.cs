@@ -15,7 +15,8 @@ public class El531thWindowTests
 {
     private const DisplaySigns AllSigns = DisplaySigns.MoreLeft | DisplaySigns.MoreRight | DisplaySigns.MoreAbove
         | DisplaySigns.MoreBelow | DisplaySigns.SecondFunction | DisplaySigns.Fix | DisplaySigns.Sci | DisplaySigns.Eng
-        | DisplaySigns.Deg;
+        | DisplaySigns.Deg | DisplaySigns.Rad | DisplaySigns.Grad | DisplaySigns.Hyperbolic | DisplaySigns.Alpha
+        | DisplaySigns.Memory;
 
     private static readonly El531thDisplay Dark = new("", null, CursorForm.Insert, "", "", DisplaySigns.None);
 
@@ -114,6 +115,85 @@ public class El531thWindowTests
         Assert.Equal(1, Display(window).Content!.CursorPlace);
     }
 
+    /// <summary>REQ-11, REQ-14, REQ-17: a function, a memory, and RANDOM, which gets its numbers from the view.</summary>
+    [AvaloniaFact]
+    public void ClicksCalculateFunctions()
+    {
+        var window = Open();
+        Click(window, El531thKey.Sine, El531thKey.Digit6, El531thKey.Digit0, El531thKey.Equals);
+        Assert.Equal(("sin60=", "0.866025403"), Text(window)); // M [4]
+        Click(window, El531thKey.SquareRoot, El531thKey.Digit4, El531thKey.Digit9, El531thKey.Equals);
+        Assert.Equal(("√49=", "7."), Text(window)); // From M [4]
+
+        // G p. 20
+        Click(window, El531thKey.Digit2, El531thKey.Digit5, El531thKey.Multiply, El531thKey.Digit2, El531thKey.Digit7);
+        Click(window, El531thKey.MemoryAdd);
+        Assert.Equal(("25×27M+", "675."), Text(window));
+        Assert.Equal(DisplaySigns.Deg | DisplaySigns.Memory, Display(window).Content!.Signs);
+
+        // M, Random Function
+        Click(window, El531thKey.SecondFunction, El531thKey.Digit7, El531thKey.Digit3, El531thKey.Equals);
+        var numbers = new HashSet<string>();
+        for (var i = 0; i < 50; i++)
+        {
+            var (name, number) = Text(window);
+            Assert.Equal("INT", name);
+            Assert.InRange(int.Parse(number.TrimEnd('.'), System.Globalization.CultureInfo.InvariantCulture), 0, 99);
+            numbers.Add(number);
+            Click(window, El531thKey.Equals);
+        }
+
+        Assert.True(numbers.Count > 1);
+    }
+
+    /// <summary>A character without a drawing would end the app, so each form of the upper line is drawn once.</summary>
+    [AvaloniaFact]
+    public void FunctionsAndEndingsCanBeDrawn()
+    {
+        const El531thKey second = El531thKey.SecondFunction;
+        const El531thKey one = El531thKey.Digit1;
+        El531thKey[] trigonometric = [El531thKey.Sine, El531thKey.Cosine, El531thKey.Tangent];
+        El531thKey[] memories =
+        [
+            El531thKey.Power, El531thKey.SquareRoot, El531thKey.Square, El531thKey.Cube, El531thKey.Logarithm,
+            El531thKey.NaturalLogarithm, El531thKey.Recall, El531thKey.Store, El531thKey.MemoryAdd,
+        ];
+        El531thKey[] withTwoFunctions =
+            [El531thKey.Power, El531thKey.Square, El531thKey.Cube, El531thKey.Logarithm, El531thKey.NaturalLogarithm];
+        El531thKey[][] sequences =
+        [
+            [El531thKey.Pi], [El531thKey.SquareRoot],
+            .. trigonometric.SelectMany(key => new El531thKey[][]
+            {
+                [key], [second, key], [El531thKey.Hyperbolic, key], [second, El531thKey.Hyperbolic, key],
+            }),
+            .. withTwoFunctions.SelectMany(key => new El531thKey[][] { [one, key], [one, second, key] }),
+            [one, second, El531thKey.Digit4], [one, second, El531thKey.Digit5], [one, second, El531thKey.Digit6],
+            .. memories.SelectMany(key => new El531thKey[][] { [El531thKey.Alpha, key], [one, El531thKey.Store, key] }),
+            [El531thKey.Alpha, El531thKey.Equals], [one, second, one], [one, El531thKey.MemoryAdd],
+            [one, second, El531thKey.MemoryAdd], [one, second, El531thKey.Pi],
+            [one, El531thKey.AngularUnit, second, El531thKey.Pi],
+            [one, El531thKey.AngularUnit, El531thKey.AngularUnit, second, El531thKey.Pi],
+            .. new[] { El531thKey.Digit8, El531thKey.Digit9 }.SelectMany(key => new El531thKey[][]
+            {
+                [one, second, El531thKey.Store, one, second, key],
+                [one, second, El531thKey.Store, one, second, key, second, El531thKey.Exponent],
+            }),
+            .. new[] { El531thKey.Digit0, one, El531thKey.Digit2, El531thKey.Digit3 }.SelectMany(key => new El531thKey[][]
+            {
+                [second, El531thKey.Digit7, key], [second, El531thKey.Digit7, key, El531thKey.Equals],
+            }),
+        ];
+        var window = Open();
+        foreach (var keys in sequences)
+        {
+            Click(window, El531thKey.Reset);
+            Click(window, keys);
+            Assert.NotEqual("", Text(window).Equation);
+            CapturePixels(window);
+        }
+    }
+
     /// <summary>The window shows the same as an engine that gets the same keys.</summary>
     [AvaloniaFact]
     public void EachButtonSendsItsKey()
@@ -121,7 +201,7 @@ public class El531thWindowTests
         foreach (var key in Enum.GetValues<El531thKey>())
         {
             var window = Open();
-            var engine = new El531thCalculator();
+            var engine = new El531thCalculator(_ => 0); // No key alone leads to RANDOM.
 
             // The first line stores an equation, the key works on the entry 8 − 2, and the keys after it show what it did.
             El531thKey[] keys =
@@ -144,7 +224,7 @@ public class El531thWindowTests
     [AvaloniaFact]
     public void UpperLineDrawsEachCharacterDifferently()
     {
-        const string characters = " 0123456789.E-−+×÷()=ANSKFTBIXCGORMLro?";
+        const string characters = " 0123456789.E-−+×÷()=ANSKFTBIXCGORMLro?!%,^√⇒▶πθ²³⁻DPYaceghilnstxy";
         AssertAllDifferent(characters.Select(character => Dark with { Equation = character.ToString() }));
         AssertAllDifferent([Dark, Dark with { Equation = "1" }, Dark with { Equation = " 1" }, Dark with { Equation = "           1" }]);
     }
