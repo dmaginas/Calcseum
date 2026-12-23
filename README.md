@@ -2,7 +2,7 @@
 
 One app for several real pocket calculators. Each model has its own display, its own keys, and its own way of calculating, and you switch between them.
 
-> Status: early development. The HP-35 is complete: it looks like the original, has its switch and all of its 35 keys, and starts from a package without an installed .NET. With a ROM file of your own, an emulator runs the original program instead of the simulator. It is the first plugin of the app. The second one, the Texas Instruments Datamath II, is complete too: it calculates and looks like the original, with its switch and all of its 19 keys. The third one, the Casio MG-880, is in progress: it calculates, plays its game and its melodies, and has its switch and its sound, but it is still drawn plainly.
+> Status: early development. The HP-35 is complete: it looks like the original, has its switch and all of its 35 keys, and starts from a package without an installed .NET. With a ROM file of your own, an emulator runs the original program instead of the simulator. It is the first plugin of the app. The second one, the Texas Instruments Datamath II, is complete too: it calculates and looks like the original, with its switch and all of its 19 keys. The third one, the Casio MG-880, is complete too: it looks like the original, calculates, plays its game and its melodies with sound, and has its switch and all of its 23 keys.
 
 The HP-35 from 1972 is a simulator. It behaves like the original (stack, keys, display format, errors) but calculates with modern mathematics, so the last digits can differ. If you supply [a ROM file](#rom-file), an emulator of the original processor runs the original program at its original speed instead. The Datamath II (TI-2500 II) from 1974 is a simulator too, with 8 digits that are cut and not rounded, constants, and percent. The MG-880 from 1980 is a simulator too, with 8 digits, constants, percent, a memory, the game Digital Invader, and a melody mode. Its tones are calculated; there is no recording. More models follow later. This repository contains no ROMs.
 
@@ -14,7 +14,7 @@ The HP-35 from 1972 is a simulator. It behaves like the original (stack, keys, d
 | [src/Calcseum.Hp35](src/Calcseum.Hp35) | The two engines of the HP-35, simulator and emulator, without a user interface |
 | [src/Calcseum.Datamath.Plugin](src/Calcseum.Datamath.Plugin) | The Datamath II as a plugin: drawing, keys, and computer keyboard |
 | [src/Calcseum.Datamath](src/Calcseum.Datamath) | The engine of the Datamath II without a user interface |
-| [src/Calcseum.CasioMg880.Plugin](src/Calcseum.CasioMg880.Plugin) | The MG-880 as a plugin: plain drawing, keys, sound output, and the file with the high score |
+| [src/Calcseum.CasioMg880.Plugin](src/Calcseum.CasioMg880.Plugin) | The MG-880 as a plugin: drawing, keys, computer keyboard, sound output, and the file with the high score |
 | [src/Calcseum.CasioMg880](src/Calcseum.CasioMg880) | The engine of the MG-880, calculator, game, and melody mode, without a user interface; it reports its tones |
 | [tests](tests) | Tests of all parts; each behaviour names its source. `Calcseum.Test.Plugin` is a model only for the tests |
 | [_bmad-output/forge-calculator-models](_bmad-output/forge-calculator-models/forge-calculator-models.md) | What is decided, what was rejected, and what is still open |
@@ -111,11 +111,30 @@ The mouse presses all keys. All of them also work on the computer keyboard:
 
 ### Casio MG-880
 
-The switch at the left has three positions; click on one to move it there. The mouse is needed for most keys.
+The switch at the left has three positions. Click on an oval, or on the left, middle, or right part of the black slot, to move it there. "Calcseum" stands in the place of the logo, and the label AUTO POWER-OFF is only part of the drawing: the MG-880 does not switch itself off.
 
 - **OFF:** the display is dark, and the keys do nothing. Switching off clears the calculation and the memory. The high score stays.
-- **♪:** the [melody mode](#melody-mode). The calculation stays when you move the switch between ♪ and CAL.
+- **♪** (the orange oval): the [melody mode](#melody-mode). The calculation stays when you move the switch between ♪ and CAL.
 - **CAL:** the calculator and the game. The MG-880 starts here. Moving the switch ends a running game without a new high score.
+
+The mouse presses all keys. All of them also work on the computer keyboard, but the switch needs the mouse:
+
+| Computer keyboard | Calculator key |
+|---|---|
+| 0 to 9, also on the number pad | the digit |
+| . or , | decimal point, AIM in the game |
+| + | +, FIRE in the game |
+| − * / | − × ÷ |
+| % | % |
+| Enter or = | = |
+| Backspace | C |
+| Delete | AC |
+| G | the blue key: GAME, and MELODY in the melody mode |
+| R | MR |
+| M | M+ |
+| N | M− |
+
+A key that you hold down counts once. In the melody mode, its note lasts as long as you hold it.
 
 #### Calculator
 
@@ -129,7 +148,7 @@ The keys work in the order in which you press them: `1 + 2 ÷ 3 × 4 − 5.5 =` 
 
 #### Game
 
-GAME starts the game and clears the calculation and the memory. A hit, a miss, a UFO, a cleared round, and a lost life have different tones. The display shows the high score, then `16-30` for 16 invaders and 30 shots, and then round 1. The left digit is your sight, the bars beside it are your three lives, and the invaders come from the right.
+GAME, the blue key, starts the game and clears the calculation and the memory. A hit, a miss, a UFO, a cleared round, and a lost life have different tones. The display shows the high score, then `16-30` for 16 invaders and 30 shots, and then round 1. The left digit is your sight, the bars beside it are your three lives, and the invaders come from the right.
 
 - AIM counts the sight up: 0 to 9, then `n`, then 0 again.
 - FIRE removes an invader that equals the sight, the left one if there are several. The further left it is, the fewer points it brings: 60 to 10.
@@ -138,18 +157,13 @@ GAME starts the game and clears the calculation and the memory. A hit, a miss, a
 - A round ends when all 16 invaders are hit. The next one is faster. After 9 rounds comes stage 2, where the invaders start one place further left and bring 100 to 20 points.
 - The game is over without lives, or after 30 shots in a round. GAME starts a new one, and AC leads back to the calculator with `0.` and an empty memory; AC during a game ends it without a new high score.
 
-| Computer keyboard | Calculator key |
-|---|---|
-| . or , | decimal point, AIM in the game |
-| + | +, FIRE in the game |
-
-The mouse presses all keys. These two also work in the melody mode. The high score stays after the app is closed. It is in the file `%LOCALAPPDATA%\Calcseum\casio-mg-880-high-score.txt`; delete the file while the app is closed to start with 0 again.
+The high score stays after the app is closed. It is in the file `%LOCALAPPDATA%\Calcseum\casio-mg-880-high-score.txt`; delete the file while the app is closed to start with 0 again.
 
 #### Melody mode
 
 The keys `.` and 0 to 9 play notes from La to Re, and 1 to 8 are a scale from Do to Do. A note lasts as long as you hold its key, and it fades. The other keys play a short blip. All of them calculate meanwhile, so the scale shows `12345678.`
 
-MELODY plays "When the Saints Go Marching In" again and again, and the display shows three bars. MELODY, AC, a note key, or the switch stops it.
+MELODY, the blue key, plays "When the Saints Go Marching In" again and again, and the display shows three bars. MELODY, AC, a note key, or the switch stops it.
 
 #### Sound on the operating systems
 

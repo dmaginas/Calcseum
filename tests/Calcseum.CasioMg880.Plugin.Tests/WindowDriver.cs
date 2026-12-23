@@ -31,6 +31,24 @@ internal static class WindowDriver
         return window;
     }
 
+    /// <summary>One pixel is one unit in mg880-look.md.</summary>
+    public static MainWindow OpenAtDrawingSize(ICalculatorModel model)
+    {
+        // When it opens, the window shrinks to the size of the screen, so it gets this size later.
+        var window = Open(model);
+        window.Width = CaseDrawing.DrawingWidth;
+        window.Height = CaseDrawing.DrawingHeight;
+        Dispatcher.UIThread.RunJobs();
+        window.UpdateLayout();
+        return window;
+    }
+
+    public static void Click(Window window, Point point)
+    {
+        window.MouseDown(point, MouseButton.Left);
+        window.MouseUp(point, MouseButton.Left);
+    }
+
     public static void Click(Window window, Mg880Key key)
     {
         Hold(window, key);
@@ -47,8 +65,7 @@ internal static class WindowDriver
     public static void ClickSwitch(Window window, Mg880SwitchPosition position)
     {
         var point = Switch(window).TranslatePoint(ModeSwitch.FindArea(position).Center, window)!.Value;
-        window.MouseDown(point, MouseButton.Left);
-        window.MouseUp(point, MouseButton.Left);
+        Click(window, point);
     }
 
     public static ModeSwitch Switch(Window window) => window.GetVisualDescendants().OfType<ModeSwitch>().Single();
@@ -97,6 +114,6 @@ internal static class WindowDriver
         return Convert.ToHexString(pixels);
     }
 
-    private static Point Center(Window window, Control control) =>
+    public static Point Center(Window window, Control control) =>
         control.TranslatePoint(new Point(control.Bounds.Width / 2, control.Bounds.Height / 2), window)!.Value;
 }

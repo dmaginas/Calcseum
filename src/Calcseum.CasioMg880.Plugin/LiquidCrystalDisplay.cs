@@ -6,7 +6,7 @@ namespace Calcseum.CasioMg880.Plugin;
 
 /// <summary>
 /// The LCD with 8 positions and, at the top, the signs <c>GAME OVER</c>, <c>M</c>, and <c>K</c>. A decimal point stands
-/// in the position of the digit before it. Unlit segments are invisible.
+/// in the position of the digit before it. Unlit segments are invisible (mg880-look.md, Display).
 /// </summary>
 public sealed class LiquidCrystalDisplay : Control
 {
@@ -22,36 +22,40 @@ public sealed class LiquidCrystalDisplay : Control
     public static readonly StyledProperty<bool> HasConstantProperty =
         AvaloniaProperty.Register<LiquidCrystalDisplay, bool>(nameof(HasConstant));
 
-    private const double PositionDistance = 64;
-    private const double FirstCenterX = 44;
-    private const double LineWidth = 9;
-    private const double PointDistance = 30;
-    private const double SignSize = 24;
+    private const double CornerRadius = 12;
+    private const double PositionDistance = 47.2;
+    private const double FirstCenterX = 194;
+    private const double DigitCenterY = 161.5;
+    private const double PointSize = 8;
+    private const double PointDistance = 17;
+    private const double Baseline = 192;
+    private const double SignCenterY = 109;
+    private const double SignHeight = 20;
+    private const double SignStroke = 3;
 
-    // The middle of the lines of a digit, from the upper edge of the display and from the centre of the position.
-    private const double Top = 52;
-    private const double Bottom = 144;
-    private const double Middle = (Top + Bottom) / 2;
-    private const double Side = 19;
+    private static readonly IBrush PaneBrush = Paint.Solid("#A3A88F");
+    private static readonly IBrush SegmentBrush = Paint.Solid("#1E231F");
 
-    private static readonly Point GameOverCenter = new(90, 22);
-    private static readonly Point MemoryCenter = new(236, 22);
-    private static readonly Point ConstantCenter = new(300, 22);
+    private static readonly LineLabel GameOverSign = CreateSign("GAME OVER", 240.5, 155);
+    private static readonly LineLabel MemorySign = CreateSign("M", 400, 20);
+    private static readonly LineLabel ConstantSign = CreateSign("K", 470, 17);
 
-    private static readonly IBrush PaneBrush = Paint.Solid("#B9C2AE");
-    private static readonly IBrush SegmentBrush = Paint.Solid("#1C211D");
-    private static readonly IPen SegmentPen = Paint.Line(SegmentBrush, LineWidth);
+    /// <summary>The digits lean to the right by 8°: what is higher stands further to the right.</summary>
+    private static readonly Matrix Slant = new(1, 0, -Math.Tan(8 * Math.PI / 180), 1, 0, 0);
 
-    /// <summary>The segments a to f clockwise from the top, and g in the middle. Their ends leave small gaps.</summary>
-    private static readonly Dictionary<char, (Point Start, Point End)> Segments = new()
+    /// <summary>
+    /// The segments a to f clockwise from the top, and g in the middle, around the centre of an upright digit that is
+    /// 27.4 wide and 61 high. The ends are cut at an angle, and g only fills the space between the uprights.
+    /// </summary>
+    private static readonly Dictionary<char, Geometry> Segments = new()
     {
-        ['a'] = (new(-Side + 6, Top), new(Side - 6, Top)),
-        ['b'] = (new(Side, Top + 6), new(Side, Middle - 6)),
-        ['c'] = (new(Side, Middle + 6), new(Side, Bottom - 6)),
-        ['d'] = (new(Side - 6, Bottom), new(-Side + 6, Bottom)),
-        ['e'] = (new(-Side, Bottom - 6), new(-Side, Middle + 6)),
-        ['f'] = (new(-Side, Middle - 6), new(-Side, Top + 6)),
-        ['g'] = (new(-Side + 6, Middle), new(Side - 6, Middle)),
+        ['a'] = Geometry.Parse("M -12.7,-30.5 H 12.7 L 5.7,-23.5 H -5.7 Z"),
+        ['b'] = Geometry.Parse("M 13.7,-29.5 V -0.8 H 8.5 L 6.7,-3.4 V -22.5 Z"),
+        ['c'] = Geometry.Parse("M 13.7,29.5 V 0.8 H 8.5 L 6.7,3.4 V 22.5 Z"),
+        ['d'] = Geometry.Parse("M -12.7,30.5 H 12.7 L 5.7,23.5 H -5.7 Z"),
+        ['e'] = Geometry.Parse("M -13.7,29.5 V 0.8 H -8.5 L -6.7,3.4 V 22.5 Z"),
+        ['f'] = Geometry.Parse("M -13.7,-29.5 V -0.8 H -8.5 L -6.7,-3.4 V -22.5 Z"),
+        ['g'] = Geometry.Parse("M -7.4,0 L -5.2,-3.5 H 5.2 L 7.4,0 L 5.2,3.5 H -5.2 Z"),
     };
 
     static LiquidCrystalDisplay() => AffectsRender<LiquidCrystalDisplay>(
@@ -94,10 +98,12 @@ public sealed class LiquidCrystalDisplay : Control
 
     public override void Render(DrawingContext context)
     {
-        context.DrawRectangle(PaneBrush, null, new Rect(Bounds.Size));
-        DrawSign(IsGameOver, "GAME OVER", GameOverCenter);
-        DrawSign(HasMemory, "M", MemoryCenter);
-        DrawSign(HasConstant, "K", ConstantCenter);
+        context.DrawRectangle(PaneBrush, null, new Rect(Bounds.Size), CornerRadius, CornerRadius);
+        using var places = context.PushTransform(
+            Matrix.CreateTranslation(-CaseDrawing.DisplayWindow.X, -CaseDrawing.DisplayWindow.Y));
+        DrawSign(IsGameOver, GameOverSign);
+        DrawSign(HasMemory, MemorySign);
+        DrawSign(HasConstant, ConstantSign);
 
         var position = -1;
         foreach (var character in Text)
@@ -107,29 +113,32 @@ public sealed class LiquidCrystalDisplay : Control
                 position++;
             }
 
-            using var shift = context.PushTransform(
-                Matrix.CreateTranslation(FirstCenterX + position * PositionDistance, 0));
+            var centerX = FirstCenterX + position * PositionDistance;
             if (character == '.')
             {
-                context.DrawEllipse(SegmentBrush, null, new Point(PointDistance, Bottom), LineWidth / 2, LineWidth / 2);
+                var point = new Rect(centerX + PointDistance - PointSize / 2, Baseline - PointSize, PointSize, PointSize);
+                context.DrawRectangle(SegmentBrush, null, point, 1.5, 1.5);
                 continue;
             }
 
+            using var digit = context.PushTransform(Slant * Matrix.CreateTranslation(centerX, DigitCenterY));
             foreach (var segment in LitSegments(character))
             {
-                var (start, end) = Segments[segment];
-                context.DrawLine(SegmentPen, start, end);
+                context.DrawGeometry(SegmentBrush, null, Segments[segment]);
             }
         }
 
-        void DrawSign(bool isLit, string sign, Point center)
+        void DrawSign(bool isLit, LineLabel sign)
         {
             if (isLit)
             {
-                Paint.DrawLabel(context, sign, center, SignSize, SegmentBrush);
+                sign.Draw(context);
             }
         }
     }
+
+    private static LineLabel CreateSign(string text, double centerX, double width) =>
+        new(text, new Point(centerX, SignCenterY), new Size(width, SignHeight), SegmentBrush, SignStroke);
 
     private static string LitSegments(char character) => character switch
     {
@@ -140,7 +149,7 @@ public sealed class LiquidCrystalDisplay : Control
         '4' => "fgbc",
         '5' => "afgcd",
         '6' => "afgedc",
-        '7' => "abc",
+        '7' => "abcf",
         '8' => "abcdefg",
         '9' => "abcdfg",
         'E' => "adefg", // An error.
