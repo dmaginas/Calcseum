@@ -25,7 +25,7 @@ The user enters numbers in a first simple window and calculates with the stack, 
 - **REQ-03 — Arithmetic:** WHEN the user presses +, −, ×, or ÷, the HP-35 shall show the exact result rounded to 10 significant digits.
 - **REQ-04 — Display format:** The HP-35 shall format each number as the section Display describes.
 - **REQ-05 — Clearing:** WHEN the user presses CLx or CLR, the HP-35 shall clear the same registers as the ROM v4 emulator.
-- **REQ-08 — Improper operation:** IF an operation is improper, THEN the HP-35 shall show a blinking zero until the user presses CLx.
+- **REQ-08 — Improper operation:** IF an operation is improper, THEN the HP-35 shall show a blinking zero until the user presses the next key.
 - **REQ-09 — Overflow:** IF the magnitude of a result or entry reaches 10^100, THEN the HP-35 shall show the magnitude `9.999999999   99`.
 - **REQ-10 — Underflow:** IF the magnitude of a result or entry is below 10^-99, THEN the HP-35 shall show zero.
 - **REQ-11 — Silent manual:** WHERE the manual is silent, the HP-35 shall behave like the ROM v4 emulator, except for the last digits of results.
