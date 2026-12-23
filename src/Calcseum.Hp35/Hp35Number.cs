@@ -64,7 +64,7 @@ public readonly record struct Hp35Number
             ? throw new DivideByZeroException()
             : FromRatio(left.SignedMantissa, right.SignedMantissa, left.Exponent - right.Exponent);
 
-    private BigInteger SignedMantissa => IsNegative ? -Mantissa : Mantissa;
+    internal BigInteger SignedMantissa => IsNegative ? -Mantissa : Mantissa;
 
     private static Hp35Number FromRatio(BigInteger numerator, BigInteger denominator, int powerOfTen)
     {

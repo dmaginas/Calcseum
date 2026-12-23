@@ -80,7 +80,7 @@ public class MainWindowTests
 
     /// <summary>M p. 22; the times are from E.</summary>
     [AvaloniaFact]
-    public async Task DivisionByZeroBlinksUntilCLx()
+    public async Task DivisionByZeroBlinksUntilTheNextKey()
     {
         var window = Open();
         foreach (var key in new[] { Hp35Key.Digit1, Hp35Key.Enter, Hp35Key.Digit0, Hp35Key.Divide })
@@ -102,12 +102,72 @@ public class MainWindowTests
 
         Click(window, Hp35Key.ClearX);
         await WaitUntil(window, dark: false);
-        watch.Restart();
-        while (watch.ElapsedMilliseconds < 700)
+        await AssertStaysLit(window, "0.");
+    }
+
+    /// <summary>The rows from top to bottom, each from left to right (M cover).</summary>
+    [AvaloniaFact]
+    public void KeysAreAtTheirPlaces()
+    {
+        var window = Open();
+
+        var rows = window.FindControl<Grid>("KeyGrid")!.Children.OfType<Button>()
+            .GroupBy(button => button.Bounds.Y)
+            .OrderBy(row => row.Key)
+            .Select(row => string.Join(' ', row.OrderBy(button => button.Bounds.X).Select(button => button.Content)));
+
+        Assert.Equal(
+            [
+                "x^y log ln e^x CLR",
+                "√x arc sin cos tan",
+                "1/x x⇄y R↓ STO RCL",
+                "ENTER↑ CHS EEX CLx",
+                "− 7 8 9",
+                "+ 4 5 6",
+                "× 1 2 3",
+                "÷ 0 . π",
+            ],
+            rows);
+    }
+
+    /// <summary>arc and STO do not change the display themselves, so a second key shows that they work.</summary>
+    [AvaloniaTheory]
+    [InlineData("30.", Hp35Key.DecimalPoint, Hp35Key.Digit5, Hp35Key.Arc, Hp35Key.Sine)] // M p. 19
+    [InlineData("7.", Hp35Key.Digit7, Hp35Key.Store, Hp35Key.ClearX, Hp35Key.Recall)] // M p. 15
+    public async Task ArcAndStoreWorkOnALaterKey(string display, params Hp35Key[] keys)
+    {
+        var window = Open();
+        foreach (var key in keys)
         {
-            Assert.Equal("0.", Text(window));
-            await Task.Delay(10, TestContext.Current.CancellationToken);
+            Click(window, key);
         }
+
+        await WaitUntil(window, dark: false);
+        Assert.Equal(display, Text(window));
+    }
+
+    /// <summary>M p. 22 for CLx, E for the other key.</summary>
+    [AvaloniaTheory]
+    [InlineData(Hp35Key.ClearX, "0.")]
+    [InlineData(Hp35Key.Digit5, "5.")]
+    public async Task RootOfMinusOneBlinksUntilTheNextKey(Hp35Key nextKey, string display)
+    {
+        var window = Open();
+        foreach (var key in new[] { Hp35Key.Digit1, Hp35Key.ChangeSign, Hp35Key.SquareRoot })
+        {
+            Click(window, key);
+        }
+
+        for (var i = 0; i < 3; i++)
+        {
+            await WaitUntil(window, dark: false);
+            Assert.Equal("0.", Text(window));
+            await WaitUntil(window, dark: true);
+        }
+
+        Click(window, nextKey);
+        await WaitUntil(window, dark: false);
+        await AssertStaysLit(window, display);
     }
 
     private static MainWindow Open()
@@ -128,6 +188,17 @@ public class MainWindowTests
 
     private static string Text(MainWindow window) =>
         (window.FindControl<TextBlock>("DisplayText")!.Text ?? "").Trim();
+
+    /// <summary>Longer than one blinking period of 400 ms.</summary>
+    private static async Task AssertStaysLit(MainWindow window, string display)
+    {
+        var watch = Stopwatch.StartNew();
+        while (watch.ElapsedMilliseconds < 700)
+        {
+            Assert.Equal(display, Text(window));
+            await Task.Delay(10, TestContext.Current.CancellationToken);
+        }
+    }
 
     private static async Task WaitUntil(MainWindow window, bool dark)
     {

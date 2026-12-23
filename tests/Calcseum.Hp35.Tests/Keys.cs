@@ -17,6 +17,19 @@ internal static class Keys
         ["−"] = Hp35Key.Subtract,
         ["×"] = Hp35Key.Multiply,
         ["÷"] = Hp35Key.Divide,
+        ["x^y"] = Hp35Key.Power,
+        ["log"] = Hp35Key.CommonLogarithm,
+        ["ln"] = Hp35Key.NaturalLogarithm,
+        ["e^x"] = Hp35Key.Exponential,
+        ["√x"] = Hp35Key.SquareRoot,
+        ["arc"] = Hp35Key.Arc,
+        ["sin"] = Hp35Key.Sine,
+        ["cos"] = Hp35Key.Cosine,
+        ["tan"] = Hp35Key.Tangent,
+        ["1/x"] = Hp35Key.Reciprocal,
+        ["STO"] = Hp35Key.Store,
+        ["RCL"] = Hp35Key.Recall,
+        ["π"] = Hp35Key.Pi,
     };
 
     public static IEnumerable<Hp35Key> Parse(string keys) =>

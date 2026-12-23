@@ -15,33 +15,44 @@ public sealed partial class MainWindow : Window
 
     private static readonly TimeSpan BlinkTime = TimeSpan.FromMilliseconds(200);
 
-    /// <summary>
-    /// The keys at their places on the original (manual, cover). The places of keys that do not work yet stay empty.
-    /// </summary>
+    /// <summary>The keys at their places on the original (manual, cover).</summary>
     private static readonly (Hp35Key Key, string Label, int Row, int Column, int Span)[] KeyPlaces =
     [
+        (Hp35Key.Power, "x^y", 0, 0, 4),
+        (Hp35Key.CommonLogarithm, "log", 0, 4, 4),
+        (Hp35Key.NaturalLogarithm, "ln", 0, 8, 4),
+        (Hp35Key.Exponential, "e^x", 0, 12, 4),
         (Hp35Key.Clear, "CLR", 0, 16, 4),
-        (Hp35Key.ExchangeXY, "x⇄y", 1, 4, 4),
-        (Hp35Key.RollDown, "R↓", 1, 8, 4),
-        (Hp35Key.Enter, "ENTER↑", 2, 0, 8),
-        (Hp35Key.ChangeSign, "CHS", 2, 8, 4),
-        (Hp35Key.EnterExponent, "EEX", 2, 12, 4),
-        (Hp35Key.ClearX, "CLx", 2, 16, 4),
-        (Hp35Key.Subtract, "−", 3, 0, 5),
-        (Hp35Key.Digit7, "7", 3, 5, 5),
-        (Hp35Key.Digit8, "8", 3, 10, 5),
-        (Hp35Key.Digit9, "9", 3, 15, 5),
-        (Hp35Key.Add, "+", 4, 0, 5),
-        (Hp35Key.Digit4, "4", 4, 5, 5),
-        (Hp35Key.Digit5, "5", 4, 10, 5),
-        (Hp35Key.Digit6, "6", 4, 15, 5),
-        (Hp35Key.Multiply, "×", 5, 0, 5),
-        (Hp35Key.Digit1, "1", 5, 5, 5),
-        (Hp35Key.Digit2, "2", 5, 10, 5),
-        (Hp35Key.Digit3, "3", 5, 15, 5),
-        (Hp35Key.Divide, "÷", 6, 0, 5),
-        (Hp35Key.Digit0, "0", 6, 5, 5),
-        (Hp35Key.DecimalPoint, ".", 6, 10, 5),
+        (Hp35Key.SquareRoot, "√x", 1, 0, 4),
+        (Hp35Key.Arc, "arc", 1, 4, 4),
+        (Hp35Key.Sine, "sin", 1, 8, 4),
+        (Hp35Key.Cosine, "cos", 1, 12, 4),
+        (Hp35Key.Tangent, "tan", 1, 16, 4),
+        (Hp35Key.Reciprocal, "1/x", 2, 0, 4),
+        (Hp35Key.ExchangeXY, "x⇄y", 2, 4, 4),
+        (Hp35Key.RollDown, "R↓", 2, 8, 4),
+        (Hp35Key.Store, "STO", 2, 12, 4),
+        (Hp35Key.Recall, "RCL", 2, 16, 4),
+        (Hp35Key.Enter, "ENTER↑", 3, 0, 8),
+        (Hp35Key.ChangeSign, "CHS", 3, 8, 4),
+        (Hp35Key.EnterExponent, "EEX", 3, 12, 4),
+        (Hp35Key.ClearX, "CLx", 3, 16, 4),
+        (Hp35Key.Subtract, "−", 4, 0, 5),
+        (Hp35Key.Digit7, "7", 4, 5, 5),
+        (Hp35Key.Digit8, "8", 4, 10, 5),
+        (Hp35Key.Digit9, "9", 4, 15, 5),
+        (Hp35Key.Add, "+", 5, 0, 5),
+        (Hp35Key.Digit4, "4", 5, 5, 5),
+        (Hp35Key.Digit5, "5", 5, 10, 5),
+        (Hp35Key.Digit6, "6", 5, 15, 5),
+        (Hp35Key.Multiply, "×", 6, 0, 5),
+        (Hp35Key.Digit1, "1", 6, 5, 5),
+        (Hp35Key.Digit2, "2", 6, 10, 5),
+        (Hp35Key.Digit3, "3", 6, 15, 5),
+        (Hp35Key.Divide, "÷", 7, 0, 5),
+        (Hp35Key.Digit0, "0", 7, 5, 5),
+        (Hp35Key.DecimalPoint, ".", 7, 10, 5),
+        (Hp35Key.Pi, "π", 7, 15, 5),
     ];
 
     private readonly Hp35Calculator _calculator = new();

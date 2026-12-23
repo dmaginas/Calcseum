@@ -1,6 +1,6 @@
 namespace Calcseum.Hp35;
 
-/// <summary>The keys of the HP-35 that the engine supports so far.</summary>
+/// <summary>The 35 keys of the HP-35.</summary>
 public enum Hp35Key
 {
     // The ten digits come first, so that the value of the key is the digit.
@@ -26,4 +26,17 @@ public enum Hp35Key
     Subtract,
     Multiply,
     Divide,
+    Power,
+    CommonLogarithm,
+    NaturalLogarithm,
+    Exponential,
+    SquareRoot,
+    Arc,
+    Sine,
+    Cosine,
+    Tangent,
+    Reciprocal,
+    Store,
+    Recall,
+    Pi,
 }
