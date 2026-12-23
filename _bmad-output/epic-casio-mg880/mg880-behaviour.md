@@ -28,6 +28,27 @@ Switch: OFF, melody, CAL (GAME). Keys, from top to bottom:
 
 The display has 8 digits.
 
+## Computer keyboard
+
+Our own choice, close to that of the Datamath:
+
+| Key | Calculator key |
+|---|---|
+| 0 to 9, also on the number pad | the digit |
+| . or , | decimal point, AIM in the game |
+| + | +, FIRE in the game |
+| − * / | − × ÷ |
+| % | % |
+| Enter or = | = |
+| Backspace | C |
+| Delete | AC |
+| G | the blue key: GAME, MELODY |
+| R | MR |
+| M | M+ |
+| N | M− |
+
+A key that is held down counts once. In the melody mode, its note lasts as long as it is held. The switch needs the mouse.
+
 ## Game
 
 - GAME shows the high score with 6 digits, then `16-30` (invaders and shots), about 2 s each, then the game (video 47 to 50; SL-880 manual).
