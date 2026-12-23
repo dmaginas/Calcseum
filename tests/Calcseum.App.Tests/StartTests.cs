@@ -30,6 +30,7 @@ public class StartTests
 
         Assert.Equal(
             [
+                "casio-mg-880/Calcseum.CasioMg880.Plugin.dll", "casio-mg-880/Calcseum.CasioMg880.dll",
                 "hp-35/Calcseum.Hp35.Plugin.dll", "hp-35/Calcseum.Hp35.dll",
                 "ti-datamath/Calcseum.Datamath.Plugin.dll", "ti-datamath/Calcseum.Datamath.dll",
             ],

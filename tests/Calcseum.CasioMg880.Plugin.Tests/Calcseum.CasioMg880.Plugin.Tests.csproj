@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+  <ItemGroup>
+    <Using Include="Xunit" />
+  </ItemGroup>
+  <ItemGroup>
+    <Compile Include="..\Calcseum.Hp35.Plugin.Tests\TestAppBuilder.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Avalonia.Headless.XUnit" Version="12.2.2" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
+    <PackageReference Include="xunit.v3" Version="3.2.2" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.5" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Calcseum.App\Calcseum.App.csproj" />
+    <ProjectReference Include="..\..\src\Calcseum.CasioMg880.Plugin\Calcseum.CasioMg880.Plugin.csproj" />
+    <ProjectReference Include="..\..\src\Calcseum.Hp35.Plugin\Calcseum.Hp35.Plugin.csproj" />
+  </ItemGroup>
+</Project>

@@ -2,9 +2,9 @@
 
 One app for several real pocket calculators. Each model has its own display, its own keys, and its own way of calculating, and you switch between them.
 
-> Status: early development. The HP-35 is complete: it looks like the original, has its switch and all of its 35 keys, and starts from a package without an installed .NET. With a ROM file of your own, an emulator runs the original program instead of the simulator. It is the first plugin of the app. The second one, the Texas Instruments Datamath II, is complete too: it calculates and looks like the original, with its switch and all of its 19 keys.
+> Status: early development. The HP-35 is complete: it looks like the original, has its switch and all of its 35 keys, and starts from a package without an installed .NET. With a ROM file of your own, an emulator runs the original program instead of the simulator. It is the first plugin of the app. The second one, the Texas Instruments Datamath II, is complete too: it calculates and looks like the original, with its switch and all of its 19 keys. The third one, the Casio MG-880, is in progress: you can play its game, but it does not calculate yet, has no sound, and is drawn plainly.
 
-The HP-35 from 1972 is a simulator. It behaves like the original (stack, keys, display format, errors) but calculates with modern mathematics, so the last digits can differ. If you supply [a ROM file](#rom-file), an emulator of the original processor runs the original program at its original speed instead. The Datamath II (TI-2500 II) from 1974 is a simulator too, with 8 digits that are cut and not rounded, constants, and percent. More models follow later. This repository contains no ROMs.
+The HP-35 from 1972 is a simulator. It behaves like the original (stack, keys, display format, errors) but calculates with modern mathematics, so the last digits can differ. If you supply [a ROM file](#rom-file), an emulator of the original processor runs the original program at its original speed instead. The Datamath II (TI-2500 II) from 1974 is a simulator too, with 8 digits that are cut and not rounded, constants, and percent. The MG-880 from 1980 is a simulator of the calculator with the game Digital Invader. More models follow later. This repository contains no ROMs.
 
 | Path | Content |
 |---|---|
@@ -14,6 +14,8 @@ The HP-35 from 1972 is a simulator. It behaves like the original (stack, keys, d
 | [src/Calcseum.Hp35](src/Calcseum.Hp35) | The two engines of the HP-35, simulator and emulator, without a user interface |
 | [src/Calcseum.Datamath.Plugin](src/Calcseum.Datamath.Plugin) | The Datamath II as a plugin: drawing, keys, and computer keyboard |
 | [src/Calcseum.Datamath](src/Calcseum.Datamath) | The engine of the Datamath II without a user interface |
+| [src/Calcseum.CasioMg880.Plugin](src/Calcseum.CasioMg880.Plugin) | The MG-880 as a plugin: plain drawing, keys, and the file with the high score |
+| [src/Calcseum.CasioMg880](src/Calcseum.CasioMg880) | The game of the MG-880 without a user interface |
 | [tests](tests) | Tests of all parts; each behaviour names its source. `Calcseum.Test.Plugin` is a model only for the tests |
 | [_bmad-output/forge-calculator-models](_bmad-output/forge-calculator-models/forge-calculator-models.md) | What is decided, what was rejected, and what is still open |
 | [docs/vision](docs/vision/Technical_Concept_Universal_Calculator_CEP.md) | Long-term technical concept, with the [German original](docs/vision/Technisches_Konzept_Universal_Calculator_CEP.md); not the scope of the first version |
@@ -39,6 +41,7 @@ Right-click the calculator to choose a model; the menu marks the current one. Th
 ```sh
 Calcseum.exe --model HP-35
 Calcseum.exe --model TI-Datamath
+Calcseum.exe --model "Casio MG-880"
 ```
 
 If there is no model with this name, a message lists the available ones.
@@ -104,6 +107,26 @@ The mouse presses all keys. All of them also work on the computer keyboard:
 | Backspace | CE |
 | Delete | C |
 
+### Casio MG-880
+
+So far, the MG-880 only plays its game. The other keys do nothing yet, and there is no switch and no sound.
+
+GAME starts the game. The display shows the high score, then `16-30` for 16 invaders and 30 shots, and then round 1. The left digit is your sight, the bars beside it are your three lives, and the invaders come from the right.
+
+- AIM counts the sight up: 0 to 9, then `n`, then 0 again.
+- FIRE removes an invader that equals the sight, the left one if there are several. The further left it is, the fewer points it brings: 60 to 10.
+- When the digits hit in a round add up to 10, 20, 30, and so on, a UFO `n` follows. It brings 300 points more.
+- If an invader passes the last place on the left, you lose a life, and the invaders that you have not hit come again.
+- A round ends when all 16 invaders are hit. The next one is faster. After 9 rounds comes stage 2, where the invaders start one place further left and bring 100 to 20 points.
+- The game is over without lives, or after 30 shots in a round. GAME starts a new one, and AC leads back to `0.`; AC during a game ends it without a new high score.
+
+| Computer keyboard | Calculator key |
+|---|---|
+| . or , | AIM |
+| + | FIRE |
+
+The mouse presses all keys. The high score stays after the app is closed. It is in the file `%LOCALAPPDATA%\Calcseum\casio-mg-880-high-score.txt`; delete the file while the app is closed to start with 0 again.
+
 ## Package for Windows
 
 ```sh
@@ -112,7 +135,7 @@ powershell -ExecutionPolicy Bypass -File scripts/package.ps1
 
 This creates `artifacts/Calcseum-win-x64.zip` with `Calcseum.exe`, the folder `plugins` with one subfolder for each model, and the licences of the parts inside. If a file `*.rom` or a folder `rom` is among the files to be packed, the script stops and creates no zip file. The app runs on Windows x64 without an installed .NET. Keep `plugins` beside `Calcseum.exe`: the app looks for its models only there. `Calcseum.exe` is not signed, so Windows can show a warning at the first start.
 
-All files of a model are in its subfolder: `plugins/hp-35` or `plugins/ti-datamath`. To remove a model, close the app and delete its subfolder. To add one, put its subfolder into `plugins`. You can rename a subfolder; the name in the menu comes from the plugin. The app ignores libraries that are directly in `plugins` or deeper than one subfolder.
+All files of a model are in its subfolder: `plugins/hp-35`, `plugins/ti-datamath`, or `plugins/casio-mg-880`. To remove a model, close the app and delete its subfolder. To add one, put its subfolder into `plugins`. You can rename a subfolder; the name in the menu comes from the plugin. The app ignores libraries that are directly in `plugins` or deeper than one subfolder.
 
 Plugins are programs that run with the same rights as the app. Put only plugins that you trust into the folder.
 

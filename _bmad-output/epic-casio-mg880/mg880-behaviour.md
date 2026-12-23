@@ -46,6 +46,30 @@ The display has 8 digits.
 - Stage 1 and stage 2 have 9 rounds each, faster from round to round. In stage 2, invaders appear one place further left. Stage 1 follows stage 2 (SL-880 manual).
 - The display is dark for about 0.1 s at a hit and 0.5 s at a UFO (video A 58, 93).
 
+### Own choices
+
+No source shows these cases. Tests name them "own choice".
+
+- The time for a step stands still while the display is dark after a hit.
+- AIM and FIRE do nothing while a score or `16-30` is shown.
+- GAME does nothing during a game, also not while the high score or `16-30` is shown before round 1.
+- Only `GAME OVER` can set a new high score, not AC during a game.
+- Stage 2 shows its rounds as 1 to 9 again.
+- The score stops at 999999.
+- If a step is due at the moment of the shot, the step comes first.
+- After the 30th shot, the game ends only if invaders are left.
+- After a lost life, the score stands alone, without the round. Then the field stays empty for one step before the first invader comes. At the start of a round, the first invader is there at once.
+- A round starts with the sight 0.
+- A sum of 0 brings no UFO. A hit that does not change the sum, a 0 or a UFO, brings none either.
+- Once the sum has reached a multiple of 10, the UFO comes, also if another hit changes the sum before the next step. If it is due after the 16th invader, it comes only when a lost life brings invaders again.
+- AIM and FIRE also work while the display is dark after a hit. Each shot counts.
+- After the last hit of a round or a game, the display is dark first, and then the score appears.
+- The high score and `16-30` stand at the right end of the display.
+- A damaged or locked file with the high score counts as 000000. If the file cannot be written, the high score stays in memory only. A higher score in the file stays there.
+- The high score outlives the app; each start and each change of the model begins with `0.`.
+- A computer key that is held down counts once. The comma works like the point, because some number pads have one.
+- The game stands still while the model is not in the window. If the app stood still, the game makes up at most 0.1 s.
+
 ### Speed
 
 Seconds for one step without a hit:

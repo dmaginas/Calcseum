@@ -3,14 +3,14 @@ title: 'Users play the invader game of an MG-880'
 type: feature
 ticket: '1'
 created: '2026-12-23'
-status: ready-for-dev
-baseline_revision: ''
+status: built
+baseline_revision: 'eb1703fa63cb0ef60b734f386ea395aa86012dc0'
 route: 'full'
 route_source: 'auto'
 risk: 'medium'
-review: ''
-review_source: ''
-lenses_ran: []
+review: 'quick'
+review_source: 'pinned'
+lenses_ran: ['quick']
 review_loop_iteration: 0
 context: ['_bmad-output/epic-casio-mg880/mg880-behaviour.md']
 ---
@@ -74,11 +74,11 @@ context: ['_bmad-output/epic-casio-mg880/mg880-behaviour.md']
 ## Tasks & Acceptance
 
 **Execution:**
-- [ ] `src/Calcseum.CasioMg880/` -- keys, game with `Press`, `Advance`, `Display`, sign for the end, high score as a value -- the engine
-- [ ] `tests/Calcseum.CasioMg880.Tests/` -- the matrix and both replays with their sources -- proof
-- [ ] `src/Calcseum.CasioMg880.Plugin/` -- model, plain drawing, LCD with bars, `n`, and `GAME OVER`, file with the high score, `.` and `+` of the computer -- the plugin
-- [ ] `tests/Calcseum.CasioMg880.Plugin.Tests/` -- 23 keys at their places, a game by click and by keyboard, the file, fresh start after a switch of the model -- proof
-- [ ] `Calcseum.slnx`, `README.md`, `mg880-behaviour.md` -- new projects, the model and its state, how to play, the own choices -- documentation
+- [x] `src/Calcseum.CasioMg880/` -- keys, game with `Press`, `Advance`, `Display`, sign for the end, high score as a value -- the engine
+- [x] `tests/Calcseum.CasioMg880.Tests/` -- the matrix and both replays with their sources -- proof
+- [x] `src/Calcseum.CasioMg880.Plugin/` -- model, plain drawing, LCD with bars, `n`, and `GAME OVER`, file with the high score, `.` and `+` of the computer -- the plugin
+- [x] `tests/Calcseum.CasioMg880.Plugin.Tests/` -- 23 keys at their places, a game by click and by keyboard, the file, fresh start after a switch of the model -- proof
+- [x] `Calcseum.slnx`, `README.md`, `mg880-behaviour.md` -- new projects, the model and its state, how to play, the own choices -- documentation
 
 **Acceptance Criteria:**
 - INV-4: The folders `src/Calcseum.App` and `src/Calcseum.Plugins` shall have no change in this story.
@@ -87,9 +87,29 @@ context: ['_bmad-output/epic-casio-mg880/mg880-behaviour.md']
 
 ## Implementation Notes
 
+- `StartTests.BuildPutsEachPluginIntoItsOwnFolder` and `DatamathWindowTests.AppFindsAndStartsTheModel` list every plugin, so the MG-880 was added to both. No expected value for the behaviour of an earlier model changed.
+- The comma works like the point, because some number pads have one; the plan names only `.` and `+`.
+- Replays: the places, the digits, and the order that the videos do not show are invented, and the tests say so. The replay of video A proves the UFO after 5 7 8 and that the points can be 790, not the original hits.
+- The implementer saw forced rebuilds fail three times, because another process used a library of the HP-35 plugin. The cause is not known. Three forced rebuilds after that had no error.
+- Unpacked package, real window: a game by mouse to `GAME OVER`, a game by keyboard, the high score after a restart, and the switch to the HP-35, the Datamath, and back by the menu.
+
 ## Plan Change Log
 
 ## Review Triage Log
+
+Pass 1 (quick): medium 1, low 8, false 0, maybe-false 0.
+
+| Finding | Verdict | Route and evidence |
+|---|---|---|
+| Two earlier tests have new expected values | low | accepted: both list all plugins; recorded in Implementation Notes |
+| The comma is beyond the plan | low | accepted: same as the other models; recorded in Implementation Notes and mg880-behaviour.md |
+| A UFO that is due after the 16th invader is lost with a life | medium | patch: `CountDigit` no longer asks whether invaders come; a new test failed before and passes now |
+| A higher score in the file is not taken over into a running view | low | rejected: needs a file that was locked at the start or a second window; the file keeps the higher score |
+| A failed write is not tried again | low | rejected: needs a file that is locked at the end of a game; a repetition adds state for a rare case |
+| AIM and FIRE while the display is dark are not documented | low | patch: own choice in mg880-behaviour.md |
+| Own choices are missing from the list | low | patch: added |
+| Tests without a source | low | patch: marked as own choice |
+| `OnlyTheFourKeysOfTheGameReact` proves less than its name | low | patch: it now also presses the keys during a round |
 
 ## Design Notes
 
