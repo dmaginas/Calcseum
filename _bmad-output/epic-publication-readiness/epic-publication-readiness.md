@@ -52,13 +52,14 @@ The owner can make the repository public at any time, with each known legal risk
 - **REQ-22 — Findings settled:** The owner shall decide for each finding of the check whether it is removed, accepted, or becomes one of the last steps.
 - **REQ-23 — Name in copies:** The README shall say whether a changed copy may use the name "Calcseum" and the icon.
 - **REQ-24 — Libraries left out:** The guide shall name the libraries that the app supplies and a plugin must not bring.
+- **REQ-25 — Guide as PDF:** The package shall contain the guide also as a PDF file made from its Markdown source.
 
 ## Story Coverage Matrix
 
 | Story | Chunky Vertical Slice | Requirements Covered | Binding Invariants | OKRs Moved |
 | --- | --- | --- | --- | --- |
 | **S1** | The names and designs are searched, decided, and the decisions are applied | REQ-01 to REQ-09, REQ-23 | INV-1, INV-2, INV-3 | none |
-| **S2** | An author writes a calculator outside of the repository, with the package and the guide only | REQ-10 to REQ-15, REQ-24 | INV-1, INV-3 | none |
+| **S2** | An author writes a calculator outside of the repository, with the package and the guide only | REQ-10 to REQ-15, REQ-24, REQ-25 | INV-1, INV-3 | none |
 | **S3** | The repository takes no changes of others and is checked for the day it becomes public | REQ-16 to REQ-22 | INV-1, INV-2 | none |
 
 ## Done when
@@ -102,3 +103,4 @@ The owner can make the repository public at any time, with each known legal risk
 - Decision: 2026-12-24, The drawings of all four models stay, with their labels.
 - Decision: 2026-12-24, A changed copy must not use the name Calcseum as its own or the icon. It may say that it is based on Calcseum. An unchanged copy may keep both.
 - Decision: 2026-12-24, The owner does not search in the registers that refuse a program.
+- Decision: 2026-12-24, The guide is also made as a PDF file. The Markdown file stays the only source.
