@@ -1,5 +1,6 @@
 ---
 type: epic
+status: done
 title: "Users calculate with whole equations on a Sharp EL-531TH"
 okrs: []
 invariants: ["INV-1", "INV-2", "INV-3", "INV-4"]
@@ -90,3 +91,4 @@ The user enters, corrects, and recalls equations on the EL-531TH and gets the di
 - Decision: 2026-12-23, The story with fractions, times, and number bases is split: fractions and times first, number bases in a story of their own.
 - Decision: 2026-12-23, Statistics comes after the number bases, because both change the same engine code.
 - Assumption: The drawing has no logo and the name in the menu is `Sharp EL-531TH`, as with the other models.
+- Decision: 2026-12-23, The user checked the packaged app, found it in order, and the epic was closed. There was no retrospective.

@@ -3,7 +3,7 @@ title: 'Users calculate scientific functions on an EL-531TH'
 type: feature
 ticket: '2'
 created: '2026-12-23'
-status: built
+status: done
 baseline_revision: '681ef044fb30859fa40dc0d64a61e5a9d73c4da4'
 route: 'full'
 route_source: 'auto'

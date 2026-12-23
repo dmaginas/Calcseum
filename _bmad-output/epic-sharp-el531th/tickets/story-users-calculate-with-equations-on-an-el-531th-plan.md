@@ -3,7 +3,7 @@ title: 'Users calculate with equations on an EL-531TH'
 type: feature
 ticket: '1'
 created: '2026-12-23'
-status: built
+status: done
 baseline_revision: '0170765575e3ca1b55bd0a14227fd726f26958bb'
 route: 'full'
 route_source: 'auto'

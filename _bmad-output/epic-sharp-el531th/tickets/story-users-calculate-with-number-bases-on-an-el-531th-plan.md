@@ -3,7 +3,7 @@ title: 'Users calculate with number bases on an EL-531TH'
 type: feature
 ticket: '6'
 created: '2026-12-23'
-status: built
+status: done
 baseline_revision: '81a2cea2fea280ca768241f812a32e726d2feb2d'
 route: 'full'
 route_source: 'auto'

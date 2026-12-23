@@ -3,7 +3,7 @@ title: 'Users evaluate data on an EL-531TH'
 type: feature
 ticket: '4'
 created: '2026-12-23'
-status: built
+status: done
 baseline_revision: '79e67eecdfa31fe867ff2d3371b2a2188fe16272'
 route: 'full'
 route_source: 'auto'

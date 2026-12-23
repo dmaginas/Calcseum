@@ -3,7 +3,7 @@ title: 'Users operate a calculator that looks like an EL-531TH'
 type: feature
 ticket: '5'
 created: '2026-12-23'
-status: built
+status: done
 baseline_revision: '85ad0ae902f59c2365517443cf4cb5e87e0e405c'
 route: 'full'
 route_source: 'auto'

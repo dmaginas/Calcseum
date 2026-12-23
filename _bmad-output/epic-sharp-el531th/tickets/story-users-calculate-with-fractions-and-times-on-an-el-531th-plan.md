@@ -3,7 +3,7 @@ title: 'Users calculate with fractions and times on an EL-531TH'
 type: feature
 ticket: '3'
 created: '2026-12-23'
-status: built
+status: done
 baseline_revision: 'b72ab83b3a1d8544d8d0d2bb0f577c26174074c0'
 route: 'full'
 route_source: 'auto'
