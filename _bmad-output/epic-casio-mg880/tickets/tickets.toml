@@ -1,0 +1,61 @@
+# Table order is build order. `id` is permanent, never reused.
+
+[[entry]]
+id = 1
+type = "story"
+title = "Users play the invader game of an MG-880"
+description = "The MG-880 is the third plugin, with a plain drawing, and plays its game with rounds, UFOs, lives, and a high score that stays."
+verify = "The start shows 000000, 16-30, and round 1; the 16 hits of round 1 in the video give 600; the high score is there after a restart of the app."
+covers = ["REQ-01", "REQ-05", "REQ-06", "REQ-07", "REQ-08", "REQ-09", "REQ-10", "REQ-11", "REQ-12", "REQ-13"]
+invariants = ["INV-1", "INV-2", "INV-3", "INV-4"]
+context = ["_bmad-output/epic-casio-mg880/mg880-behaviour.md"]
+references = ["behaviour — _bmad-output/epic-casio-mg880/mg880-behaviour.md"]
+after = []
+hitl = false
+risk = "medium"
+refine = true
+
+[[entry]]
+id = 2
+type = "story"
+title = "Users calculate on an MG-880"
+description = "The MG-880 calculates with 8 digits, constant, percent, and memory. The manual of the MG-880, if the user can get it, settles the open points first."
+verify = "The examples of the section Calculator show the listed values."
+covers = ["REQ-02", "REQ-03", "REQ-04"]
+invariants = ["INV-1", "INV-2", "INV-3", "INV-4"]
+context = ["_bmad-output/epic-casio-mg880/mg880-behaviour.md"]
+references = ["behaviour — _bmad-output/epic-casio-mg880/mg880-behaviour.md"]
+after = [1]
+hitl = true
+risk = "medium"
+refine = true
+
+[[entry]]
+id = 3
+type = "story"
+title = "Users hear the sounds and the melody of an MG-880"
+description = "The game has its tones, the melody mode plays notes and the built-in song, and the context menu turns the sound off. A person listens at the end."
+verify = "The game plays a tone at each shot, the keys play a scale, the blue key plays the song, and the menu silences all of it."
+covers = ["REQ-14", "REQ-15", "REQ-16", "REQ-17", "REQ-18"]
+invariants = ["INV-1", "INV-2", "INV-3", "INV-4"]
+context = ["_bmad-output/epic-casio-mg880/mg880-behaviour.md"]
+references = ["behaviour — _bmad-output/epic-casio-mg880/mg880-behaviour.md"]
+after = [1]
+hitl = true
+risk = "medium"
+refine = true
+
+[[entry]]
+id = 4
+type = "story"
+title = "Users operate a calculator that looks like an MG-880"
+description = "The MG-880 is drawn true to scale with LCD, switch, and all 23 keys, and takes the computer keyboard. A person compares the look and plays a round at the end."
+verify = "In the package, the MG-880 lies on the desktop without a window, looks like the photo, and can be played from the computer keyboard."
+covers = ["REQ-19", "REQ-20", "REQ-21", "REQ-22", "REQ-23"]
+invariants = ["INV-1", "INV-2", "INV-4"]
+context = ["_bmad-output/epic-casio-mg880/mg880-behaviour.md"]
+references = ["behaviour — _bmad-output/epic-casio-mg880/mg880-behaviour.md"]
+after = [2, 3]
+hitl = true
+risk = "low"
+refine = true

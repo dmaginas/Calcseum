@@ -15,7 +15,7 @@ Calcseum is an app that reproduces several real calculator models. Read [the for
 
 ## Scope
 
-- The HP-35 from 1972 is done. The second model is the Texas Instruments Datamath II (TI-2500 II), as a simulator.
+- The HP-35 from 1972 is done. The second model, the Texas Instruments Datamath II (TI-2500 II), is done too, as a simulator. The third model is the Casio MG-880, a simulator with calculator, game, and melody mode.
 - Each model is a plugin: a .NET library in its own subfolder of `plugins` beside the app, for example `plugins/hp-35`, loaded in the same process. The app contains no code for a specific model. Do not build a protocol or worker processes.
 - Each model has one engine. The HP-35 is the exception: an emulator runs the original program if the user supplies a ROM file, otherwise the simulator runs.
 - `docs/vision` is the long-term vision. Where it contradicts the forged idea, the forged idea applies.
