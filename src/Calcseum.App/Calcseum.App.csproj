@@ -1,6 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
+    <!-- In the executable of Windows. The windows have it from MainWindow.axaml and MessageWindow.axaml. -->
+    <ApplicationIcon>Assets\calcseum.ico</ApplicationIcon>
     <!-- The generated code of LibraryImport in WindowOutline.cs needs it. -->
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
@@ -12,6 +14,14 @@
     <PublishSingleFile>true</PublishSingleFile>
     <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
   </PropertyGroup>
+  <ItemGroup>
+    <AvaloniaResource Include="Assets\calcseum.ico" />
+  </ItemGroup>
+  <!-- An executable of Linux cannot contain an icon, so a script adds an entry with the icon to the menu of the desktop. -->
+  <ItemGroup Condition="$(RuntimeIdentifier.StartsWith('linux'))">
+    <None Include="Assets\calcseum.png;Platforms\add-to-menu.sh" Link="%(Filename)%(Extension)"
+          CopyToPublishDirectory="PreserveNewest" ExcludeFromSingleFile="true" />
+  </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Avalonia" Version="12.2.2" />
     <PackageReference Include="Avalonia.Desktop" Version="12.2.2" />
@@ -35,5 +45,19 @@
             CopyToPublishDirectory="PreserveNewest"
             ExcludeFromSingleFile="true" />
     </ItemGroup>
+  </Target>
+  <!-- On macOS, only an app bundle has an icon: a folder that contains the published files.
+       It has a folder of its own, because without upper and lower case Calcseum.app is the name of the executable. -->
+  <Target Name="CreateAppBundle" AfterTargets="Publish" Condition="$(RuntimeIdentifier.StartsWith('osx'))">
+    <PropertyGroup>
+      <BundleFolder>$(PublishDir)bundle/</BundleFolder>
+      <BundleContents>$(BundleFolder)Calcseum.app/Contents/</BundleContents>
+    </PropertyGroup>
+    <RemoveDir Directories="$(BundleFolder)" />
+    <!-- Not the whole folder: it can contain other files, for example a ROM of the user. -->
+    <Copy SourceFiles="@(ResolvedFileToPublish)" DestinationFiles="@(ResolvedFileToPublish->'$(BundleContents)MacOS/%(RelativePath)')" />
+    <Copy SourceFiles="$(PublishDir)$(PublishedSingleFileName)" DestinationFolder="$(BundleContents)MacOS" />
+    <Copy SourceFiles="Platforms/Info.plist" DestinationFolder="$(BundleContents)" />
+    <Copy SourceFiles="Assets/calcseum.icns" DestinationFolder="$(BundleContents)Resources" />
   </Target>
 </Project>

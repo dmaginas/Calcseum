@@ -187,6 +187,15 @@ All files of a model are in its subfolder: `plugins/hp-35`, `plugins/ti-datamath
 
 Plugins are programs that run with the same rights as the app. Put only plugins that you trust into the folder.
 
+## Icon
+
+The icon is our own drawing: a pocket calculator whose keys are the arches of an amphitheatre. `uv run --no-project --with pillow scripts/draw-icon.py` draws it again in all sizes.
+
+`Calcseum.exe` contains the icon, and the windows show it in the taskbar. On Linux and macOS, an executable cannot contain an icon, so `dotnet publish` adds what these systems need. There are no finished packages for them yet.
+
+- Linux: `dotnet publish src/Calcseum.App -c Release -r linux-x64 --self-contained true -o <folder>`. Then `sh add-to-menu.sh` in that folder adds Calcseum with its icon to the application menu. Run it again after you moved the folder. If you published on Windows, run `chmod +x Calcseum.App` first.
+- macOS: the same command with `-r osx-arm64` or `-r osx-x64` creates `bundle/Calcseum.app` with the icon. It is not signed and not tested, because no Mac was available. If you published on Windows, run `chmod +x bundle/Calcseum.app/Contents/MacOS/Calcseum.App` first.
+
 ## License
 
 [MIT](LICENSE) © 2026 Dimos Maginas.

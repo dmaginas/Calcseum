@@ -24,6 +24,12 @@ if ($LASTEXITCODE -ne 0) { throw 'dotnet publish failed.' }
 Copy-Item (Join-Path $publish 'Calcseum.App.exe') (Join-Path $package 'Calcseum.exe')
 Copy-Item (Join-Path $publish 'plugins') $package -Recurse
 
+# The icon of the executable, in 32 x 32 pixels: the outline of the calculator is dark, and the corner is transparent.
+Add-Type -AssemblyName System.Drawing
+$icon = [Drawing.Icon]::ExtractAssociatedIcon((Join-Path $package 'Calcseum.exe')).ToBitmap()
+$edge = $icon.GetPixel(4, 16)
+if ($icon.GetPixel(0, 0).A -gt 10 -or $edge.ToArgb() -ne [Drawing.ColorTranslator]::FromHtml('#2A2430').ToArgb()) { throw 'Calcseum.exe does not have the icon of the app.' }
+
 # The licences of the parts inside the executable and the plugins. A missing file stops the script.
 Copy-Item (Join-Path $root 'LICENSE') (Join-Path $licenses 'Calcseum.txt')
 Copy-Item (Join-Path $root 'licenses/*.txt') $licenses
