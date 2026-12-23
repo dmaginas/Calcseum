@@ -11,7 +11,7 @@ internal sealed class TemporaryFolder : IDisposable
     public static TemporaryFolder WithHp35()
     {
         var folder = new TemporaryFolder();
-        foreach (var file in Directory.GetFiles(PluginFolder.DefaultPath))
+        foreach (var file in Directory.GetFiles(PluginFolder.DefaultPath, "Calcseum.Hp35*.dll"))
         {
             folder.Copy(file, System.IO.Path.GetFileName(file));
         }

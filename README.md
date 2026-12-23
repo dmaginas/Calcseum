@@ -2,9 +2,9 @@
 
 One app for several real pocket calculators. Each model has its own display, its own keys, and its own way of calculating, and you switch between them.
 
-> Status: early development. The HP-35 is complete: it looks like the original, has its switch and all of its 35 keys, and starts from a package without an installed .NET. It is the first plugin of the app.
+> Status: early development. The HP-35 is complete: it looks like the original, has its switch and all of its 35 keys, and starts from a package without an installed .NET. It is the first plugin of the app. The second one, the Texas Instruments Datamath II, calculates like the original, but its drawing is still plain: it has no switch and does not react to the computer keyboard yet.
 
-The first version contains one model: the HP-35 from 1972 as a simulator. It behaves like the original (stack, keys, display format, errors) but calculates with modern mathematics, so the last digits can differ. More models follow later, some of them as emulators that need a ROM of your own. This repository contains no ROMs.
+The HP-35 from 1972 is a simulator. It behaves like the original (stack, keys, display format, errors) but calculates with modern mathematics, so the last digits can differ. The Datamath II (TI-2500 II) from 1974 is a simulator too, with 8 digits that are cut and not rounded, constants, and percent. More models follow later, some of them as emulators that need a ROM of your own. This repository contains no ROMs.
 
 | Path | Content |
 |---|---|
@@ -12,6 +12,8 @@ The first version contains one model: the HP-35 from 1972 as a simulator. It beh
 | [src/Calcseum.Plugins](src/Calcseum.Plugins) | What a model has to offer to the app |
 | [src/Calcseum.Hp35.Plugin](src/Calcseum.Hp35.Plugin) | The HP-35 as a plugin: drawing, keys, and computer keyboard |
 | [src/Calcseum.Hp35](src/Calcseum.Hp35) | The engine of the HP-35 without a user interface |
+| [src/Calcseum.Datamath.Plugin](src/Calcseum.Datamath.Plugin) | The Datamath II as a plugin: a plain drawing with its keys |
+| [src/Calcseum.Datamath](src/Calcseum.Datamath) | The engine of the Datamath II without a user interface |
 | [tests](tests) | Tests of all parts; each behaviour names its source. `Calcseum.Test.Plugin` is a model only for the tests |
 | [_bmad-output/forge-calculator-models](_bmad-output/forge-calculator-models/forge-calculator-models.md) | What is decided, what was rejected, and what is still open |
 | [docs/vision](docs/vision/Technical_Concept_Universal_Calculator_CEP.md) | Long-term technical concept, with the [German original](docs/vision/Technisches_Konzept_Universal_Calculator_CEP.md); not the scope of the first version |
@@ -34,6 +36,7 @@ Right-click the calculator to choose a model; the menu marks the current one. A 
 
 ```sh
 Calcseum.exe --model HP-35
+Calcseum.exe --model TI-Datamath
 ```
 
 If there is no model with this name, a message lists the available ones.
@@ -57,6 +60,10 @@ The mouse presses all keys. These also work on the computer keyboard:
 | E | EEX |
 | N | CHS |
 | P | π |
+
+### TI-Datamath
+
+The mouse presses all keys. C clears everything, CE only the number that you are typing. If a result is too large or a divisor is zero, a C appears at the left end of the display, or an E for a negative number. Then only C and CE work; CE removes the sign and keeps the number.
 
 ## Package for Windows
 
