@@ -3,7 +3,7 @@ title: 'Users find each plugin in its own folder'
 type: feature
 ticket: '4'
 created: '2026-12-23'
-status: built
+status: done
 baseline_revision: '62304b7c5754424c1937c79b61119e251248bf5c'
 route: 'full'
 route_source: 'auto'

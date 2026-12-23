@@ -3,7 +3,7 @@ title: 'Users start the HP-35 as a plugin'
 type: feature
 ticket: '1'
 created: '2026-12-23'
-status: built
+status: done
 baseline_revision: '9b8def22e5cc8f090d637e637da4e62601be0b7f'
 route: 'full'
 route_source: 'auto'

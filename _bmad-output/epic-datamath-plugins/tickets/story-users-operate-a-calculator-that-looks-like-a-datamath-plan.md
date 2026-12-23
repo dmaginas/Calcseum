@@ -3,7 +3,7 @@ title: 'Users operate a calculator that looks like a Datamath'
 type: feature
 ticket: '3'
 created: '2026-12-23'
-status: built
+status: done
 baseline_revision: '504711ff6be9d7fc9083d16e4ef95d8b197ca41c'
 route: 'full'
 route_source: 'auto'

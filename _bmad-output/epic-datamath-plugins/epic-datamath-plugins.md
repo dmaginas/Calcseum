@@ -1,5 +1,6 @@
 ---
 type: epic
+status: done
 title: "Users switch between an HP-35 and a Datamath"
 okrs: []
 invariants: ["INV-1", "INV-2", "INV-3", "INV-4"]
@@ -103,3 +104,4 @@ The user switches between the HP-35 and the Datamath by a right-click and gets t
 - Decision: 2026-12-23, The order of the stories: the plugin system comes first with the HP-35, whose tests show that nothing broke; the Datamath needs it; its look needs its keys.
 - Decision: 2026-12-23, The app stores the name of the last model in a small file in the user's profile. If this model or the HP-35 is missing, it shows the first model by name.
 - Decision: 2026-12-23, `--model` ignores upper and lower case. The menu marks the current model, and choosing it again changes nothing.
+- Decision: 2026-12-23, The user checked the Datamath by hand (look, window, manual pages 7 to 18), found everything in order, closed the epic, and skipped its retrospective.

@@ -3,7 +3,7 @@ title: 'Users calculate on a Datamath'
 type: feature
 ticket: '2'
 created: '2026-12-23'
-status: built
+status: done
 baseline_revision: 'd78e6f80776236e6039110b3c4c21ed480644186'
 route: 'full'
 route_source: 'auto'

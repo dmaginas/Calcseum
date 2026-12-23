@@ -11,7 +11,7 @@ status: hardened
 - The calculator is the centre, not the platform. The concept paper ([Technical_Concept_Universal_Calculator_CEP.md](../../docs/vision/Technical_Concept_Universal_Calculator_CEP.md), version 0.1) is the long-term vision. Where it contradicts this file, this file applies.
 - Each model has exactly one engine, emulator or simulator, behind a common interface.
 - Version 1 contains only the HP-35 from 1972, as a simulator. It is done.
-- The second model is the Texas Instruments Datamath II, TI-2500 II, from 1974, as a simulator (2026-12-23). Because of its quirks it calculates with 8 digits and cuts them like the original.
+- The second model is the Texas Instruments Datamath II, TI-2500 II, from 1974, as a simulator (2026-12-23). Because of its quirks it calculates with 8 digits and cuts them like the original. It is done.
 - The plugin system comes with the second model (2026-12-23): each model is a .NET library in its own subfolder of `plugins` beside the app, for example `plugins/hp-35`, loaded in the same process. The subfolder has the name of the model in lower case. The user switches the model in the context menu or starts it with `--model`.
 - The HP-35 is true to the original in its operation (stack, keys, display format, errors) but calculates with modern mathematics. The last digits may differ.
 - The proof of the behaviour comes from the manual and an emulator that runs the original ROM. Each test case names its source. No code of the emulator enters the project.
