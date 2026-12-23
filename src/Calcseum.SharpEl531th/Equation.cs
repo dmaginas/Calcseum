@@ -95,13 +95,13 @@ internal sealed record Equation(ImmutableList<Symbol> Symbols, int Cursor)
         return new(Symbols.RemoveAt(place), place);
     }
 
-    /// <summary>The first symbol of the number, π, memory, K, or parenthesis that ends before a place; null without one.</summary>
+    /// <summary>The first symbol of the number, π, memory, statistics value, K, or parenthesis that ends before a place; null without one.</summary>
     private int? FindValueStart(int end)
     {
         var place = end - 1;
         switch (place < 0 ? null : (SymbolKind?)Symbols[place].Kind)
         {
-            case SymbolKind.Memory or SymbolKind.Pi or SymbolKind.Constant:
+            case SymbolKind.Memory or SymbolKind.Statistics or SymbolKind.Pi or SymbolKind.Constant:
                 return place;
             case SymbolKind.Digit or SymbolKind.Point or SymbolKind.Sexagesimal:
                 while (place > 0 && Symbols[place - 1].IsPartOfNumber && !IsSignOfNumber(place - 1))

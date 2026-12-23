@@ -52,19 +52,20 @@ public sealed class LiquidCrystalDisplay : Control
     private static readonly (DisplaySigns Sign, string Label, double X)[] Signs =
     [
         (DisplaySigns.MoreLeft, "←", 22),
-        (DisplaySigns.MoreAbove, "▲", 48),
-        (DisplaySigns.MoreBelow, "▼", 72),
-        (DisplaySigns.SecondFunction, "2ndF", 114),
-        (DisplaySigns.Hyperbolic, "HYP", 168),
-        (DisplaySigns.Alpha, "ALPHA", 228),
-        (DisplaySigns.Fix, "FIX", 288),
-        (DisplaySigns.Sci, "SCI", 331),
-        (DisplaySigns.Eng, "ENG", 380),
-        (DisplaySigns.Deg, "DEG", 436),
-        (DisplaySigns.Rad, "RAD", 491),
-        (DisplaySigns.Grad, "GRAD", 554),
-        (DisplaySigns.Memory, "M", 612),
-        (DisplaySigns.MoreRight, "→", 660),
+        (DisplaySigns.MoreAbove, "▲", 50),
+        (DisplaySigns.MoreBelow, "▼", 79),
+        (DisplaySigns.SecondFunction, "2ndF", 122),
+        (DisplaySigns.Hyperbolic, "HYP", 174),
+        (DisplaySigns.Alpha, "ALPHA", 237),
+        (DisplaySigns.Fix, "FIX", 294),
+        (DisplaySigns.Sci, "SCI", 333),
+        (DisplaySigns.Eng, "ENG", 379),
+        (DisplaySigns.Deg, "DEG", 429),
+        (DisplaySigns.Rad, "RAD", 479),
+        (DisplaySigns.Grad, "GRAD", 537),
+        (DisplaySigns.Statistics, "STAT", 598),
+        (DisplaySigns.Memory, "M", 640),
+        (DisplaySigns.MoreRight, "→", 668),
     ];
 
     /// <summary>They stand at the right of the number, because a base needs no exponent.</summary>

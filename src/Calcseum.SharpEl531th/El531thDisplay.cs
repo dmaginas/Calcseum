@@ -3,7 +3,7 @@ namespace Calcseum.SharpEl531th;
 /// <summary>What the display shows. The drawing needs no rules of the calculator.</summary>
 /// <param name="Equation">
 /// The visible part of the upper line, up to 12 characters. <c>-</c> is the sign of a number, <c>−</c> the operation, and
-/// <c>⁻</c> is ⁻¹ in one place.
+/// <c>⁻</c> is ⁻¹ and <c>ẋ</c> is x̄ in one place.
 /// </param>
 /// <param name="CursorPlace">The place of the cursor in the upper line, from 0; null without a cursor.</param>
 /// <param name="Number">
@@ -85,4 +85,7 @@ public enum DisplaySigns
 
     /// <summary>H</summary>
     Hexadecimal = 131072,
+
+    /// <summary>STAT: the statistics mode is on.</summary>
+    Statistics = 262144,
 }

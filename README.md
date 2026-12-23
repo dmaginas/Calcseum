@@ -2,7 +2,7 @@
 
 One app for several real pocket calculators. Each model has its own display, its own keys, and its own way of calculating, and you switch between them.
 
-> Status: early development. The HP-35 is complete: it looks like the original, has its switch and all of its 35 keys, and starts from a package without an installed .NET. With a ROM file of your own, an emulator runs the original program instead of the simulator. It is the first plugin of the app. The second one, the Texas Instruments Datamath II, is complete too: it calculates and looks like the original, with its switch and all of its 19 keys. The third one, the Casio MG-880, is complete too: it looks like the original, calculates, plays its game and its melodies with sound, and has its switch and all of its 23 keys. The fourth one, the Sharp EL-531TH, is in progress: it calculates with whole equations, scientific functions, memories, fractions, times, and number bases, in a plain drawing.
+> Status: early development. The HP-35 is complete: it looks like the original, has its switch and all of its 35 keys, and starts from a package without an installed .NET. With a ROM file of your own, an emulator runs the original program instead of the simulator. It is the first plugin of the app. The second one, the Texas Instruments Datamath II, is complete too: it calculates and looks like the original, with its switch and all of its 19 keys. The third one, the Casio MG-880, is complete too: it looks like the original, calculates, plays its game and its melodies with sound, and has its switch and all of its 23 keys. The fourth one, the Sharp EL-531TH, is in progress: it calculates with whole equations, scientific functions, memories, fractions, times, number bases, and statistics, in a plain drawing.
 
 The HP-35 from 1972 is a simulator. It behaves like the original (stack, keys, display format, errors) but calculates with modern mathematics, so the last digits can differ. If you supply [a ROM file](#rom-file), an emulator of the original processor runs the original program at its original speed instead. The Datamath II (TI-2500 II) from 1974 is a simulator too, with 8 digits that are cut and not rounded, constants, and percent. The MG-880 from 1980 is a simulator too, with 8 digits, constants, percent, a memory, the game Digital Invader, and a melody mode. Its tones are calculated; there is no recording. The EL-531TH, a scientific school calculator of the 2010s, is a simulator too. It calculates with 14 digits and shows 10. More models follow later. This repository contains no ROMs.
 
@@ -180,9 +180,9 @@ There is a package only for Windows; on the other systems, start the app from th
 
 ### Sharp EL-531TH
 
-This model is not finished. The four operations, parentheses, the editor, the notations, functions, memories, random numbers, fractions, times, and number bases work. The keys for statistics are there but do nothing yet. Only the mouse presses the keys.
+This model is not finished. The four operations, parentheses, the editor, the notations, functions, memories, random numbers, fractions, times, number bases, and statistics work. Only the mouse presses the keys.
 
-Enter a whole equation and press =. The upper line shows the equation, the lower one the number that you are typing or the result. × and ÷ come before + and −, and `2(1+2)` multiplies without ×, even before ÷: `6÷2(1+2)=` shows `1.` 2ndF chooses the orange label above a key, ALPHA the green one. Of the green labels, the memories A to F, X, Y, M, and ANS work, and in a number base also NOT, AND, OR, XOR, and XNOR.
+Enter a whole equation and press =. The upper line shows the equation, the lower one the number that you are typing or the result. × and ÷ come before + and −, and `2(1+2)` multiplies without ×, even before ÷: `6÷2(1+2)=` shows `1.` 2ndF chooses the orange label above a key, ALPHA the green one. Of the green labels, the memories A to F, X, Y, M, and ANS work, in a number base also NOT, AND, OR, XOR, and XNOR, and in the statistics mode their values.
 
 - **Correct:** ◀ and ▶ move the cursor, also after a result. DEL deletes the character at the cursor, or the last one at the end. 2ndF INS changes between inserting (a triangle as cursor) and overwriting (a rectangle).
 - **Earlier equations:** ▲ and ▼ show them with their results, 2ndF ▲ the oldest one. Together they have at most 142 characters.
@@ -197,6 +197,11 @@ Enter a whole equation and press =. The upper line shows the equation, the lower
 - **Times and angles in degrees, minutes, and seconds:** press D°M'S after the degrees and after the minutes: 12 D°M'S 39 D°M'S 18.05 is `12°39'18.05"`. The minutes and seconds may be left out. 2ndF ↔DEG calculates the equation and changes between time and decimal number. Time + time is a time, and so is time × number; time + number is a decimal number.
 - **Number bases:** 2ndF ▶BIN (÷), ▶PEN (+), ▶OCT (−), ▶HEX (×), and ▶DEC (=) convert the number in the display, or calculate the equation first. With a cleared display they choose the base for the next number. The sign b, P, o, or H at the right shows it: `25 ▶BIN` is `11001` b. A base has only whole numbers: what is behind the decimal point is cut off at the end of the calculation. A negative number is a complement with 10 digits: −1 in BIN is `1111111111`.
 - **Keys in a number base:** in HEX, the keys yˣ, √, x², x³, log, and ln are the digits A to F. hyp, sin, cos, tan, and π are NOT, AND, OR, XOR, and XNOR, without ALPHA before them, and +/− is NEG: `1011 AND 101 =` shows `1`. The decimal point, fractions, times, and functions have no effect. ON/C keeps the base; ▶DEC, CA, HOME, and MODE 0 lead back to decimal numbers.
+- **Statistics:** MODE 1 and a digit choose what is calculated, and the sign STAT appears: 0 SD for single values, or a regression: 1 LINE `y=a+bx`, 2 QUAD `y=a+bx+cx²`, 3 EXP `y=a·e^(bx)`, 4 LOG `y=a+b·ln x`, 5 PWR `y=a·x^b`, 6 INV `y=a+b/x`. ▼ shows the items from 3 on. The choice clears the data; MODE 0 and HOME lead back to the normal mode.
+- **Enter data:** in this mode, M+ is DATA and STO is (x,y). `95 DATA` enters a value, `75 (x,y) 3 DATA` three times 75. A regression takes x, y, and a frequency if you like: `21 (x,y) 40 (x,y) 3 DATA`. The display shows the number of data sets, and DATA again repeats the last one. Up to 100 numbers fit; a frequency counts too.
+- **Correct data:** ▼ and ▲ show the data as X1, Y1, N1 (the frequency), X2, and so on. Type a new value and press DATA to replace the one that is shown, or press 2ndF CD (M+) to delete its set. ON/C first if you want to add a set instead.
+- **Statistics values:** RCL and a green label show a value, ALPHA enters it into the equation: x̄, sx (with n − 1), σx (with n), n, the sums, and for a regression also the values of y, a, b, c, and r. `3 2ndF y'` estimates y for x = 3, `46 2ndF x'` x for y = 46. In QUAD there can be two values x'; 2ndF ←,→ changes between them.
+- **Limits of the statistics mode:** the memories A to F, X, Y, and M, the number bases, and the earlier equations are not available.
 - **Rounding:** 2ndF MDF changes the result to the number in the display, and the calculation goes on with it.
 - **Random numbers:** 2ndF RANDOM, then 0 for 0 to 0.999, 1 for a die, 2 for a coin, or 3 for 0 to 99. = shows the first number and each further one. ON/C ends it.
 - **Notation:** SET UP 0 and then 0 FIX, 1 SCI, 2 ENG, 3 NORM1, or 4 NORM2. SET UP 1 and a digit set the places after the decimal point for FIX, SCI, and ENG. ◀ ▶ and = choose an item too, and ON/C leaves the menu.
@@ -204,9 +209,9 @@ Enter a whole equation and press =. The upper line shows the equation, the lower
 
 | Error | Cause |
 |---|---|
-| `Error 1` | The equation is not complete or not valid |
-| `Error 2` | A division by zero, a number that is too large, a time outside the range (from 10000° on, or below 0°0'0.00001" but not 0), a number that the function does not take, or a number outside the range of the number base |
-| `Error 3` | Too many parentheses and operations that wait for each other |
+| `Error 1` | The equation is not complete or not valid, or DATA has too few or too many values |
+| `Error 2` | A division by zero, a number that is too large, a time outside the range (from 10000° on, or below 0°0'0.00001" but not 0), a number that the function does not take, a number outside the range of the number base, a statistics value that the data do not give, or data that do not suit the regression |
+| `Error 3` | Too many parentheses and operations that wait for each other, or more than 100 numbers as data |
 | `Error 4` | More than 142 characters |
 
 After an error, ◀ or ▶ puts the cursor on its place, and ON/C clears the equation.

@@ -10,7 +10,9 @@ namespace Calcseum.SharpEl531th.Tests;
 /// its key: <c>x⁻¹</c>, <c>%</c>; <c>archyp</c> is arc hyp, and <c>A</c> to <c>F</c>, <c>X</c>, <c>Y</c>, <c>M</c>, and
 /// <c>ANS</c> are the keys with these labels. In a number base, <c>A</c> to <c>F</c>, <c>NOT</c>, <c>AND</c>, <c>OR</c>,
 /// <c>XOR</c>, <c>XNOR</c>, and <c>NEG</c> need no other key, and <c>b</c>, <c>P</c>, <c>o</c>, or <c>H</c> is in the
-/// braces; the digits C and A are written <c>C A</c>, because <c>CA</c> is a key. The mark for minutes is written as <c>'</c>, like the high stroke.
+/// braces; the digits C and A are written <c>C A</c>, because <c>CA</c> is a key. The mark for minutes is written as
+/// <c>'</c>, like the high stroke. In the statistics, <c>DATA</c>, <c>(x,y)</c>, <c>x'</c>, <c>y'</c>, and after RCL or ALPHA the
+/// names of the values are keys; CD is written <c>2ndF DATA</c>, because C and D are digits.
 /// </summary>
 internal static class Keys
 {
@@ -104,6 +106,26 @@ internal static class Keys
         ["XOR"] = [El531thKey.Tangent],
         ["XNOR"] = [El531thKey.Pi],
         ["NEG"] = [El531thKey.ChangeSign],
+        ["DATA"] = [El531thKey.MemoryAdd],
+        ["(x,y)"] = [El531thKey.Store],
+        ["x'"] = [El531thKey.SecondFunction, El531thKey.OpenParenthesis],
+        ["y'"] = [El531thKey.SecondFunction, El531thKey.CloseParenthesis],
+        ["n"] = [El531thKey.Digit0],
+        ["Σxy"] = [El531thKey.Digit1],
+        ["Σy"] = [El531thKey.Digit2],
+        ["Σy²"] = [El531thKey.Digit3],
+        ["x̄"] = [El531thKey.Digit4],
+        ["sx"] = [El531thKey.Digit5],
+        ["σx"] = [El531thKey.Digit6],
+        ["ȳ"] = [El531thKey.Digit7],
+        ["sy"] = [El531thKey.Digit8],
+        ["σy"] = [El531thKey.Digit9],
+        ["Σx"] = [El531thKey.DecimalPoint],
+        ["Σx²"] = [El531thKey.ChangeSign],
+        ["a"] = [El531thKey.OpenParenthesis],
+        ["b"] = [El531thKey.CloseParenthesis],
+        ["c"] = [El531thKey.Multiply],
+        ["r"] = [El531thKey.Divide],
     };
 
     /// <summary>A display in brackets, the signs in braces, or a key; the longest name counts.</summary>
@@ -166,7 +188,7 @@ internal static class Keys
         var equation = display.CursorPlace is { } place ? display.Equation.Insert(place, "_") : display.Equation;
         var left = display.Signs.HasFlag(DisplaySigns.MoreLeft) ? "←" : "";
         var right = display.Signs.HasFlag(DisplaySigns.MoreRight) ? "→" : "";
-        return $"{left}{equation.Replace("⁻", "⁻¹")}{right}|{ReadNumber(calculator)}";
+        return $"{left}{equation.Replace("⁻", "⁻¹").Replace("ẋ", "x̄")}{right}|{ReadNumber(calculator)}";
     }
 
     private static void PressStep(El531thCalculator calculator, string name)
@@ -194,6 +216,7 @@ internal static class Keys
             (DisplaySigns.Deg, "DEG"), (DisplaySigns.Rad, "RAD"), (DisplaySigns.Grad, "GRAD"), (DisplaySigns.Memory, "M"),
             (DisplaySigns.MoreAbove, "▲"), (DisplaySigns.MoreBelow, "▼"),
             (DisplaySigns.Binary, "b"), (DisplaySigns.Pental, "P"), (DisplaySigns.Octal, "o"), (DisplaySigns.Hexadecimal, "H"),
+            (DisplaySigns.Statistics, "STAT"),
         ];
         return string.Join(' ', signs.Where(sign => calculator.Display.Signs.HasFlag(sign.Sign)).Select(sign => sign.Text));
     }

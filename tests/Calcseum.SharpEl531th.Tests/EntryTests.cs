@@ -224,7 +224,7 @@ public class EntryTests
 
     [Theory]
     [InlineData("Own choice: OFF", "1+2 OFF[|]{} 5+HOME RESET 2ndF[|]{} ON/C[|0.]{DEG}")]
-    [InlineData("Own choice: MODE 1", "1+2 MODE 1[1+_|2.] =[3.]{DEG} MODE ▶ ENT[1+2=|3.] ON/C ▲[1+2=|3.]")]
+    [InlineData("Own choice: MODE 1", "1+2 MODE 1[_SD LINE QUAD|0  1    2]{DEG ▼} ON/C[1+_|2.] =[3.]{DEG} MODE ▶ ENT ON/C[1+2=|3.] ON/C ▲[1+2=|3.]")]
     [InlineData("M: ON/C leaves the menu", "1+2= SETUP ON/C[1+2=|3.] SETUP 0 ON/C[1+2=|3.]{DEG} SETUP 1 ON/C[1+2=|3.] MODE ON/C[1+2=|3.] M-CLR ON/C M-CLR 1 ON/C[1+2=|3.] +4=[7.]")]
     [InlineData("Own choice: SET UP during an entry", "1+2 SETUP 0 1[1+_|2.]{SCI DEG} SETUP 1 1 3=[2.4 01]")]
     [InlineData("Own choice: 2ndF twice", "2ndF{2ndF DEG} 2ndF{DEG} 1+2=[3.]")]
@@ -242,10 +242,11 @@ public class EntryTests
     public void MenusShowTheirItems(string source, string steps) => Keys.Check(source, steps);
 
     /// <summary>
-    /// Own choice: the keys of the later stories have no effect: statistics, as labels for 2ndF and ALPHA.
+    /// Own choice: the labels of the statistics, STAT VAR, and ALPHA before a logical operation have no effect in the normal
+    /// mode.
     /// </summary>
     [Fact]
-    public void KeysOfLaterStoriesDoNothing()
+    public void StatisticsLabelsDoNothingInTheNormalMode()
     {
         El531thKey[] afterSecondFunction =
         [

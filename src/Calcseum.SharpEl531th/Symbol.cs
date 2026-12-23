@@ -21,12 +21,15 @@ internal enum SymbolKind
     Open,
     Close,
 
-    /// <summary>Between two coordinates.</summary>
+    /// <summary>Between two coordinates, or between the values of DATA.</summary>
     Comma,
     Pi,
 
     /// <summary>One of the memories, also ANS.</summary>
     Memory,
+
+    /// <summary>A value of the statistics, only in their mode.</summary>
+    Statistics,
 
     /// <summary>The number of a constant calculation.</summary>
     Constant,
@@ -82,7 +85,9 @@ internal enum SymbolKind
 /// <param name="Digit">Only for a digit; from 10 to 15 for A to F.</param>
 /// <param name="Memory">Only for a memory.</param>
 /// <param name="Value">Only for K: it carries its number, so that a recalled equation gives the same answer.</param>
-internal readonly record struct Symbol(SymbolKind Kind, int Digit = 0, Memory Memory = default, El531thValue Value = default)
+/// <param name="Statistic">Only for a value of the statistics.</param>
+internal readonly record struct Symbol(
+    SymbolKind Kind, int Digit = 0, Memory Memory = default, El531thValue Value = default, StatisticsValue Statistic = default)
 {
     /// <summary>+ − × ÷, which a constant can repeat.</summary>
     public bool IsArithmeticOperation =>
@@ -106,7 +111,7 @@ internal readonly record struct Symbol(SymbolKind Kind, int Digit = 0, Memory Me
         || Kind is SymbolKind.Power or SymbolKind.Root or SymbolKind.Permutations or SymbolKind.Combinations
             or SymbolKind.Comma;
 
-    /// <summary>Its characters in the upper line. <c>⁻</c> stands for ⁻¹, which takes only one place.</summary>
+    /// <summary>Its characters in the upper line. <c>⁻</c> stands for ⁻¹ and <c>ẋ</c> for x̄, which take only one place.</summary>
     public string Text => Kind switch
     {
         SymbolKind.Digit => NumberBase.ToCharacter(Digit).ToString(),
@@ -124,6 +129,7 @@ internal readonly record struct Symbol(SymbolKind Kind, int Digit = 0, Memory Me
         SymbolKind.Comma => ",",
         SymbolKind.Pi => "π",
         SymbolKind.Memory => Memory == Memory.Answer ? "ANS" : Memory.ToString(),
+        SymbolKind.Statistics => StatisticText,
         SymbolKind.Constant => "K",
         SymbolKind.Power => "^",
         SymbolKind.Root => "x√",
@@ -158,5 +164,29 @@ internal readonly record struct Symbol(SymbolKind Kind, int Digit = 0, Memory Me
         SymbolKind.Not => "NOT",
         SymbolKind.Negate => "NEG",
         _ => throw new InvalidOperationException($"Unknown symbol {Kind}."),
+    };
+
+    /// <summary>True for a, b, and c.</summary>
+    public bool IsCoefficient => Kind == SymbolKind.Statistics && Statistic >= StatisticsValue.CoefficientA;
+
+    private string StatisticText => Statistic switch
+    {
+        StatisticsValue.Count => "n",
+        StatisticsValue.MeanX => "ẋ",
+        StatisticsValue.SampleDeviationX => "sx",
+        StatisticsValue.PopulationDeviationX => "σx",
+        StatisticsValue.SumX => "Σx",
+        StatisticsValue.SumXSquared => "Σx²",
+        StatisticsValue.MeanY => "ȳ",
+        StatisticsValue.SampleDeviationY => "sy",
+        StatisticsValue.PopulationDeviationY => "σy",
+        StatisticsValue.SumY => "Σy",
+        StatisticsValue.SumYSquared => "Σy²",
+        StatisticsValue.SumXY => "Σxy",
+        StatisticsValue.Correlation => "r",
+        StatisticsValue.CoefficientA => "a",
+        StatisticsValue.CoefficientB => "b",
+        StatisticsValue.CoefficientC => "c",
+        _ => throw new InvalidOperationException($"Unknown value {Statistic}."),
     };
 }

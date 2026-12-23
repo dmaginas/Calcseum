@@ -12,6 +12,11 @@ internal enum KeyPrefix
     Recall,
 }
 
+/// <summary>What the calculator works with: it decides what many keys mean. At most one of the two is not null.</summary>
+/// <param name="Base">Null with decimal numbers.</param>
+/// <param name="Statistics">Null in the normal mode.</param>
+internal readonly record struct CalculatorMode(NumberBase? Base, StatisticsMode? Statistics);
+
 /// <summary>The labels of the keys: what a key enters into the equation, alone or after a prefix.</summary>
 internal static class KeyMeaning
 {
@@ -22,17 +27,17 @@ internal static class KeyMeaning
         or El531thKey.Left or El531thKey.Right or El531thKey.Down);
 
     /// <summary>
-    /// False if a key has no effect while an equation is shown in this base (el531th-behaviour.md, Own choices for
-    /// story 6). With decimal numbers, each key has a meaning.
+    /// False if a key has no effect in this mode while an equation is shown (el531th-behaviour.md, Own choices for story 6
+    /// and story 4).
     /// </summary>
-    public static bool HasMeaning(NumberBase? numberBase, KeyPrefix prefix, El531thKey key)
+    public static bool HasMeaning(CalculatorMode mode, KeyPrefix prefix, El531thKey key)
     {
-        if (numberBase is null)
+        if (mode.Base is not { } numberBase)
         {
-            return true;
+            return HasMeaning(mode.Statistics, prefix, key);
         }
 
-        if (prefix is KeyPrefix.Alpha or KeyPrefix.Store or KeyPrefix.Recall && FindMemory(prefix, key) is not null)
+        if (prefix is KeyPrefix.Alpha or KeyPrefix.Store or KeyPrefix.Recall && FindMemory(mode, prefix, key) is not null)
         {
             return true;
         }
@@ -52,6 +57,17 @@ internal static class KeyMeaning
             _ => true,
         };
     }
+
+    /// <summary>In the normal mode, x' and y' are the only keys without a meaning. In the statistics, those for bases have none.</summary>
+    private static bool HasMeaning(StatisticsMode? statistics, KeyPrefix prefix, El531thKey key) => prefix switch
+    {
+        KeyPrefix.SecondFunction when FindEstimate(key) is not null =>
+            statistics is not (null or StatisticsMode.SingleVariable),
+        KeyPrefix.SecondFunction when statistics is not null => FindBaseConversion(key) is null,
+        KeyPrefix.Alpha or KeyPrefix.Recall when statistics is { } mode && FindStatisticsLabel(key) is { } value =>
+            Statistics.Has(mode, value),
+        _ => true,
+    };
 
     /// <summary>The digit of a key; null for all other keys and for a digit that the base does not have.</summary>
     /// <param name="numberBase">Null with decimal numbers.</param>
@@ -82,17 +98,26 @@ internal static class KeyMeaning
         _ => null,
     };
 
+    /// <summary>x' or y' after 2ndF; null for all other keys.</summary>
+    public static Ending? FindEstimate(El531thKey key) => key switch
+    {
+        El531thKey.OpenParenthesis => new(EndingKind.EstimateX),
+        El531thKey.CloseParenthesis => new(EndingKind.EstimateY),
+        _ => null,
+    };
+
     /// <summary>
     /// The operation, parenthesis, or function of a key that <see cref="HasMeaning"/>; null for all other keys.
     /// </summary>
-    public static SymbolKind? FindSymbol(NumberBase? numberBase, KeyPrefix prefix, El531thKey key) => (prefix, key) switch
+    public static SymbolKind? FindSymbol(CalculatorMode mode, KeyPrefix prefix, El531thKey key) => (prefix, key) switch
     {
-        (KeyPrefix.None, _) when numberBase is not null && FindDigit(numberBase, key) is not null => null,
-        (KeyPrefix.None, El531thKey.Hyperbolic) when numberBase is not null => SymbolKind.Not,
-        (KeyPrefix.None, El531thKey.Sine) when numberBase is not null => SymbolKind.And,
-        (KeyPrefix.None, El531thKey.Cosine) when numberBase is not null => SymbolKind.Or,
-        (KeyPrefix.None, El531thKey.Tangent) when numberBase is not null => SymbolKind.Xor,
-        (KeyPrefix.None, El531thKey.Pi) when numberBase is not null => SymbolKind.Xnor,
+        (KeyPrefix.None, El531thKey.Store) when mode.Statistics is not null => SymbolKind.Comma, // (x,y)
+        (KeyPrefix.None, _) when mode.Base is not null && FindDigit(mode.Base, key) is not null => null,
+        (KeyPrefix.None, El531thKey.Hyperbolic) when mode.Base is not null => SymbolKind.Not,
+        (KeyPrefix.None, El531thKey.Sine) when mode.Base is not null => SymbolKind.And,
+        (KeyPrefix.None, El531thKey.Cosine) when mode.Base is not null => SymbolKind.Or,
+        (KeyPrefix.None, El531thKey.Tangent) when mode.Base is not null => SymbolKind.Xor,
+        (KeyPrefix.None, El531thKey.Pi) when mode.Base is not null => SymbolKind.Xnor,
         _ => FindDecimalSymbol(prefix, key),
     };
 
@@ -135,9 +160,13 @@ internal static class KeyMeaning
         _ => null,
     };
 
-    /// <summary>The memory of a key after ALPHA, RCL, or STO. Nothing can be stored in ANS.</summary>
-    public static Memory? FindMemory(KeyPrefix prefix, El531thKey key) => key switch
+    /// <summary>
+    /// The memory of a key after ALPHA, RCL, or STO. Nothing can be stored in ANS, and the statistics have only this one.
+    /// </summary>
+    public static Memory? FindMemory(CalculatorMode mode, KeyPrefix prefix, El531thKey key) => key switch
     {
+        El531thKey.Equals when prefix is KeyPrefix.Alpha or KeyPrefix.Recall => Memory.Answer,
+        _ when mode.Statistics is not null => null,
         El531thKey.Power => Memory.A,
         El531thKey.SquareRoot => Memory.B,
         El531thKey.Square => Memory.C,
@@ -147,17 +176,43 @@ internal static class KeyMeaning
         El531thKey.Recall => Memory.X,
         El531thKey.Store => Memory.Y,
         El531thKey.MemoryAdd => Memory.M,
-        El531thKey.Equals when prefix is KeyPrefix.Alpha or KeyPrefix.Recall => Memory.Answer,
+        _ => null,
+    };
+
+    /// <summary>What ALPHA or RCL enters or shows: a memory or a value of the statistics; null for all other keys.</summary>
+    public static Symbol? FindStoredValue(CalculatorMode mode, KeyPrefix prefix, El531thKey key) =>
+        FindMemory(mode, prefix, key) is { } memory ? new Symbol(SymbolKind.Memory, Memory: memory)
+        : mode.Statistics is not null && FindStatisticsLabel(key) is { } value
+            ? new Symbol(SymbolKind.Statistics, Statistic: value)
+        : null;
+
+    /// <summary>The label for the statistics, also where the mode does not have this value.</summary>
+    private static StatisticsValue? FindStatisticsLabel(El531thKey key) => key switch
+    {
+        El531thKey.Digit0 => StatisticsValue.Count,
+        El531thKey.Digit1 => StatisticsValue.SumXY,
+        El531thKey.Digit2 => StatisticsValue.SumY,
+        El531thKey.Digit3 => StatisticsValue.SumYSquared,
+        El531thKey.Digit4 => StatisticsValue.MeanX,
+        El531thKey.Digit5 => StatisticsValue.SampleDeviationX,
+        El531thKey.Digit6 => StatisticsValue.PopulationDeviationX,
+        El531thKey.Digit7 => StatisticsValue.MeanY,
+        El531thKey.Digit8 => StatisticsValue.SampleDeviationY,
+        El531thKey.Digit9 => StatisticsValue.PopulationDeviationY,
+        El531thKey.DecimalPoint => StatisticsValue.SumX,
+        El531thKey.ChangeSign => StatisticsValue.SumXSquared,
+        El531thKey.OpenParenthesis => StatisticsValue.CoefficientA,
+        El531thKey.CloseParenthesis => StatisticsValue.CoefficientB,
+        El531thKey.Multiply => StatisticsValue.CoefficientC,
+        El531thKey.Divide => StatisticsValue.Correlation,
         _ => null,
     };
 
     /// <summary>
-    /// True if ALPHA chooses a statistics value, which comes in a later story, or a logical operation with decimal
-    /// numbers. In a base, these operations need no ALPHA, and it changes nothing.
+    /// True if ALPHA before this key has no effect: it chooses a statistics value in the normal mode, or a logical
+    /// operation with decimal numbers. In a base, these operations need no ALPHA, and it changes nothing.
     /// </summary>
-    public static bool HasUnusedAlphaLabel(NumberBase? numberBase, El531thKey key) => key is <= El531thKey.Digit9 or El531thKey.DecimalPoint
-        or El531thKey.ChangeSign or El531thKey.Multiply or El531thKey.Divide or El531thKey.OpenParenthesis
-        or El531thKey.CloseParenthesis
-        || (numberBase is null && key is El531thKey.Hyperbolic or El531thKey.Sine or El531thKey.Cosine
+    public static bool HasUnusedAlphaLabel(CalculatorMode mode, El531thKey key) => FindStatisticsLabel(key) is not null
+        || (mode.Base is null && key is El531thKey.Hyperbolic or El531thKey.Sine or El531thKey.Cosine
             or El531thKey.Tangent or El531thKey.Pi);
 }

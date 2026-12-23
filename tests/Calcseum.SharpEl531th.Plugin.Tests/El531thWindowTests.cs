@@ -16,7 +16,8 @@ public class El531thWindowTests
     private const DisplaySigns AllSigns = DisplaySigns.MoreLeft | DisplaySigns.MoreRight | DisplaySigns.MoreAbove
         | DisplaySigns.MoreBelow | DisplaySigns.SecondFunction | DisplaySigns.Fix | DisplaySigns.Sci | DisplaySigns.Eng
         | DisplaySigns.Deg | DisplaySigns.Rad | DisplaySigns.Grad | DisplaySigns.Hyperbolic | DisplaySigns.Alpha
-        | DisplaySigns.Memory | DisplaySigns.Binary | DisplaySigns.Pental | DisplaySigns.Octal | DisplaySigns.Hexadecimal;
+        | DisplaySigns.Memory | DisplaySigns.Binary | DisplaySigns.Pental | DisplaySigns.Octal | DisplaySigns.Hexadecimal
+        | DisplaySigns.Statistics;
 
     private static readonly El531thDisplay Dark = new("", null, CursorForm.Insert, "", "", DisplaySigns.None);
 
@@ -227,6 +228,81 @@ public class El531thWindowTests
         }
     }
 
+    /// <summary>REQ-21, REQ-22: the example M [14] with STAT, the values of the manual in the upper line, and x' and y'.</summary>
+    [AvaloniaFact]
+    public void ClicksEvaluateData()
+    {
+        var window = Open();
+
+        // M [14]; lines and signs: G p. 29 and 30
+        Click(window, El531thKey.Mode, El531thKey.Digit1, El531thKey.Digit0);
+        AssertShown("Stat 0", "0.");
+        Click(window, El531thKey.Digit3, El531thKey.Digit0, El531thKey.MemoryAdd);
+        AssertShown("DATA SET=", "1.");
+        Click(window, El531thKey.Digit4, El531thKey.Digit0, El531thKey.Store, El531thKey.Digit2);
+        AssertShown("40,", "2."); // Own choice: upper line
+        Click(window, El531thKey.MemoryAdd);
+        AssertShown("DATA SET=", "2.");
+        Click(window, El531thKey.Digit5, El531thKey.Digit0, El531thKey.MemoryAdd);
+        AssertShown("DATA SET=", "3.");
+        Click(window, El531thKey.Down, El531thKey.Down, El531thKey.Down);
+        AssertShown("X2=", "40.", DisplaySigns.MoreAbove | DisplaySigns.MoreBelow);
+        Click(window, El531thKey.Digit4, El531thKey.Digit5, El531thKey.Store, El531thKey.Digit3, El531thKey.MemoryAdd);
+        AssertShown("X2=", "45.", DisplaySigns.MoreAbove | DisplaySigns.MoreBelow);
+        Click(window, El531thKey.Down);
+        AssertShown("N2=", "3.", DisplaySigns.MoreAbove | DisplaySigns.MoreBelow);
+        Click(window, El531thKey.Down, El531thKey.Digit6, El531thKey.Digit0, El531thKey.MemoryAdd);
+        AssertShown("X3=", "60.", DisplaySigns.MoreAbove | DisplaySigns.MoreBelow);
+
+        // Mathematics, from these data
+        Click(window, El531thKey.OnClear, El531thKey.Recall, El531thKey.DecimalPoint);
+        AssertShown("Σx=", "225.");
+        Click(window, El531thKey.Recall, El531thKey.Digit0);
+        AssertShown("n=", "5.");
+        Click(window, El531thKey.Recall, El531thKey.Digit4);
+        AssertShown("ẋ=", "45.");
+
+        // Own choice: forms. LINE has all values but c, QUAD has c.
+        Click(window, El531thKey.Mode, El531thKey.Digit1, El531thKey.Digit1);
+        foreach (var (key, form) in new[]
+            {
+                (El531thKey.Digit0, "n"), (El531thKey.Digit1, "Σxy"), (El531thKey.Digit2, "Σy"), (El531thKey.Digit3, "Σy²"),
+                (El531thKey.Digit4, "ẋ"), (El531thKey.Digit5, "sx"), (El531thKey.Digit6, "σx"), (El531thKey.Digit7, "ȳ"),
+                (El531thKey.Digit8, "sy"), (El531thKey.Digit9, "σy"), (El531thKey.DecimalPoint, "Σx"),
+                (El531thKey.ChangeSign, "Σx²"), (El531thKey.OpenParenthesis, "a"), (El531thKey.CloseParenthesis, "b"),
+                (El531thKey.Divide, "r"),
+            })
+        {
+            Click(window, El531thKey.OnClear, El531thKey.Alpha, key);
+            AssertShown(form, "0.");
+        }
+
+        Click(window, El531thKey.Mode, El531thKey.Digit1, El531thKey.Digit2, El531thKey.Alpha, El531thKey.Multiply);
+        AssertShown("c", "0.");
+
+        // Mathematics: y = x²; own choice: upper line
+        Click(window, El531thKey.OnClear);
+        foreach (var (x, y) in new[]
+            { (El531thKey.Digit0, El531thKey.Digit0), (El531thKey.Digit1, El531thKey.Digit1), (El531thKey.Digit2, El531thKey.Digit4) })
+        {
+            Click(window, x, El531thKey.Store, y, El531thKey.MemoryAdd);
+        }
+
+        Click(window, El531thKey.Digit3, El531thKey.SecondFunction, El531thKey.CloseParenthesis);
+        AssertShown("3y'", "9.");
+        Click(window, El531thKey.Digit4, El531thKey.SecondFunction, El531thKey.OpenParenthesis);
+        AssertShown("4x'", "2.");
+        Click(window, El531thKey.SecondFunction, El531thKey.Exponent);
+        AssertShown("4x'", "-2.");
+
+        void AssertShown(string equation, string number, DisplaySigns signs = DisplaySigns.None)
+        {
+            Assert.Equal((equation, number), Text(window));
+            Assert.Equal(DisplaySigns.Deg | DisplaySigns.Statistics | signs, Display(window).Content!.Signs);
+            CapturePixels(window); // A character without a drawing would end the app.
+        }
+    }
+
     /// <summary>A character without a drawing would end the app, so each form of the upper line is drawn once.</summary>
     [AvaloniaFact]
     public void FunctionsAndEndingsCanBeDrawn()
@@ -305,7 +381,7 @@ public class El531thWindowTests
     [AvaloniaFact]
     public void UpperLineDrawsEachCharacterDifferently()
     {
-        const string characters = " 0123456789.E-−+×÷()=ANSKFTBIXCGORMLro?!%,^√⇒▶πθ²³⁻DPYHaceghilnstxy°";
+        const string characters = " 0123456789.E-−+×÷()=ANSKFTBIXCGORMLro?!%,^√⇒▶πθ²³⁻DPYHaceghilnstxy°QUVWbσΣẋȳ'";
         AssertAllDifferent(characters.Select(character => Dark with { Equation = character.ToString() }));
         AssertAllDifferent([Dark, Dark with { Equation = "1" }, Dark with { Equation = " 1" }, Dark with { Equation = "           1" }]);
     }
@@ -333,6 +409,26 @@ public class El531thWindowTests
         ]);
     }
 
+    /// <summary>Own choice: each sign has its own place, with a gap to the others. The four signs of the bases share one.</summary>
+    [AvaloniaFact]
+    public void SignsDoNotOverlap()
+    {
+        var window = Open();
+        var areas = Enum.GetValues<DisplaySigns>()
+            .Where(sign => sign is not (DisplaySigns.None or DisplaySigns.Pental or DisplaySigns.Octal or DisplaySigns.Hexadecimal))
+            .Select(sign => (Sign: sign, Area: FindDrawnArea(window, Dark with { Signs = sign }))).ToList();
+        for (var i = 0; i < areas.Count; i++)
+        {
+            Assert.All(areas.Skip(i + 1), other => Assert.False(
+                areas[i].Area.Inflate(2).Intersects(other.Area), $"{areas[i]} is too near to {other}"));
+        }
+
+        // The longest equation of dots and the largest number do not touch them either.
+        var lines = Dark with { Equation = new string('W', 12), Number = "-8'888'888'888.", Exponent = "-88" };
+        var text = FindDrawnArea(window, lines);
+        Assert.All(areas.Where(sign => sign.Sign != DisplaySigns.Binary), sign => Assert.False(sign.Area.Intersects(text), $"{sign}"));
+    }
+
     /// <summary>A character without a drawing would end the app, so each text of the menus and errors is drawn once.</summary>
     [AvaloniaFact]
     public void MenusAndErrorsCanBeDrawn()
@@ -345,6 +441,8 @@ public class El531thWindowTests
             [El531thKey.SecondFunction, El531thKey.ChangeSign, El531thKey.Digit1],
             [El531thKey.CloseParenthesis, El531thKey.Equals], [El531thKey.SecondFunction, El531thKey.OnClear],
             [El531thKey.Add, El531thKey.Digit5, El531thKey.Equals],
+            [El531thKey.Mode, El531thKey.Digit1], [El531thKey.Mode, El531thKey.Digit1, El531thKey.Down],
+            [El531thKey.Mode, El531thKey.Digit1, El531thKey.Down, El531thKey.Down],
         ];
         var images = new HashSet<string>();
         foreach (var keys in sequences)

@@ -8,6 +8,7 @@ internal enum MenuKind
     Notation,
     Tab,
     Mode,
+    Statistics,
     MemoryClear,
     ConfirmMemory,
     ConfirmReset,
@@ -25,6 +26,7 @@ internal sealed record Menu(MenuKind Kind, int Selected = 0)
         MenuKind.Notation => [["FIX", "SCI", "ENG"], ["NORM1", "NORM2"]],
         MenuKind.Tab => [["TAB 0-9"]],
         MenuKind.Mode => [["NORMAL", "STAT"]],
+        MenuKind.Statistics => [["SD", "LINE", "QUAD"], ["EXP", "LOG", "PWR"], ["INV"]], // As in StatisticsMode.
         MenuKind.MemoryClear => [["MEM", "RESET"]],
         MenuKind.ConfirmMemory => [["CLEAR MEM?"]],
         MenuKind.ConfirmReset => [["RESET?"]],
@@ -72,12 +74,21 @@ internal sealed record Menu(MenuKind Kind, int Selected = 0)
 
     public Menu Move(int step) => this with { Selected = Math.Clamp(Selected + step, 0, ItemCount - 1) };
 
-    /// <summary>Goes to the first item of the other screen, if there is one.</summary>
+    /// <summary>Goes to the first item of the next screen, if there is one.</summary>
     public Menu ShowLaterScreen() =>
         HasLaterScreen ? this with { Selected = FindScreen().First + FindScreen().Items.Length } : this;
 
-    /// <summary>No menu has more than two screens.</summary>
-    public Menu ShowEarlierScreen() => HasEarlierScreen ? this with { Selected = 0 } : this;
+    /// <summary>Goes to the first item of the screen before, if there is one.</summary>
+    public Menu ShowEarlierScreen()
+    {
+        if (!HasEarlierScreen)
+        {
+            return this;
+        }
+
+        var lastOfScreen = this with { Selected = FindScreen().First - 1 };
+        return this with { Selected = lastOfScreen.FindScreen().First };
+    }
 
     private (string[] Items, int First) FindScreen()
     {

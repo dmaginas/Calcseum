@@ -263,6 +263,19 @@ public static class El531thFunctions
             ? throw new DivideByZeroException()
             : El531thNumber.FromRatio(x.SignedMantissa, p.SignedMantissa, x.Exponent - p.Exponent + 2);
 
+    /// <summary>ln with all places of the fixed-point numbers, for a calculation that goes on with it.</summary>
+    internal static Fraction ExactLogarithm(El531thNumber x) => Fraction.Create(Ln(ToFixed(x)), One);
+
+    /// <summary>eˣ of an exact argument. Only the result has to be below 10^100.</summary>
+    internal static El531thNumber Exponential(Fraction x) => ExpInRange(x.Numerator * One / x.Denominator);
+
+    /// <summary>The root with at least as many digits as the fixed-point numbers have places. That of a square is exact.</summary>
+    internal static Fraction SquareRoot(Fraction x)
+    {
+        Require(x.Numerator.Sign >= 0);
+        return Fraction.Create(SquareRoot(x.Numerator * x.Denominator * One * One), x.Denominator * One);
+    }
+
     private static void Require(bool isInRange)
     {
         if (!isInRange)

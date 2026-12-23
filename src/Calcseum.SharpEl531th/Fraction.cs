@@ -74,6 +74,8 @@ public readonly record struct Fraction
         (left.Numerator * right.Denominator) + (right.Numerator * left.Denominator),
         left.Denominator * right.Denominator);
 
+    public static Fraction operator -(Fraction left, Fraction right) => left + -right;
+
     public static Fraction operator *(Fraction left, Fraction right) =>
         Create(left.Numerator * right.Numerator, left.Denominator * right.Denominator);
 

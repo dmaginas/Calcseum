@@ -21,11 +21,13 @@ internal sealed record Constant(SymbolKind Operation, El531thValue Number)
     }
 }
 
-/// <param name="Other">Only after a conversion of coordinates: θ or y.</param>
+/// <param name="Other">Only after a conversion of coordinates, θ or y, and with two values x' in QUAD, the second one.</param>
 /// <param name="LastOperation">Null if + − × ÷ was not the last thing that was calculated.</param>
+/// <param name="Data">Only with DATA: its values.</param>
 /// <param name="Error">If it is not null, there is no value.</param>
 internal sealed record Evaluation(
-    El531thValue Value, El531thValue? Other, Constant? LastOperation, EquationError? Error = null);
+    El531thValue Value, El531thValue? Other, Constant? LastOperation, IReadOnlyList<El531thNumber>? Data = null,
+    EquationError? Error = null);
 
 /// <summary>
 /// Calculates an equation with its ending from left to right in one pass. What has to wait for a parenthesis or a higher level is
@@ -34,6 +36,10 @@ internal sealed record Evaluation(
 internal sealed class Evaluator
 {
     private const int MaxPendingNumbers = 10;
+    private const int MaxPendingNumbersInStatistics = 5;
+
+    /// <summary>In QUAD, if the equation contains a, b, or c.</summary>
+    private const int MaxPendingNumbersWithCoefficients = 1;
     private const int MaxPendingOperations = 24;
 
     /// <summary>The exponents of edited numbers can be longer than two digits. All above this are equally too large.</summary>
@@ -44,19 +50,27 @@ internal sealed class Evaluator
     private readonly Memories _memories;
     private readonly AngularUnit _unit;
     private readonly NumberBase? _base;
+    private readonly Statistics? _statistics;
+    private readonly int _maxPendingNumbers;
     private readonly List<Waiting> _waiting = [];
     private readonly Stack<El531thValue> _numbers = [];
     private Constant? _lastOperation;
     private int _place;
 
     private Evaluator(
-        IReadOnlyList<Symbol> symbols, Ending ending, Memories memories, AngularUnit unit, NumberBase? numberBase)
+        IReadOnlyList<Symbol> symbols, Ending ending, Memories memories, AngularUnit unit, NumberBase? numberBase,
+        Statistics? statistics)
     {
         _symbols = symbols;
         _ending = ending;
         _memories = memories;
         _unit = unit;
         _base = numberBase;
+        _statistics = statistics;
+        _maxPendingNumbers = statistics is null ? MaxPendingNumbers
+            : statistics.Mode == StatisticsMode.Quadratic && symbols.Any(symbol => symbol.IsCoefficient)
+                ? MaxPendingNumbersWithCoefficients
+                : MaxPendingNumbersInStatistics;
     }
 
     /// <summary>The levels of the priority; a higher one comes first.</summary>
@@ -93,22 +107,27 @@ internal sealed class Evaluator
     /// <summary>The keys enter logical operations, NOT, and NEG only in a base.</summary>
     private NumberBase CurrentBase => _base ?? throw new InvalidOperationException("Decimal numbers have no bits.");
 
+    /// <summary>The keys enter statistics values, x', and y' only in the statistics mode.</summary>
+    private Statistics CurrentStatistics => _statistics ?? throw new InvalidOperationException("There are no statistics.");
+
     private SymbolKind? Current => _place < _symbols.Count ? _symbols[_place].Kind : null;
 
     /// <param name="unit">The angular unit of the calculator, before a conversion.</param>
     /// <param name="numberBase">The base of the calculator, before a conversion; null with decimal numbers.</param>
+    /// <param name="statistics">Null in the normal mode.</param>
     public static Evaluation Evaluate(
-        IReadOnlyList<Symbol> symbols, Ending ending, Memories memories, AngularUnit unit, NumberBase? numberBase)
+        IReadOnlyList<Symbol> symbols, Ending ending, Memories memories, AngularUnit unit, NumberBase? numberBase,
+        Statistics? statistics)
     {
         try
         {
-            var evaluator = new Evaluator(symbols, ending, memories, unit, numberBase);
+            var evaluator = new Evaluator(symbols, ending, memories, unit, numberBase, statistics);
             evaluator.Run();
             return evaluator.Finish();
         }
         catch (EquationException e)
         {
-            return new(default, null, null, e.Error);
+            return new(default, null, null, Error: e.Error);
         }
     }
 
@@ -157,7 +176,7 @@ internal sealed class Evaluator
                     Push(new(SymbolKind.Multiply, Level.ImpliedProductOfFunction, _place));
                     ReadValue();
                     break;
-                case SymbolKind.Open or SymbolKind.Memory or SymbolKind.Pi or SymbolKind.Constant:
+                case SymbolKind.Open or SymbolKind.Memory or SymbolKind.Statistics or SymbolKind.Pi or SymbolKind.Constant:
                 case SymbolKind.Digit or SymbolKind.Point when !_symbols[_place - 1].IsPartOfNumber:
                     Push(new(SymbolKind.Multiply, Level.ImpliedProduct, _place));
                     ReadValue();
@@ -177,6 +196,11 @@ internal sealed class Evaluator
         }
 
         CalculateDownTo(Level.Parenthesis);
+        if (_ending.Kind == EndingKind.Data)
+        {
+            return new(default, null, null, _numbers.Reverse().Select(number => number.Number).ToList());
+        }
+
         var result = _numbers.Pop();
         var value = result.Number;
         if (_base is not null)
@@ -187,6 +211,17 @@ internal sealed class Evaluator
         if (_ending.Kind == EndingKind.ConvertAngle)
         {
             return new(new(CheckRange(() => El531thFunctions.ConvertToNextUnit(value, _unit), _place)), null, null);
+        }
+
+        if (_ending.Kind == EndingKind.EstimateX)
+        {
+            var (shown, second) = CheckRange(() => CurrentStatistics.EstimateX(value), _place);
+            return new(new(shown), second is { } number ? new El531thValue(number) : null, null);
+        }
+
+        if (_ending.Kind == EndingKind.EstimateY)
+        {
+            return new(new(CheckRange(() => CurrentStatistics.EstimateY(value), _place)), null, null);
         }
 
         if (!_ending.TakesPair)
@@ -242,11 +277,11 @@ internal sealed class Evaluator
         return _numbers.Pop().Number;
     }
 
-    /// <summary>One comma, outside all parentheses, separates two coordinates. The first one stays below the second.</summary>
+    /// <summary>Outside all parentheses, a comma separates two coordinates or the values of DATA. The earlier ones stay below.</summary>
     private void ReadComma()
     {
         CalculateDownTo(Level.Sum);
-        if (!_ending.TakesPair || _waiting.Count > 0 || _numbers.Count > 1)
+        if (_waiting.Count > 0 || _numbers.Count >= _ending.MaxValues)
         {
             throw Invalid();
         }
@@ -287,8 +322,8 @@ internal sealed class Evaluator
         }
 
         _place++;
-        if (Current is not (SymbolKind.Digit or SymbolKind.Point or SymbolKind.Memory or SymbolKind.Pi
-            or SymbolKind.Constant or SymbolKind.Open))
+        if (Current is not (SymbolKind.Digit or SymbolKind.Point or SymbolKind.Memory or SymbolKind.Statistics
+            or SymbolKind.Pi or SymbolKind.Constant or SymbolKind.Open))
         {
             throw Invalid();
         }
@@ -296,7 +331,7 @@ internal sealed class Evaluator
         ReadValue();
     }
 
-    /// <summary>Reads a number, π, a memory, or K, with all parentheses, signs, and functions before it.</summary>
+    /// <summary>Reads a number, π, a memory, a statistics value, or K, with all parentheses, signs, and functions before it.</summary>
     private void ReadValue()
     {
         while (true)
@@ -313,11 +348,13 @@ internal sealed class Evaluator
                 case SymbolKind.Digit or SymbolKind.Point:
                     _numbers.Push(ReadNumber());
                     return;
-                case SymbolKind.Memory or SymbolKind.Pi or SymbolKind.Constant:
+                case SymbolKind.Memory or SymbolKind.Statistics or SymbolKind.Pi or SymbolKind.Constant:
                     var symbol = _symbols[_place];
                     _numbers.Push(symbol.Kind switch
                     {
                         SymbolKind.Memory => _memories[symbol.Memory].ToOperand(),
+                        SymbolKind.Statistics => CheckRange(
+                            () => new El531thValue(CurrentStatistics.Calculate(symbol.Statistic)).ToOperand(), _place),
                         SymbolKind.Pi => new(El531thFunctions.Pi),
                         _ => symbol.Value, // K is still the operand that it was, with its exact fraction.
                     });
@@ -580,7 +617,7 @@ internal sealed class Evaluator
                 numbers++;
             }
 
-            if (i >= MaxPendingOperations || numbers > MaxPendingNumbers)
+            if (i >= MaxPendingOperations || numbers > _maxPendingNumbers)
             {
                 throw new EquationException(new(3, _waiting[i].Place));
             }

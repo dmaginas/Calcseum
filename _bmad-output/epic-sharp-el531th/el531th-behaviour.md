@@ -751,3 +751,14 @@ Values:
 - **Place of the error:** If a statistics value fails, the cursor goes to its symbol, also after RCL. If x' or y' fails, it goes to the end.
 - **Limits of x' and y':** Error 2 appears for y' with x ≤ 0 in LOG and PWR and x = 0 in INV, and for x' with y ≤ 0 in EXP and PWR and y = a in INV. If b is 0, x' is Error 2, except in QUAD with c.
 - **Other functions,** fractions, times, π, DRG, MDF, and RANDOM work as in the normal mode. The label STAT VAR of the key ALPHA has no effect, because no source explains it.
+
+The build added these:
+
+- **Length:** DATA counts as one character for Error 4, like =. `x'` and `y'` count as two.
+- **Place of Error 1 at DATA:** With too many values, the cursor goes to the comma that is one too many, with too few values to the end.
+- **End of the selection:** = and the other endings end it also if they fail, and so does RCL that shows a value at once. ON/C ends it too when it leaves an error or RANDOM.
+- **DATA after RCL** enters the value that is shown, as after a result.
+- **DATA while Stat 0 to Stat 6 is shown,** and every other key that has no effect with a cleared display, keep this text.
+- **CD** works only while the item itself is in the display, not while the user types a new value for it.
+- **Going on after DATA, CD, and at an item:** Digits begin a new equation, and all operations and endings that continue with a result continue with the number in the display: `ANS`.
+- **Signs of the display:** To make room for STAT between GRAD and M, the signs of the drawing have new places.

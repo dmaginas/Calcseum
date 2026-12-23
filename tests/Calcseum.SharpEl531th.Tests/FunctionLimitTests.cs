@@ -202,10 +202,10 @@ public class FunctionLimitTests
     public void ResultsAreRoundedTo14Digits(string function, string x, string expected) =>
         Assert.Equal(Number(expected), OfOne[function](Number(x)));
 
-    private static IEnumerable<El531thNumber> Read(string numbers) =>
+    internal static IEnumerable<El531thNumber> Read(string numbers) =>
         numbers.Split(' ', StringSplitOptions.RemoveEmptyEntries).Select(Number);
 
-    private static El531thNumber Number(string text)
+    internal static El531thNumber Number(string text)
     {
         var parts = text.Split('E');
         var digits = parts[0].Split('.');

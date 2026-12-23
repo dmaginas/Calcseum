@@ -23,6 +23,12 @@ public sealed class El531thCalculator
     /// </summary>
     private NumberBase? _base;
 
+    /// <summary>Null in the normal mode.</summary>
+    private Statistics? _statistics;
+
+    /// <summary><c>Stat 0</c> and the like stand in the cleared display from the choice of the mode to the next entry.</summary>
+    private bool _isModeNamed;
+
     /// <summary>It lies over the equation, which stays as it is.</summary>
     private Menu? _menu;
 
@@ -57,8 +63,17 @@ public sealed class El531thCalculator
         Result,
         Recalled,
 
-        /// <summary>RCL shows a memory. The equation is this memory, so a calculation goes on with it.</summary>
+        /// <summary>RCL shows a memory or a statistics value. The equation is this value, so a calculation goes on with it.</summary>
         Memory,
+
+        /// <summary>DATA has stored a data set, and the display shows the number of sets.</summary>
+        DataStored,
+
+        /// <summary>CD has deleted a data set.</summary>
+        DataDeleted,
+
+        /// <summary>The selected item of the data is in the display.</summary>
+        DataItem,
 
         /// <summary>RANDOM shows a number.</summary>
         Random,
@@ -87,8 +102,10 @@ public sealed class El531thCalculator
                 return new($"Error {error.Number}", null, CursorForm.Insert, "", "", signs);
             }
 
-            signs |= (_playback.HasEarlier ? DisplaySigns.MoreAbove : 0)
-                | (_playback.HasLater ? DisplaySigns.MoreBelow : 0);
+            var (hasMoreAbove, hasMoreBelow) = _state == State.DataItem && _statistics is not null
+                ? (_statistics.HasEarlierItem, _statistics.HasLaterItem)
+                : (_playback.HasEarlier, _playback.HasLater);
+            signs |= (hasMoreAbove ? DisplaySigns.MoreAbove : 0) | (hasMoreBelow ? DisplaySigns.MoreBelow : 0);
             return _state == State.Entry ? ShowEntry(signs) : ShowAnswer(signs);
         }
     }
@@ -99,6 +116,11 @@ public sealed class El531thCalculator
     /// <summary>A result, a recalled equation, or a memory: then ab/c, d/c, and ↔DEG change the form of the value.</summary>
     private bool IsAnswerShown => _menu is null && _state is State.Result or State.Recalled or State.Memory;
 
+    /// <summary>After DATA, after CD, and at an item, there is no equation to edit and no result to convert.</summary>
+    private bool IsDataShown => _state is State.DataStored or State.DataDeleted or State.DataItem;
+
+    private CalculatorMode Mode => new(_base, _statistics?.Mode);
+
     private bool IsCleared => _state == State.Entry && _equation.IsEmpty && _entry is null;
 
     private AngularUnit NextUnit => _unit == AngularUnit.Grad ? AngularUnit.Deg : _unit + 1;
@@ -106,6 +128,7 @@ public sealed class El531thCalculator
     private DisplaySigns SettingSigns => DisplaySigns.None
         | (_memories[Memory.M].Number.IsZero ? 0 : DisplaySigns.Memory)
         | (_base?.Sign ?? DisplaySigns.None)
+        | (_statistics is null ? 0 : DisplaySigns.Statistics)
         | _unit switch
         {
             AngularUnit.Rad => DisplaySigns.Rad,
@@ -140,11 +163,12 @@ public sealed class El531thCalculator
             return;
         }
 
+        _isModeNamed &= IsCleared;
         var prefix = _prefix;
         _prefix = key == El531thKey.SecondFunction && prefix != KeyPrefix.SecondFunction
             ? KeyPrefix.SecondFunction
             : KeyPrefix.None;
-        if (_menu is null && !KeyMeaning.HasMeaning(_base, prefix, key))
+        if (_menu is null && !KeyMeaning.HasMeaning(Mode, prefix, key))
         {
             return;
         }
@@ -188,20 +212,20 @@ public sealed class El531thCalculator
     {
         switch (prefix)
         {
-            case KeyPrefix.Hyperbolic or KeyPrefix.ArcHyperbolic when KeyMeaning.FindSymbol(_base, prefix, key) is { } function:
+            case KeyPrefix.Hyperbolic or KeyPrefix.ArcHyperbolic when KeyMeaning.FindSymbol(Mode, prefix, key) is { } function:
                 EnterSymbol(new(function));
                 return true;
-            case KeyPrefix.Alpha when KeyMeaning.FindMemory(prefix, key) is { } memory:
-                EnterSymbol(new(SymbolKind.Memory, Memory: memory));
+            case KeyPrefix.Alpha when KeyMeaning.FindStoredValue(Mode, prefix, key) is { } symbol:
+                EnterSymbol(symbol);
                 return true;
-            case KeyPrefix.Store when KeyMeaning.FindMemory(prefix, key) is { } memory:
+            case KeyPrefix.Store when KeyMeaning.FindMemory(Mode, prefix, key) is { } memory:
                 Calculate(new(EndingKind.Store, Memory: memory));
                 return true;
-            case KeyPrefix.Recall when KeyMeaning.FindMemory(prefix, key) is { } memory:
-                RecallMemory(memory);
+            case KeyPrefix.Recall when KeyMeaning.FindStoredValue(Mode, prefix, key) is { } symbol:
+                RecallValue(symbol);
                 return true;
             case KeyPrefix.Hyperbolic when key == El531thKey.Hyperbolic: // Pressed twice, like 2ndF.
-            case KeyPrefix.Alpha when key == El531thKey.Alpha || KeyMeaning.HasUnusedAlphaLabel(_base, key):
+            case KeyPrefix.Alpha when key == El531thKey.Alpha || KeyMeaning.HasUnusedAlphaLabel(Mode, key):
                 return true;
             default:
                 return false;
@@ -210,7 +234,7 @@ public sealed class El531thCalculator
 
     private void PressSecondFunction(El531thKey key)
     {
-        if (IsEquationShown && KeyMeaning.FindSymbol(_base, KeyPrefix.SecondFunction, key) is { } symbol)
+        if (IsEquationShown && KeyMeaning.FindSymbol(Mode, KeyPrefix.SecondFunction, key) is { } symbol)
         {
             EnterSymbol(new(symbol));
             return;
@@ -222,10 +246,16 @@ public sealed class El531thCalculator
             return;
         }
 
+        if (IsEquationShown && KeyMeaning.FindEstimate(key) is { } estimate)
+        {
+            Calculate(estimate);
+            return;
+        }
+
         switch (key)
         {
             case El531thKey.OnClear: // OFF
-                ClearAll();
+                ReturnToNormalMode();
                 _isOn = false;
                 break;
             case El531thKey.Mode: // CA
@@ -236,6 +266,9 @@ public sealed class El531thCalculator
                 break;
             case El531thKey.Delete when IsEquationShown: // INS
                 _isOverwriting = !_isOverwriting;
+                break;
+            case El531thKey.Up when IsEquationShown && _statistics is not null:
+                ShowItem(_statistics.SelectFirst());
                 break;
             case El531thKey.Up when IsEquationShown:
                 Recall(_playback.ShowOldest());
@@ -251,6 +284,9 @@ public sealed class El531thCalculator
                 break;
             case El531thKey.Digit9 when IsEquationShown:
                 Calculate(new(EndingKind.ToRectangular));
+                break;
+            case El531thKey.MemoryAdd when _statistics is not null: // CD
+                DeleteData(_statistics);
                 break;
             case El531thKey.MemoryAdd when IsEquationShown: // M−
                 Calculate(new(EndingKind.MemorySubtract));
@@ -273,7 +309,7 @@ public sealed class El531thCalculator
             case El531thKey.Sexagesimal when IsAnswerShown: // ↔DEG
                 ExchangeTime();
                 break;
-            case El531thKey.Sexagesimal when IsEquationShown:
+            case El531thKey.Sexagesimal when IsEquationShown && !IsDataShown:
                 Calculate(new(EndingKind.ConvertTime));
                 break;
         }
@@ -291,7 +327,7 @@ public sealed class El531thCalculator
                 ClearEquation();
                 return true;
             case El531thKey.Home:
-                ClearAll();
+                ReturnToNormalMode();
                 return true;
             case El531thKey.Reset:
                 Reset();
@@ -352,8 +388,16 @@ public sealed class El531thCalculator
             case (MenuKind.Tab, _):
                 _format = _format with { Tab = item };
                 break;
-            case (MenuKind.Mode, 0): // The statistics, item 1, come in a later story.
+            case (MenuKind.Mode, 0):
+                ReturnToNormalMode();
+                break;
+            case (MenuKind.Mode, 1):
+                _menu = new(MenuKind.Statistics);
+                break;
+            case (MenuKind.Statistics, _):
                 ClearAll();
+                _statistics = new((StatisticsMode)item);
+                _isModeNamed = true;
                 break;
             case (MenuKind.MemoryClear, 0):
                 _menu = new(MenuKind.ConfirmMemory);
@@ -378,7 +422,7 @@ public sealed class El531thCalculator
 
     private void PressInEquation(El531thKey key)
     {
-        if (KeyMeaning.FindSymbol(_base, KeyPrefix.None, key) is { } symbol)
+        if (KeyMeaning.FindSymbol(Mode, KeyPrefix.None, key) is { } symbol)
         {
             EnterSymbol(new(symbol));
             return;
@@ -425,6 +469,9 @@ public sealed class El531thCalculator
             case El531thKey.Recall:
                 _prefix = KeyPrefix.Recall;
                 break;
+            case El531thKey.MemoryAdd when _statistics is not null: // DATA
+                EnterData(_statistics);
+                break;
             case El531thKey.MemoryAdd:
                 Calculate(new(EndingKind.MemoryAdd));
                 break;
@@ -433,6 +480,8 @@ public sealed class El531thCalculator
                 break;
             case El531thKey.Equals when _state == State.Entry:
                 Calculate(new(EndingKind.Equals));
+                break;
+            case El531thKey.Delete or El531thKey.Left or El531thKey.Right when IsDataShown:
                 break;
             case El531thKey.Delete:
                 Delete();
@@ -449,6 +498,12 @@ public sealed class El531thCalculator
                 break;
             case El531thKey.Right:
                 _equation = _equation.MoveTo(_equation.Cursor + 1);
+                break;
+            case El531thKey.Up when _statistics is not null:
+                ShowItem(_statistics.SelectPrevious());
+                break;
+            case El531thKey.Down when _statistics is not null:
+                ShowItem(_statistics.SelectNext());
                 break;
             case El531thKey.Up:
                 Recall(_playback.ShowEarlier());
@@ -624,6 +679,11 @@ public sealed class El531thCalculator
             return;
         }
 
+        if (ending.Kind != EndingKind.Data)
+        {
+            _statistics?.EndSelection();
+        }
+
         var completed = _equation;
         if (_equation.IsOnlyAFunctionBeforeArgument)
         {
@@ -642,16 +702,22 @@ public sealed class El531thCalculator
 
         _equation = completed;
 
-        var isStored = ending.KeepsStoredEquations && !_equation.ContainsMemory;
+        var isStored = _statistics is null && ending.KeepsStoredEquations && !_equation.ContainsMemory;
         if (!isStored)
         {
             _playback.Clear();
         }
 
-        var evaluation = Evaluator.Evaluate(_equation.Symbols, ending, _memories, _unit, _base);
+        var evaluation = Evaluator.Evaluate(_equation.Symbols, ending, _memories, _unit, _base, _statistics);
         if ((evaluation.Error ?? Store(ending, evaluation)) is { } error)
         {
             ShowError(error);
+            return;
+        }
+
+        if (ending.Kind == EndingKind.Data)
+        {
+            ShowStoredData();
             return;
         }
 
@@ -722,7 +788,75 @@ public sealed class El531thCalculator
 
         _base = conversion.Base;
         _equation = Equation.Empty.Append(entry.Symbols);
-        ShowResult(new(_equation, conversion, new(number), Converted: text));
+        ShowResult(new(_equation, conversion, new(number), Label: text));
+    }
+
+    /// <summary>
+    /// DATA enters the equation as a data set or into the selected item. Directly after DATA it repeats the last set.
+    /// Without an entry it has no other effect.
+    /// </summary>
+    private void EnterData(Statistics statistics)
+    {
+        if (_state != State.DataStored)
+        {
+            if (!IsCleared && !IsDataShown)
+            {
+                Calculate(new(EndingKind.Data, DataValues: statistics.MaxValues));
+            }
+
+            return;
+        }
+
+        if (statistics.Repeat() is { } error)
+        {
+            Edit(Equation.Empty);
+            ShowError(new((int)error, 0));
+            return;
+        }
+
+        ShowStoredData();
+    }
+
+    /// <summary>CD deletes the set of the item in the display.</summary>
+    private void DeleteData(Statistics statistics)
+    {
+        if (_menu is null && _state == State.DataItem)
+        {
+            statistics.DeleteSelected();
+            ShowSetCount(State.DataDeleted);
+        }
+    }
+
+    /// <summary>A corrected item stays in the display; after a new set, it shows their number.</summary>
+    private void ShowStoredData()
+    {
+        if (_statistics is { Selected: not null })
+        {
+            ShowItem(isSelected: true);
+        }
+        else
+        {
+            ShowSetCount(State.DataStored);
+        }
+    }
+
+    private void ShowSetCount(State state) => ShowData(state, "DATA SET", El531thNumber.Create(_statistics!.SetCount, 0));
+
+    /// <param name="isSelected">False if ▲ or ▼ found no item; then nothing changes.</param>
+    private void ShowItem(bool isSelected)
+    {
+        if (isSelected && _statistics?.Selected is { } item)
+        {
+            ShowData(State.DataItem, item.Name, item.Value);
+        }
+    }
+
+    /// <summary>The number goes into ANS, so that an operation continues with it.</summary>
+    private void ShowData(State state, string label, El531thNumber number)
+    {
+        Edit(Equation.Empty);
+        ShowResult(new(_equation, new(EndingKind.Equals), new(number), Label: label));
+        _state = state;
     }
 
     /// <summary>What an ending does with the result, except for ANS. The memory M can overflow; then nothing changes.</summary>
@@ -748,6 +882,8 @@ public sealed class El531thCalculator
                 break;
             case EndingKind.ConvertTime when !evaluation.Value.HasOtherTimeForm:
                 return new(2, _equation.Symbols.Count);
+            case EndingKind.Data when _statistics?.Enter(evaluation.Data!) is { } error:
+                return new((int)error, _equation.Symbols.Count);
             case EndingKind.ConvertAngle:
                 _unit = ending.Unit;
                 break;
@@ -797,18 +933,33 @@ public sealed class El531thCalculator
         _memories[Memory.Answer] = result.Value;
     }
 
-    /// <summary>RCL: inside an equation it enters the memory, otherwise it shows its value at once.</summary>
-    private void RecallMemory(Memory memory)
+    /// <summary>
+    /// RCL: inside an equation it enters the memory or the statistics value, otherwise it shows its value at once.
+    /// </summary>
+    private void RecallValue(Symbol symbol)
     {
-        var symbol = new Symbol(SymbolKind.Memory, Memory: memory);
-        if (!IsCleared && _state is not (State.Result or State.Memory))
+        if (!IsCleared && !IsDataShown && _state is not (State.Result or State.Memory))
         {
             EnterSymbol(symbol);
             return;
         }
 
         Edit(Equation.Empty.Append([symbol]));
-        var value = _memories[memory];
+        _statistics?.EndSelection();
+        var value = _memories[symbol.Memory];
+        if (symbol.Kind == SymbolKind.Statistics)
+        {
+            try
+            {
+                value = new(_statistics!.Calculate(symbol.Statistic));
+            }
+            catch (ArithmeticException)
+            {
+                ShowError(new(2, 0));
+                return;
+            }
+        }
+
         if (_base is not null)
         {
             try
@@ -879,22 +1030,35 @@ public sealed class El531thCalculator
     {
         Edit(Equation.Empty);
         _constant = null;
+        _isModeNamed = false;
+        _statistics?.EndSelection();
     }
 
-    /// <summary>CA, MODE 0, HOME, OFF, and M-CLR 0: everything but the settings and M, which only M-CLR clears. The base is not a setting.</summary>
+    /// <summary>
+    /// CA, M-CLR 0, and the choice of a mode: everything but the settings and M, which only M-CLR clears. The base is not a
+    /// setting. The statistics mode stays, but not its data.
+    /// </summary>
     private void ClearAll()
     {
         _menu = null;
         ClearEquation();
         _memories.ClearAllButM();
         _base = null;
+        _statistics?.Clear();
         _playback.Clear();
+    }
+
+    /// <summary>MODE 0, HOME, OFF, and also RESET.</summary>
+    private void ReturnToNormalMode()
+    {
+        ClearAll();
+        _statistics = null;
     }
 
     /// <summary>RESET and M-CLR 1.</summary>
     private void Reset()
     {
-        ClearAll();
+        ReturnToNormalMode();
         _memories[Memory.M] = default;
         _format = NumberFormat.Default;
         _unit = AngularUnit.Deg;
@@ -909,8 +1073,9 @@ public sealed class El531thCalculator
         var number = _base is null
             ? (_entry ?? new NumberEntry()).Text
             : new(NumberBase.ToLowerLine(_entry?.Mantissa ?? "0"), "");
+        var text = _isModeNamed && IsCleared ? $"Stat {(int)_statistics!.Mode}" : _equation.Text;
         return new(
-            CutLine(_equation.Text, start, ref signs), IsCleared ? null : column - start,
+            CutLine(text, start, ref signs), IsCleared ? null : column - start,
             _isOverwriting ? CursorForm.Overwrite : CursorForm.Insert, number.Number, number.Exponent, signs);
     }
 

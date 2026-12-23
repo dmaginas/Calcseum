@@ -13,8 +13,8 @@ public sealed class NumberBase
     public const int MaxDigits = 10;
 
     /// <summary>
-    /// So many units of the 14th digit a number can lie below a whole one and still count as this one, because each step
-    /// of a calculation rounds.
+    /// So many units of the 14th digit a number can differ from a whole one and still count as this one, because each
+    /// step of a calculation rounds.
     /// </summary>
     private const int Tolerance = 2;
 
@@ -83,6 +83,15 @@ public sealed class NumberBase
         }
 
         return value.IsNegative ? -whole : whole;
+    }
+
+    /// <summary>The whole number that a number equals or almost equals; null if there is none.</summary>
+    public static BigInteger? FindWhole(El531thNumber value)
+    {
+        var whole = Cut(value);
+        var unit = BigInteger.Pow(10, Math.Max(El531thNumber.Digits - 1 - El531thNumber.Create(whole, 0).Exponent, 0));
+        var difference = Fraction.FromNumber(value) - Fraction.Create(whole, 1);
+        return BigInteger.Abs(difference.Numerator) * unit <= Tolerance * difference.Denominator ? whole : null;
     }
 
     /// <summary>The value of a number as it is typed. Zeros at its beginning do not count.</summary>
