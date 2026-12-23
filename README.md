@@ -244,7 +244,7 @@ After an error, ◀ or ▶ puts the cursor on its place, and ON/C clears the equ
 powershell -ExecutionPolicy Bypass -File scripts/package.ps1
 ```
 
-This creates `artifacts/Calcseum-win-x64.zip` with `Calcseum.exe`, the folder `plugins` with one subfolder for each model, and the licences of the parts inside. If a file `*.rom` or a folder `rom` is among the files to be packed, the script stops and creates no zip file. The app runs on Windows x64 without an installed .NET. Keep `plugins` beside `Calcseum.exe`: the app looks for its models only there. `Calcseum.exe` is not signed, so Windows can show a warning at the first start.
+This creates `artifacts/Calcseum-win-x64.zip` with `Calcseum.exe`, the folder `plugins` with one subfolder for each model, the licences of the parts inside, and `NOTICE.txt` with the last two paragraphs of this README. If a file `*.rom` or a folder `rom` is among the files to be packed, the script stops and creates no zip file. The app runs on Windows x64 without an installed .NET. Keep `plugins` beside `Calcseum.exe`: the app looks for its models only there. `Calcseum.exe` is not signed, so Windows can show a warning at the first start.
 
 All files of a model are in its subfolder: `plugins/hp-35`, `plugins/ti-datamath`, `plugins/casio-mg-880`, or `plugins/sharp-el-531th`. To remove a model, close the app and delete its subfolder. To add one, put its subfolder into `plugins`. You can rename a subfolder; the name in the menu comes from the plugin. The app ignores libraries that are directly in `plugins` or deeper than one subfolder.
 
@@ -264,5 +264,7 @@ The icon is our own drawing: a pocket calculator whose keys are the arches of an
 [MIT](LICENSE) © 2026 Dimos Maginas.
 
 The fonts Arimo and Tinos (HP-35) are under the [SIL Open Font License](src/Calcseum.Hp35.Plugin/Assets/Fonts/Arimo-OFL.txt), and so are [Source Sans 3](src/Calcseum.SharpEl531th.Plugin/Assets/Fonts/SourceSans3-OFL.txt) and [Source Serif 4](src/Calcseum.SharpEl531th.Plugin/Assets/Fonts/SourceSerif4-OFL.txt) (EL-531TH). [licenses](licenses) contains the licences of the libraries that do not bring their own file.
+
+The MIT licence does not cover the name "Calcseum" and the icon of the app. An unchanged copy may keep both. A changed copy must not use the name "Calcseum" as its own name, but it may say that it is based on Calcseum. A changed copy must not use the icon either; it needs an icon of its own.
 
 Calcseum is an independent project and is not connected with any calculator manufacturer. Product names belong to their owners.

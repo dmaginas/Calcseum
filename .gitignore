@@ -33,3 +33,6 @@ TestResults/
 
 # Package of scripts/package.ps1
 /artifacts/
+
+# Notes that only the owner reads. They must never be in a commit.
+/private/

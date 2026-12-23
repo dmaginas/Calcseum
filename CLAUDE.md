@@ -25,4 +25,5 @@ Calcseum is an app that reproduces several real calculator models. Read [the for
 ## Legal
 
 - No ROMs or firmware in the repository, and no code from GPL emulators.
-- The repository is **private** until the user declares it public. Before that, the names, logos, and case designs of the manufacturers need to be checked.
+- The repository is **private** until the user declares it public.
+- The owner decided on 2026-12-24: the name Calcseum, the names of the four models, and their drawings stay. No drawing, icon, or package shows a logo of a manufacturer. A changed copy needs its own name and its own icon.

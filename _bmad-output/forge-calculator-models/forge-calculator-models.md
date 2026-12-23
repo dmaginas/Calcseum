@@ -41,5 +41,5 @@ status: hardened
 - An emulator runs with a clock. The interface needs key down, key up, and a step forward in time (idea from the concept paper: `session.advance`).
 - "True to the original" is only as good as the manual and the emulator, because there is no real device.
 - The later web version in TypeScript means a second implementation of the calculation, unless it reuses the C# core. Shared test cases as data would keep both comparable. Not decided.
-- Not decided, needed before the repository is public: names, logos, and case designs of the manufacturers. ROMs never belong into the repository.
+- Decided on 2026-12-24: the name Calcseum, the names of the four models, and their drawings stay, without logos of the manufacturers. ROMs never belong into the repository.
 - Proposed, not confirmed: several instances at once not in version 1, but no global state in the code.

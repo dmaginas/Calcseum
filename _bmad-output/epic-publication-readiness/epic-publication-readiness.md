@@ -97,3 +97,8 @@ The owner can make the repository public at any time, with each known legal risk
 - Decision: 2026-12-23, The search covers Germany, the EU, and the USA (DPMA, EUIPO, WIPO, USPTO).
 - Decision: 2026-12-23, The guide is in English and in the repository, like the other documents.
 - Decision: 2026-12-23, If a decision asks for a new drawing of a model, it becomes a story of its own.
+- Decision: 2026-12-24, The name Calcseum stays.
+- Decision: 2026-12-24, The names of the models stay: `HP-35`, `TI-Datamath`, `Casio MG-880`, and `Sharp EL-531TH`.
+- Decision: 2026-12-24, The drawings of all four models stay, with their labels.
+- Decision: 2026-12-24, A changed copy must not use the name Calcseum as its own or the icon. It may say that it is based on Calcseum. An unchanged copy may keep both.
+- Decision: 2026-12-24, The owner does not search in the registers that refuse a program.

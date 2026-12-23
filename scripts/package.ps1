@@ -10,6 +10,17 @@ $package = Join-Path $artifacts 'Calcseum'
 $licenses = Join-Path $package 'licenses'
 $zip = Join-Path $artifacts 'Calcseum-win-x64.zip'
 
+# Two paragraphs stand only in the README, and the package shows the same text: that Calcseum is independent, and that
+# the licence does not cover the name and the icon.
+$paragraphs = @((Get-Content (Join-Path $root 'README.md') -Raw -Encoding UTF8) -split '(\r?\n){2,}' | ForEach-Object { $_.Trim() })
+$independent = @($paragraphs | Where-Object { $_ -like 'Calcseum is an independent project*' })
+if ($independent.Count -ne 1 -or $independent[0] -notlike '*not connected with any calculator manufacturer*' -or $independent[0] -notlike '*belong to their owners*') {
+    throw 'The README does not state exactly once that Calcseum is independent and that product names belong to their owners.'
+}
+$copies = @($paragraphs | Where-Object { $_ -like 'The MIT licence does not cover the name*' })
+if ($copies.Count -ne 1) { throw 'The README does not state exactly once that the licence does not cover the name and the icon.' }
+$notice = $independent[0] + "`r`n`r`n" + $copies[0]
+
 # Only the content: the folder itself can be open in another program.
 if (Test-Path $artifacts) { Get-ChildItem $artifacts -Force | Remove-Item -Recurse -Force }
 New-Item -ItemType Directory -Path $licenses | Out-Null
@@ -23,6 +34,8 @@ dotnet publish $project -c Release -r win-x64 --self-contained true -o $publish
 if ($LASTEXITCODE -ne 0) { throw 'dotnet publish failed.' }
 Copy-Item (Join-Path $publish 'Calcseum.App.exe') (Join-Path $package 'Calcseum.exe')
 Copy-Item (Join-Path $publish 'plugins') $package -Recurse
+
+[IO.File]::WriteAllText((Join-Path $package 'NOTICE.txt'), $notice + "`r`n")
 
 # The icon of the executable, in 32 x 32 pixels: the outline of the calculator is dark, and the corner is transparent.
 Add-Type -AssemblyName System.Drawing
@@ -77,7 +90,14 @@ Compress-Archive -Path (Join-Path $package '*') -DestinationPath $zip
 # The executable, one folder for each plugin, and nothing else that Windows would load. Windows PowerShell writes \ into the names.
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 $archive = [IO.Compression.ZipFile]::OpenRead($zip)
-try { $programs = @($archive.Entries | Where-Object { $_.Name -match '\.(exe|dll)$' } | ForEach-Object { $_.FullName -replace '\\', '/' }) }
+try {
+    $programs = @($archive.Entries | Where-Object { $_.Name -match '\.(exe|dll)$' } | ForEach-Object { $_.FullName -replace '\\', '/' })
+    $entry = $archive.GetEntry('NOTICE.txt')
+    if (-not $entry) { throw 'NOTICE.txt is missing in the zip file.' }
+    $reader = New-Object IO.StreamReader($entry.Open())
+    try { $packed = $reader.ReadToEnd().Trim() } finally { $reader.Dispose() }
+    if ($packed -cne $notice) { throw 'NOTICE.txt in the zip file does not hold the paragraphs of the README.' }
+}
 finally { $archive.Dispose() }
 $unexpected = @($programs | Where-Object { $_ -ne 'Calcseum.exe' -and $_ -notmatch '^plugins/[^/]+/[^/]+\.dll$' })
 if ($unexpected) { throw "Unexpected programs in the zip file: $unexpected" }
