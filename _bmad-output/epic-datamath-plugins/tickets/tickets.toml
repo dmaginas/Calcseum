@@ -1,0 +1,45 @@
+# Table order is build order. `id` is permanent, never reused.
+
+[[entry]]
+id = 1
+type = "story"
+title = "Users start the HP-35 as a plugin"
+description = "The app loads its models from the folder plugins, and the HP-35 is the first of them, unchanged in look and behaviour. Context menu and command line choose the model, and the package contains the plugin."
+verify = "In the package, the HP-35 works as before; without its plugin file the app shows a message; --model HP-35 starts it and --model X lists the available names."
+covers = ["REQ-01", "REQ-02", "REQ-03", "REQ-04", "REQ-05", "REQ-06", "REQ-07", "REQ-08", "REQ-09", "REQ-21"]
+invariants = ["INV-1", "INV-3", "INV-4"]
+context = ["_bmad-output/epic-hp35-simulator/hp35-behaviour.md", "_bmad-output/epic-hp35-simulator/hp35-look.md"]
+after = []
+hitl = false
+risk = "medium"
+refine = true
+
+[[entry]]
+id = 2
+type = "story"
+title = "Users calculate on a Datamath"
+description = "The Datamath is the second plugin and calculates like the original, with chain calculation, constant, percent, and overflow. Its drawing is still plain."
+verify = "After switching to the Datamath by the context menu, the examples of manual pages 7 to 18 show the listed values."
+covers = ["REQ-10", "REQ-11", "REQ-12", "REQ-13", "REQ-14", "REQ-15", "REQ-16", "REQ-17"]
+invariants = ["INV-1", "INV-2", "INV-3", "INV-4"]
+context = ["_bmad-output/epic-datamath-plugins/datamath-behaviour.md"]
+references = ["behaviour — _bmad-output/epic-datamath-plugins/datamath-behaviour.md"]
+after = [1]
+hitl = false
+risk = "medium"
+refine = true
+
+[[entry]]
+id = 3
+type = "story"
+title = "Users operate a calculator that looks like a Datamath"
+description = "The Datamath is drawn true to scale as vector graphics, with its switch, red display, and the computer keyboard. A person compares the look and works through the manual at the end."
+verify = "In the package, the Datamath lies on the desktop without a window, looks like the photo of the original, and takes the example of manual page 7 from the computer keyboard."
+covers = ["REQ-04", "REQ-09", "REQ-18", "REQ-19", "REQ-20", "REQ-21", "REQ-22"]
+invariants = ["INV-1", "INV-2", "INV-4"]
+context = ["_bmad-output/epic-datamath-plugins/datamath-behaviour.md"]
+references = ["behaviour — _bmad-output/epic-datamath-plugins/datamath-behaviour.md"]
+after = [2]
+hitl = true
+risk = "low"
+refine = true

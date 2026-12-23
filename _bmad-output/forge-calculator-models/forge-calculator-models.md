@@ -10,7 +10,9 @@ status: hardened
 - Open source, in its own repository. The name is Calcseum (calculator and museum). It is distributed through emaginasion.com.
 - The calculator is the centre, not the platform. The concept paper ([Technical_Concept_Universal_Calculator_CEP.md](../../docs/vision/Technical_Concept_Universal_Calculator_CEP.md), version 0.1) is the long-term vision. Where it contradicts this file, this file applies.
 - Each model has exactly one engine, emulator or simulator, behind a common interface.
-- Version 1 contains only the HP-35 from 1972, as a simulator.
+- Version 1 contains only the HP-35 from 1972, as a simulator. It is done.
+- The second model is the Texas Instruments Datamath II, TI-2500 II, from 1974, as a simulator (2026-12-23). Because of its quirks it calculates with 8 digits and cuts them like the original.
+- The plugin system comes with the second model (2026-12-23): each model is a .NET library in the folder `plugins` beside the app, loaded in the same process. The user switches the model in the context menu or starts it with `--model`.
 - The HP-35 is true to the original in its operation (stack, keys, display format, errors) but calculates with modern mathematics. The last digits may differ.
 - The proof of the behaviour comes from the manual and an emulator that runs the original ROM. Each test case names its source. No code of the emulator enters the project.
   - manual: <https://literature.hpcalc.org/items/735>
@@ -27,16 +29,15 @@ status: hardened
 - Two engines for the same model: double work, and both could calculate differently.
 - HP-35 true to every digit in version 1: needs the algorithms of HP or the original ROM.
 - HP 48GX in version 1: too large for a simulator, only possible later as an emulator.
-- The protocol CEP, worker processes, and manifests in version 1: a protocol with only one user is guessed and delays the first working calculator.
+- The protocol CEP, worker processes, and manifests in version 1, and with the second model too: a protocol with only one user is guessed and delays the first working calculator.
 - Learning and portfolio as the main goal: does not fit an agent that writes all of the code.
 
 ## Weak points
 
-- With one model, version 1 does not show the core idea, switching between models. The modular structure stays unproven until the second model.
+- A plugin in the same process can take the whole app down with it, and it runs with the rights of the app. Emulators from others need more isolation later.
 - Collectors notice wrong last digits. For them, "modern mathematics" has to be decided again.
 - An emulator runs with a clock. The interface needs key down, key up, and a step forward in time (idea from the concept paper: `session.advance`).
 - "True to the original" is only as good as the manual and the emulator, because there is no real device.
 - The later web version in TypeScript means a second implementation of the calculation, unless it reuses the C# core. Shared test cases as data would keep both comparable. Not decided.
 - Not decided, needed before the repository is public: names, logos, and case designs of the manufacturers. ROMs never belong into the repository.
-- Not decided, needed with the second model: how the user switches between models, because there is no window with room for a list. The context menu of the calculator is a possible place.
 - Proposed, not confirmed: several instances at once not in version 1, but no global state in the code.
