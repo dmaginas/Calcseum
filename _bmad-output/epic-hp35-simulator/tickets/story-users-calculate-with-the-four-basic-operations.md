@@ -56,7 +56,7 @@ The user enters numbers in a first simple window and calculates with the stack, 
 | REQ-11 | Each "Silent" item for entry, display, and stack, and an error's stack | The behaviour observed in E and recorded in hp35-behaviour.md | Automated test |
 | INV-3 | The tests of the engine | They run without a window, and two calculators at once do not affect each other | Automated test |
 
-Verify: In the running app, the examples of manual pages 1 to 5, 7, 12 (first result), 13, and 14 show the listed values, and 1 ENTER 0 ÷ blinks until CLx.
+Verify: In the running app, the examples of manual pages 1 to 5, 7, 12 (first result), 13, and 14 show the listed values, and 1 ENTER 0 ÷ blinks until the next key.
 
 ## References
 

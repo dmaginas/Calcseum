@@ -47,13 +47,13 @@ The function keys, π, STO, and RCL work with modern mathematics. Improper funct
 | REQ-02 | `1↑2↑3↑30 sin`, then R↓ three times | `.5`, then `3.`, `2.`, `2.`: z is copied to T (M p. 17) | Automated test |
 | REQ-02 | `1↑2↑3↑4 √x`, then R↓ three times | `2.`, then `3.`, `2.`, `1.`: only X changes (M p. 17) | Automated test |
 | REQ-07 | `25 STO`, then `1 RCL÷` and `3 RCL÷` | `.04` and `.12` (M p. 15) | Automated test |
-| REQ-08 | √ of -1; ln, log, and x^y with x = 0 and x = -1; arcsin and arccos of 1.1 | A blinking zero until CLx (M p. 22) | Automated test |
+| REQ-08 | √ of -1; ln, log, and x^y with x = 0 and x = -1; arcsin and arccos of 1.1 | A blinking zero until the next key (M p. 22, any key: E) | Automated test |
 | REQ-09 | `100↑10 x^y` | `9.999999999   99` (M p. 22) | Automated test |
 | REQ-10 | `300 CHS e^x` | `0.` (M p. 22) | Automated test |
 | REQ-11 | Each "Silent" item for functions, memory, arc, and errors | The behaviour observed in E and recorded in hp35-behaviour.md | Automated test |
 | REQ-17 | `3↑×π×` | `3.141592654` after π, then `28.27433389` (M p. 9) | Automated test |
 
-Verify: In the running app, the examples of manual pages 8 to 19, 32, and 33 show the listed values or the listed deviation, and the root of -1 blinks until CLx.
+Verify: In the running app, the examples of manual pages 8 to 19, 32, and 33 show the listed values or the listed deviation, and the root of -1 blinks until the next key.
 
 ## References
 
