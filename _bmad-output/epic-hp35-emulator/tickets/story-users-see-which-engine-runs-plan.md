@@ -3,7 +3,7 @@ title: 'Users see which engine runs'
 type: feature
 ticket: '2'
 created: '2026-12-23'
-status: built
+status: done
 baseline_revision: '3e42769f5c7662c85609c97821490034536676e8'
 route: 'full'
 route_source: 'auto'

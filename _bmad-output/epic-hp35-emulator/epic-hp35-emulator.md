@@ -1,5 +1,6 @@
 ---
 type: epic
+status: done
 title: "Users run the original program of the HP-35"
 okrs: []
 invariants: ["INV-1", "INV-2", "INV-3", "INV-4", "INV-5"]
@@ -85,3 +86,4 @@ The user puts a ROM file beside the HP-35 and gets the displays that the manual 
 - Decision: 2026-12-23, The file decides the version of the ROM; there is no choice in the menu.
 - Decision: 2026-12-23, A missing or invalid ROM shows no message window; the context menu names the engine and the reason.
 - Decision: 2026-12-23, The user supplies only ROM v2, because the virus scanner blocks the download of v4. The emulator of the sources with `?v=2` shows all 11 values of the column Manual (observed on 2026-12-23), so v2 proves REQ-12 and REQ-13.
+- Decision: 2026-12-23, The user checked the packaged app with ROM v2 (menu line, the bug of `2.02 ln e^x`, speed, dark display), found everything in order, and the epic was closed. There was no retrospective.
