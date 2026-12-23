@@ -19,7 +19,7 @@ context: ['_bmad-output/epic-hp35-simulator/hp35-behaviour.md', '_bmad-output/ep
 
 ## Intent
 
-**Traces:** REQ-12, REQ-13, REQ-14, REQ-15, REQ-16, REQ-18, INV-1, INV-2, INV-3
+**Traces:** REQ-12, REQ-13, REQ-14, REQ-15, REQ-16, REQ-18, REQ-19, REQ-20, INV-1, INV-2, INV-3
 
 **Problem:** The calculator works, but the window is a plain grid of buttons. It has no switch, ignores the computer keyboard, and runs only with the .NET SDK.
 
@@ -37,6 +37,7 @@ context: ['_bmad-output/epic-hp35-simulator/hp35-behaviour.md', '_bmad-output/ep
 - Decision 2026-12-23: the later version is drawn: no red dot, no raised point on the 5 key, "35" at the end of the name plate.
 - Decision 2026-12-23: the name plate shows only "CALCSEUM" with wide letter spacing and "35", without the name of the manufacturer.
 - Decision 2026-12-23: the switch is ON when the app starts.
+- Decision 2026-12-23 (added by the user after the first build): only the calculator is visible, without a window around it (REQ-19, REQ-20).
 
 **Never:**
 - The HP logo, the name of the manufacturer, or a font of the original.
@@ -59,6 +60,9 @@ context: ['_bmad-output/epic-hp35-simulator/hp35-behaviour.md', '_bmad-output/ep
 | REQ-15 | No assignment | Q, or Ctrl with E | display unchanged | ignored |
 | REQ-15 | Key held down | the system repeats 5 | one 5, as on the original | repeats ignored |
 | REQ-18 | Display digits | each of 0 to 9, `-`, `.`, blank | the segments of hp35-look.md at the right position | none |
+| REQ-19 | Beside the outline | click beside the calculator, inside its bounding box | the program behind it gets the click | none |
+| REQ-20 | Size | Ctrl and mouse wheel; Reset size | grows or shrinks in proportion around its centre; start size | stays between half the start size and the screen |
+| REQ-20 | Wheel without Ctrl | mouse wheel | size unchanged | ignored |
 | REQ-16 | Package | zip file unpacked, no .NET installed | one executable that opens the HP-35 | none |
 
 </frozen-after-approval>
@@ -83,6 +87,7 @@ context: ['_bmad-output/epic-hp35-simulator/hp35-behaviour.md', '_bmad-output/ep
 - [x] `src/Calcseum.App/Assets/` -- fonts with their licences -- labels
 - [x] `tests/Calcseum.App.Tests/` -- matrix; keep the tests of stories 1 and 2 -- proof
 - [x] `scripts/package.ps1`, `.gitignore`, `src/Calcseum.App/Calcseum.App.csproj` -- self-contained single file for win-x64, zipped with the licences of the shipped parts -- the package
+- [x] `src/Calcseum.App/MainWindow.axaml(.cs)`, `WindowOutline.cs` -- window without decorations, cut to the outline of the case; drag, wheel, and context menu -- only the calculator (REQ-19, REQ-20)
 - [x] `README.md` -- switch, keyboard table, package -- entry for the user
 
 **Acceptance Criteria:**
@@ -97,9 +102,12 @@ context: ['_bmad-output/epic-hp35-simulator/hp35-behaviour.md', '_bmad-output/ep
 - Tinos has no licence file in google/fonts. Its METADATA and the font itself say OFL 1.1, and `OFL.txt` comes from the source repository at the commit that google/fonts names.
 - The native libraries are inside the executable; Windows gets them from a folder that .NET creates under `%TEMP%\.net` at the first start.
 - Checked on 2026-12-23: rendered image compared with photo R side by side; the final package starts without `DOTNET_ROOT` and without dotnet in `PATH`, and loads no module of the installed runtime.
+- Checked on 2026-12-23 on the real window of the package: points beside the outline belong to the program behind it; minimize, restore, and Alt+F4 work. A helper outside the repository turned the wheel by events: the size changes around the centre and the outline follows. Not checked: a real drag and a real wheel.
 - Avalonia 12.2.2 does not draw the weight axis of Arimo, so a thin outline makes the panel labels as heavy as in photo R.
 
 ## Plan Change Log
+
+- 2026-12-23, after the first build (e1f4e74): the user wants to see only the calculator, without a window. Added REQ-19 and REQ-20 with their matrix rows and one task. Everything built before stays.
 
 ## Review Triage Log
 
@@ -112,6 +120,12 @@ context: ['_bmad-output/epic-hp35-simulator/hp35-behaviour.md', '_bmad-output/ep
 | 5 | A key that is still held after a change of the window and back counts again (REQ-15) | low | reject | True by reading: `ReleaseHeldKeys` forgets the key. Unlikely in everyday use, and the fix needs more state. |
 | 6 | No test for the release of held keys when the window loses focus | low | patch | No test deactivates a window. |
 | 7 | Own comparison with photo R: formula letters too heavy, sans letters slightly too thin (REQ-18) | low | patch | Side-by-side image of the labels. hp35-look.md wrongly said bold and is corrected. |
+| 8 | Second review: a plain `[Theory]` uses Avalonia graphics outside its session | medium | patch | `OutlineFollowsTheCase` parses geometry; the result would depend on the order of the tests. |
+| 9 | A second finger on the case throws in `BeginMoveDrag` (REQ-20) | medium | patch | `OnPointerPressed` did not check `IsPrimary`; the reviewer read the exception in the Avalonia source. |
+| 10 | The size limit ignores the width of the screen (REQ-20) | low | patch | Only the working height counted; too wide on a portrait screen. |
+| 11 | The start size does not fit a screen of 1080p at 150 % (REQ-20) | medium | patch | The limit was not applied when the window opened. |
+| 12 | A computer key held while the menu opens stays down (REQ-15) | low | patch | Only `Deactivated` released the held keys. |
+| 13 | The person's checks for REQ-19 and REQ-20 are missing in the plan | low | patch | Added to Verification. |
 
 ## Design Notes
 
@@ -129,4 +143,4 @@ context: ['_bmad-output/epic-hp35-simulator/hp35-behaviour.md', '_bmad-output/ep
 - `powershell -File scripts/package.ps1` -- expected: a zip file whose executable starts
 
 **Manual checks (person):**
-- Window beside photo R at start size and enlarged; package on Windows without .NET or in Windows Sandbox; manual p. 1 to 19 in the packaged app
+- Window beside photo R at start size and enlarged; package on Windows without .NET or in Windows Sandbox; manual p. 1 to 19 in the packaged app; drag the case, Ctrl with a real mouse wheel, the context menu, and a click beside the outline

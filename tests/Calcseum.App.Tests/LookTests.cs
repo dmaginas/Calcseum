@@ -186,9 +186,12 @@ public class LookTests
 
     private static MainWindow Open(double width, double height)
     {
-        var window = new MainWindow { Width = width, Height = height };
-        window.Show();
+        // When it opens, the window shrinks to the size of the screen, so it gets this size later.
+        var window = WindowDriver.Open();
+        window.Width = width;
+        window.Height = height;
         Dispatcher.UIThread.RunJobs();
+        window.UpdateLayout();
         return window;
     }
 

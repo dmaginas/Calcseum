@@ -15,7 +15,8 @@ public sealed class CaseDrawing : Control
     private const double LabelCapHeight = 35;
     private const double LabelDistance = 16;
 
-    private static readonly Geometry Case = Geometry.Parse(
+    /// <summary>The outline of the whole device; the window is cut to it.</summary>
+    internal static readonly Geometry Case = Geometry.Parse(
         "M 230,62 H 1260 Q 1280,62 1292,78 Q 1326,112 1330,150 C 1346,290 1358,440 1370,600 C 1388,900 1395,1200 1395,1500 " +
         "V 2380 Q 1395,2400 1375,2400 H 115 Q 95,2400 95,2380 " +
         "V 1500 C 95,1200 102,900 120,600 C 132,440 144,290 160,150 Q 164,112 198,78 Q 210,62 230,62 Z");

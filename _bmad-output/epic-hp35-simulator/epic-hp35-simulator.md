@@ -48,6 +48,8 @@ The user works through the examples of the original manual on the simulated HP-3
 - **REQ-16 — Package:** WHEN the user starts the packaged app on Windows without an installed .NET, the app shall open the HP-35.
 - **REQ-17 — π:** WHEN the user presses π, the HP-35 shall show 3.141592654.
 - **REQ-18 — Look:** The app shall show the HP-35 as a vector drawing true to scale, with the proportions, colours, key shapes, and seven-segment display measured from reference photos, and with the name "Calcseum" in place of the HP logo.
+- **REQ-19 — Only the calculator:** The app shall show only the calculator on the desktop, without a title bar, frame, or background, and pass clicks beside its outline to the program behind it.
+- **REQ-20 — Window operation:** WHEN the user drags the case, turns the mouse wheel with Ctrl, or chooses Reset size, Minimize, or Close in the context menu, the app shall move, scale in proportion, reset, minimize, or close the calculator.
 
 ## Story Coverage Matrix
 
@@ -55,7 +57,7 @@ The user works through the examples of the original manual on the simulated HP-3
 | --- | --- | --- | --- | --- |
 | **S1** | Basic arithmetic with stack, entry, and display in a first window | REQ-01, REQ-02, REQ-03, REQ-04, REQ-05, REQ-08, REQ-09, REQ-10, REQ-11 | INV-1, INV-2, INV-3 | none |
 | **S2** | Functions, memory, and errors | REQ-02, REQ-06, REQ-07, REQ-08, REQ-09, REQ-10, REQ-11, REQ-17 | INV-1, INV-2, INV-3 | none |
-| **S3** | Look, switch, computer keyboard, and package | REQ-12, REQ-13, REQ-14, REQ-15, REQ-16, REQ-18 | INV-1, INV-2, INV-3 | none |
+| **S3** | Look, switch, computer keyboard, and package | REQ-12, REQ-13, REQ-14, REQ-15, REQ-16, REQ-18, REQ-19, REQ-20 | INV-1, INV-2, INV-3 | none |
 
 ## Done when
 
@@ -83,6 +85,7 @@ The user works through the examples of the original manual on the simulated HP-3
 - Decision: 2026-12-23, C#/.NET 10 with Avalonia first, TypeScript web version later; ROM v4 is the reference; modern mathematics stays.
 - Decision: 2026-12-23, Each story observes the "Silent" items of the keys it builds: story 1 entry, stack, and display; story 2 functions and errors; story 3 none.
 - Decision: 2026-12-23, The look is as close to the original as possible, drawn as vector graphics in Avalonia and not as a bitmap. Reference photos serve only for measuring and never enter the repository. "Calcseum" stands in place of the HP logo, and the key labels use a similar free font, because the legal check is still open.
+- Decision: 2026-12-23, Only the calculator is visible, without a window around it. Dragging the case moves it, Ctrl with the mouse wheel changes its size, and the context menu has Reset size, Minimize, and Close. The switch does not close the app.
 - Decision: 2026-12-23, The app is tested and packaged for Windows only; Linux and macOS follow later.
 - Decision: 2026-12-23, The computer keyboard also operates the calculator.
 - Decision: 2026-12-23, The user interface text is English.

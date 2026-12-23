@@ -25,7 +25,9 @@ dotnet run --project src/Calcseum.App
 
 ## Use
 
-The switch at the top left turns the HP-35 off and on. It is on when the app starts. Switching it off clears the stack and the memory. The drawing grows and shrinks with the window.
+The switch at the top left turns the HP-35 off and on. It is on when the app starts. Switching it off clears the stack and the memory. It does not close the app.
+
+Only the calculator is visible, without a window around it. Drag its case to move it, turn the mouse wheel with Ctrl to change its size, and right-click it to reset the size, minimize, or close it.
 
 The mouse presses all keys. These also work on the computer keyboard:
 

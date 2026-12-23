@@ -4,8 +4,19 @@
         x:Class="Calcseum.App.MainWindow"
         Title="Calcseum"
         Width="458" Height="760"
-        MinWidth="230" MinHeight="380"
-        Background="#CFCBC2">
+        WindowStartupLocation="CenterScreen"
+        CanResize="False"
+        WindowDecorations="None"
+        TransparencyLevelHint="Transparent"
+        Background="Transparent">
+  <Window.ContextMenu>
+    <ContextMenu>
+      <MenuItem Name="ResetSizeItem" Header="Reset size" />
+      <MenuItem Name="MinimizeItem" Header="Minimize" />
+      <Separator />
+      <MenuItem Name="CloseItem" Header="Close" InputGesture="Alt+F4" />
+    </ContextMenu>
+  </Window.ContextMenu>
   <!-- 760 is as high as a 1080p screen at 125 % allows. One unit in the drawing is one unit in hp35-look.md. -->
   <!-- The labels are part of the drawing: no coloured edges, and the same shape at each size. -->
   <Viewbox TextOptions.TextRenderingMode="Antialias" TextOptions.TextHintingMode="None">
