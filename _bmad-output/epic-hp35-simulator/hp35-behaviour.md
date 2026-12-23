@@ -47,10 +47,11 @@ The other calculator keys have no key on the computer keyboard.
 - Positions: sign, 10 digits with a separate position for the decimal point, exponent sign, 2 exponent digits (M p. 23).
 - Power-on shows a zero with a decimal point (M p. 24).
 - No leading zero: `.04` (M p. 8). Results have no trailing zeros: `37.5` (M p. 4). Entry keeps them: `9.10` (M p. 13). Integers end with a point: `12.` (M p. 1).
-- Results above 10^10 or below 10^-2 use scientific notation (M p. 12, 22): `9.754604237   11`, `1.025156916-12`. Silent: exactly 10^10 and 10^-2.
+- Results above 10^10 or below 10^-2 use scientific notation (M p. 12, 22): `9.754604237   11`, `1.025156916-12`. Exactly 10^10 uses scientific notation, exactly 10^-2 does not: `.01` (E).
+- Results from 10^-2 up to 10^-1 show ten places after the point; further digits are cut off, not rounded, and stay in X: `2↑30÷` shows `.0666666666`, `1.234567891↑100÷` shows `.0123456789` (E).
 - Display while typing: CHS after CLx `-0.` (M p. 14), EEX and CHS after 9.109 `9.109   -00` (M p. 13), decimal point first `.`, after CHS `-.` (M p. 19).
 - A number entered with EEX keeps its entered form after ENTER (M p. 10).
-- ENTER makes the display blink once (M p. 2). Silent: the duration.
+- ENTER makes the display blink once (M p. 2). In E every key darkens the display for 30 to 65 ms, ENTER too.
 
 ## Stack
 
@@ -61,19 +62,35 @@ The other calculator keys have no key on the computer keyboard.
 - R↓ moves t to Z, z to Y, y to X, x to T. x⇄y swaps X and Y (M p. 16).
 - A number entered after a calculation lifts the stack (M p. 3), also a number or RCL after R↓ (M p. 16). A number or RCL directly after STO does not (M p. 15).
 - STO and RCL use one memory that calculations do not change (M p. 15).
-- Silent: lift after CLx, x⇄y, π, and RCL; RCL directly after ENTER; what CLR does to stack and memory.
+- A number also lifts the stack after x⇄y. It does not after ENTER, CLx, CLR, and an error (E).
+- EEX and the decimal point start a number like a digit and lift by the same rule (E).
+- CLR sets X, Y, Z, and T to zero. CLx sets only X to zero (E).
+- Silent: lift after π and RCL; RCL directly after ENTER; what CLR does to the memory.
 
 ## Entry
 
 - CHS works before and after the digits (M p. 14). Directly before a number it makes the new number negative: after ENTER with -3, CHS shows `3.`, then 4 shows `-4.` (M p. 14).
-- EEX after 15.6 changes nothing visible until a digit: 1 shows `15.6   01`, 2 shows `15.6   12`. EEX without a number starts with `1.` (M p. 13).
-- A negative exponent needs CHS before its digits (M p. 13).
-- Silent: more than 10 digits, a second decimal point, a third exponent digit, CHS after exponent digits.
+- EEX after 15.6 shows `15.6   00` (E), then 1 shows `15.6   01`, 2 shows `15.6   12` (M p. 13). EEX without a number starts with `1.   00` (E).
+- The manual asks for CHS before the digits of a negative exponent (M p. 13). The ROM also accepts it after them (E, see below).
+- Observed in E:
+  - Digits after the tenth are ignored. Leading zeros count and are shown: `005.`, `0.005`. The decimal point does not count.
+  - A second decimal point is ignored.
+  - A third exponent digit pushes out the first: `1 EEX 1 2 3` shows `1.   23`.
+  - CHS after EEX changes the sign of the exponent, before and after its digits, as often as pressed.
+  - The decimal point after EEX resets the exponent to a positive 00: `5 EEX CHS 1 .` shows `5.   00`, then 2 shows `5.   02`.
+  - A second EEX is ignored.
+  - EEX after a number that is zero so far appends the digit 1: `0 EEX` shows `01.   00`, `. EEX` shows `.1   00`, `0.0 EEX` shows `0.01   00`. With ten zeros, EEX is ignored.
+  - CHS outside a number entry changes the sign of X. If a digit, point, or EEX follows, the new number is negative, also after pressing CHS twice, and Y gets the number with its sign before the last CHS: `2↑3+ CHS 4` gives X -4 and Y 5, `2↑3+ CHS CHS 4` gives X -4 and Y -5.
+  - `CLx CHS` gives a negative zero. ENTER, x⇄y, and R↓ keep its sign; a calculation with the result zero shows `0.`.
+  - After ENTER, CHS changes the sign and keeps the entered form. x⇄y and R↓ show the usual form: `123.450 ↑ x⇄y` shows `123.45`.
+  - `. ↑` shows `.` with the value zero.
 
 ## Errors and range
 
-- Improper operations show a blinking zero, CLx resets it: division by zero, √ of a negative number, ln, log, or x^y with x ≤ 0, arcsin or arccos with |x| > 1 (M p. 22). Silent: the stack afterwards, other keys while it blinks (then as in E), tan 90°.
-- From a magnitude of 10^100, by calculation or entry, the display shows `9.999999999   99`; below a magnitude of 10^-99 the number is zero (M p. 22). Silent: the sign of a negative overflow.
+- Improper operations show a blinking zero, CLx resets it: division by zero, √ of a negative number, ln, log, or x^y with x ≤ 0, arcsin or arccos with |x| > 1 (M p. 22). Silent: tan 90°.
+- After a division by zero, X is zero and the stack has dropped: `1↑2↑3↑0÷` leaves X 0, Y 2, Z 1, T 1. The zero blinks about 200 ms on and 200 ms off. Not only CLx but every key ends the blinking and then does its usual work with X = 0; a number replaces this zero without a lift. 0÷0 is an error too (E).
+- From a magnitude of 10^100, by calculation or entry, the display shows `9.999999999   99`; below a magnitude of 10^-99 the number is zero (M p. 22). An overflow keeps its sign: `-9.999999999   99` (E).
+- During entry the limit applies at once: `10 EEX 9 9` shows `9.999999999   99`, `.01 EEX CHS 9 9` shows `0.`. This ends the entry; the next number replaces it without a lift (E).
 
 ## Known deviations: modern mathematics
 
@@ -99,6 +116,7 @@ E shows 80.99999994 for `2↑9 x^y`; Calcseum shows 81.
 
 These printed values are not displays of the calculator. Tests use the form of the section Display.
 
+- p. 13 prints no exponent directly after EEX; the ROM shows `00` (E, decided on 2026-12-23).
 - p. 15 prints `.20` for 5÷25; the display has no trailing zeros.
 - p. 11 prints shortened values, for example `179.86`.
 - Some integers are printed without the decimal point: p. 10, 14, and 18.

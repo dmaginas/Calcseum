@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Calcseum.App/Calcseum.App.csproj" />
+    <Project Path="src/Calcseum.Hp35/Calcseum.Hp35.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Calcseum.App.Tests/Calcseum.App.Tests.csproj" />
+    <Project Path="tests/Calcseum.Hp35.Tests/Calcseum.Hp35.Tests.csproj" />
+  </Folder>
+</Solution>

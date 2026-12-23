@@ -25,3 +25,8 @@ CLAUDE.local.md
 *.rom
 /firmware/
 /roms/
+
+# Build output
+bin/
+obj/
+TestResults/

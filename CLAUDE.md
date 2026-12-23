@@ -11,6 +11,7 @@ Calcseum is an app that reproduces several real calculator models. Read [the for
 
 - AI agents write all of the code. The user reviews it before it is pushed: commit locally, then ask before each push.
 - Always work with the **BMAD method**: first an epic with stories in `_bmad-output` (`bmad-agent-po`), then build story by story (`bmad-build`) with a plan, tests, and an independent review.
+- Always write unit tests for new and changed code, wherever it can be tested without a person.
 
 ## Scope
 

@@ -41,8 +41,8 @@ The user enters numbers in a first simple window and calculates with the stack, 
 | --- | --- | --- | --- |
 | REQ-01 | `CLx CHS 3` | `-0.`, then `-3.` (M p. 14) | Automated test |
 | REQ-01 | `3 CHS ↑ CHS 4` | `3.` after the second CHS, then `-4.` (M p. 14) | Automated test |
-| REQ-01 | `15.6 EEX 1 2` | `15.6`, `15.6   01`, `15.6   12` (M p. 13) | Automated test |
-| REQ-01 | `EEX 6` | `1.`, then `1.   06` (M p. 13) | Automated test |
+| REQ-01 | `15.6 EEX 1 2` | `15.6   00` (E), `15.6   01`, `15.6   12` (M p. 13) | Automated test |
+| REQ-01 | `EEX 6` | `1.   00` (E), then `1.   06` (M p. 13) | Automated test |
 | REQ-01 | `9.109 EEX CHS 3 1` | `9.109   -00`, `9.109   -03`, `9.109   -31` (M p. 13) | Automated test |
 | REQ-02 | `1↑2↑3↑4`, then R↓ four times | `3.`, `2.`, `1.`, `4.` (M p. 16) | Automated test |
 | REQ-02 | `3↑12 x⇄y −` | `9.` (rule: M p. 16; values: E) | Automated test |
@@ -66,3 +66,4 @@ Verify: In the running app, the examples of manual pages 1 to 5, 7, 12 (first re
 ## Notes
 
 - Decision: 2026-12-23, the division by zero blinks already in this story, because ÷ is part of it.
+- Decision: 2026-12-23, directly after EEX the display shows the exponent 00 as in ROM v4, although the manual (p. 13) shows it only from the next key on.
