@@ -1,6 +1,6 @@
 # Behaviour of the Casio MG-880
 
-Draft of 2026-12-23. Open points are in the last section; nothing there may be guessed in a test.
+As of 2026-12-23. Where no source shows a case, it is listed under own choices.
 
 ## Sources, in the order of their rank
 
@@ -11,7 +11,8 @@ Draft of 2026-12-23. Open points are in the last section; nothing there may be g
 3. **SL-880 manual:** Casio, 2018, https://www.casio.com/content/dam/casio/global/support/manuals/calculators/pdf/004-ja/s/SL-880_WA_JA.pdf. The successor. Press reports say that its game has the same rules. It has 10 digits, and the keys √, +/−, MC, ▶, and tax, which the MG-880 does not have.
 4. **H-1 manual:** Casio, undated, with a vacuum fluorescent display, https://www.wass.net/manuals/Casio%20H-1.pdf. 8 digits; it mentions no sign for the constant. The scan contains the English text, but not the pages with the examples.
 5. **CQ-1 manual:** Casio, about 1977 (its examples are from June 1977), https://www.wass.net/manuals/Casio%20CQ-1.pdf. A clock with a calculator with 8 digits, without percent and memory.
-6. **Catalogue:** https://calcuseum.com/SCRAPBOOK/BONUS/15758%5C1.htm (August 1980, 114 × 68 × 7 mm, 23 keys, LCD).
+6. **Collector page:** http://weltenschule.de/TableHooters/Casio_MG-880.html, a technical description of an opened MG-880. For sound, melody mode, and memory it ranks directly after the videos. It confirms that AC also clears the memory, and that an error is shown with a digit of the display.
+7. **Catalogue:** https://calcuseum.com/SCRAPBOOK/BONUS/15758%5C1.htm (August 1980, 114 × 68 × 7 mm, 23 keys, LCD).
 
 ## Keys and switch (photo)
 
@@ -46,7 +47,7 @@ The display has 8 digits.
 - The game ends without lives or after 30 shots in a round. The display shows the same with the sign `GAME OVER` at the top left, `1-000220` (video B) and `8-006690` (video C), and stays. The high score stays (SL-880 manual).
 - AC leads back to the calculator with `0.` (video C 315).
 - Stage 1 and stage 2 have 9 rounds each, faster from round to round. In stage 2, invaders appear one place further left. Stage 1 follows stage 2 (SL-880 manual).
-- The display is dark for about 0.1 s at a hit and 0.5 s at a UFO (video A 58, 93).
+- The display is dark for about 0.1 s at a hit and at a shot that hits nothing, and 0.5 s at a UFO (video A 58, 54.3, 93).
 
 ### Own choices
 
@@ -64,8 +65,8 @@ No source shows these cases. Tests name them "own choice".
 - A round starts with the sight 0.
 - A sum of 0 brings no UFO. A hit that does not change the sum, a 0 or a UFO, brings none either.
 - Once the sum has reached a multiple of 10, the UFO comes, also if another hit changes the sum before the next step. If it is due after the 16th invader, it comes only when a lost life brings invaders again.
-- AIM and FIRE also work while the display is dark after a hit. Each shot counts.
-- After the last hit of a round or a game, the display is dark first, and then the score appears.
+- AIM and FIRE also work while the display is dark after a shot. Each shot counts. A shot that hits nothing counts like a hit for the dark time: the step stands still, and the 0.5 s after a UFO are not shortened.
+- After the last shot of a round or a game, the display is dark first, and then the score appears, with its tone.
 - The high score and `16-30` stand at the right end of the display.
 - A damaged or locked file with the high score counts as 000000. If the file cannot be written, the high score stays in memory only. A higher score in the file stays there.
 - The high score outlives the app; each start and each change of the model begins with `0.`.
@@ -152,16 +153,58 @@ No source shows these cases. Tests name them "own choice".
 - With `E`, the number stands at the right end: 99999999 + 1 = shows `E` and 1. , 12345678 × 100 = shows `E` and 12.34567 (7 positions are left). A division by zero shows `E` and 0.
 - With `E`, a number that has too many integer digits even after the division by 100 000 000 shows its first digits: 99999999 × 99999999 = shows `E` and 9999999.
 - K stays lit while `E` is shown. If the memory overflows, it keeps its old value, so M stays lit with `E` too.
-- GAME ends the open calculation; the memory stays until AC, which also leads back from the game. With `E`, GAME does nothing.
-- During the game, K is out, and M stays lit while the memory is not 0. M goes out with the rest of the display after a hit.
+- GAME ends the open calculation and clears the memory (collector page). AC leads back from the game. With `E`, GAME does nothing.
+- During the game, K and M are out.
 - Outside the game, the point, the comma, and + of the computer press the same keys as in the game, so they calculate.
 
-## Sound (video, base pitch, about ±1 %)
+## Sound (video A, about ±1 %, and collector page)
 
-- Scale: Do 500, Re 564, Mi 632, Fa 672, Sol 752, La 840, Si 944, Do 1008 Hz.
-- The key MELODY plays "When the Saints Go Marching In" (video 12 to 29). Four short notes last 0.27 s each.
-- AIM about 300 Hz, FIRE and a hit about 1088 Hz; four tones of 1088 Hz after a round.
+The device plays one tone at a time, a square wave with equal halves. The tones of the game keep their volume (video A 77.4 to 79.3 and 113.2 to 115.2). Notes start at full volume and fade in 7 steps (collector page).
 
-## Open
+| Event | Tone | Source |
+|---|---|---|
+| GAME starts the game | 1088 Hz, 0.03 s | video A 46.2 |
+| AIM | none | video A 51 to 57: 13 changes of the sight without a tone |
+| FIRE hits a digit | 1088 Hz, 0.05 s | video A 52.4, 55.6, 58.2 |
+| FIRE hits no invader | 495 Hz, 0.03 s; the display is dark for about 0.1 s | video A 54.3, 91.6, 135.4 (dark: 54.3 and 91.7) |
+| FIRE hits a UFO | falls evenly from 2060 to 1540 Hz in 0.4 s | video A 92.9, 131.8 |
+| A round is cleared | four tones of 1088 Hz: 0.21, 0.43, 0.43, 0.21 s, with gaps of 0.22 s, while the score is shown | video A 77.4, 103.7, 138.2 |
+| A life is lost | 736 Hz for 1.95 s, while the score is shown | video A 113.2; video B 14.0 and 30.7 |
+| The last life is lost, `GAME OVER` | the same tone | video B 39.7 to 41.7, partly covered by the SL-880 beside it |
 
-1. Melody mode: display, and whether a tone lasts as long as its key is held.
+The device of video B sounds about 6 % higher (hit 1156, lost life 780 Hz), so the devices differ. The values of video A count.
+
+## Melody mode
+
+- The switch has the positions OFF, melody, and CAL, from left to right (photo, video A 14).
+- Eleven keys play notes: `.` La 420, `0` Si 472, `1` Do 500, `2` Re 564, `3` Mi 632, `4` Fa 672, `5` Sol 752, `6` La 840, `7` Si 944, `8` Do 1008, `9` Re 1128 Hz. Do to Do is measured (video A 35.8 to 41); `.`, `0`, and `9` are derived by the octave (labels on the photo; collector page: 11 notes).
+- A note lasts as long as its key is held: the notes of the scale last 0.47 to 0.87 s, and each fades to about 70 % in 0.5 s and 40 % in 0.8 s (video A). This gives one step of 10 % each 0.11 s.
+- The keys also calculate: after the scale, the display shows `12345678.` (video A 38 to 42).
+- The other keys play a short blip (collector page).
+- MELODY plays "When the Saints Go Marching In", a traditional song. Meanwhile the display shows only three bars in the last position (video A 14 to 30, collector page).
+- The song has 64 beats of 0.273 s and starts again without a pause (video A 12.33 to 33.4). Notes with their beats, `–` is a rest:
+  Do 1, Mi 1, Fa 1, Sol 2, – 3; Do 1, Mi 1, Fa 1, Sol 2, – 3; Do 1, Mi 1, Fa 1, Sol 2, Mi 2, Do 2, Mi 2, Re 5; Mi 1, Mi 1, Re 1, Do 4, Mi 2, Sol 2, Sol 1, Fa 5; Mi 1, Fa 1, Sol 2, Mi 2, Do 2, Re 2, Do 5.
+- In the song, the same 7 steps, down to 30 %, are spread evenly over the length of each note (video A). Do and Re are the lower ones, 500 and 564 Hz. One pass lasts 17.5 s.
+- After the song, the display shows `0.` (video A 34).
+- Moving the switch from melody to CAL keeps the number in the display (video A 42 to 46).
+- Switching off clears the memory, and so does the start of the game (collector page).
+
+### Own choices for sound and melody mode
+
+No source shows these cases. Tests name them "own choice".
+
+- In the position CAL, the calculator keys are silent. The blip of the other keys in the melody mode is 1088 Hz for 0.03 s.
+- A held note stays at 30 % after the 7th step until the key goes up.
+- MELODY, AC, a note key, and the switch stop the song, MELODY and AC without a blip. A note key then plays its note and enters its digit. The other keys do nothing during the song.
+- MELODY clears the open calculation and the constant, but not the memory; the sign M stays lit. After the song stops, the display shows `0.`. AC also clears the memory, as always.
+- With `E`, note keys sound and other keys blip, but only AC and OFF end the error. MELODY does nothing.
+- If a second note key goes down, only its note sounds. The first one stays silent when the second goes up. A blip also ends a held note.
+- The switch keeps the whole calculation and the memory between melody and CAL, in both directions. After a game it leads to `0.`. OFF clears everything but the high score.
+- A click on a position moves the switch there directly.
+- AC, the switch, another model, and closing the app end each tone at once. Minimizing does not.
+- "Sound off" ends a tone at once. The song goes on silently, and "sound on" lets it be heard from its current beat.
+- If the app stood still, the song makes up at most 0.1 s, like the game.
+- After the 30th shot, `GAME OVER` has the same tone as after the last life.
+- A new tone ends the one before.
+- The entry in the menu is `Sound` with a check mark, on at the first start. "Sound off" is kept for all models, also after a restart of the app. If its file is missing or damaged, the sound is on; if it cannot be written, there is no message. Everything else behaves as with sound.
+- The app starts in the position CAL. The switch ends a running game without a new high score.

@@ -44,7 +44,7 @@ The user calculates, plays the invader game, and plays melodies on the MG-880 as
 - **REQ-11 — Game over:** IF no life is left or 30 shots end the round early, THEN the MG-880 shall show the round and the score.
 - **REQ-12 — Rounds:** WHEN 16 invaders are gone, the MG-880 shall show round and score, and start the next, faster round.
 - **REQ-13 — High score:** WHEN a game ends with a new high score, the MG-880 shall keep it, also after the app is closed.
-- **REQ-14 — Game sound:** WHEN the user aims, fires, hits, clears a round, or loses a life, the MG-880 shall play the tone of the section Sound.
+- **REQ-14 — Game sound:** WHEN the user starts a game, fires, hits, clears a round, or loses a life, the MG-880 shall play the tone of the section Sound.
 - **REQ-15 — Melody mode:** WHILE the switch is on melody, the MG-880 shall play the note of each pressed note key.
 - **REQ-16 — Song:** WHEN the user presses MELODY in this position, the MG-880 shall play its built-in song.
 - **REQ-17 — Mute:** WHERE a model has sound, the app shall offer an entry in the context menu that turns the sound off and on.
@@ -61,8 +61,8 @@ The user calculates, plays the invader game, and plays melodies on the MG-880 as
 | --- | --- | --- | --- | --- |
 | **S1** | The game runs in a plain drawing | REQ-01, REQ-05, REQ-06, REQ-07, REQ-08, REQ-09, REQ-10, REQ-11, REQ-12, REQ-13 | INV-1, INV-2, INV-3, INV-4 | none |
 | **S2** | The calculator with constant, percent, and memory | REQ-02, REQ-03, REQ-04 | INV-1, INV-2, INV-3, INV-4 | none |
-| **S3** | Tones, melody mode, song, and mute | REQ-14, REQ-15, REQ-16, REQ-17, REQ-18 | INV-1, INV-2, INV-3, INV-4 | none |
-| **S4** | Look, switch, computer keyboard, and package | REQ-19, REQ-20, REQ-21, REQ-22, REQ-23 | INV-1, INV-2, INV-4 | none |
+| **S3** | Tones, switch, melody mode, song, and mute | REQ-14, REQ-15, REQ-16, REQ-17, REQ-18, REQ-19 | INV-1, INV-2, INV-3, INV-4 | none |
+| **S4** | Look, computer keyboard, and package | REQ-20, REQ-21, REQ-22, REQ-23 | INV-1, INV-2, INV-4 | none |
 
 ## Done when
 
@@ -94,4 +94,6 @@ The user calculates, plays the invader game, and plays melodies on the MG-880 as
 - Decision: 2026-12-23, If no source shows the speed of the later rounds, it is estimated and marked as an estimate in mg880-behaviour.md. Tests then check only that each round is faster than the one before.
 - Decision: 2026-12-23, The game comes before the calculator, because its sources are complete enough and the manual for the calculator is still missing. The user approved this order.
 - Decision: 2026-12-23, REQ-10 and the check of the points are corrected after two more videos: a lost life does not start the round anew, and the hits of round 1 in video A give 610 by their places, not 600.
+- Decision: 2026-12-23, REQ-14 names no tone for aiming any more, but one for the start of a game: in video A, none of 13 changes of the sight has a tone. The user approved it.
+- Decision: 2026-12-23, The switch (REQ-19) moves from story 4 to story 3, because the melody mode cannot be reached without it. Story 4 draws it true to scale.
 - Decision: 2026-12-23, The calculator follows the manuals of the SL-880, the H-1, and the CQ-1, because no manual of the MG-880 was found. Where they contradict each other, the older ones with 8 digits count. The user approved the own choices in mg880-behaviour.md.
