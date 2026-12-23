@@ -2,7 +2,7 @@
 
 One app for several real pocket calculators. Each model has its own display, its own keys, and its own way of calculating, and you switch between them.
 
-> Status: early development. The HP-35 is complete: it looks like the original, has its switch and all of its 35 keys, and starts from a package without an installed .NET. With a ROM file of your own, an emulator runs the original program instead of the simulator. It is the first plugin of the app. The second one, the Texas Instruments Datamath II, is complete too: it calculates and looks like the original, with its switch and all of its 19 keys. The third one, the Casio MG-880, is complete too: it looks like the original, calculates, plays its game and its melodies with sound, and has its switch and all of its 23 keys. The fourth one, the Sharp EL-531TH, is in progress: it calculates with whole equations, scientific functions, memories, fractions, times, number bases, and statistics, in a plain drawing.
+> Status: early development. The HP-35 is complete: it looks like the original, has its switch and all of its 35 keys, and starts from a package without an installed .NET. With a ROM file of your own, an emulator runs the original program instead of the simulator. It is the first plugin of the app. The second one, the Texas Instruments Datamath II, is complete too: it calculates and looks like the original, with its switch and all of its 19 keys. The third one, the Casio MG-880, is complete too: it looks like the original, calculates, plays its game and its melodies with sound, and has its switch and all of its 23 keys. The fourth one, the Sharp EL-531TH, is complete too: it looks like the original, has all of its 48 keys and the RESET switch, and calculates with whole equations, scientific functions, memories, fractions, times, number bases, and statistics.
 
 The HP-35 from 1972 is a simulator. It behaves like the original (stack, keys, display format, errors) but calculates with modern mathematics, so the last digits can differ. If you supply [a ROM file](#rom-file), an emulator of the original processor runs the original program at its original speed instead. The Datamath II (TI-2500 II) from 1974 is a simulator too, with 8 digits that are cut and not rounded, constants, and percent. The MG-880 from 1980 is a simulator too, with 8 digits, constants, percent, a memory, the game Digital Invader, and a melody mode. Its tones are calculated; there is no recording. The EL-531TH, a scientific school calculator of the 2010s, is a simulator too. It calculates with 14 digits and shows 10. More models follow later. This repository contains no ROMs.
 
@@ -16,7 +16,7 @@ The HP-35 from 1972 is a simulator. It behaves like the original (stack, keys, d
 | [src/Calcseum.Datamath](src/Calcseum.Datamath) | The engine of the Datamath II without a user interface |
 | [src/Calcseum.CasioMg880.Plugin](src/Calcseum.CasioMg880.Plugin) | The MG-880 as a plugin: drawing, keys, computer keyboard, sound output, and the file with the high score |
 | [src/Calcseum.CasioMg880](src/Calcseum.CasioMg880) | The engine of the MG-880, calculator, game, and melody mode, without a user interface; it reports its tones |
-| [src/Calcseum.SharpEl531th.Plugin](src/Calcseum.SharpEl531th.Plugin) | The EL-531TH as a plugin: a plain drawing and the keys |
+| [src/Calcseum.SharpEl531th.Plugin](src/Calcseum.SharpEl531th.Plugin) | The EL-531TH as a plugin: drawing, keys, and computer keyboard |
 | [src/Calcseum.SharpEl531th](src/Calcseum.SharpEl531th) | The engine of the EL-531TH without a user interface |
 | [tests](tests) | Tests of all parts; each behaviour names its source. `Calcseum.Test.Plugin` is a model only for the tests |
 | [_bmad-output/forge-calculator-models](_bmad-output/forge-calculator-models/forge-calculator-models.md) | What is decided, what was rejected, and what is still open |
@@ -180,7 +180,29 @@ There is a package only for Windows; on the other systems, start the app from th
 
 ### Sharp EL-531TH
 
-This model is not finished. The four operations, parentheses, the editor, the notations, functions, memories, random numbers, fractions, times, number bases, and statistics work. Only the mouse presses the keys.
+The mouse presses all keys and the small RESET switch beside DEL. "Calcseum" stands in the place of the logo. These also work on the computer keyboard:
+
+| Computer keyboard | Calculator key |
+|---|---|
+| 0 to 9, also on the number pad | the digit |
+| . or , | decimal point |
+| + − * / ( ) | + − × ÷ ( ) |
+| Enter or = | = |
+| Arrow keys | ◀ ▶ ▲ ▼ |
+| Backspace | DEL |
+| Delete | ON/C |
+| Home | HOME |
+| Tab | 2ndF |
+| Space | ALPHA |
+| A, B, C, D, F | yˣ, √, x², x³, ln: the keys with these green letters |
+| E | Exp; in HEX and while ALPHA is lit, log, the key with the green E |
+| X, Y, M | RCL, STO, M+: the keys with these green letters |
+| S, O, T, H | sin, cos, tan, hyp |
+| L | log |
+| P | π |
+| N | +/− |
+
+A key that you hold down counts once. MODE, SET UP, DRG, a b/c, D°M'S, and RESET need the mouse.
 
 Enter a whole equation and press =. The upper line shows the equation, the lower one the number that you are typing or the result. × and ÷ come before + and −, and `2(1+2)` multiplies without ×, even before ÷: `6÷2(1+2)=` shows `1.` 2ndF chooses the orange label above a key, ALPHA the green one. Of the green labels, the memories A to F, X, Y, M, and ANS work, in a number base also NOT, AND, OR, XOR, and XNOR, and in the statistics mode their values.
 
@@ -241,6 +263,6 @@ The icon is our own drawing: a pocket calculator whose keys are the arches of an
 
 [MIT](LICENSE) © 2026 Dimos Maginas.
 
-The fonts Arimo and Tinos are under the [SIL Open Font License](src/Calcseum.Hp35.Plugin/Assets/Fonts/Arimo-OFL.txt). [licenses](licenses) contains the licences of the libraries that do not bring their own file.
+The fonts Arimo and Tinos (HP-35) are under the [SIL Open Font License](src/Calcseum.Hp35.Plugin/Assets/Fonts/Arimo-OFL.txt), and so are [Source Sans 3](src/Calcseum.SharpEl531th.Plugin/Assets/Fonts/SourceSans3-OFL.txt) and [Source Serif 4](src/Calcseum.SharpEl531th.Plugin/Assets/Fonts/SourceSerif4-OFL.txt) (EL-531TH). [licenses](licenses) contains the licences of the libraries that do not bring their own file.
 
 Calcseum is an independent project and is not connected with any calculator manufacturer. Product names belong to their owners.

@@ -138,7 +138,8 @@ public sealed class El531thCalculator
         | _prefix switch
         {
             KeyPrefix.SecondFunction => DisplaySigns.SecondFunction,
-            KeyPrefix.Hyperbolic or KeyPrefix.ArcHyperbolic => DisplaySigns.Hyperbolic,
+            KeyPrefix.Hyperbolic => DisplaySigns.Hyperbolic,
+            KeyPrefix.ArcHyperbolic => DisplaySigns.SecondFunction | DisplaySigns.Hyperbolic,
             KeyPrefix.Alpha or KeyPrefix.Store or KeyPrefix.Recall => DisplaySigns.Alpha,
             _ => DisplaySigns.None,
         }

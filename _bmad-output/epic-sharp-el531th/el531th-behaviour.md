@@ -39,7 +39,7 @@ In the tables, "2ndF x" is the key with the second label x.
 
 ## Computer keyboard
 
-Our own choice, close to that of the other models. A letter presses the key that has it as its green label, or the function that begins with it.
+Our own choice, close to that of the other models; tests name this section. A letter presses the key that has it as its green label, or the function that begins with it.
 
 | Key | Calculator key |
 |---|---|
@@ -787,4 +787,3 @@ The build added these:
 - **DATA while Stat 0 to Stat 6 is shown,** and every other key that has no effect with a cleared display, keep this text.
 - **CD** works only while the item itself is in the display, not while the user types a new value for it.
 - **Going on after DATA, CD, and at an item:** Digits begin a new equation, and all operations and endings that continue with a result continue with the number in the display: `ANS`.
-- **Signs of the display:** To make room for STAT between GRAD and M, the signs of the drawing have new places.

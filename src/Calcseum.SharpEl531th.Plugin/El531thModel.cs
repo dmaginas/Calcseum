@@ -13,7 +13,7 @@ public sealed class El531thModel : ICalculatorModel
 
     public Geometry Outline => CaseDrawing.Case;
 
-    public double StartHeight => 760;
+    public double StartHeight => 790;
 
     public CalculatorView CreateView() => new El531thView();
 }

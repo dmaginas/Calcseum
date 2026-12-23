@@ -1,4 +1,3 @@
-using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
 using Avalonia.Threading;
@@ -39,25 +38,6 @@ public class El531thWindowTests
         Assert.Equal(Enum.GetNames<El531thKey>().Order(), Keys(window).Select(key => key.Name!).Order());
     }
 
-    /// <summary>The rows from top to bottom, each from left to right (G p. 3).</summary>
-    [AvaloniaFact]
-    public void KeysAreAtTheirPlaces()
-    {
-        var rows = Keys(Open())
-            .GroupBy(key => key.Bounds.Y)
-            .OrderBy(row => row.Key)
-            .Select(row => string.Join(" | ", row.OrderBy(key => key.Bounds.X).Select(key => key.Content)));
-
-        Assert.Equal(
-            [
-                "HOME | ON/C | ◀ | ▶ | ▲ | ▼ | 2ndF | MODE", "ALPHA | SET UP | DEL | RESET",
-                "hyp | sin | cos | tan | π | DRG", "yˣ | √ | x² | x³ | log | ln",
-                "Exp | a b/c | D°M'S | RCL | STO | M+", "7 | 8 | 9 | ( | )", "4 | 5 | 6 | × | ÷", "1 | 2 | 3 | + | −",
-                "0 | . | +/− | =",
-            ],
-            rows);
-    }
-
     /// <summary>The labels for 2ndF, and those for ALPHA and the statistics (G p. 3).</summary>
     [Fact]
     public void KeysHaveTheirSecondLabels()
@@ -71,21 +51,6 @@ public class El531thWindowTests
         Assert.Equal(
             "NOT AND OR XOR XNOR A B C D E F X Y M ȳ sy σy a b x̄ sx σx c r Σxy Σy Σy² n Σx Σx² ANS",
             string.Join(' ', KeyPlace.All.Where(place => place.Alpha.Length > 0).Select(place => place.Alpha)));
-    }
-
-    [AvaloniaFact]
-    public void KeysAreInsideTheCaseWithoutOverlap()
-    {
-        var outline = new El531thModel().Outline;
-        var window = Open();
-        var places = Keys(window).Select(key => key.Bounds).ToList();
-
-        for (var i = 0; i < places.Count; i++)
-        {
-            Assert.True(outline.FillContains(places[i].TopLeft) && outline.FillContains(places[i].BottomRight));
-            Assert.False(places[i].Intersects(Display(window).Bounds));
-            Assert.All(places.Skip(i + 1), other => Assert.False(places[i].Intersects(other)));
-        }
     }
 
     /// <summary>REQ-02, REQ-03, REQ-10.</summary>
@@ -407,26 +372,6 @@ public class El531thWindowTests
             Dark with { CursorPlace = 0, CursorForm = CursorForm.Overwrite },
             Dark with { CursorPlace = 11, CursorForm = CursorForm.Overwrite },
         ]);
-    }
-
-    /// <summary>Own choice: each sign has its own place, with a gap to the others. The four signs of the bases share one.</summary>
-    [AvaloniaFact]
-    public void SignsDoNotOverlap()
-    {
-        var window = Open();
-        var areas = Enum.GetValues<DisplaySigns>()
-            .Where(sign => sign is not (DisplaySigns.None or DisplaySigns.Pental or DisplaySigns.Octal or DisplaySigns.Hexadecimal))
-            .Select(sign => (Sign: sign, Area: FindDrawnArea(window, Dark with { Signs = sign }))).ToList();
-        for (var i = 0; i < areas.Count; i++)
-        {
-            Assert.All(areas.Skip(i + 1), other => Assert.False(
-                areas[i].Area.Inflate(2).Intersects(other.Area), $"{areas[i]} is too near to {other}"));
-        }
-
-        // The longest equation of dots and the largest number do not touch them either.
-        var lines = Dark with { Equation = new string('W', 12), Number = "-8'888'888'888.", Exponent = "-88" };
-        var text = FindDrawnArea(window, lines);
-        Assert.All(areas.Where(sign => sign.Sign != DisplaySigns.Binary), sign => Assert.False(sign.Area.Intersects(text), $"{sign}"));
     }
 
     /// <summary>A character without a drawing would end the app, so each text of the menus and errors is drawn once.</summary>

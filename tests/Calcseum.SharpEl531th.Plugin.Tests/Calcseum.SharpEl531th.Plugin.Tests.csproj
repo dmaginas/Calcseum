@@ -17,6 +17,7 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\src\Calcseum.App\Calcseum.App.csproj" />
+    <ProjectReference Include="..\..\src\Calcseum.Hp35.Plugin\Calcseum.Hp35.Plugin.csproj" />
     <ProjectReference Include="..\..\src\Calcseum.SharpEl531th.Plugin\Calcseum.SharpEl531th.Plugin.csproj" />
   </ItemGroup>
 </Project>

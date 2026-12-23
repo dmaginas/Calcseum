@@ -2,17 +2,17 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Input;
+using Avalonia.Interactivity;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using Calcseum.App;
+using Calcseum.Plugins;
 
 namespace Calcseum.SharpEl531th.Plugin.Tests;
 
-/// <summary>Operates the window like a person: clicks and reads the display.</summary>
+/// <summary>Operates the window like a person: clicks, types, chooses a model, and reads the display.</summary>
 internal static class WindowDriver
 {
-    private const int BytesPerPixel = 4;
-
     // Not the user's own files.
     private static readonly string Profile = Path.Combine(AppContext.BaseDirectory, "profile");
 
@@ -20,12 +20,26 @@ internal static class WindowDriver
 
     public static SoundFile Sound { get; } = new(Profile);
 
-    public static MainWindow Open()
+    public static MainWindow Open() => Open(new El531thModel());
+
+    /// <summary>The window shows the first model, and the menu offers all of them.</summary>
+    public static MainWindow Open(params ICalculatorModel[] models)
     {
-        var model = new El531thModel();
-        var window = new MainWindow([model], model, LastModel, Sound);
+        var window = new MainWindow(models, models[0], LastModel, Sound);
         window.Show();
         Dispatcher.UIThread.RunJobs(); // The keys get their final places.
+        return window;
+    }
+
+    /// <summary>One pixel is one unit in el531th-look.md.</summary>
+    public static MainWindow OpenAtDrawingSize()
+    {
+        // When it opens, the window shrinks to the size of the screen, so it gets this size later.
+        var window = Open();
+        window.Width = CaseDrawing.DrawingWidth;
+        window.Height = CaseDrawing.DrawingHeight;
+        Dispatcher.UIThread.RunJobs();
+        window.UpdateLayout();
         return window;
     }
 
@@ -33,12 +47,34 @@ internal static class WindowDriver
     {
         foreach (var key in keys)
         {
-            var button = Keys(window).Single(button => button.Name == key.ToString());
-            var center = button.TranslatePoint(new Point(button.Bounds.Width / 2, button.Bounds.Height / 2), window)!.Value;
-            window.MouseDown(center, MouseButton.Left);
-            window.MouseUp(center, MouseButton.Left);
+            Click(window, Center(window, FindKey(window, key)));
         }
     }
+
+    public static void Click(Window window, Point point)
+    {
+        window.MouseDown(point, MouseButton.Left);
+        window.MouseUp(point, MouseButton.Left);
+    }
+
+    public static void Type(Window window, Key key, string? symbol, RawInputModifiers modifiers = RawInputModifiers.None)
+    {
+        window.KeyPress(key, modifiers, PhysicalKey.None, symbol);
+        window.KeyRelease(key, modifiers, PhysicalKey.None, symbol);
+    }
+
+    public static void ChooseModel(Window window, string name)
+    {
+        window.ContextMenu!.Items.OfType<MenuItem>().Single(item => name.Equals(item.Header))
+            .RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+        Dispatcher.UIThread.RunJobs();
+    }
+
+    public static CalculatorKey FindKey(Window window, El531thKey key) =>
+        Keys(window).Single(button => button.Name == key.ToString());
+
+    public static Point Center(Window window, Control control) =>
+        control.TranslatePoint(new Point(control.Bounds.Width / 2, control.Bounds.Height / 2), window)!.Value;
 
     public static List<CalculatorKey> Keys(Window window) =>
         window.GetVisualDescendants().OfType<CalculatorKey>().ToList();
@@ -53,29 +89,5 @@ internal static class WindowDriver
         return (content.Equation, $"{content.Number} {content.Exponent}".Trim());
     }
 
-    public static string CapturePixels(Window window) => Convert.ToHexString(CaptureFrame(window).Pixels);
-
-    /// <summary>The pixels that a content changes in the empty display.</summary>
-    public static Rect FindDrawnArea(Window window, El531thDisplay content)
-    {
-        Display(window).Content = null;
-        var (empty, _) = CaptureFrame(window);
-        Display(window).Content = content;
-        var (drawn, rowBytes) = CaptureFrame(window);
-        var changed = Enumerable.Range(0, drawn.Length).Where(i => drawn[i] != empty[i])
-            .Select(i => (X: i % rowBytes / BytesPerPixel, Y: i / rowBytes)).ToList();
-        return new(
-            new Point(changed.Min(pixel => pixel.X), changed.Min(pixel => pixel.Y)),
-            new Point(changed.Max(pixel => pixel.X) + 1, changed.Max(pixel => pixel.Y) + 1));
-    }
-
-    private static (byte[] Pixels, int RowBytes) CaptureFrame(Window window)
-    {
-        Dispatcher.UIThread.RunJobs();
-        using var frame = window.CaptureRenderedFrame()!;
-        using var buffer = frame.Lock();
-        var pixels = new byte[buffer.RowBytes * buffer.Size.Height];
-        System.Runtime.InteropServices.Marshal.Copy(buffer.Address, pixels, 0, pixels.Length);
-        return (pixels, buffer.RowBytes);
-    }
+    public static string CapturePixels(Window window) => Convert.ToHexString(Pixels.Of(window).Bytes);
 }

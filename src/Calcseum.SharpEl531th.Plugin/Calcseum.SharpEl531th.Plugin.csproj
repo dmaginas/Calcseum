@@ -3,6 +3,9 @@
   <PropertyGroup>
     <PluginFolder>sharp-el-531th</PluginFolder>
   </PropertyGroup>
+  <ItemGroup>
+    <AvaloniaResource Include="Assets\**" />
+  </ItemGroup>
   <!-- The app brings Avalonia and Calcseum.Plugins, so they do not belong into the folder plugins. -->
   <ItemGroup>
     <PackageReference Include="Avalonia" Version="12.2.2" ExcludeAssets="runtime" />

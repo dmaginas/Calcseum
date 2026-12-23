@@ -254,8 +254,8 @@ public class FunctionTests
 
     /// <summary>REQ-11.</summary>
     [Theory]
-    [InlineData("Own choice: hyp", "hyp{HYP DEG} tan 0=[tanh0=|0.]{DEG} hyp hyp{DEG} hyp 5[5.]{DEG ▲}")]
-    [InlineData("Own choice: hyp", "archyp{HYP DEG} sin 0=[sinh⁻¹0=|0.] archyp cos 1=[cosh⁻¹1=|0.] hyp ON/C[|0.]{DEG ▲} hyp 2ndF{2ndF DEG ▲} sin 1=[sin⁻¹1=|90.]")]
+    [InlineData("Own choice: hyp", "hyp{HYP DEG} tan{DEG} 0=[tanh0=|0.]{DEG} hyp hyp{DEG} hyp 5[5.]{DEG ▲}")]
+    [InlineData("Own choice: hyp", "archyp{2ndF HYP DEG} sin{DEG} 0=[sinh⁻¹0=|0.] archyp cos 1=[cosh⁻¹1=|0.] hyp ON/C[|0.]{DEG ▲} hyp 2ndF{2ndF DEG ▲} sin 1=[sin⁻¹1=|90.]")]
     [InlineData("Own choice: cursor and DEL", "2sin 30=◀◀◀[2sin_30|0.] ◀[2_sin30|0.] DEL[2_30|0.] √[2√_30|0.] ◀ DEL[2_30|0.] =[K×230=|460.]")]
     [InlineData("Own choice: cursor and DEL", "2+tan⁻¹ DEL[2+_|0.] 1=[3.]")]
     [InlineData("M: overwriting changes the data under the cursor", "INS sin 30=▶ cos[cos_30|0.]")]
