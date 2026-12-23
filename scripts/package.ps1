@@ -9,7 +9,8 @@ $package = Join-Path $artifacts 'Calcseum'
 $licenses = Join-Path $package 'licenses'
 $zip = Join-Path $artifacts 'Calcseum-win-x64.zip'
 
-if (Test-Path $artifacts) { Remove-Item $artifacts -Recurse -Force }
+# Only the content: the folder itself can be open in another program.
+if (Test-Path $artifacts) { Get-ChildItem $artifacts -Force | Remove-Item -Recurse -Force }
 New-Item -ItemType Directory -Path $licenses | Out-Null
 
 $project = Join-Path $root 'src/Calcseum.App/Calcseum.App.csproj'
