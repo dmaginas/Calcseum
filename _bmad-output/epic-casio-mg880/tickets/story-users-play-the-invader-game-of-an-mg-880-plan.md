@@ -3,7 +3,7 @@ title: 'Users play the invader game of an MG-880'
 type: feature
 ticket: '1'
 created: '2026-12-23'
-status: built
+status: done
 baseline_revision: 'eb1703fa63cb0ef60b734f386ea395aa86012dc0'
 route: 'full'
 route_source: 'auto'

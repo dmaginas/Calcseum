@@ -3,7 +3,7 @@ title: 'Users operate a calculator that looks like an MG-880'
 type: feature
 ticket: '4'
 created: '2026-12-23'
-status: built
+status: done
 baseline_revision: '7b8d41cc883aaf54eb9399c7ba7efc313d6d0504'
 route: 'full'
 route_source: 'auto'

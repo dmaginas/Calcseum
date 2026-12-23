@@ -1,5 +1,6 @@
 ---
 type: epic
+status: done
 title: "Users calculate, play, and make music on a Casio MG-880"
 okrs: []
 invariants: ["INV-1", "INV-2", "INV-3", "INV-4"]
@@ -97,3 +98,4 @@ The user calculates, plays the invader game, and plays melodies on the MG-880 as
 - Decision: 2026-12-23, REQ-14 names no tone for aiming any more, but one for the start of a game: in video A, none of 13 changes of the sight has a tone. The user approved it.
 - Decision: 2026-12-23, The switch (REQ-19) moves from story 4 to story 3, because the melody mode cannot be reached without it. Story 4 draws it true to scale.
 - Decision: 2026-12-23, The calculator follows the manuals of the SL-880, the H-1, and the CQ-1, because no manual of the MG-880 was found. Where they contradict each other, the older ones with 8 digits count. The user approved the own choices in mg880-behaviour.md.
+- Decision: 2026-12-23, The user checked the packaged app (look, dragging and scaling, a round from the computer keyboard), found everything in order, and the epic was closed. There was no retrospective.

@@ -3,7 +3,7 @@ title: 'Users hear the sounds and the melody of an MG-880'
 type: feature
 ticket: '3'
 created: '2026-12-23'
-status: built
+status: done
 baseline_revision: '935047451632d81785e754d7d4ca5a9764088eaa'
 route: 'full'
 route_source: 'auto'

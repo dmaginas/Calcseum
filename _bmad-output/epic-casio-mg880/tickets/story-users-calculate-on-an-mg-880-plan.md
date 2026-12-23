@@ -3,7 +3,7 @@ title: 'Users calculate on an MG-880'
 type: feature
 ticket: '2'
 created: '2026-12-23'
-status: built
+status: done
 baseline_revision: 'c0e4491b479ee358bafe7e15a49818aa2fccea52'
 route: 'full'
 route_source: 'auto'
