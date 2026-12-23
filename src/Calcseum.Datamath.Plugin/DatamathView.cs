@@ -34,6 +34,8 @@ public sealed class DatamathView : CalculatorView
         ApplySwitch();
     }
 
+    public override string EngineLine => "Simulator";
+
     public override void PressComputerKey(KeyEventArgs e)
     {
         var key = ComputerKeyboard.Find(e);

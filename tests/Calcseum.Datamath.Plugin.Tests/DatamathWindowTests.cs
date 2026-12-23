@@ -104,6 +104,10 @@ public class DatamathWindowTests
         }
     }
 
+    /// <summary>REQ-05 of the story "Users see which engine runs".</summary>
+    [AvaloniaFact]
+    public void MenuNamesTheSimulator() => Assert.Equal("Simulator", ReadEngineLine(Open()));
+
     /// <summary>REQ-04: the model appears switched on and has forgotten its numbers.</summary>
     [AvaloniaFact]
     public void ModelStartsAfreshAfterASwitchFromTheHp35AndBack()

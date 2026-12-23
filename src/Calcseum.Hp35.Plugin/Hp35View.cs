@@ -47,6 +47,8 @@ public sealed class Hp35View : CalculatorView
     private long _lastEmulatorTick;
     private bool _isAttached;
 
+    private string _engineLine = "";
+
     /// <summary>The ROM file is in the folder <c>rom</c> beside this library, because the user can rename the folder of the plugin.</summary>
     public Hp35View()
         : this(Path.Combine(Path.GetDirectoryName(typeof(Hp35View).Assembly.Location) ?? "", "rom"), TimeProvider.System)
@@ -66,6 +68,9 @@ public sealed class Hp35View : CalculatorView
         _powerSwitch.IsCheckedChanged += (_, _) => ApplySwitch();
         ApplySwitch();
     }
+
+    /// <summary>While the switch is OFF, it is the line of the last start: the next ON reads the file again.</summary>
+    public override string EngineLine => _engineLine;
 
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
@@ -143,13 +148,16 @@ public sealed class Hp35View : CalculatorView
         _emulator = null;
         if (_powerSwitch.IsChecked == true)
         {
-            if (Hp35RomFile.Read(_romPath).Rom is { } rom)
+            var file = Hp35RomFile.Read(_romPath);
+            if (file.IsValid)
             {
-                _emulator = new Hp35Emulator(rom);
+                _engineLine = $"Emulator: {Hp35RomFile.Name}";
+                _emulator = new Hp35Emulator(file.Rom);
                 StartEmulatorTimer();
             }
             else
             {
+                _engineLine = $"Simulator: {file.Problem}";
                 _calculator = new Hp35Calculator();
             }
         }

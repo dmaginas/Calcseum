@@ -2,16 +2,16 @@
 
 One app for several real pocket calculators. Each model has its own display, its own keys, and its own way of calculating, and you switch between them.
 
-> Status: early development. The HP-35 is complete: it looks like the original, has its switch and all of its 35 keys, and starts from a package without an installed .NET. It is the first plugin of the app. The second one, the Texas Instruments Datamath II, is complete too: it calculates and looks like the original, with its switch and all of its 19 keys.
+> Status: early development. The HP-35 is complete: it looks like the original, has its switch and all of its 35 keys, and starts from a package without an installed .NET. With a ROM file of your own, an emulator runs the original program instead of the simulator. It is the first plugin of the app. The second one, the Texas Instruments Datamath II, is complete too: it calculates and looks like the original, with its switch and all of its 19 keys.
 
-The HP-35 from 1972 is a simulator. It behaves like the original (stack, keys, display format, errors) but calculates with modern mathematics, so the last digits can differ. The Datamath II (TI-2500 II) from 1974 is a simulator too, with 8 digits that are cut and not rounded, constants, and percent. More models follow later, some of them as emulators that need a ROM of your own. This repository contains no ROMs.
+The HP-35 from 1972 is a simulator. It behaves like the original (stack, keys, display format, errors) but calculates with modern mathematics, so the last digits can differ. If you supply [a ROM file](#rom-file), an emulator of the original processor runs the original program at its original speed instead. The Datamath II (TI-2500 II) from 1974 is a simulator too, with 8 digits that are cut and not rounded, constants, and percent. More models follow later. This repository contains no ROMs.
 
 | Path | Content |
 |---|---|
 | [src/Calcseum.App](src/Calcseum.App) | The app: it finds the models, shows one of them, and knows none of them |
 | [src/Calcseum.Plugins](src/Calcseum.Plugins) | What a model has to offer to the app |
 | [src/Calcseum.Hp35.Plugin](src/Calcseum.Hp35.Plugin) | The HP-35 as a plugin: drawing, keys, and computer keyboard |
-| [src/Calcseum.Hp35](src/Calcseum.Hp35) | The engine of the HP-35 without a user interface |
+| [src/Calcseum.Hp35](src/Calcseum.Hp35) | The two engines of the HP-35, simulator and emulator, without a user interface |
 | [src/Calcseum.Datamath.Plugin](src/Calcseum.Datamath.Plugin) | The Datamath II as a plugin: drawing, keys, and computer keyboard |
 | [src/Calcseum.Datamath](src/Calcseum.Datamath) | The engine of the Datamath II without a user interface |
 | [tests](tests) | Tests of all parts; each behaviour names its source. `Calcseum.Test.Plugin` is a model only for the tests |
@@ -28,11 +28,13 @@ dotnet test Calcseum.slnx
 dotnet run --project src/Calcseum.App
 ```
 
+Some tests of the HP-35 need the original program. They read it from `roms/hp-35-v2.rom` in the repository, in the form that the section [ROM file](#rom-file) describes, and are skipped without it. Git ignores the folder `roms`; never commit a ROM.
+
 The build puts each project `src/*.Plugin` into its own subfolder of `plugins` beside the app, for example `plugins/hp-35`. A new model needs no change to the app. Its project names the subfolder in the property `PluginFolder`: the name of the model in lower case. Without this property the build stops.
 
 ## Use
 
-Right-click the calculator to choose a model; the menu marks the current one. A model that you choose is switched on and has no earlier numbers. The app starts with the model shown last, at the first start with the HP-35. `--model` on the command line chooses another one, in upper or lower case:
+Right-click the calculator to choose a model; the menu marks the current one. The grey line below the models names the engine that calculates. A model that you choose is switched on and has no earlier numbers. The app starts with the model shown last, at the first start with the HP-35. `--model` on the command line chooses another one, in upper or lower case:
 
 ```sh
 Calcseum.exe --model HP-35
@@ -61,6 +63,29 @@ The mouse presses all keys. These also work on the computer keyboard:
 | N | CHS |
 | P | π |
 
+#### ROM file
+
+Without a ROM file, the simulator calculates. With one, the emulator runs the original program of the HP-35. Calcseum contains no ROM, and you need the right to use the one that you supply.
+
+Put the file into a folder `rom` in the folder of the plugin, with the name `hp-35.rom`: `plugins/hp-35/rom/hp-35.rom`. It is a text file with 768 words, one in each line: address, colon, word, both octal. The addresses ascend, and the largest word is 1777. Empty lines do not count. An invented example of one line:
+
+```text
+0003:1017
+```
+
+The app reads the file each time the HP-35 is switched on. After you add, change, or remove it, turn the switch off and on again. The emulator is tested with version 2 of the original program, which has a known bug: `2.02 ln e^x` shows `2.` and not `2.02`.
+
+The menu shows which engine runs. While the HP-35 is off, it shows the one that ran last.
+
+| Line in the menu | Meaning |
+|---|---|
+| `Emulator: rom/hp-35.rom` | The original program runs |
+| `Simulator: no file rom/hp-35.rom` | There is no file with this name at this place |
+| `Simulator: rom/hp-35.rom has 767 words instead of 768` | Words are missing, for example because the file was cut short |
+| `Simulator: rom/hp-35.rom has more than 768 words` | There are too many words |
+| `Simulator: rom/hp-35.rom, line 5 is not valid` | This line does not have the form above, its word is too large, or its address is not higher than the one before |
+| `Simulator: rom/hp-35.rom cannot be read` | Another program has locked the file, or you have no permission to read it |
+
 ### TI-Datamath
 
 The small slider in the left edge of the case, near the top, turns the Datamath off and on: up is on. It is on when the model appears. While it is off, the display is dark and the keys do nothing. Switching it on again starts with `0.` and without earlier numbers.
@@ -85,7 +110,7 @@ The mouse presses all keys. All of them also work on the computer keyboard:
 powershell -ExecutionPolicy Bypass -File scripts/package.ps1
 ```
 
-This creates `artifacts/Calcseum-win-x64.zip` with `Calcseum.exe`, the folder `plugins` with one subfolder for each model, and the licences of the parts inside. The app runs on Windows x64 without an installed .NET. Keep `plugins` beside `Calcseum.exe`: the app looks for its models only there. `Calcseum.exe` is not signed, so Windows can show a warning at the first start.
+This creates `artifacts/Calcseum-win-x64.zip` with `Calcseum.exe`, the folder `plugins` with one subfolder for each model, and the licences of the parts inside. If a file `*.rom` or a folder `rom` is among the files to be packed, the script stops and creates no zip file. The app runs on Windows x64 without an installed .NET. Keep `plugins` beside `Calcseum.exe`: the app looks for its models only there. `Calcseum.exe` is not signed, so Windows can show a warning at the first start.
 
 All files of a model are in its subfolder: `plugins/hp-35` or `plugins/ti-datamath`. To remove a model, close the app and delete its subfolder. To add one, put its subfolder into `plugins`. You can rename a subfolder; the name in the menu comes from the plugin. The app ignores libraries that are directly in `plugins` or deeper than one subfolder.
 

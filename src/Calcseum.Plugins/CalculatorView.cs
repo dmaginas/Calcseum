@@ -9,6 +9,12 @@ namespace Calcseum.Plugins;
 /// </summary>
 public abstract class CalculatorView : Canvas
 {
+    /// <summary>
+    /// One line about the engine that runs, for the menu. It can change while the view is shown; the app reads it each
+    /// time the menu opens.
+    /// </summary>
+    public abstract string EngineLine { get; }
+
     /// <summary>A computer key goes down. The system repeats this while the key is held.</summary>
     public abstract void PressComputerKey(KeyEventArgs e);
 

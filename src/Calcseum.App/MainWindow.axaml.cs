@@ -35,7 +35,8 @@ public sealed partial class MainWindow : Window
         ResetSizeItem.Click += (_, _) => ScaleTo(_model.StartHeight);
         MinimizeItem.Click += (_, _) => WindowState = WindowState.Minimized;
         CloseItem.Click += (_, _) => Close();
-        ContextMenu!.Opened += (_, _) => _view.ReleaseHeldKeys();
+        ContextMenu!.Opening += (_, _) => ShowEngineLine(); // Before the menu gets its size.
+        ContextMenu.Opened += (_, _) => _view.ReleaseHeldKeys();
         Opened += (_, _) => FitScreen();
         Resized += (_, _) => ApplyOutline();
         ScalingChanged += (_, _) => ApplyOutline();
@@ -131,6 +132,9 @@ public sealed partial class MainWindow : Window
             ContextMenu!.Items.Insert(i, item);
         }
     }
+
+    /// <summary>A single underscore in a menu marks an access key and disappears; a double one shows one.</summary>
+    private void ShowEngineLine() => EngineItem.Header = _view.EngineLine.Replace("_", "__");
 
     /// <summary>Keeps the centre and the scale factor: an enlarged calculator is followed by an enlarged one.</summary>
     private void SwitchTo(ICalculatorModel model)

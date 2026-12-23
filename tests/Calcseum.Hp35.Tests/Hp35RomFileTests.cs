@@ -2,7 +2,7 @@ using Calcseum.Hp35.Emulator;
 
 namespace Calcseum.Hp35.Tests;
 
-/// <summary>REQ-04: the form of hp35-processor.md, section ROM file. The words are invented; the texts are our own choice.</summary>
+/// <summary>REQ-04: the form of hp35-processor.md, section ROM file. The words are invented; the texts are those of REQ-06.</summary>
 public class Hp35RomFileTests
 {
     /// <summary>The words 0, 1, 2 and so on, in the form of the published file.</summary>
@@ -37,15 +37,15 @@ public class Hp35RomFileTests
     }
 
     [Theory]
-    [InlineData("0011:2000", "Line 10: the word is larger than octal 1777.")]
-    [InlineData("0011:0018", "Line 10: the address or the word is not an octal number.")]
-    [InlineData("0018:0011", "Line 10: the address or the word is not an octal number.")]
-    [InlineData("0011:", "Line 10: the address or the word is not an octal number.")]
-    [InlineData("0011:-1", "Line 10: the address or the word is not an octal number.")]
-    [InlineData("0011:77777777777777777777", "Line 10: the address or the word is not an octal number.")]
-    [InlineData("0011 0011", "Line 10: it is not an address, a colon, and a word.")]
-    [InlineData("0011:0011:0011", "Line 10: it is not an address, a colon, and a word.")]
-    [InlineData("0010:0011", "Line 10: the address is not higher than the one before.")]
+    [InlineData("0011:2000", "rom/hp-35.rom, line 10 is not valid")]
+    [InlineData("0011:0018", "rom/hp-35.rom, line 10 is not valid")]
+    [InlineData("0018:0011", "rom/hp-35.rom, line 10 is not valid")]
+    [InlineData("0011:", "rom/hp-35.rom, line 10 is not valid")]
+    [InlineData("0011:-1", "rom/hp-35.rom, line 10 is not valid")]
+    [InlineData("0011:77777777777777777777", "rom/hp-35.rom, line 10 is not valid")]
+    [InlineData("0011 0011", "rom/hp-35.rom, line 10 is not valid")]
+    [InlineData("0011:0011:0011", "rom/hp-35.rom, line 10 is not valid")]
+    [InlineData("0010:0011", "rom/hp-35.rom, line 10 is not valid")]
     public void InvalidLineIsNamed(string line, string problem)
     {
         var lines = ValidLines.ToArray();
@@ -57,9 +57,9 @@ public class Hp35RomFileTests
     [Fact]
     public void NumberOfWordsMustBeRight()
     {
-        AssertInvalid(Hp35RomFile.Parse([]), "There are 0 words instead of 768.");
-        AssertInvalid(Hp35RomFile.Parse(ValidLines[..767]), "There are 767 words instead of 768.");
-        AssertInvalid(Hp35RomFile.Parse([.. ValidLines, "1400:0"]), "Line 769: there are more than 768 words.");
+        AssertInvalid(Hp35RomFile.Parse([]), "rom/hp-35.rom has 0 words instead of 768");
+        AssertInvalid(Hp35RomFile.Parse(ValidLines[..767]), "rom/hp-35.rom has 767 words instead of 768");
+        AssertInvalid(Hp35RomFile.Parse([.. ValidLines, "1400:0"]), "rom/hp-35.rom has more than 768 words");
     }
 
     [Fact]
@@ -69,16 +69,16 @@ public class Hp35RomFileTests
         try
         {
             var path = Path.Combine(folder.FullName, "own.txt");
-            AssertInvalid(Hp35RomFile.Read(path), "The file is missing.");
-            AssertInvalid(Hp35RomFile.Read(Path.Combine(folder.FullName, "none", "own.txt")), "The file is missing.");
-            AssertInvalid(Hp35RomFile.Read(folder.FullName), "The file cannot be read.");
+            AssertInvalid(Hp35RomFile.Read(path), "no file rom/hp-35.rom");
+            AssertInvalid(Hp35RomFile.Read(Path.Combine(folder.FullName, "none", "own.txt")), "no file rom/hp-35.rom");
+            AssertInvalid(Hp35RomFile.Read(folder.FullName), "rom/hp-35.rom cannot be read");
 
             File.WriteAllLines(path, ValidLines);
             Assert.True(Hp35RomFile.Read(path).IsValid);
 
             using (new FileStream(path, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
             {
-                AssertInvalid(Hp35RomFile.Read(path), "The file cannot be read.");
+                AssertInvalid(Hp35RomFile.Read(path), "rom/hp-35.rom cannot be read");
             }
         }
         finally

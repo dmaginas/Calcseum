@@ -1,5 +1,6 @@
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Controls.Primitives;
 using Avalonia.Headless;
 using Avalonia.Input;
 using Avalonia.Interactivity;
@@ -60,6 +61,24 @@ internal static class WindowDriver
         window.ContextMenu!.Items.OfType<MenuItem>().Single(item => name.Equals(item.Header))
             .RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
         Dispatcher.UIThread.RunJobs();
+    }
+
+    /// <summary>Opens the menu with a right click, reads the line about the engine as it is drawn, and closes the menu.</summary>
+    public static string ReadEngineLine(Window window)
+    {
+        var place = new Point(window.Width / 2, window.Height / 2);
+        window.MouseDown(place, MouseButton.Right);
+        window.MouseUp(place, MouseButton.Right);
+        Dispatcher.UIThread.RunJobs();
+        var menu = window.ContextMenu!;
+        Assert.True(menu.IsOpen);
+        var item = menu.Items.OfType<MenuItem>().Single(item => item.Name == "EngineItem");
+        Assert.False(item.IsEffectivelyEnabled);
+        var line = item.GetVisualDescendants().OfType<AccessText>().Single(text => text.Name != "PART_InputGestureText");
+        var drawn = string.Concat(line.TextLayout.TextLines.SelectMany(l => l.TextRuns).Select(run => run.Text.ToString()));
+        menu.Close();
+        Dispatcher.UIThread.RunJobs();
+        return drawn;
     }
 
     public static List<CalculatorKey> Keys(Window window) =>

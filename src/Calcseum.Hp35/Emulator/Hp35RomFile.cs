@@ -5,6 +5,9 @@ namespace Calcseum.Hp35.Emulator;
 /// <summary>What a ROM file contains: either the program, or what is wrong and where.</summary>
 public sealed record Hp35RomFile
 {
+    /// <summary>The file as the user knows it: its place in the folder of the plugin, with / on each system.</summary>
+    public const string Name = "rom/hp-35.rom";
+
     /// <summary>More digits than any address needs; it keeps the number in the range of <see cref="int"/>.</summary>
     private const int MostDigits = 6;
 
@@ -12,7 +15,7 @@ public sealed record Hp35RomFile
 
     public Hp35Rom? Rom { get; }
 
-    /// <summary>Null if the file is valid.</summary>
+    /// <summary>A text for the user that names the file; null if the file is valid.</summary>
     public string? Problem { get; }
 
     [MemberNotNullWhen(true, nameof(Rom))]
@@ -28,11 +31,11 @@ public sealed record Hp35RomFile
         }
         catch (Exception e) when (e is FileNotFoundException or DirectoryNotFoundException)
         {
-            return Invalid("The file is missing.");
+            return Invalid($"no file {Name}");
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
-            return Invalid("The file cannot be read.");
+            return Invalid($"{Name} cannot be read");
         }
     }
 
@@ -51,28 +54,28 @@ public sealed record Hp35RomFile
 
             if (words.Count == Hp35Rom.Size)
             {
-                return Invalid($"Line {lineNumber}: there are more than {Hp35Rom.Size} words.");
+                return Invalid($"{Name} has more than {Hp35Rom.Size} words");
             }
 
             var parts = line.Trim().Split(':');
             if (parts.Length != 2)
             {
-                return Invalid($"Line {lineNumber}: it is not an address, a colon, and a word.");
+                return InvalidLine(lineNumber);
             }
 
             if (ParseOctal(parts[0]) is not { } address || ParseOctal(parts[1]) is not { } word)
             {
-                return Invalid($"Line {lineNumber}: the address or the word is not an octal number.");
+                return InvalidLine(lineNumber);
             }
 
             if (address <= lastAddress)
             {
-                return Invalid($"Line {lineNumber}: the address is not higher than the one before.");
+                return InvalidLine(lineNumber);
             }
 
             if (word > Hp35Rom.LargestWord)
             {
-                return Invalid($"Line {lineNumber}: the word is larger than octal 1777.");
+                return InvalidLine(lineNumber);
             }
 
             lastAddress = address;
@@ -81,10 +84,12 @@ public sealed record Hp35RomFile
 
         return words.Count == Hp35Rom.Size
             ? new Hp35RomFile(new Hp35Rom(words), null)
-            : Invalid($"There are {words.Count} words instead of {Hp35Rom.Size}.");
+            : Invalid($"{Name} has {words.Count} words instead of {Hp35Rom.Size}");
     }
 
     private static Hp35RomFile Invalid(string problem) => new(null, problem);
+
+    private static Hp35RomFile InvalidLine(int number) => Invalid($"{Name}, line {number} is not valid");
 
     private static int? ParseOctal(string text) =>
         text.Length is > 0 and <= MostDigits && text.All(c => c is >= '0' and <= '7')

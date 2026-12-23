@@ -12,7 +12,8 @@ namespace Calcseum.Hp35.Plugin.Tests;
 
 /// <summary>
 /// The view with a ROM file. The ROMs are programs of our own; their displays differ from the "0." of the simulator.
-/// The requirements are those of the story "Users calculate with the original program".
+/// The requirements are those of the stories "Users calculate with the original program" and, for the line in the menu
+/// (REQ-05, REQ-06), "Users see which engine runs".
 /// </summary>
 public sealed class EmulatorTests : IDisposable
 {
@@ -33,6 +34,30 @@ public sealed class EmulatorTests : IDisposable
         Write(OwnProgram.CreateKeyRecorder());
 
         await WaitForText(OpenWithRom(), EmptyRecorder);
+    }
+
+    /// <summary>REQ-05: the line changes only when the switch goes to ON, because only then the file is read.</summary>
+    [AvaloniaFact]
+    public void MenuNamesTheEngineOfTheLastStart()
+    {
+        const string simulator = "Simulator: no file rom/hp-35.rom";
+        const string emulator = "Emulator: rom/hp-35.rom";
+        var window = OpenWithRom();
+        Assert.Equal(simulator, ReadEngineLine(window));
+
+        Write(OwnProgram.CreateKeyRecorder());
+        Assert.Equal(simulator, ReadEngineLine(window));
+        ClickSwitch(window);
+        Assert.Equal(simulator, ReadEngineLine(window));
+        ClickSwitch(window);
+        Assert.Equal(emulator, ReadEngineLine(window));
+
+        File.Delete(RomPath);
+        Assert.Equal(emulator, ReadEngineLine(window));
+        ClickSwitch(window);
+        Assert.Equal(emulator, ReadEngineLine(window));
+        ClickSwitch(window);
+        Assert.Equal(simulator, ReadEngineLine(window));
     }
 
     /// <summary>REQ-02, REQ-03: the file counts at each switch to ON.</summary>
@@ -60,18 +85,19 @@ public sealed class EmulatorTests : IDisposable
     {
         Directory.CreateDirectory(RomFolder);
 
-        await AssertSimulatorRuns();
+        await AssertSimulatorRuns("no file rom/hp-35.rom");
     }
 
-    /// <summary>REQ-04: hp35-processor.md, ROM file.</summary>
+    /// <summary>REQ-04, REQ-06: hp35-processor.md, ROM file.</summary>
     [AvaloniaTheory]
-    [InlineData("767 words")]
-    [InlineData("769 words")]
-    [InlineData("0100:2000")]
-    [InlineData("0100:0018")]
-    [InlineData("01000000")]
-    [InlineData("empty")]
-    public async Task InvalidFileStartsTheSimulator(string defect)
+    [InlineData("767 words", "rom/hp-35.rom has 767 words instead of 768")]
+    [InlineData("769 words", "rom/hp-35.rom has more than 768 words")]
+    [InlineData("0004:2000", "rom/hp-35.rom, line 5 is not valid")]
+    [InlineData("0004:0018", "rom/hp-35.rom, line 5 is not valid")]
+    [InlineData("00040000", "rom/hp-35.rom, line 5 is not valid")]
+    [InlineData("0003:0000", "rom/hp-35.rom, line 5 is not valid")]
+    [InlineData("empty", "rom/hp-35.rom has 0 words instead of 768")]
+    public async Task InvalidFileStartsTheSimulator(string defect, string reason)
     {
         var lines = OwnProgram.CreateKeyRecorder().ToLines();
         switch (defect)
@@ -86,23 +112,23 @@ public sealed class EmulatorTests : IDisposable
                 lines = [];
                 break;
             default:
-                lines[64] = defect;
+                lines[4] = defect;
                 break;
         }
 
         Write(lines);
 
-        await AssertSimulatorRuns();
+        await AssertSimulatorRuns(reason);
     }
 
-    /// <summary>REQ-04.</summary>
+    /// <summary>REQ-04, REQ-06.</summary>
     [AvaloniaFact]
     public async Task LockedFileStartsTheSimulator()
     {
         Write(OwnProgram.CreateKeyRecorder());
         using var locked = new FileStream(RomPath, FileMode.Open, FileAccess.ReadWrite, FileShare.None);
 
-        await AssertSimulatorRuns();
+        await AssertSimulatorRuns("rom/hp-35.rom cannot be read");
     }
 
     /// <summary>REQ-08, REQ-09: a click is shorter than the program needs, and the keys wait in their order.</summary>
@@ -240,12 +266,13 @@ public sealed class EmulatorTests : IDisposable
     private MainWindow OpenWithRom(TimeProvider? clock = null) =>
         Open(new ModelWithRom(RomFolder, clock ?? TimeProvider.System));
 
-    /// <summary>The simulator adds; the recorder has no key for that. There is no message window.</summary>
-    private async Task AssertSimulatorRuns()
+    /// <summary>The simulator adds; the recorder has no key for that. The menu names the reason; there is no message window.</summary>
+    private async Task AssertSimulatorRuns(string reason)
     {
         var window = OpenWithRom();
         Assert.Equal("0.", Text(window)); // M p. 24
         Assert.Empty(window.OwnedWindows);
+        Assert.Equal($"Simulator: {reason}", ReadEngineLine(window));
 
         foreach (var key in new[] { Hp35Key.Digit1, Hp35Key.Digit2, Hp35Key.Enter, Hp35Key.Digit3, Hp35Key.Add })
         {

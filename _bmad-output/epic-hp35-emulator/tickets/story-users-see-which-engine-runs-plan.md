@@ -3,14 +3,14 @@ title: 'Users see which engine runs'
 type: feature
 ticket: '2'
 created: '2026-12-23'
-status: ready-for-dev
-baseline_revision: ''
+status: built
+baseline_revision: '3e42769f5c7662c85609c97821490034536676e8'
 route: 'full'
 route_source: 'auto'
 risk: 'low'
-review: ''
-review_source: ''
-lenses_ran: []
+review: 'quick'
+review_source: 'pinned'
+lenses_ran: ['quick']
 review_loop_iteration: 0
 context: ['_bmad-output/epic-hp35-emulator/hp35-processor.md']
 ---
@@ -72,13 +72,13 @@ context: ['_bmad-output/epic-hp35-emulator/hp35-processor.md']
 ## Tasks & Acceptance
 
 **Execution:**
-- [ ] `src/Calcseum.Plugins/CalculatorView.cs` -- a line of text about the engine that runs -- REQ-05
-- [ ] `src/Calcseum.Hp35/Emulator/Hp35RomFile.cs` and its tests -- the wording of the matrix -- REQ-06
-- [ ] `src/Calcseum.Hp35.Plugin/`, `src/Calcseum.Datamath.Plugin/`, `tests/Calcseum.Test.Plugin/` -- supply the line -- REQ-05, REQ-06
-- [ ] `src/Calcseum.App/` -- the disabled entry below the models, filled when the menu opens -- REQ-05
-- [ ] `tests/` -- each row of the matrix for the menu -- proof
-- [ ] `scripts/package.ps1` -- the check before the zip file is written -- REQ-15
-- [ ] `README.md` -- the emulator and its state; place, name, and form of the file; read at each switch to ON; the texts in the menu; the user needs the right to use a ROM; the ignored folder `roms` for the tests -- documentation
+- [x] `src/Calcseum.Plugins/CalculatorView.cs` -- a line of text about the engine that runs -- REQ-05
+- [x] `src/Calcseum.Hp35/Emulator/Hp35RomFile.cs` and its tests -- the wording of the matrix -- REQ-06
+- [x] `src/Calcseum.Hp35.Plugin/`, `src/Calcseum.Datamath.Plugin/`, `tests/Calcseum.Test.Plugin/` -- supply the line -- REQ-05, REQ-06
+- [x] `src/Calcseum.App/` -- the disabled entry below the models, filled when the menu opens -- REQ-05
+- [x] `tests/` -- each row of the matrix for the menu -- proof
+- [x] `scripts/package.ps1` -- the check before the zip file is written -- REQ-15
+- [x] `README.md` -- the emulator and its state; place, name, and form of the file; read at each switch to ON; the texts in the menu; the user needs the right to use a ROM; the ignored folder `roms` for the tests -- documentation
 
 **Acceptance Criteria:**
 - INV-4: The app and the package script shall contain neither "rom/hp-35.rom" nor the name of a model, except the start model.
@@ -87,9 +87,20 @@ context: ['_bmad-output/epic-hp35-emulator/hp35-processor.md']
 
 ## Implementation Notes
 
+- The invalid lines in `EmulatorTests.InvalidFileStartsTheSimulator` moved from line 65 to line 5, as the matrix names it. The kinds of defect are the same, and an address that does not ascend is new.
+- The entry is filled in `ContextMenu.Opening`, before the menu gets its size. An underscore in the line is doubled, because Avalonia takes a single one for an access key.
+- Package script, tried by the implementer with a temporary copy: with an invented `test.rom` and with a folder `rom` it stops with exit code 1, names the path, and leaves no zip file; without a ROM it creates the package.
+- Unpacked package, real window: the menu shows the emulator with a ROM v2 and the missing file without one, three times each.
+
 ## Plan Change Log
 
 ## Review Triage Log
+
+Pass 1 (quick): medium 0, low 1, false 0, maybe-false 0.
+
+| Finding | Verdict | Route and evidence |
+|---|---|---|
+| Inputs of an earlier test changed, and neither this nor the runs of the package script are recorded | low | patch: recorded in Implementation Notes; the matrix demands line 5, no coverage is lost |
 
 ## Design Notes
 

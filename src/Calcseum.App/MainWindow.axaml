@@ -8,8 +8,9 @@
         TransparencyLevelHint="Transparent"
         Background="Transparent">
   <Window.ContextMenu>
-    <!-- The models come first; MainWindow adds them. -->
+    <!-- The models come first; MainWindow adds them. The line about the engine is only for reading. -->
     <ContextMenu>
+      <MenuItem Name="EngineItem" IsEnabled="False" />
       <Separator />
       <MenuItem Name="ResetSizeItem" Header="Reset size" />
       <MenuItem Name="MinimizeItem" Header="Minimize" />

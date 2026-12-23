@@ -24,6 +24,9 @@ public sealed class TestView : CalculatorView
     public TestView(Geometry outline) =>
         Children.Add(new Avalonia.Controls.Shapes.Path { Data = outline, Fill = Brushes.Green, IsHitTestVisible = false });
 
+    /// <summary>The app must show it as it is, also the underscore.</summary>
+    public override string EngineLine => "Engine of the test_model";
+
     public string Typed { get; private set; } = "";
 
     public int HeldKeys { get; private set; }

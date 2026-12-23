@@ -60,6 +60,12 @@ $runtimeVersion = ($download.version -split '[\[,\s]+' | Where-Object { $_ })[0]
 Copy-PackageLicense $runtime $runtimeVersion 'LICENSE.TXT' 'DotNet.txt'
 Copy-PackageLicense $runtime $runtimeVersion 'THIRD-PARTY-NOTICES.TXT' 'DotNet-NOTICES.txt'
 
+# ROMs are protected by copyright and must not be in the package. Without -Force, hidden ones would stay unnoticed.
+$roms = @(Get-ChildItem $package -Recurse -Force |
+    Where-Object { if ($_.PSIsContainer) { $_.Name -eq 'rom' } else { $_.Extension -eq '.rom' } } |
+    ForEach-Object { $_.FullName })
+if ($roms) { throw "The folder to be packed contains a ROM: $($roms -join ', ')" }
+
 Compress-Archive -Path (Join-Path $package '*') -DestinationPath $zip
 
 # The executable, one folder for each plugin, and nothing else that Windows would load. Windows PowerShell writes \ into the names.

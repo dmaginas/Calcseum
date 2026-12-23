@@ -30,6 +30,30 @@ public class SwitchTests
         Assert.Equal([(Hp35, false), (Test, true)], ModelItems(window).Select(item => ((string)item.Header!, item.IsChecked)));
     }
 
+    /// <summary>REQ-05 of the story "Users see which engine runs": the line is directly below the models.</summary>
+    [AvaloniaFact]
+    public void EngineLineIsDirectlyBelowTheModels()
+    {
+        var items = OpenBoth().ContextMenu!.Items;
+
+        Assert.Equal("EngineItem", Assert.IsType<MenuItem>(items[2]).Name);
+        Assert.IsType<Separator>(items[3]);
+    }
+
+    /// <summary>REQ-05 of the same story: the line belongs to the current model, and the app shows it as it is.</summary>
+    [AvaloniaFact]
+    public void MenuShowsTheEngineLineOfTheCurrentModel()
+    {
+        var window = OpenBoth();
+        Assert.Equal("Simulator: no file rom/hp-35.rom", ReadEngineLine(window));
+
+        ChooseModel(window, Test);
+        Assert.Equal("Engine of the test_model", ReadEngineLine(window));
+
+        ChooseModel(window, Hp35);
+        Assert.Equal("Simulator: no file rom/hp-35.rom", ReadEngineLine(window));
+    }
+
     /// <summary>A model that appears again is switched on and has forgotten its numbers.</summary>
     [AvaloniaFact]
     public async Task ModelStartsAfreshWhenItAppearsAgain()
