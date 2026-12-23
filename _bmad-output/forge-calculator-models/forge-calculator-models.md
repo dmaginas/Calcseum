@@ -9,7 +9,7 @@ status: hardened
 - The goal is the product itself. It is for the user first; collectors are a later target group.
 - Open source, in its own repository. The name is Calcseum (calculator and museum). It is distributed through emaginasion.com.
 - The calculator is the centre, not the platform. The concept paper ([Technical_Concept_Universal_Calculator_CEP.md](../../docs/vision/Technical_Concept_Universal_Calculator_CEP.md), version 0.1) is the long-term vision. Where it contradicts this file, this file applies.
-- Each model has exactly one engine, emulator or simulator, behind a common interface.
+- Each model has one engine, emulator or simulator, behind a common interface. The HP-35 is the exception (2026-12-23): if the user puts a ROM file into its plugin folder, an emulator runs the original program, otherwise the simulator runs.
 - Version 1 contains only the HP-35 from 1972, as a simulator. It is done.
 - The second model is the Texas Instruments Datamath II, TI-2500 II, from 1974, as a simulator (2026-12-23). Because of its quirks it calculates with 8 digits and cuts them like the original. It is done.
 - The plugin system comes with the second model (2026-12-23): each model is a .NET library in its own subfolder of `plugins` beside the app, for example `plugins/hp-35`, loaded in the same process. The subfolder has the name of the model in lower case. The user switches the model in the context menu or starts it with `--model`.
@@ -26,7 +26,7 @@ status: hardened
 
 ## Rejected
 
-- Two engines for the same model: double work, and both could calculate differently.
+- Two engines for the same model: double work, and both could calculate differently. Since 2026-12-23 the HP-35 is allowed both, because the simulator works without a ROM and the emulator shows the original digits.
 - HP-35 true to every digit in version 1: needs the algorithms of HP or the original ROM.
 - HP 48GX in version 1: too large for a simulator, only possible later as an emulator.
 - The protocol CEP, worker processes, and manifests in version 1, and with the second model too: a protocol with only one user is guessed and delays the first working calculator.

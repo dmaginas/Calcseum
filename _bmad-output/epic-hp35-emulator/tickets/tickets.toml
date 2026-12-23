@@ -1,0 +1,30 @@
+# Table order is build order. `id` is permanent, never reused.
+
+[[entry]]
+id = 1
+type = "story"
+title = "Users calculate with the original program"
+description = "With a ROM file in its plugin folder, the HP-35 runs the original program at its original speed; without one the simulator works as before. A person supplies the ROM file for the tests."
+verify = "With a ROM v4, 17 ENTER 1.05 x^y shows 2.292018319; without the file it shows 2.292018318."
+covers = ["REQ-01", "REQ-02", "REQ-03", "REQ-04", "REQ-07", "REQ-08", "REQ-09", "REQ-10", "REQ-11", "REQ-12", "REQ-13", "REQ-14"]
+invariants = ["INV-1", "INV-2", "INV-3", "INV-4"]
+context = ["_bmad-output/epic-hp35-emulator/hp35-processor.md", "_bmad-output/epic-hp35-simulator/hp35-behaviour.md"]
+references = ["processor — _bmad-output/epic-hp35-emulator/hp35-processor.md", "behaviour — _bmad-output/epic-hp35-simulator/hp35-behaviour.md"]
+after = []
+hitl = true
+risk = "medium"
+refine = true
+
+[[entry]]
+id = 2
+type = "story"
+title = "Users see which engine runs"
+description = "The context menu names the engine and why a ROM file is not used, and the README explains where the file belongs. The package script refuses to pack a ROM."
+verify = "The menu names the emulator with a valid ROM file, and the simulator with the reason when the file is missing or cut short; the package contains no ROM."
+covers = ["REQ-05", "REQ-06", "REQ-15"]
+invariants = ["INV-1", "INV-4", "INV-5"]
+context = ["_bmad-output/epic-hp35-emulator/hp35-processor.md"]
+after = [1]
+hitl = false
+risk = "low"
+refine = true
