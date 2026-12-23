@@ -7,7 +7,7 @@ covers: [REQ-10, REQ-11, REQ-12, REQ-13, REQ-14, REQ-15, REQ-16, REQ-17]
 invariants: [INV-1, INV-2, INV-3, INV-4]
 context: [_bmad-output/epic-datamath-plugins/datamath-behaviour.md]
 after: [1]
-refined: false
+refined: true
 hitl: false
 risk: medium
 ---

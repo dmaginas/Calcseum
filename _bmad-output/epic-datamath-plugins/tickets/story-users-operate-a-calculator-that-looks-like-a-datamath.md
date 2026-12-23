@@ -7,7 +7,7 @@ covers: [REQ-04, REQ-09, REQ-18, REQ-19, REQ-20, REQ-21, REQ-22]
 invariants: [INV-1, INV-2, INV-4]
 context: [_bmad-output/epic-datamath-plugins/datamath-behaviour.md]
 after: [2]
-refined: false
+refined: true
 hitl: true
 risk: low
 ---
@@ -20,7 +20,7 @@ The Datamath is drawn true to scale as vector graphics, with its switch, red dis
 
 ## Requirements
 
-- **REQ-04 — Switch by menu:** WHEN the user chooses a model in the context menu, the app shall show it, switched on, in place of the current one.
+- **REQ-04 — Switch by menu:** WHEN the user chooses a model in the context menu, the app shall show it, switched on, in place of another current one.
 - **REQ-09 — Package:** The package script shall create a zip file that runs on Windows without an installed .NET and contains the app and all plugins.
 - **REQ-18 — Power switch:** WHILE its switch is OFF, the Datamath shall show a dark display and ignore all keys.
 - **REQ-22 — Power on:** WHEN the user moves its switch to ON, the Datamath shall start with `0.` and without earlier numbers.

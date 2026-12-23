@@ -6,7 +6,7 @@ invariants: ["INV-1", "INV-2", "INV-3", "INV-4"]
 sources: ["_bmad-output/forge-calculator-models/forge-calculator-models.md"]
 companions: ["_bmad-output/epic-datamath-plugins/datamath-behaviour.md"]
 after: []
-refined: false
+refined: true
 risk: medium
 ---
 
@@ -34,7 +34,7 @@ The user switches between the HP-35 and the Datamath by a right-click and gets t
 - **REQ-01 — Plugins:** WHEN the app starts, the app shall offer each calculator model that it finds in the folder `plugins` beside the executable.
 - **REQ-02 — Defective plugin:** IF a plugin cannot be loaded, THEN the app shall offer the remaining models.
 - **REQ-03 — No plugin:** IF the app finds no model, THEN the app shall show a message that names the folder `plugins`, and end.
-- **REQ-04 — Switch by menu:** WHEN the user chooses a model in the context menu, the app shall show it, switched on, in place of the current one.
+- **REQ-04 — Switch by menu:** WHEN the user chooses a model in the context menu, the app shall show it, switched on, in place of another current one.
 - **REQ-05 — Start with a model:** WHEN the command line contains `--model` and the name of a model, the app shall start with this model.
 - **REQ-06 — Unknown model:** IF the name after `--model` is missing or unknown, THEN the app shall show a message with the available names, and end.
 - **REQ-07 — Last model:** WHEN the app starts without `--model`, the app shall show the model shown last, or the HP-35 at the first start.
@@ -97,5 +97,5 @@ The user switches between the HP-35 and the Datamath by a right-click and gets t
 - Decision: 2026-12-23, The plate shows "Calcseum" in place of the Texas logo and "II" in place of "Datamath II", as the HP-35 shows only "35".
 - Decision: 2026-12-23, The user approved the start without `--model`, the message for an unknown name, the handling of defective and missing plugins, and the loss of the numbers when the model changes (REQ-02 to REQ-07).
 - Decision: 2026-12-23, The order of the stories: the plugin system comes first with the HP-35, whose tests show that nothing broke; the Datamath needs it; its look needs its keys.
-- Assumption: The app stores the name of the last model in a small file in the user's profile. If this model or the HP-35 is missing, it shows the first model by name.
-- Assumption: `--model` ignores upper and lower case. The menu marks the current model, and choosing it again changes nothing.
+- Decision: 2026-12-23, The app stores the name of the last model in a small file in the user's profile. If this model or the HP-35 is missing, it shows the first model by name.
+- Decision: 2026-12-23, `--model` ignores upper and lower case. The menu marks the current model, and choosing it again changes nothing.

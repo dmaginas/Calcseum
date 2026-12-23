@@ -7,7 +7,7 @@ covers: [REQ-01, REQ-02, REQ-03, REQ-04, REQ-05, REQ-06, REQ-07, REQ-08, REQ-09,
 invariants: [INV-1, INV-3, INV-4]
 context: [_bmad-output/epic-hp35-simulator/hp35-behaviour.md, _bmad-output/epic-hp35-simulator/hp35-look.md]
 after: []
-refined: false
+refined: true
 hitl: false
 risk: medium
 ---
@@ -23,7 +23,7 @@ The app loads its models from the folder plugins, and the HP-35 is the first of 
 - **REQ-01 — Plugins:** WHEN the app starts, the app shall offer each calculator model that it finds in the folder `plugins` beside the executable.
 - **REQ-02 — Defective plugin:** IF a plugin cannot be loaded, THEN the app shall offer the remaining models.
 - **REQ-03 — No plugin:** IF the app finds no model, THEN the app shall show a message that names the folder `plugins`, and end.
-- **REQ-04 — Switch by menu:** WHEN the user chooses a model in the context menu, the app shall show it, switched on, in place of the current one.
+- **REQ-04 — Switch by menu:** WHEN the user chooses a model in the context menu, the app shall show it, switched on, in place of another current one.
 - **REQ-05 — Start with a model:** WHEN the command line contains `--model` and the name of a model, the app shall start with this model.
 - **REQ-06 — Unknown model:** IF the name after `--model` is missing or unknown, THEN the app shall show a message with the available names, and end.
 - **REQ-07 — Last model:** WHEN the app starts without `--model`, the app shall show the model shown last, or the HP-35 at the first start.
