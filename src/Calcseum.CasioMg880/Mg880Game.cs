@@ -31,7 +31,7 @@ public sealed class Mg880Game(Func<int> nextDigit, int highScore = 0)
     /// <summary>The invaders in the field from left to right. They stand without gaps.</summary>
     private readonly List<char> _invaders = [];
 
-    private Phase _phase = Phase.Calculator;
+    private Phase _phase = Phase.Off;
 
     /// <summary>The time until the phase ends, or until the next step while a round runs.</summary>
     private TimeSpan _timeLeft;
@@ -57,7 +57,7 @@ public sealed class Mg880Game(Func<int> nextDigit, int highScore = 0)
 
     private enum Phase
     {
-        Calculator,
+        Off,
         HighScore,
         InvadersAndShots,
         Round,
@@ -67,6 +67,9 @@ public sealed class Mg880Game(Func<int> nextDigit, int highScore = 0)
     }
 
     public int HighScore { get; private set; } = Math.Clamp(highScore, 0, LargestScore);
+
+    /// <summary>From GAME to AC, also while the end of a game is shown. Else the display belongs to the calculator.</summary>
+    public bool IsOn => _phase != Phase.Off;
 
     /// <summary>The sign <c>GAME OVER</c> at the top left of the display.</summary>
     public bool IsGameOver => _phase == Phase.GameOver && !IsDark;
@@ -79,7 +82,7 @@ public sealed class Mg880Game(Func<int> nextDigit, int highScore = 0)
         ? EmptyDisplay
         : _phase switch
         {
-            Phase.Calculator => "       0.",
+            Phase.Off => EmptyDisplay,
             Phase.HighScore => $"  {HighScore:000000}",
             Phase.InvadersAndShots => $"   {InvadersPerRound}-{ShotsPerRound}",
             Phase.Round => $"{Sights[_sight]}{" -=≡"[_lives]}{Field}",
@@ -87,7 +90,8 @@ public sealed class Mg880Game(Func<int> nextDigit, int highScore = 0)
             _ => $"{_round}-{_score:000000}",
         };
 
-    private bool IsDark => _darkTimeLeft > TimeSpan.Zero;
+    /// <summary>For a short time after a hit.</summary>
+    public bool IsDark => _darkTimeLeft > TimeSpan.Zero;
 
     private string Field => (string.Concat(_invaders) + new string(' ', _emptyPlaces)).PadLeft(FieldSize);
 
@@ -102,11 +106,11 @@ public sealed class Mg880Game(Func<int> nextDigit, int highScore = 0)
     {
         switch (key)
         {
-            case Mg880Key.Game when _phase is Phase.Calculator or Phase.GameOver:
+            case Mg880Key.Game when _phase is Phase.Off or Phase.GameOver:
                 StartGame();
                 break;
             case Mg880Key.AllClear:
-                _phase = Phase.Calculator;
+                _phase = Phase.Off;
                 _darkTimeLeft = TimeSpan.Zero;
                 break;
             case Mg880Key.DecimalPoint when _phase == Phase.Round:
@@ -127,7 +131,7 @@ public sealed class Mg880Game(Func<int> nextDigit, int highScore = 0)
             {
                 Pass(ref _darkTimeLeft);
             }
-            else if (_phase is Phase.Calculator or Phase.GameOver)
+            else if (_phase is Phase.Off or Phase.GameOver)
             {
                 return;
             }

@@ -11,10 +11,10 @@ internal sealed class Player
     public Player(string digits = "", int highScore = 0)
     {
         _digits = new Queue<int>(digits.Where(char.IsDigit).Select(digit => digit - '0'));
-        Game = new Mg880Game(NextDigit, highScore);
+        Game = new Mg880Simulator(NextDigit, highScore);
     }
 
-    public Mg880Game Game { get; }
+    public Mg880Simulator Game { get; }
 
     public string Display => Game.Display;
 

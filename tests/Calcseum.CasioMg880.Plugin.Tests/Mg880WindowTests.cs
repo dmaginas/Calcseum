@@ -55,20 +55,11 @@ public sealed class Mg880WindowTests : IDisposable
         }
     }
 
-    /// <summary>The window sends each key as it is labelled: the game reacts only to GAME, AC, AIM, and FIRE (photo).</summary>
+    /// <summary>During a round, the game reacts only to AC, AIM, and FIRE (photo). GAME: own choice.</summary>
     [AvaloniaFact]
     public void OnlyTheFourKeysOfTheGameReact()
     {
         var window = Open(_model);
-        foreach (var key in Enum.GetValues<Mg880Key>())
-        {
-            Click(window, Mg880Key.AllClear);
-            Assert.Equal("0.", Text(window));
-            Click(window, key);
-            Assert.Equal(key == Mg880Key.Game ? "000000" : "0.", Text(window));
-        }
-
-        Click(window, Mg880Key.AllClear);
         StartGame(_model, window);
         foreach (var key in Enum.GetValues<Mg880Key>().Except([Mg880Key.AllClear, Mg880Key.DecimalPoint, Mg880Key.Add]))
         {
@@ -80,6 +71,60 @@ public sealed class Mg880WindowTests : IDisposable
         Assert.Equal("1≡     0", Text(window));
         Click(window, Mg880Key.AllClear);
         Assert.Equal("0.", Text(window));
+    }
+
+    /// <summary>
+    /// REQ-02, REQ-04. One example of each kind, by the labels of the keys, with the signs of the display. Together the
+    /// rows press each key but GAME.
+    /// </summary>
+    [AvaloniaTheory]
+    [InlineData("SL-880", "1 + 2 ÷ 3 × 4 − 5 . 5 =", "-1.5", "")]
+    [InlineData("SL-880", "1 2 0 + 2 5 % −", "40.", "")]
+    [InlineData("SL-880", "2 3 + + 1 2 = 4 5 =", "68.", "K")]
+    [InlineData("SL-880", "8 0 × 9 M+ 5 0 × 6 M− 2 0 × 3 M+ MR", "480.", "M")]
+    [InlineData("SL-880", "2 + 3 C 4 =", "6.", "")]
+    [InlineData("CQ-1 p. 14", "1 2 + 3 − 4 5 . 6 × 8 9 ÷ 7 =", "-389.0571", "")]
+    [InlineData("H-1 p. 6", "6 ÷ 0 =", "E      0.", "")]
+    [InlineData("H-1 p. 4", "5 M+ + + AC", "0.", "")]
+    public void KeysOfTheWindowCalculate(string source, string labels, string display, string signs)
+    {
+        var window = Open(_model);
+        foreach (var label in labels.Split(' '))
+        {
+            Click(window, KeyPlace.All.Single(place => place.Label == label).Key);
+        }
+
+        var lcd = Display(window);
+        Assert.True(display == Text(window), $"{source}: {labels} shows {Text(window)}");
+        Assert.Equal(signs, (lcd.HasMemory ? "M" : "") + (lcd.HasConstant ? "K" : ""));
+    }
+
+    /// <summary>REQ-03. Own choice of the keys: each digit reaches the engine as itself.</summary>
+    [AvaloniaFact]
+    public void EachDigitAppears()
+    {
+        var window = Open(_model);
+        for (var key = Mg880Key.Digit0; key <= Mg880Key.Digit9; key++)
+        {
+            Click(window, Mg880Key.AllClear);
+            Click(window, key);
+            Assert.Equal($"{(int)key}.", Text(window));
+        }
+    }
+
+    /// <summary>REQ-02. Own choice: the point and + of the computer press the same keys outside the game.</summary>
+    [AvaloniaFact]
+    public void PointAndPlusOfTheComputerCalculate()
+    {
+        var window = Open(_model);
+        Click(window, Mg880Key.Digit1);
+        Type(window, Key.Decimal, ".");
+        Click(window, Mg880Key.Digit5);
+        Type(window, Key.Add, "+");
+        Click(window, Mg880Key.Digit2);
+        Click(window, Mg880Key.Equals);
+
+        Assert.Equal("3.5", Text(window));
     }
 
     /// <summary>
@@ -365,7 +410,7 @@ public sealed class Mg880WindowTests : IDisposable
         Assert.Equal("Simulator", new Mg880View(_model.Folder, TimeProvider.System, () => 0).EngineLine);
     }
 
-    /// <summary>Each character that the game can show is drawn, and each looks different, as does the sign. No view overwrites the text here.</summary>
+    /// <summary>Each character that the MG-880 can show is drawn, and each looks different, as does each sign. No view overwrites the text here.</summary>
     [AvaloniaFact]
     public void DisplayDrawsEachCharacterDifferently()
     {
@@ -373,7 +418,7 @@ public sealed class Mg880WindowTests : IDisposable
         var window = new Window { Content = new Canvas { Children = { display } }, Width = 700, Height = 400 };
         window.Show();
         var images = new HashSet<string>();
-        string[] texts = ["", "0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "n", "≡", "=", "-", "0."];
+        string[] texts = ["", "0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "E", "n", "≡", "=", "-", "0."];
         foreach (var text in texts)
         {
             display.Text = text;
@@ -382,8 +427,14 @@ public sealed class Mg880WindowTests : IDisposable
 
         display.IsGameOver = true;
         images.Add(ReadPixels(window));
+        display.HasMemory = true;
+        images.Add(ReadPixels(window));
+        display.HasConstant = true;
+        images.Add(ReadPixels(window));
+        display.HasMemory = false;
+        images.Add(ReadPixels(window));
 
-        Assert.Equal(texts.Length + 1, images.Count);
+        Assert.Equal(texts.Length + 4, images.Count);
     }
 
     /// <summary>The high score and 16-30 take 2 s each.</summary>

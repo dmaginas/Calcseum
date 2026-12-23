@@ -5,8 +5,8 @@ using Avalonia.Media;
 namespace Calcseum.CasioMg880.Plugin;
 
 /// <summary>
-/// The LCD with 8 positions and the sign <c>GAME OVER</c> at the top left. A decimal point stands in the position of
-/// the digit before it. Unlit segments are invisible.
+/// The LCD with 8 positions and, at the top, the signs <c>GAME OVER</c>, <c>M</c>, and <c>K</c>. A decimal point stands
+/// in the position of the digit before it. Unlit segments are invisible.
 /// </summary>
 public sealed class LiquidCrystalDisplay : Control
 {
@@ -15,6 +15,12 @@ public sealed class LiquidCrystalDisplay : Control
 
     public static readonly StyledProperty<bool> IsGameOverProperty =
         AvaloniaProperty.Register<LiquidCrystalDisplay, bool>(nameof(IsGameOver));
+
+    public static readonly StyledProperty<bool> HasMemoryProperty =
+        AvaloniaProperty.Register<LiquidCrystalDisplay, bool>(nameof(HasMemory));
+
+    public static readonly StyledProperty<bool> HasConstantProperty =
+        AvaloniaProperty.Register<LiquidCrystalDisplay, bool>(nameof(HasConstant));
 
     private const double PositionDistance = 64;
     private const double FirstCenterX = 44;
@@ -28,7 +34,9 @@ public sealed class LiquidCrystalDisplay : Control
     private const double Middle = (Top + Bottom) / 2;
     private const double Side = 19;
 
-    private static readonly Point SignCenter = new(90, 22);
+    private static readonly Point GameOverCenter = new(90, 22);
+    private static readonly Point MemoryCenter = new(236, 22);
+    private static readonly Point ConstantCenter = new(300, 22);
 
     private static readonly IBrush PaneBrush = Paint.Solid("#B9C2AE");
     private static readonly IBrush SegmentBrush = Paint.Solid("#1C211D");
@@ -46,7 +54,8 @@ public sealed class LiquidCrystalDisplay : Control
         ['g'] = (new(-Side + 6, Middle), new(Side - 6, Middle)),
     };
 
-    static LiquidCrystalDisplay() => AffectsRender<LiquidCrystalDisplay>(TextProperty, IsGameOverProperty);
+    static LiquidCrystalDisplay() => AffectsRender<LiquidCrystalDisplay>(
+        TextProperty, IsGameOverProperty, HasMemoryProperty, HasConstantProperty);
 
     public LiquidCrystalDisplay()
     {
@@ -69,13 +78,26 @@ public sealed class LiquidCrystalDisplay : Control
         set => SetValue(IsGameOverProperty, value);
     }
 
+    /// <summary>The sign <c>M</c>.</summary>
+    public bool HasMemory
+    {
+        get => GetValue(HasMemoryProperty);
+        set => SetValue(HasMemoryProperty, value);
+    }
+
+    /// <summary>The sign <c>K</c>.</summary>
+    public bool HasConstant
+    {
+        get => GetValue(HasConstantProperty);
+        set => SetValue(HasConstantProperty, value);
+    }
+
     public override void Render(DrawingContext context)
     {
         context.DrawRectangle(PaneBrush, null, new Rect(Bounds.Size));
-        if (IsGameOver)
-        {
-            Paint.DrawLabel(context, "GAME OVER", SignCenter, SignSize, SegmentBrush);
-        }
+        DrawSign(IsGameOver, "GAME OVER", GameOverCenter);
+        DrawSign(HasMemory, "M", MemoryCenter);
+        DrawSign(HasConstant, "K", ConstantCenter);
 
         var position = -1;
         foreach (var character in Text)
@@ -99,6 +121,14 @@ public sealed class LiquidCrystalDisplay : Control
                 context.DrawLine(SegmentPen, start, end);
             }
         }
+
+        void DrawSign(bool isLit, string sign, Point center)
+        {
+            if (isLit)
+            {
+                Paint.DrawLabel(context, sign, center, SignSize, SegmentBrush);
+            }
+        }
     }
 
     private static string LitSegments(char character) => character switch
@@ -113,6 +143,7 @@ public sealed class LiquidCrystalDisplay : Control
         '7' => "abc",
         '8' => "abcdefg",
         '9' => "abcdfg",
+        'E' => "adefg", // An error.
         'n' => "ceg",
         '≡' => "agd", // Three lives.
         '=' => "gd", // Two lives: the middle and the lower bar (video B).

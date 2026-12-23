@@ -139,13 +139,22 @@ No source shows these cases. Tests name them "own choice".
 - An entry has at most 8 digits; further digits and a second point do nothing. A first point enters `0.`.
 - = after an operation key without a second number drops the operation, and the number stays. A further = without a constant does nothing. A digit after = starts a new calculation, an operation key goes on with the result.
 - With a constant, a further = calculates with the result: 23 + + 12 = = shows 58. The same operation key pressed a third time changes nothing. Another operation key, C after an operation key or =, and AC end the constant.
+- With a constant, = always calculates with the number in the display, also directly after the second press: 23 + + = shows 46.
+- With a constant, an operation key after a typed number or after = starts a new calculation with the number in the display, also the same key: 23 + + 12 + 5 = shows 17. Directly after the constant, another operation key takes over its number: 23 + + × 2 = shows 46.
+- After C, the calculator waits for the second number again. = then shows the first number, as without a second number. An operation key replaces the pending one and shows the first number again; also the same key makes no constant.
+- With a constant, M+ and M− calculate only after a new number. Else they take the number in the display, so the result of = counts once.
 - C after = clears like C after an operation key.
 - After `× %`, only the first + or − has the special meaning, after `+ %` only the first −. It shows a finished result; the key does not wait for another number. Every other key goes on as after =.
+- This + or − calculates with the shown, already cut number: 10 + 30 % shows 14.285714, and − then shows 4.285714.
 - % without a pending operation, without a second number, or with a constant does nothing.
 - MR counts like an entered number. A digit after it starts a new number.
 - The signs K and M stand at the top of the display, as on the SL-880. M is lit while the memory is not 0.
 - With `E`, the number stands at the right end: 99999999 + 1 = shows `E` and 1. , 12345678 × 100 = shows `E` and 12.34567 (7 positions are left). A division by zero shows `E` and 0.
+- With `E`, a number that has too many integer digits even after the division by 100 000 000 shows its first digits: 99999999 × 99999999 = shows `E` and 9999999.
+- K stays lit while `E` is shown. If the memory overflows, it keeps its old value, so M stays lit with `E` too.
 - GAME ends the open calculation; the memory stays until AC, which also leads back from the game. With `E`, GAME does nothing.
+- During the game, K is out, and M stays lit while the memory is not 0. M goes out with the rest of the display after a hit.
+- Outside the game, the point, the comma, and + of the computer press the same keys as in the game, so they calculate.
 
 ## Sound (video, base pitch, about ±1 %)
 

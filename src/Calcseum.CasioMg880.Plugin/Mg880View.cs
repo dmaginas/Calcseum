@@ -5,7 +5,7 @@ using Calcseum.Plugins;
 
 namespace Calcseum.CasioMg880.Plugin;
 
-/// <summary>The MG-880: passes the time, clicks, and the computer keyboard to the game and shows its display.</summary>
+/// <summary>The MG-880: passes the time, clicks, and the computer keyboard to the engine and shows its display.</summary>
 public sealed class Mg880View : CalculatorView
 {
     /// <summary>The game gets its time about 60 times per second.</summary>
@@ -16,7 +16,7 @@ public sealed class Mg880View : CalculatorView
 
     private readonly TimeProvider _clock;
     private readonly HighScoreFile _highScoreFile;
-    private readonly Mg880Game _game;
+    private readonly Mg880Simulator _simulator;
 
     private readonly LiquidCrystalDisplay _display = new() { Name = "DisplayText" };
 
@@ -42,7 +42,7 @@ public sealed class Mg880View : CalculatorView
         _clock = clock;
         _highScoreFile = new HighScoreFile(folder);
         _savedHighScore = _highScoreFile.Read();
-        _game = new Mg880Game(nextDigit, _savedHighScore);
+        _simulator = new Mg880Simulator(nextDigit, _savedHighScore);
         Children.Add(new CaseDrawing());
         Children.Add(_display);
         foreach (var place in KeyPlace.All)
@@ -54,8 +54,8 @@ public sealed class Mg880View : CalculatorView
         }
 
         _lastTick = _clock.GetTimestamp();
-        _timer.Tick += (_, _) => AdvanceGame();
-        ShowGame();
+        _timer.Tick += (_, _) => AdvanceTime();
+        ShowState();
     }
 
     public override string EngineLine => "Simulator";
@@ -110,27 +110,29 @@ public sealed class Mg880View : CalculatorView
 
     private void PressKey(Mg880Key key)
     {
-        AdvanceGame(); // A step that is due comes before the shot.
-        _game.Press(key);
-        ShowGame();
+        AdvanceTime(); // A step that is due comes before the shot.
+        _simulator.Press(key);
+        ShowState();
     }
 
-    private void AdvanceGame()
+    private void AdvanceTime()
     {
         var now = _clock.GetTimestamp();
         var elapsed = _clock.GetElapsedTime(_lastTick, now);
         _lastTick = now;
-        _game.Advance(elapsed < LongestStep ? elapsed : LongestStep);
-        ShowGame();
+        _simulator.Advance(elapsed < LongestStep ? elapsed : LongestStep);
+        ShowState();
     }
 
-    private void ShowGame()
+    private void ShowState()
     {
-        _display.Text = _game.Display;
-        _display.IsGameOver = _game.IsGameOver;
-        if (_game.HighScore > _savedHighScore)
+        _display.Text = _simulator.Display;
+        _display.IsGameOver = _simulator.IsGameOver;
+        _display.HasConstant = _simulator.HasConstant;
+        _display.HasMemory = _simulator.HasMemory;
+        if (_simulator.HighScore > _savedHighScore)
         {
-            _savedHighScore = _game.HighScore;
+            _savedHighScore = _simulator.HighScore;
             _highScoreFile.Raise(_savedHighScore);
         }
     }

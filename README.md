@@ -2,9 +2,9 @@
 
 One app for several real pocket calculators. Each model has its own display, its own keys, and its own way of calculating, and you switch between them.
 
-> Status: early development. The HP-35 is complete: it looks like the original, has its switch and all of its 35 keys, and starts from a package without an installed .NET. With a ROM file of your own, an emulator runs the original program instead of the simulator. It is the first plugin of the app. The second one, the Texas Instruments Datamath II, is complete too: it calculates and looks like the original, with its switch and all of its 19 keys. The third one, the Casio MG-880, is in progress: you can play its game, but it does not calculate yet, has no sound, and is drawn plainly.
+> Status: early development. The HP-35 is complete: it looks like the original, has its switch and all of its 35 keys, and starts from a package without an installed .NET. With a ROM file of your own, an emulator runs the original program instead of the simulator. It is the first plugin of the app. The second one, the Texas Instruments Datamath II, is complete too: it calculates and looks like the original, with its switch and all of its 19 keys. The third one, the Casio MG-880, is in progress: it calculates and plays its game, but it has no melody mode, no sound, and no switch yet, and is drawn plainly.
 
-The HP-35 from 1972 is a simulator. It behaves like the original (stack, keys, display format, errors) but calculates with modern mathematics, so the last digits can differ. If you supply [a ROM file](#rom-file), an emulator of the original processor runs the original program at its original speed instead. The Datamath II (TI-2500 II) from 1974 is a simulator too, with 8 digits that are cut and not rounded, constants, and percent. The MG-880 from 1980 is a simulator of the calculator with the game Digital Invader. More models follow later. This repository contains no ROMs.
+The HP-35 from 1972 is a simulator. It behaves like the original (stack, keys, display format, errors) but calculates with modern mathematics, so the last digits can differ. If you supply [a ROM file](#rom-file), an emulator of the original processor runs the original program at its original speed instead. The Datamath II (TI-2500 II) from 1974 is a simulator too, with 8 digits that are cut and not rounded, constants, and percent. The MG-880 from 1980 is a simulator too, with 8 digits, constants, percent, a memory, and the game Digital Invader. More models follow later. This repository contains no ROMs.
 
 | Path | Content |
 |---|---|
@@ -15,7 +15,7 @@ The HP-35 from 1972 is a simulator. It behaves like the original (stack, keys, d
 | [src/Calcseum.Datamath.Plugin](src/Calcseum.Datamath.Plugin) | The Datamath II as a plugin: drawing, keys, and computer keyboard |
 | [src/Calcseum.Datamath](src/Calcseum.Datamath) | The engine of the Datamath II without a user interface |
 | [src/Calcseum.CasioMg880.Plugin](src/Calcseum.CasioMg880.Plugin) | The MG-880 as a plugin: plain drawing, keys, and the file with the high score |
-| [src/Calcseum.CasioMg880](src/Calcseum.CasioMg880) | The game of the MG-880 without a user interface |
+| [src/Calcseum.CasioMg880](src/Calcseum.CasioMg880) | The engine of the MG-880, calculator and game, without a user interface |
 | [tests](tests) | Tests of all parts; each behaviour names its source. `Calcseum.Test.Plugin` is a model only for the tests |
 | [_bmad-output/forge-calculator-models](_bmad-output/forge-calculator-models/forge-calculator-models.md) | What is decided, what was rejected, and what is still open |
 | [docs/vision](docs/vision/Technical_Concept_Universal_Calculator_CEP.md) | Long-term technical concept, with the [German original](docs/vision/Technisches_Konzept_Universal_Calculator_CEP.md); not the scope of the first version |
@@ -109,21 +109,33 @@ The mouse presses all keys. All of them also work on the computer keyboard:
 
 ### Casio MG-880
 
-So far, the MG-880 only plays its game. The other keys do nothing yet, and there is no switch and no sound.
+The MG-880 calculates and plays its game. There is no switch, no melody mode, and no sound yet, and the mouse is needed for most keys.
 
-GAME starts the game. The display shows the high score, then `16-30` for 16 invaders and 30 shots, and then round 1. The left digit is your sight, the bars beside it are your three lives, and the invaders come from the right.
+#### Calculator
+
+The keys work in the order in which you press them: `1 + 2 ÷ 3 × 4 − 5.5 =` shows `-1.5`. The display has 8 digits, or 7 and a minus sign. Digits that do not fit are cut and not rounded.
+
+- **Constant:** press an operation key twice, and its number stays for further calculations. `23 + + 12 =` shows `35.`, then `45 =` shows `68.` The sign K is lit meanwhile.
+- **Percent:** `200 × 5 %` shows `10.`, and + or − then adds it to 200 or takes it away. `30 ÷ 60 %` shows how many percent 30 is of 60. `120 + 25 %` shows the price of which 25 % are the profit, and − then the profit. `12 − 10 %` shows the change from 10 to 12 in percent.
+- **Memory:** M+ and M− finish the calculation and add the result to the memory or take it away. MR shows the memory. The sign M is lit while the memory is not 0.
+- **Clearing:** C clears the number that you are typing, and after an operation key or = the whole calculation. AC clears everything, also the memory.
+- **Error:** if a result is too large or a divisor is zero, an `E` appears at the left end of the display, and only AC works.
+
+#### Game
+
+GAME starts the game and ends an open calculation; the memory stays. The display shows the high score, then `16-30` for 16 invaders and 30 shots, and then round 1. The left digit is your sight, the bars beside it are your three lives, and the invaders come from the right.
 
 - AIM counts the sight up: 0 to 9, then `n`, then 0 again.
 - FIRE removes an invader that equals the sight, the left one if there are several. The further left it is, the fewer points it brings: 60 to 10.
 - When the digits hit in a round add up to 10, 20, 30, and so on, a UFO `n` follows. It brings 300 points more.
 - If an invader passes the last place on the left, you lose a life, and the invaders that you have not hit come again.
 - A round ends when all 16 invaders are hit. The next one is faster. After 9 rounds comes stage 2, where the invaders start one place further left and bring 100 to 20 points.
-- The game is over without lives, or after 30 shots in a round. GAME starts a new one, and AC leads back to `0.`; AC during a game ends it without a new high score.
+- The game is over without lives, or after 30 shots in a round. GAME starts a new one, and AC leads back to the calculator with `0.` and an empty memory; AC during a game ends it without a new high score.
 
 | Computer keyboard | Calculator key |
 |---|---|
-| . or , | AIM |
-| + | FIRE |
+| . or , | decimal point, AIM in the game |
+| + | +, FIRE in the game |
 
 The mouse presses all keys. The high score stays after the app is closed. It is in the file `%LOCALAPPDATA%\Calcseum\casio-mg-880-high-score.txt`; delete the file while the app is closed to start with 0 again.
 

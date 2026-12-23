@@ -587,22 +587,15 @@ public class Mg880GameTests
         }
     }
 
-    /// <summary>Own choice until story 2: the calculator keys do nothing yet.</summary>
+    /// <summary>Own choice: the calculator keys do nothing during a game.</summary>
     [Fact]
     public void OtherKeysDoNothing()
     {
-        var player = new Player("5");
-        PressOthers("       0.");
-        player.StartGame();
-        PressOthers("0≡     5");
-
-        void PressOthers(string display)
+        var player = Player.InRound1("5");
+        foreach (var key in Enum.GetValues<Mg880Key>().Except(GameKeys))
         {
-            foreach (var key in Enum.GetValues<Mg880Key>().Except(GameKeys))
-            {
-                player.Press(key);
-                Assert.Equal(display, player.Display);
-            }
+            player.Press(key);
+            Assert.Equal("0≡     5", player.Display);
         }
     }
 
