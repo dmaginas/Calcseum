@@ -19,6 +19,7 @@ status: hardened
 - The corrected ROM version v4 is the reference (2026-12-23). `2.02 LN e^x` shows 2.02 there, and 2 in v2.
 - "Modern mathematics" is confirmed for version 1 (2026-12-23), knowing that 9 to the power of 2 shows 80.99999994 with ROM v4 and 81 in Calcseum.
 - The stack is C#/.NET 10 with Avalonia (2026-12-23). A web version in TypeScript follows later and is not part of version 1.
+- Every calculator model appears as only the calculator on the desktop: no title bar, no frame, and no background, cut to the outline of its case (2026-12-23). The HP-35 is the pattern: requirements REQ-19 and REQ-20 in [its epic](../epic-hp35-simulator/epic-hp35-simulator.md).
 - An AI agent writes all of the code. The user reviews, for example before a push.
 
 ## Rejected
@@ -37,4 +38,5 @@ status: hardened
 - "True to the original" is only as good as the manual and the emulator, because there is no real device.
 - The later web version in TypeScript means a second implementation of the calculation, unless it reuses the C# core. Shared test cases as data would keep both comparable. Not decided.
 - Not decided, needed before the repository is public: names, logos, and case designs of the manufacturers. ROMs never belong into the repository.
+- Not decided, needed with the second model: how the user switches between models, because there is no window with room for a list. The context menu of the calculator is a possible place.
 - Proposed, not confirmed: several instances at once not in version 1, but no global state in the code.
