@@ -605,3 +605,46 @@ The build added these:
 - **Exact constant:** K is the same operand as in the calculation before, with its exact fraction: after 1r2 + 1 ÷ 3 =, 1r2 = shows `5r6.` again.
 - **Error 3:** The parts of a fraction wait only for a parenthesis. The whole number and the numerator count as one.
 - **Marks in the lower line:** °, ', and " stand behind their digit, like a decimal point, and `r` has a place of its own. The mark for minutes is drawn longer than the high stroke.
+
+## Own choices for story 6 (number bases)
+
+No source shows these cases. The user approved them on 2026-12-23. Tests name them "own choice".
+
+The user decided these on 2026-12-23:
+
+- **Fractional parts** are cut off only at the end of the calculation, toward 0: 111 ÷ 10 × 10 in BIN is `111`, and NEG 111 ÷ 10 is `1111111101` (−3). ANS and the memories get the cut value.
+- **Almost whole:** Before a cut, a value that differs from a whole number by at most 2 units of the 14th digit counts as this number, as exact angles do in story 2. So 1 ÷ 11 × 11 in BIN is `1`, not `0`.
+- **▶HEX and the others during an entry** calculate the equation as = does, but without the constant K, which they do not change either, and convert the result: 1010 + 11 ▶HEX in BIN shows `1010+11▶HEX` and `d`. An equation that is not complete is Error 1.
+- **NEG while a number is entered** changes its sign at once: 111 NEG in BIN shows `1111111001`, NEG again `111`. If the other sign is outside the range, as for 1000000000 in BIN, it has no effect, and neither has it on 0. The complement then counts as typed: a further digit has no effect, and DEL takes its last digit away.
+
+Bases:
+
+- **Changing the base:** The five keys change the base, also with a cleared display: then there is no conversion, and the upper line stays empty. ON/C keeps the base; this follows from the keys of the manual [9]. CA, MODE 0, HOME, OFF, M-CLR, and RESET lead back to decimal numbers.
+- **Displayed value:** The number in the display is converted, as after MDF, and then cut: with FIX and TAB 0, 2.7 = shows `3.`, and ▶BIN makes `11` of it. During an entry, the result is rounded in the same way first, so 2.7 ▶BIN is `11` too. A fraction or a time counts with its value.
+- **The key of the selected base** works like the others: 111 ▶BIN in BIN shows `111▶BIN`. With decimal numbers, ▶DEC cuts nothing, because the manual names the cut only for the other bases: 2.5 ▶DEC is `2.5`. From 10000000000 on, it is Error 2 (manual [16]).
+- **The sign b, P, o, or H** is lit as long as the base is selected, also with a cleared display, in a menu, and after an error.
+- **Upper line of a conversion:** After a result, a recalled equation, or RCL it shows the number as it was displayed, without high strokes and without a decimal point at its end: `428▶BIN`, `-159▶HEX`, `2.5▶BIN`. A time has ° after each part, a fraction `r`, and an exponent E: `2°30°0°▶BIN`, `2r1r2▶BIN`, `1.5E05▶HEX`.
+- **Going on:** After a conversion, a digit begins a new equation, and an operation continues with `ANS`. ◀, ▶, and DEL lead into an equation that consists only of the new number, because the old digits can be invalid in the new base: 1AC ▶OCT, then ◀ shows `654`. The constant stays.
+- **Failed conversion:** If the value is outside the range of the new base, Error 2 appears, the cursor goes to the end, and the base stays.
+- **Stored equations:** Each of the five keys clears them. Equations that end with = in a base are stored as usual.
+
+Entering:
+
+- **Digits** that the base does not have, have no effect. Menus take all digits in every base. In HEX, the keys yˣ, √, x², x³, log, and ln enter A to F. After STO, RCL, and ALPHA they mean the memories. A digit A and the memory A look the same in the upper line.
+- **Display:** The lower line shows `A`, `b`, `C`, `d`, `E`, `F` (manual, N-Base), the upper one capital letters. The lower line shows no high strokes and no decimal point, also while the user types; the notation of SET UP has no influence.
+- **Edited numbers:** Zeros at the beginning do not count. A number with more than 10 other digits is Error 2.
+- **Negative numbers** are entered as complements too: 1111111001 in BIN is −7. A number from the gap of HEX, from 2540BE400 to FDABF41C00, is Error 2.
+- **Keys without a meaning in a base** have no effect: the decimal point, Exp, ab/c, D°M'S, DRG, MDF, RANDOM (manual), %, `,`, ←,→, and all functions, conversions, and π of the stories 2 and 3. In BIN, PEN, and OCT the keys of A to F have none either. The keys hyp, sin, cos, tan, and π are NOT, AND, OR, XOR, and XNOR; ALPHA before them changes nothing; after 2ndF they have no effect, because sin⁻¹ and the others have none. With decimal numbers, they keep their functions.
+
+Logical operations:
+
+- **Form:** `AND`, `OR`, `XOR`, `XNOR`, `NOT`, and `NEG` in the upper line. Each is one symbol for the cursor and DEL.
+- **NOT and NEG** are functions before their argument: they rank like sin, a result before them is not continued, and a missing argument is ANS or Error 1 as for sin. NOT 1011 AND 1101 in BIN is (NOT 1011) AND 1101 = `100`. Without a number under entry, NEG goes into the equation. After a value, NOT and NEG multiply without × like sin: 10 NOT 0 is 10 × NOT 0.
+- **AND, OR, XOR, and XNOR** continue with `ANS`, after RCL with the memory: `AAND`. Of two operations in a row, the later one replaces the earlier one, also with + − × ÷. They do not change the constant.
+- **Calculation:** NOT, AND, OR, XOR, and XNOR work on the bits of the two's complement in all bases, also in PEN. NOT x is −x − 1; the limits of NOT in the table [16] show this. Only these five cut their operands before the end of the calculation. NEG changes the sign and cuts nothing: NEG ( 111 ÷ 10 ) × 10 is −7, `1111111001`.
+- **Ranges:** Entered numbers, operands and results of logical operations, and the end result must be in the range of the base, the operands of NOT and NEG in their own ranges in the table [16]. Otherwise Error 2 appears: at the first digit of an entered number, at the logical operation or NEG, and at the end for the end result, a conversion, and RCL. NEG 1000000000 − 1 in BIN is Error 2 at NEG. Results of + − × ÷ in between can be larger: 111111111 + 1 − 1 in BIN is `111111111`.
+
+Memories:
+
+- **A memory, ANS, or K** counts in a base with all its digits, and the result is cut: with 1.5 in A, A × 10 in BIN is `11`. RCL shows the cut value, but the memory stays as it is. If RCL cannot show the value in the base, Error 2 appears.
+- **STO, M+, and M−** store and add the value of the display.

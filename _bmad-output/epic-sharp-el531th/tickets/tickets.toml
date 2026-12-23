@@ -49,6 +49,7 @@ description = "The EL-531TH calculates in the bases 2, 5, 8, and 16, converts be
 verify = "The examples [9] show the listed displays; the ranges of the bases in [16] end where the table says."
 covers = ["REQ-20"]
 invariants = ["INV-1", "INV-2", "INV-3", "INV-4"]
+context = ["_bmad-output/epic-sharp-el531th/el531th-behaviour.md"]
 after = [3]
 hitl = false
 risk = "medium"
