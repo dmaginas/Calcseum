@@ -2,7 +2,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
 
-namespace Calcseum.App;
+namespace Calcseum.Hp35.Plugin;
 
 /// <summary>A key in its opening. It reacts when it goes down; that is our own choice.</summary>
 public sealed class CalculatorKey : Button

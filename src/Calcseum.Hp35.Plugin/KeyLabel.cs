@@ -2,7 +2,7 @@ using System.Globalization;
 using Avalonia;
 using Avalonia.Media;
 
-namespace Calcseum.App;
+namespace Calcseum.Hp35.Plugin;
 
 /// <summary>
 /// Draws the label of a key. The letters x, y, e, and π belong to a formula and are italic serifs;
@@ -10,7 +10,7 @@ namespace Calcseum.App;
 /// </summary>
 internal static class KeyLabel
 {
-    private const string AssetFolder = "avares://Calcseum.App/Assets/Fonts";
+    private const string AssetFolder = "avares://Calcseum.Hp35.Plugin/Assets/Fonts";
 
     // Heights of the capital letters and of the letter x in relation to the font size.
     private const double SansCapHeight = 0.688;

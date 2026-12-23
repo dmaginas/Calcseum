@@ -2,14 +2,17 @@
 
 One app for several real pocket calculators. Each model has its own display, its own keys, and its own way of calculating, and you switch between them.
 
-> Status: early development. The HP-35 is complete: it looks like the original, has its switch and all of its 35 keys, and starts from a package without an installed .NET.
+> Status: early development. The HP-35 is complete: it looks like the original, has its switch and all of its 35 keys, and starts from a package without an installed .NET. It is the first plugin of the app.
 
 The first version contains one model: the HP-35 from 1972 as a simulator. It behaves like the original (stack, keys, display format, errors) but calculates with modern mathematics, so the last digits can differ. More models follow later, some of them as emulators that need a ROM of your own. This repository contains no ROMs.
 
 | Path | Content |
 |---|---|
-| [src](src) | `Calcseum.Hp35`, the engine without a user interface, and `Calcseum.App`, the window |
-| [tests](tests) | Tests of both; each behaviour names its source |
+| [src/Calcseum.App](src/Calcseum.App) | The app: it finds the models, shows one of them, and knows none of them |
+| [src/Calcseum.Plugins](src/Calcseum.Plugins) | What a model has to offer to the app |
+| [src/Calcseum.Hp35.Plugin](src/Calcseum.Hp35.Plugin) | The HP-35 as a plugin: drawing, keys, and computer keyboard |
+| [src/Calcseum.Hp35](src/Calcseum.Hp35) | The engine of the HP-35 without a user interface |
+| [tests](tests) | Tests of all parts; each behaviour names its source. `Calcseum.Test.Plugin` is a model only for the tests |
 | [_bmad-output/forge-calculator-models](_bmad-output/forge-calculator-models/forge-calculator-models.md) | What is decided, what was rejected, and what is still open |
 | [docs/vision](docs/vision/Technical_Concept_Universal_Calculator_CEP.md) | Long-term technical concept, with the [German original](docs/vision/Technisches_Konzept_Universal_Calculator_CEP.md); not the scope of the first version |
 
@@ -23,11 +26,23 @@ dotnet test Calcseum.slnx
 dotnet run --project src/Calcseum.App
 ```
 
+The build puts each project `src/*.Plugin` into the folder `plugins` beside the app. A new model needs no change to the app.
+
 ## Use
 
-The switch at the top left turns the HP-35 off and on. It is on when the app starts. Switching it off clears the stack and the memory. It does not close the app.
+Right-click the calculator to choose a model; the menu marks the current one. A model that you choose is switched on and has no earlier numbers. The app starts with the model shown last, at the first start with the HP-35. `--model` on the command line chooses another one, in upper or lower case:
+
+```sh
+Calcseum.exe --model HP-35
+```
+
+If there is no model with this name, a message lists the available ones.
 
 Only the calculator is visible, without a window around it. Drag its case to move it, turn the mouse wheel with Ctrl to change its size, and right-click it to reset the size, minimize, or close it.
+
+### HP-35
+
+The switch at the top left turns the HP-35 off and on. It is on when the app starts. Switching it off clears the stack and the memory. It does not close the app.
 
 The mouse presses all keys. These also work on the computer keyboard:
 
@@ -49,12 +64,14 @@ The mouse presses all keys. These also work on the computer keyboard:
 powershell -ExecutionPolicy Bypass -File scripts/package.ps1
 ```
 
-This creates `artifacts/Calcseum-win-x64.zip` with `Calcseum.exe` and the licences of the parts inside. The executable runs on Windows x64 without an installed .NET. It is not signed, so Windows can show a warning at the first start.
+This creates `artifacts/Calcseum-win-x64.zip` with `Calcseum.exe`, the folder `plugins`, and the licences of the parts inside. The app runs on Windows x64 without an installed .NET. Keep `plugins` beside `Calcseum.exe`: the app looks for its models only there. `Calcseum.exe` is not signed, so Windows can show a warning at the first start.
+
+Plugins are programs that run with the same rights as the app. Put only plugins that you trust into the folder.
 
 ## License
 
 [MIT](LICENSE) © 2026 Dimos Maginas.
 
-The fonts Arimo and Tinos are under the [SIL Open Font License](src/Calcseum.App/Assets/Fonts/Arimo-OFL.txt). [licenses](licenses) contains the licences of the libraries that do not bring their own file.
+The fonts Arimo and Tinos are under the [SIL Open Font License](src/Calcseum.Hp35.Plugin/Assets/Fonts/Arimo-OFL.txt). [licenses](licenses) contains the licences of the libraries that do not bring their own file.
 
 Calcseum is an independent project and is not connected with any calculator manufacturer. Product names belong to their owners.

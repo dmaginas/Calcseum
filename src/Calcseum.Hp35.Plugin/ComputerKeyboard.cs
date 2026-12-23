@@ -1,7 +1,6 @@
 using Avalonia.Input;
-using Calcseum.Hp35;
 
-namespace Calcseum.App;
+namespace Calcseum.Hp35.Plugin;
 
 /// <summary>Finds the calculator key for a key of the computer keyboard (hp35-behaviour.md, Computer keyboard).</summary>
 internal static class ComputerKeyboard

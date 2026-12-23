@@ -1,4 +1,4 @@
-# Builds the app for Windows x64 as a zip file with one executable that needs no installed .NET.
+# Builds the app for Windows x64 as a zip file that needs no installed .NET: one executable and the folder plugins.
 # Usage: powershell -File scripts/package.ps1
 $ErrorActionPreference = 'Stop'
 
@@ -13,15 +13,22 @@ $zip = Join-Path $artifacts 'Calcseum-win-x64.zip'
 if (Test-Path $artifacts) { Get-ChildItem $artifacts -Force | Remove-Item -Recurse -Force }
 New-Item -ItemType Directory -Path $licenses | Out-Null
 
+# The app takes all libraries from the output of the plugins, so an old one from an earlier build must not stay there.
+Get-ChildItem (Join-Path $root 'src/*.Plugin') -Directory | ForEach-Object { Join-Path $_.FullName 'bin/Release' } |
+    Where-Object { Test-Path $_ } | Remove-Item -Recurse -Force
+
 $project = Join-Path $root 'src/Calcseum.App/Calcseum.App.csproj'
 dotnet publish $project -c Release -r win-x64 --self-contained true -o $publish
 if ($LASTEXITCODE -ne 0) { throw 'dotnet publish failed.' }
 Copy-Item (Join-Path $publish 'Calcseum.App.exe') (Join-Path $package 'Calcseum.exe')
+Copy-Item (Join-Path $publish 'plugins') $package -Recurse
 
-# The licences of the parts inside the executable. A missing file stops the script.
+# The licences of the parts inside the executable and the plugins. A missing file stops the script.
 Copy-Item (Join-Path $root 'LICENSE') (Join-Path $licenses 'Calcseum.txt')
 Copy-Item (Join-Path $root 'licenses/*.txt') $licenses
-Copy-Item (Join-Path $root 'src/Calcseum.App/Assets/Fonts/*.txt') $licenses
+$fontLicenses = @(Get-ChildItem (Join-Path $root 'src/*.Plugin/Assets/Fonts/*.txt'))
+if (-not $fontLicenses) { throw 'The licences of the fonts are missing.' }
+$fontLicenses | Copy-Item -Destination $licenses
 
 # These parts carry the licence in their NuGet package; the restore says which version was used.
 $assets = Get-Content (Join-Path $root 'src/Calcseum.App/obj/project.assets.json') -Raw | ConvertFrom-Json
@@ -54,10 +61,12 @@ Copy-PackageLicense $runtime $runtimeVersion 'THIRD-PARTY-NOTICES.TXT' 'DotNet-N
 
 Compress-Archive -Path (Join-Path $package '*') -DestinationPath $zip
 
-# The executable and nothing else that Windows would load beside it.
+# The executable, the plugins, and nothing else that Windows would load. Windows PowerShell writes \ into the names.
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 $archive = [IO.Compression.ZipFile]::OpenRead($zip)
-try { $programs = @($archive.Entries | Where-Object { $_.Name -match '\.(exe|dll)$' } | ForEach-Object { $_.FullName }) }
+try { $programs = @($archive.Entries | Where-Object { $_.Name -match '\.(exe|dll)$' } | ForEach-Object { $_.FullName -replace '\\', '/' }) }
 finally { $archive.Dispose() }
-if (($programs -join ' ') -ne 'Calcseum.exe') { throw "Unexpected programs in the zip file: $programs" }
+$unexpected = @($programs | Where-Object { $_ -ne 'Calcseum.exe' -and $_ -notmatch '^plugins/[^/]+\.dll$' })
+if ($unexpected) { throw "Unexpected programs in the zip file: $unexpected" }
+if ($programs -notcontains 'Calcseum.exe' -or -not ($programs -match '\.Plugin\.dll$')) { throw "The app or its plugins are missing in the zip file: $programs" }
 Write-Host "Package: $zip"

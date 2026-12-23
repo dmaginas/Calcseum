@@ -7,11 +7,17 @@ using Avalonia.Interactivity;
 using Avalonia.Media;
 using Avalonia.Threading;
 using Calcseum.Hp35;
-using static Calcseum.App.Tests.WindowDriver;
+using Calcseum.Hp35.Plugin;
+using Calcseum.Plugins;
+using Calcseum.Test.Plugin;
+using static Calcseum.Hp35.Plugin.Tests.WindowDriver;
 
 namespace Calcseum.App.Tests;
 
-/// <summary>Only the calculator is visible, and it is moved and scaled without a frame: REQ-19 and REQ-20.</summary>
+/// <summary>
+/// Only the calculator is visible, and it is moved and scaled without a frame: REQ-19 and REQ-20 of
+/// epic-hp35-simulator, and REQ-21 of epic-datamath-plugins for each model.
+/// </summary>
 public class WindowTests
 {
     /// <summary>A window has whole pixels.</summary>
@@ -26,21 +32,24 @@ public class WindowTests
         Assert.Equal(Colors.Transparent, Assert.IsAssignableFrom<ISolidColorBrush>(window.Background).Color);
     }
 
-    [AvaloniaFact]
-    public void WheelWithControlScalesInProportionAroundTheCentre()
+    [AvaloniaTheory]
+    [InlineData(typeof(Hp35Model), 760, 836, 1490.0 / 2470)]
+    [InlineData(typeof(TestModel), 400, 440, 1000.0 / 800)]
+    public void WheelWithControlScalesInProportionAroundTheCentre(
+        Type model, double startHeight, double enlargedHeight, double proportion)
     {
-        var window = Open();
+        var window = Open(CreateModel(model));
         window.Position = new PixelPoint(300, 200);
         var center = CenterOnScreen(window);
 
         Turn(window, 1, RawInputModifiers.Control);
 
-        Assert.Equal(836, window.Height, Rounding);
-        Assert.Equal(1490.0 / 2470, window.Width / window.Height, 0.002);
+        Assert.Equal(enlargedHeight, window.Height, Rounding);
+        Assert.Equal(proportion, window.Width / window.Height, 0.002);
         Assert.True(Point.Distance(center, CenterOnScreen(window)) <= Rounding);
 
         Turn(window, -1, RawInputModifiers.Control);
-        Assert.Equal(760, window.Height, Rounding);
+        Assert.Equal(startHeight, window.Height, Rounding);
     }
 
     [AvaloniaFact]
@@ -62,12 +71,14 @@ public class WindowTests
     [InlineData(1920, 1008, 1.5, 672)]
     [InlineData(1080, 1872, 1, 1790.3)]
     public void LargestSizeFitsTheScreen(int width, int height, double scaling, double expected) =>
-        Assert.Equal(expected, MainWindow.FindLargestHeight(new PixelSize(width, height), scaling), 0.1);
+        Assert.Equal(expected, MainWindow.FindLargestHeight(new PixelSize(width, height), scaling, new Size(1490, 2470)), 0.1);
 
     [AvaloniaFact]
     public void WindowThatIsTooLargeShrinksToTheScreenWhenItOpens()
     {
-        var window = new MainWindow { Width = 1490, Height = 2470 };
+        var window = Create(new Hp35Model());
+        window.Width = 1490;
+        window.Height = 2470;
         window.Show();
         Dispatcher.UIThread.RunJobs();
 
@@ -99,16 +110,18 @@ public class WindowTests
         Assert.Equal(new Size(458, 760), new Size(window.Width, window.Height));
     }
 
-    [AvaloniaFact]
-    public void MenuResetsTheSizeMinimizesAndCloses()
+    [AvaloniaTheory]
+    [InlineData(typeof(Hp35Model), 760)]
+    [InlineData(typeof(TestModel), 400)]
+    public void MenuResetsTheSizeMinimizesAndCloses(Type model, double startHeight)
     {
-        var window = Open();
+        var window = Open(CreateModel(model));
         var isClosed = false;
         window.Closed += (_, _) => isClosed = true;
         Turn(window, 1, RawInputModifiers.Control);
 
         Choose(window, "ResetSizeItem");
-        Assert.Equal(760, window.Height, Rounding);
+        Assert.Equal(startHeight, window.Height, Rounding);
 
         Choose(window, "MinimizeItem");
         Assert.Equal(WindowState.Minimized, window.WindowState);
@@ -138,7 +151,8 @@ public class WindowTests
     [InlineData(1490, 2470, 1)]
     public void OutlineFollowsTheCase(double width, double height, double scaling)
     {
-        var polygon = WindowOutline.CreatePolygon(new Size(width, height), scaling);
+        var polygon = WindowOutline.CreatePolygon(
+            new Hp35Model().Outline, new Size(1490, 2470), new Size(width, height), scaling);
         var unit = height * scaling / 2470;
 
         Assert.Equal(95 * unit, polygon.Min(corner => corner.X), 2.5);
@@ -149,6 +163,21 @@ public class WindowTests
         // The case is narrower at the top: nothing of it is left of x 150 above y 120.
         Assert.DoesNotContain(polygon, corner => corner.X < 150 * unit && corner.Y < 120 * unit);
     }
+
+    [AvaloniaFact]
+    public void OutlineFollowsAnotherModel()
+    {
+        var model = new TestModel();
+
+        var polygon = WindowOutline.CreatePolygon(model.Outline, model.DrawingSize, new Size(500, 400), scaling: 1);
+
+        Assert.Equal(50, polygon.Min(corner => corner.X), 2.5);
+        Assert.Equal(450, polygon.Max(corner => corner.X), 2.5);
+        Assert.Equal(25, polygon.Min(corner => corner.Y), 2.5);
+        Assert.Equal(375, polygon.Max(corner => corner.Y), 2.5);
+    }
+
+    private static ICalculatorModel CreateModel(Type model) => (ICalculatorModel)Activator.CreateInstance(model)!;
 
     /// <summary>Between the name plate and the lower edge.</summary>
     private static Point OnTheCase(MainWindow window) => new(window.Width / 2, window.Height * 2385 / 2470);

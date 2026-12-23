@@ -2,10 +2,10 @@ using System.Diagnostics;
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
 using Avalonia.VisualTree;
-using Calcseum.Hp35;
-using static Calcseum.App.Tests.WindowDriver;
+using Calcseum.App;
+using static Calcseum.Hp35.Plugin.Tests.WindowDriver;
 
-namespace Calcseum.App.Tests;
+namespace Calcseum.Hp35.Plugin.Tests;
 
 /// <summary>Clicks the keys in a window without a screen and reads the display.</summary>
 public class MainWindowTests
@@ -63,7 +63,7 @@ public class MainWindowTests
                 Click(window, next);
                 engine.Press(next);
                 await WaitUntil(window, dark: false);
-                Assert.Equal(engine.Display, window.FindControl<SevenSegmentDisplay>("DisplayText")!.Text);
+                Assert.Equal(engine.Display, Display(window).Text);
             }
 
             window.Close();

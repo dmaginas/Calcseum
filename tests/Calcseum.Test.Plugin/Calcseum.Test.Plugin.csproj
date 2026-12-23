@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- A model for the tests of the app. It is not in src, so the app and the package never contain it. -->
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="12.2.2" ExcludeAssets="runtime" />
+    <ProjectReference Include="..\..\src\Calcseum.Plugins\Calcseum.Plugins.csproj" Private="false" ExcludeAssets="runtime" />
+  </ItemGroup>
+</Project>

@@ -3,10 +3,10 @@ using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
 using Avalonia.Threading;
-using Calcseum.Hp35;
-using static Calcseum.App.Tests.WindowDriver;
+using Calcseum.App;
+using static Calcseum.Hp35.Plugin.Tests.WindowDriver;
 
-namespace Calcseum.App.Tests;
+namespace Calcseum.Hp35.Plugin.Tests;
 
 /// <summary>
 /// The switch and the computer keyboard. The keyboard is our own choice, see hp35-behaviour.md, Computer keyboard.
@@ -19,7 +19,7 @@ public class OperationTests
     {
         var window = Open();
 
-        Assert.True(window.FindControl<PowerSwitch>("PowerSwitch")!.IsChecked);
+        Assert.True(Switch(window).IsChecked);
         Assert.Equal("0.", Text(window));
     }
 

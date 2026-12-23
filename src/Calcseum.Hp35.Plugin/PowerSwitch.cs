@@ -3,7 +3,7 @@ using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Media;
 
-namespace Calcseum.App;
+namespace Calcseum.Hp35.Plugin;
 
 /// <summary>The slide switch: the slider is at the right end when ON (hp35-look.md, Switch).</summary>
 public sealed class PowerSwitch : ToggleButton

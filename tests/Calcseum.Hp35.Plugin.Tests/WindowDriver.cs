@@ -5,18 +5,27 @@ using Avalonia.Headless;
 using Avalonia.Input;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
-using Calcseum.Hp35;
+using Calcseum.App;
+using Calcseum.Plugins;
 
-namespace Calcseum.App.Tests;
+namespace Calcseum.Hp35.Plugin.Tests;
 
 /// <summary>Operates the window like a person: clicks, types, and reads the display.</summary>
 internal static class WindowDriver
 {
     private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(10);
 
-    public static MainWindow Open()
+    /// <summary>Not the user's own file.</summary>
+    private static readonly LastModelFile LastModel = new(Path.Combine(AppContext.BaseDirectory, "profile"));
+
+    public static MainWindow Open() => Open(new Hp35Model());
+
+    /// <summary>The window shows the first model, and the menu offers all of them.</summary>
+    public static MainWindow Create(params ICalculatorModel[] models) => new(models, models[0], LastModel);
+
+    public static MainWindow Open(params ICalculatorModel[] models)
     {
-        var window = new MainWindow();
+        var window = Create(models);
         window.Show();
         Dispatcher.UIThread.RunJobs(); // The keys get their final places.
         return window;
@@ -32,7 +41,7 @@ internal static class WindowDriver
     }
 
     public static void ClickSwitch(MainWindow window) =>
-        Click(window, window.FindControl<PowerSwitch>("PowerSwitch")!);
+        Click(window, Switch(window));
 
     public static void Type(MainWindow window, Key key, string? symbol, RawInputModifiers modifiers = RawInputModifiers.None)
     {
@@ -47,7 +56,7 @@ internal static class WindowDriver
     public static bool DarkensDisplay(MainWindow window, Action action)
     {
         var wasDark = false;
-        var display = window.FindControl<SevenSegmentDisplay>("DisplayText")!;
+        var display = Display(window);
         display.PropertyChanged += Watch;
         action();
         display.PropertyChanged -= Watch;
@@ -60,11 +69,17 @@ internal static class WindowDriver
     public static CalculatorKey FindKey(MainWindow window, Hp35Key key) =>
         window.GetVisualDescendants().OfType<CalculatorKey>().Single(b => b.Name == key.ToString());
 
+    public static SevenSegmentDisplay Display(MainWindow window) =>
+        window.GetVisualDescendants().OfType<SevenSegmentDisplay>().Single();
+
+    public static PowerSwitch Switch(MainWindow window) =>
+        window.GetVisualDescendants().OfType<PowerSwitch>().Single();
+
     public static Point Center(MainWindow window, Control control) =>
         control.TranslatePoint(new Point(control.Bounds.Width / 2, control.Bounds.Height / 2), window)!.Value;
 
     public static string Text(MainWindow window) =>
-        window.FindControl<SevenSegmentDisplay>("DisplayText")!.Text.Trim();
+        Display(window).Text.Trim();
 
     /// <summary>Longer than one blinking period of 400 ms.</summary>
     public static async Task AssertStays(MainWindow window, string display)

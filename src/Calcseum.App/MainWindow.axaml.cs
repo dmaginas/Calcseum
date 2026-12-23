@@ -1,52 +1,45 @@
+using System.Diagnostics.CodeAnalysis;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
-using Avalonia.Threading;
-using Calcseum.Hp35;
+using Calcseum.Plugins;
 
 namespace Calcseum.App;
 
-/// <summary>The HP-35: passes clicks and the computer keyboard to the engine and shows its display.</summary>
+/// <summary>Shows one calculator without a window around it and switches between the models.</summary>
 public sealed partial class MainWindow : Window
 {
-    /// <summary>Every key darkens the display for a moment; the original takes 30 to 65 ms.</summary>
-    private static readonly TimeSpan KeyPressDarkTime = TimeSpan.FromMilliseconds(50);
-
-    private static readonly TimeSpan BlinkTime = TimeSpan.FromMilliseconds(200);
-
     /// <summary>The factor for one step of the mouse wheel.</summary>
     private const double SizeStep = 1.1;
 
-    private readonly double _startHeight;
+    private readonly LastModelFile _lastModel;
+    private readonly Dictionary<ICalculatorModel, MenuItem> _modelItems = [];
 
-    private readonly Dictionary<Hp35Key, CalculatorKey> _keys = [];
+    private ICalculatorModel _model;
+    private CalculatorView _view;
 
-    /// <summary>The keys that are down on the computer keyboard, also those without a calculator key.</summary>
-    private readonly Dictionary<Enum, Hp35Key?> _heldKeys = [];
+    /// <summary>
+    /// The height that the user chose in relation to the start height. The height of the window is no source for it:
+    /// it has whole pixels, and the screen can limit it for one model and not for the next.
+    /// </summary>
+    private double _scaleFactor = 1;
 
-    private readonly DispatcherTimer _displayTimer = new();
-
-    /// <summary>Null while the switch is OFF: the original loses its stack and memory.</summary>
-    private Hp35Calculator? _calculator;
-    private bool _isDark;
-
-    public MainWindow()
+    public MainWindow(IReadOnlyList<ICalculatorModel> models, ICalculatorModel start, LastModelFile lastModel)
     {
         InitializeComponent();
-        _startHeight = Height;
-        AddKeys();
-        ResetSizeItem.Click += (_, _) => ChangeHeight(_startHeight);
+        _lastModel = lastModel;
+        AddModelItems(models);
+        ShowModel(start);
+        Height = start.StartHeight;
+        Width = Math.Round(FindWidth(start.StartHeight)); // A window has whole pixels.
+        ResetSizeItem.Click += (_, _) => ScaleTo(_model.StartHeight);
         MinimizeItem.Click += (_, _) => WindowState = WindowState.Minimized;
         CloseItem.Click += (_, _) => Close();
-        ContextMenu!.Opened += (_, _) => ReleaseHeldKeys();
+        ContextMenu!.Opened += (_, _) => _view.ReleaseHeldKeys();
         Opened += (_, _) => FitScreen();
-        Resized += (_, _) => WindowOutline.Apply(this);
-        ScalingChanged += (_, _) => WindowOutline.Apply(this);
-        _displayTimer.Tick += (_, _) => ChangeDisplayPhase();
-        Closed += (_, _) => _displayTimer.Stop();
-        Deactivated += (_, _) => ReleaseHeldKeys();
-        PowerSwitch.IsCheckedChanged += (_, _) => ApplySwitch();
-        ApplySwitch();
+        Resized += (_, _) => ApplyOutline();
+        ScalingChanged += (_, _) => ApplyOutline();
+        Deactivated += (_, _) => _view.ReleaseHeldKeys();
     }
 
     /// <summary>The keys and the switch handle their clicks, so only the case arrives here.</summary>
@@ -64,17 +57,17 @@ public sealed partial class MainWindow : Window
         base.OnPointerWheelChanged(e);
         if (e.KeyModifiers == KeyModifiers.Control)
         {
-            ChangeHeight(Height * Math.Pow(SizeStep, e.Delta.Y));
+            ScaleTo(Height * Math.Pow(SizeStep, e.Delta.Y));
             e.Handled = true;
         }
     }
 
     /// <summary>The height at which the whole drawing just fits into an area of the screen.</summary>
-    public static double FindLargestHeight(PixelSize area, double scaling) =>
-        Math.Min(area.Height, area.Width * CaseDrawing.DrawingHeight / CaseDrawing.DrawingWidth) / scaling;
+    public static double FindLargestHeight(PixelSize area, double scaling, Size drawing) =>
+        Math.Min(area.Height, area.Width * drawing.Height / drawing.Width) / scaling;
 
     private double FindLargestHeight() => Screens.ScreenFromWindow(this) is { } screen
-        ? FindLargestHeight(screen.WorkingArea.Size, screen.Scaling)
+        ? FindLargestHeight(screen.WorkingArea.Size, screen.Scaling, _model.DrawingSize)
         : double.PositiveInfinity;
 
     /// <summary>A small screen has no room for the start size.</summary>
@@ -85,16 +78,30 @@ public sealed partial class MainWindow : Window
             ChangeHeight(Height);
         }
 
-        WindowOutline.Apply(this);
+        ApplyOutline();
+    }
+
+    /// <summary>The user chooses a size; it also counts for the models that follow.</summary>
+    private void ScaleTo(double height)
+    {
+        _scaleFactor = LimitHeight(height) / _model.StartHeight;
+        ChangeHeight(height);
+    }
+
+    private double LimitHeight(double height)
+    {
+        var smallest = _model.StartHeight / 2;
+        return Math.Clamp(height, smallest, Math.Max(smallest, FindLargestHeight()));
     }
 
     /// <summary>Keeps the proportions and the centre.</summary>
     private void ChangeHeight(double height)
     {
-        var smallest = _startHeight / 2;
-        height = Math.Clamp(height, smallest, Math.Max(smallest, FindLargestHeight()));
+        height = LimitHeight(height);
 
-        var width = height * CaseDrawing.DrawingWidth / CaseDrawing.DrawingHeight;
+        // The window has whole pixels. Without the rounding, its centre would move a little with each change.
+        var width = RoundToPixels(FindWidth(height));
+        height = RoundToPixels(height);
         var shift = new Point(Width - width, Height - height) * (RenderScaling / 2);
         Width = width;
         Height = height;
@@ -104,94 +111,59 @@ public sealed partial class MainWindow : Window
     protected override void OnKeyDown(KeyEventArgs e)
     {
         base.OnKeyDown(e);
-        var key = ComputerKeyboard.Find(e);
-
-        // The system repeats a key that is held down. It counts once; that is our own choice.
-        if (_heldKeys.TryAdd(IdentifyKey(e), key) && key is { } pressed)
-        {
-            _keys[pressed].IsHeld = true;
-            PressKey(pressed);
-        }
-
-        e.Handled |= key is not null;
+        _view.PressComputerKey(e);
     }
 
     protected override void OnKeyUp(KeyEventArgs e)
     {
         base.OnKeyUp(e);
-        if (_heldKeys.Remove(IdentifyKey(e), out var key) && key is { } released)
+        _view.ReleaseComputerKey(e);
+    }
+
+    private void AddModelItems(IReadOnlyList<ICalculatorModel> models)
+    {
+        for (var i = 0; i < models.Count; i++)
         {
-            _keys[released].IsHeld = _heldKeys.ContainsValue(released);
+            var model = models[i];
+            var item = new MenuItem { Header = model.Name, ToggleType = MenuItemToggleType.Radio };
+            item.Click += (_, _) => SwitchTo(model);
+            _modelItems.Add(model, item);
+            ContextMenu!.Items.Insert(i, item);
         }
     }
 
-    /// <summary>The place of the key stays the same when Shift changes meanwhile. Virtual keyboards have no places.</summary>
-    private static Enum IdentifyKey(KeyEventArgs e) =>
-        e.PhysicalKey != PhysicalKey.None ? e.PhysicalKey : e.Key;
-
-    /// <summary>A window in the background or behind its menu does not hear when a key goes up.</summary>
-    private void ReleaseHeldKeys()
+    /// <summary>Keeps the centre and the scale factor: an enlarged calculator is followed by an enlarged one.</summary>
+    private void SwitchTo(ICalculatorModel model)
     {
-        _heldKeys.Clear();
-        foreach (var key in _keys.Values)
-        {
-            key.IsHeld = false;
-        }
-    }
-
-    private void AddKeys()
-    {
-        foreach (var place in KeyPlace.All)
-        {
-            var key = new CalculatorKey(place);
-            key.Click += (_, _) => PressKey(place.Key);
-            _keys.Add(place.Key, key);
-            Drawing.Children.Add(key);
-        }
-    }
-
-    private void ApplySwitch()
-    {
-        _displayTimer.Stop();
-        _calculator = PowerSwitch.IsChecked == true ? new Hp35Calculator() : null;
-        SetDark(_calculator is null);
-    }
-
-    private void PressKey(Hp35Key key)
-    {
-        if (_calculator is null)
+        if (model == _model)
         {
             return;
         }
 
-        _calculator.Press(key);
-        SetDark(true);
-        RestartTimer(KeyPressDarkTime);
+        ShowModel(model);
+        ChangeHeight(model.StartHeight * _scaleFactor);
+        ApplyOutline(); // Two models can have the same size and different outlines.
     }
 
-    private void ChangeDisplayPhase()
+    [MemberNotNull(nameof(_model), nameof(_view))]
+    private void ShowModel(ICalculatorModel model)
     {
-        SetDark(!_isDark);
-        if (_calculator is { IsBlinking: true })
+        _model = model;
+        _view = model.CreateView();
+        _view.Width = model.DrawingSize.Width;
+        _view.Height = model.DrawingSize.Height;
+        Drawing.Child = _view;
+        foreach (var (other, item) in _modelItems)
         {
-            RestartTimer(BlinkTime);
+            item.IsChecked = other == model;
         }
-        else
-        {
-            _displayTimer.Stop();
-        }
+
+        _lastModel.Write(model.Name);
     }
 
-    private void SetDark(bool isDark)
-    {
-        _isDark = isDark;
-        DisplayText.Text = isDark ? "" : _calculator?.Display ?? "";
-    }
+    private void ApplyOutline() => WindowOutline.Apply(this, _model.Outline, _model.DrawingSize);
 
-    private void RestartTimer(TimeSpan interval)
-    {
-        _displayTimer.Stop();
-        _displayTimer.Interval = interval;
-        _displayTimer.Start();
-    }
+    private double RoundToPixels(double length) => Math.Round(length * RenderScaling) / RenderScaling;
+
+    private double FindWidth(double height) => height * _model.DrawingSize.Width / _model.DrawingSize.Height;
 }

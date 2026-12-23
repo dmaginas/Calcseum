@@ -1,0 +1,19 @@
+using Avalonia.Controls;
+using Avalonia.Input;
+
+namespace Calcseum.Plugins;
+
+/// <summary>
+/// The drawing of a calculator with its keys, in the units of <see cref="ICalculatorModel.DrawingSize"/>.
+/// The app gives it its size and passes the computer keyboard to it.
+/// </summary>
+public abstract class CalculatorView : Canvas
+{
+    /// <summary>A computer key goes down. The system repeats this while the key is held.</summary>
+    public abstract void PressComputerKey(KeyEventArgs e);
+
+    public abstract void ReleaseComputerKey(KeyEventArgs e);
+
+    /// <summary>The window cannot hear any more when the held keys go up.</summary>
+    public abstract void ReleaseHeldKeys();
+}

@@ -7,10 +7,10 @@ using Avalonia.Media.Imaging;
 using Avalonia.Platform;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
-using Calcseum.Hp35;
-using static Calcseum.App.Tests.WindowDriver;
+using Calcseum.App;
+using static Calcseum.Hp35.Plugin.Tests.WindowDriver;
 
-namespace Calcseum.App.Tests;
+namespace Calcseum.Hp35.Plugin.Tests;
 
 /// <summary>Compares the drawing with the measurements in hp35-look.md.</summary>
 public class LookTests
@@ -118,7 +118,7 @@ public class LookTests
     public void CharacterLightsItsSegments(char character, string expected)
     {
         var window = OpenAtDrawingSize();
-        window.FindControl<SevenSegmentDisplay>("DisplayText")!.Text = new string(character, 15);
+        Display(window).Text = new string(character, 15);
         var frame = Pixels.Of(window);
 
         for (var position = 0; position < 15; position++)
@@ -159,11 +159,11 @@ public class LookTests
         }
     }
 
-    /// <summary>The app contains fonts with their licences and no picture.</summary>
+    /// <summary>The plugin contains fonts with their licences and no picture.</summary>
     [AvaloniaFact]
-    public void AppContainsNoBitmap()
+    public void PluginContainsNoBitmap()
     {
-        var files = AssetLoader.GetAssets(new Uri("avares://Calcseum.App/Assets"), null)
+        var files = AssetLoader.GetAssets(new Uri("avares://Calcseum.Hp35.Plugin/Assets"), null)
             .Select(uri => Path.GetFileName(uri.AbsolutePath)).Order(StringComparer.Ordinal);
 
         Assert.Equal(["Arimo-OFL.txt", "Arimo-Variable.ttf", "Tinos-Italic.ttf", "Tinos-OFL.txt"], files);
@@ -173,9 +173,9 @@ public class LookTests
     [AvaloniaTheory]
     [InlineData("Arimo", FontStyle.Normal, FontWeight.Normal)]
     [InlineData("Tinos", FontStyle.Italic, FontWeight.Normal)]
-    public void FontsComeFromTheApp(string name, FontStyle style, FontWeight weight)
+    public void FontsComeFromThePlugin(string name, FontStyle style, FontWeight weight)
     {
-        var typeface = new Typeface(new FontFamily($"avares://Calcseum.App/Assets/Fonts#{name}"), style, weight);
+        var typeface = new Typeface(new FontFamily($"avares://Calcseum.Hp35.Plugin/Assets/Fonts#{name}"), style, weight);
 
         Assert.True(FontManager.Current.TryGetGlyphTypeface(typeface, out var glyphs));
         Assert.Equal(name, glyphs.FamilyName);

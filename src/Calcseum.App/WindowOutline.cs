@@ -1,11 +1,12 @@
 using System.Runtime.InteropServices;
 using Avalonia;
 using Avalonia.Controls;
+using Avalonia.Media;
 
 namespace Calcseum.App;
 
 /// <summary>
-/// Cuts the window to the outline of the case, so that a click beside it reaches the program behind it.
+/// Cuts the window to the outline of the calculator, so that a click beside it reaches the program behind it.
 /// A transparent window alone would keep these clicks.
 /// </summary>
 public static partial class WindowOutline
@@ -18,14 +19,14 @@ public static partial class WindowOutline
 
     private const int Winding = 2;
 
-    public static void Apply(Window window)
+    public static void Apply(Window window, Geometry outline, Size drawing)
     {
         if (!OperatingSystem.IsWindows() || window.TryGetPlatformHandle() is not { HandleDescriptor: "HWND" } handle)
         {
             return;
         }
 
-        var corners = CreatePolygon(window.ClientSize, window.RenderScaling)
+        var corners = CreatePolygon(outline, drawing, window.ClientSize, window.RenderScaling)
             .Select(corner => new NativePoint((int)Math.Round(corner.X), (int)Math.Round(corner.Y)))
             .ToArray();
         var region = CreatePolygonRgn(corners, corners.Length, Winding);
@@ -38,11 +39,10 @@ public static partial class WindowOutline
     }
 
     /// <summary>The outline in pixels of a window that shows the whole drawing in its middle.</summary>
-    public static IReadOnlyList<Point> CreatePolygon(Size size, double scaling)
+    public static IReadOnlyList<Point> CreatePolygon(Geometry outline, Size drawing, Size size, double scaling)
     {
-        var outline = CaseDrawing.Case;
-        var scale = scaling * Math.Min(size.Width / CaseDrawing.DrawingWidth, size.Height / CaseDrawing.DrawingHeight);
-        var drawingCenter = new Point(CaseDrawing.DrawingWidth / 2, CaseDrawing.DrawingHeight / 2);
+        var scale = scaling * Math.Min(size.Width / drawing.Width, size.Height / drawing.Height);
+        var drawingCenter = new Point(drawing.Width / 2, drawing.Height / 2);
         var windowCenter = new Point(size.Width, size.Height) * (scaling / 2);
         var center = outline.Bounds.Center;
 

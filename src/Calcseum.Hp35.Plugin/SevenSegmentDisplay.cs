@@ -2,7 +2,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
 
-namespace Calcseum.App;
+namespace Calcseum.Hp35.Plugin;
 
 /// <summary>
 /// The red digits: one character of the text for each of the 15 positions (hp35-look.md, Display digits).

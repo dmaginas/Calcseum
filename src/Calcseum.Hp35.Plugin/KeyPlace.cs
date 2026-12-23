@@ -1,7 +1,6 @@
 using Avalonia;
-using Calcseum.Hp35;
 
-namespace Calcseum.App;
+namespace Calcseum.Hp35.Plugin;
 
 public enum KeyColor
 {

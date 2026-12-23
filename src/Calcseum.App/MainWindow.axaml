@@ -1,31 +1,22 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:app="using:Calcseum.App"
         x:Class="Calcseum.App.MainWindow"
         Title="Calcseum"
-        Width="458" Height="760"
         WindowStartupLocation="CenterScreen"
         CanResize="False"
         WindowDecorations="None"
         TransparencyLevelHint="Transparent"
         Background="Transparent">
   <Window.ContextMenu>
+    <!-- The models come first; MainWindow adds them. -->
     <ContextMenu>
+      <Separator />
       <MenuItem Name="ResetSizeItem" Header="Reset size" />
       <MenuItem Name="MinimizeItem" Header="Minimize" />
       <Separator />
       <MenuItem Name="CloseItem" Header="Close" InputGesture="Alt+F4" />
     </ContextMenu>
   </Window.ContextMenu>
-  <!-- 760 is as high as a 1080p screen at 125 % allows. One unit in the drawing is one unit in hp35-look.md. -->
   <!-- The labels are part of the drawing: no coloured edges, and the same shape at each size. -->
-  <Viewbox TextOptions.TextRenderingMode="Antialias" TextOptions.TextHintingMode="None">
-    <Canvas Name="Drawing"
-            Width="{x:Static app:CaseDrawing.DrawingWidth}"
-            Height="{x:Static app:CaseDrawing.DrawingHeight}">
-      <app:CaseDrawing />
-      <app:SevenSegmentDisplay Name="DisplayText" />
-      <app:PowerSwitch Name="PowerSwitch" IsChecked="True" />
-    </Canvas>
-  </Viewbox>
+  <Viewbox Name="Drawing" TextOptions.TextRenderingMode="Antialias" TextOptions.TextHintingMode="None" />
 </Window>

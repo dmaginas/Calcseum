@@ -1,10 +1,14 @@
 <Solution>
   <Folder Name="/src/">
     <Project Path="src/Calcseum.App/Calcseum.App.csproj" />
+    <Project Path="src/Calcseum.Hp35.Plugin/Calcseum.Hp35.Plugin.csproj" />
     <Project Path="src/Calcseum.Hp35/Calcseum.Hp35.csproj" />
+    <Project Path="src/Calcseum.Plugins/Calcseum.Plugins.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Calcseum.App.Tests/Calcseum.App.Tests.csproj" />
+    <Project Path="tests/Calcseum.Hp35.Plugin.Tests/Calcseum.Hp35.Plugin.Tests.csproj" />
     <Project Path="tests/Calcseum.Hp35.Tests/Calcseum.Hp35.Tests.csproj" />
+    <Project Path="tests/Calcseum.Test.Plugin/Calcseum.Test.Plugin.csproj" />
   </Folder>
 </Solution>

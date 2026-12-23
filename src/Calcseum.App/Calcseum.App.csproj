@@ -4,21 +4,33 @@
     <!-- The generated code of LibraryImport in WindowOutline.cs needs it. -->
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+    <!-- Only our own code creates the windows, so they need no constructor without parameters. -->
+    <NoWarn>$(NoWarn);AVLN3001</NoWarn>
   </PropertyGroup>
-  <!-- scripts/package.ps1 publishes one executable that contains everything. -->
+  <!-- scripts/package.ps1 publishes one executable that contains everything except the plugins. -->
   <PropertyGroup>
     <PublishSingleFile>true</PublishSingleFile>
     <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
   </PropertyGroup>
-  <ItemGroup>
-    <AvaloniaResource Include="Assets\**" />
-  </ItemGroup>
   <ItemGroup>
     <PackageReference Include="Avalonia" Version="12.2.2" />
     <PackageReference Include="Avalonia.Desktop" Version="12.2.2" />
     <PackageReference Include="Avalonia.Themes.Fluent" Version="12.2.2" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\Calcseum.Hp35\Calcseum.Hp35.csproj" />
+    <ProjectReference Include="..\Calcseum.Plugins\Calcseum.Plugins.csproj" />
+    <!-- Builds each plugin, but the app does not know its types. -->
+    <ProjectReference Include="..\*.Plugin\*.Plugin.csproj" ReferenceOutputAssembly="false" OutputItemType="BuiltPlugin" />
   </ItemGroup>
+  <!-- A plugin builds only its own libraries into its output folder. They go to the folder plugins beside the app. -->
+  <Target Name="AddPlugins" BeforeTargets="AssignTargetPaths" DependsOnTargets="ResolveProjectReferences">
+    <ItemGroup>
+      <PluginLibrary Include="%(BuiltPlugin.RootDir)%(BuiltPlugin.Directory)*.dll" />
+      <None Include="@(PluginLibrary)"
+            Link="plugins\%(Filename)%(Extension)"
+            CopyToOutputDirectory="PreserveNewest"
+            CopyToPublishDirectory="PreserveNewest"
+            ExcludeFromSingleFile="true" />
+    </ItemGroup>
+  </Target>
 </Project>

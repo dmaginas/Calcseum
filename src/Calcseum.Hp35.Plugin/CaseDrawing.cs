@@ -2,7 +2,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
 
-namespace Calcseum.App;
+namespace Calcseum.Hp35.Plugin;
 
 /// <summary>Everything that does not move: the case with its labels, the frame, and the name plate (hp35-look.md).</summary>
 public sealed class CaseDrawing : Control

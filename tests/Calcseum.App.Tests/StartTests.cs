@@ -1,0 +1,178 @@
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Headless;
+using Avalonia.Headless.XUnit;
+using Avalonia.Input;
+using Avalonia.Threading;
+using Calcseum.Hp35.Plugin;
+using Calcseum.Plugins;
+using Calcseum.Test.Plugin;
+
+namespace Calcseum.App.Tests;
+
+/// <summary>What the app finds in the folder plugins and what it shows first: REQ-01 to REQ-03 and REQ-05 to REQ-07.</summary>
+public class StartTests
+{
+    private const string Hp35 = "HP-35";
+    private const string Test = "Test model";
+
+    /// <summary>REQ-01. The test plugin also contains a model that throws, REQ-02.</summary>
+    [AvaloniaFact]
+    public void AllModelsOfTheFolderAreFoundByName()
+    {
+        using var plugins = TemporaryFolder.WithBothModels();
+
+        Assert.Equal([Hp35, Test], FindNames(plugins));
+    }
+
+    /// <summary>REQ-02.</summary>
+    [AvaloniaFact]
+    public void DamagedFileIsSkipped()
+    {
+        using var plugins = TemporaryFolder.WithHp35();
+        plugins.Write("Calcseum.Damaged.Plugin.dll", "This is not a library.");
+
+        Assert.Equal([Hp35], FindNames(plugins));
+    }
+
+    [AvaloniaFact]
+    public void ModelInTwoFilesAppearsOnce()
+    {
+        using var plugins = TemporaryFolder.WithBothModels();
+        plugins.AddTestPlugin("Another.Plugin.dll");
+
+        Assert.Equal([Hp35, Test], FindNames(plugins));
+    }
+
+    /// <summary>REQ-03.</summary>
+    [AvaloniaTheory]
+    [InlineData]
+    [InlineData("--model", "HP-35")]
+    public void WithoutAModelAMessageNamesTheFolder(params string[] args)
+    {
+        using var folder = new TemporaryFolder();
+        var missing = Path.Combine(folder.Path, "plugins");
+
+        AssertMessage(StartWindow.Create(args, missing, new LastModelFile(folder.Path)), missing);
+
+        Directory.CreateDirectory(missing);
+        AssertMessage(StartWindow.Create(args, missing, new LastModelFile(folder.Path)), missing);
+    }
+
+    /// <summary>REQ-05: the command line counts more than the last model, and the case of its letters does not count.</summary>
+    [AvaloniaTheory]
+    [InlineData("HP-35")]
+    [InlineData("hp-35")]
+    public void CommandLineChoosesTheModel(string name)
+    {
+        using var plugins = TemporaryFolder.WithBothModels();
+        using var profile = new TemporaryFolder();
+        new LastModelFile(profile.Path).Write(Test);
+
+        Assert.IsType<Hp35View>(FindView(Start(plugins, profile, "--model", name)));
+    }
+
+    /// <summary>REQ-06.</summary>
+    [AvaloniaTheory]
+    [InlineData("--model", "X")]
+    [InlineData("--model")]
+    public void UnknownOrMissingNameShowsTheAvailableNames(params string[] args)
+    {
+        using var plugins = TemporaryFolder.WithBothModels();
+        using var profile = new TemporaryFolder();
+
+        AssertMessage(Start(plugins, profile, args), $"{Hp35}, {Test}");
+    }
+
+    /// <summary>REQ-03 and REQ-06: it is the only window, so the app ends with it.</summary>
+    [AvaloniaFact]
+    public void CloseButtonClosesTheMessage()
+    {
+        var window = new MessageWindow("A message");
+        var isClosed = false;
+        window.Closed += (_, _) => isClosed = true;
+        window.Show();
+        Dispatcher.UIThread.RunJobs();
+        var button = window.FindControl<Button>("CloseButton")!;
+        var center = button.TranslatePoint(new Point(button.Bounds.Width / 2, button.Bounds.Height / 2), window)!.Value;
+
+        window.MouseDown(center, MouseButton.Left);
+        window.MouseUp(center, MouseButton.Left);
+
+        Assert.True(isClosed);
+    }
+
+    /// <summary>REQ-07. "" stands for no file.</summary>
+    [AvaloniaTheory]
+    [InlineData("", typeof(Hp35View))]
+    [InlineData(Test, typeof(TestView))]
+    [InlineData("A missing model", typeof(Hp35View))]
+    public void WithoutArgumentTheLastModelAppears(string last, Type view)
+    {
+        using var plugins = TemporaryFolder.WithBothModels();
+        using var profile = new TemporaryFolder();
+        if (last.Length > 0)
+        {
+            new LastModelFile(profile.Path).Write(last);
+        }
+
+        Assert.IsType(view, FindView(Start(plugins, profile)));
+    }
+
+    /// <summary>REQ-07: the first by name, if there is no HP-35.</summary>
+    [AvaloniaFact]
+    public void WithoutTheHp35TheFirstModelAppears()
+    {
+        using var plugins = new TemporaryFolder();
+        using var profile = new TemporaryFolder();
+        plugins.AddTestPlugin();
+
+        Assert.IsType<TestView>(FindView(Start(plugins, profile)));
+    }
+
+    /// <summary>REQ-07: the choice in the menu counts at the next start.</summary>
+    [AvaloniaFact]
+    public void ModelChosenInTheMenuAppearsAtTheNextStart()
+    {
+        using var plugins = TemporaryFolder.WithBothModels();
+        using var profile = new TemporaryFolder();
+        var window = Start(plugins, profile);
+
+        SwitchTests.ChooseModel(window, Test);
+
+        Assert.IsType<TestView>(FindView(Start(plugins, profile)));
+    }
+
+    /// <summary>A folder in the place of the file can be neither read nor written.</summary>
+    [AvaloniaFact]
+    public void AppStartsWithoutAUsableFileForTheLastModel()
+    {
+        using var plugins = TemporaryFolder.WithBothModels();
+        using var profile = new TemporaryFolder();
+        Directory.CreateDirectory(Path.Combine(profile.Path, "last-model.txt"));
+
+        Assert.IsType<Hp35View>(FindView(Start(plugins, profile)));
+    }
+
+    /// <summary>INV-4.</summary>
+    [Fact]
+    public void AppReferencesNoModel()
+    {
+        var references = typeof(StartWindow).Assembly.GetReferencedAssemblies()
+            .Select(assembly => assembly.Name!)
+            .Where(name => name.StartsWith("Calcseum", StringComparison.Ordinal));
+
+        Assert.Equal(["Calcseum.Plugins"], references);
+    }
+
+    private static IEnumerable<string> FindNames(TemporaryFolder plugins) =>
+        PluginFolder.LoadModels(plugins.Path).Select(model => model.Name);
+
+    private static Window Start(TemporaryFolder plugins, TemporaryFolder profile, params string[] args) =>
+        StartWindow.Create(args, plugins.Path, new LastModelFile(profile.Path));
+
+    private static CalculatorView FindView(Window window) => SwitchTests.FindView(Assert.IsType<MainWindow>(window));
+
+    private static void AssertMessage(Window window, string expected) =>
+        Assert.Contains(expected, Assert.IsType<MessageWindow>(window).FindControl<TextBlock>("Message")!.Text);
+}

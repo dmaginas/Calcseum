@@ -12,7 +12,8 @@ public sealed class App : Application
     {
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
-            desktop.MainWindow = new MainWindow();
+            desktop.MainWindow = StartWindow.Create(
+                desktop.Args ?? [], PluginFolder.DefaultPath, new LastModelFile(LastModelFile.DefaultFolder));
         }
 
         base.OnFrameworkInitializationCompleted();
