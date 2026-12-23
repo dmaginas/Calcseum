@@ -3,14 +3,14 @@ title: 'Users calculate with the original program'
 type: feature
 ticket: '1'
 created: '2026-12-23'
-status: ready-for-dev
-baseline_revision: ''
+status: built
+baseline_revision: 'a306cb00317f8d0bd61eb00bb5e74476cea9fe6f'
 route: 'full'
 route_source: 'auto'
 risk: 'medium'
-review: ''
-review_source: ''
-lenses_ran: []
+review: 'quick'
+review_source: 'pinned'
+lenses_ran: ['quick']
 review_loop_iteration: 0
 context: ['_bmad-output/epic-hp35-emulator/hp35-processor.md', '_bmad-output/epic-hp35-simulator/hp35-behaviour.md']
 ---
@@ -78,14 +78,14 @@ context: ['_bmad-output/epic-hp35-emulator/hp35-processor.md', '_bmad-output/epi
 ## Tasks & Acceptance
 
 **Execution:**
-- [ ] `src/Calcseum.Hp35/Emulator/` -- the processor with single steps -- REQ-01
-- [ ] `src/Calcseum.Hp35/Emulator/` -- the ROM file: reads 768 words or says what is wrong and where -- REQ-04; story 2 shows the reason
-- [ ] `src/Calcseum.Hp35/Emulator/` -- the emulator: time, waiting keys, and the display text of 15 positions -- REQ-07 to REQ-11
-- [ ] `tests/Calcseum.Hp35.Tests/` -- tests for all of this with programs of our own -- proof without a ROM
-- [ ] `src/Calcseum.Hp35.Plugin/` -- the view chooses the engine at each switch to ON, passes press and release, and gives time to the emulator -- REQ-02, REQ-03, REQ-08, REQ-14
-- [ ] `tests/Calcseum.Hp35.Plugin.Tests/` -- choice of the engine, invalid files, file added while OFF, timer stops with the view -- proof
-- [ ] `tests/Calcseum.Hp35.Tests/` -- tests with a ROM: examples, deviations, bugs of v2, held and quick keys -- REQ-12, REQ-13; skipped without a file
-- [ ] `_bmad-output/epic-hp35-emulator/hp35-processor.md` -- the open codes 010, 101, 110, and rules that the ROM shows to be missing -- facts found with the ROM
+- [x] `src/Calcseum.Hp35/Emulator/` -- the processor with single steps -- REQ-01
+- [x] `src/Calcseum.Hp35/Emulator/` -- the ROM file: reads 768 words or says what is wrong and where -- REQ-04; story 2 shows the reason
+- [x] `src/Calcseum.Hp35/Emulator/` -- the emulator: time, waiting keys, and the display text of 15 positions -- REQ-07 to REQ-11
+- [x] `tests/Calcseum.Hp35.Tests/` -- tests for all of this with programs of our own -- proof without a ROM
+- [x] `src/Calcseum.Hp35.Plugin/` -- the view chooses the engine at each switch to ON, passes press and release, and gives time to the emulator -- REQ-02, REQ-03, REQ-08, REQ-14
+- [x] `tests/Calcseum.Hp35.Plugin.Tests/` -- choice of the engine, invalid files, file added while OFF, timer stops with the view -- proof
+- [x] `tests/Calcseum.Hp35.Tests/` -- tests with a ROM: examples, deviations, bugs of v2, held and quick keys -- REQ-12, REQ-13; skipped without a file
+- [x] `_bmad-output/epic-hp35-emulator/hp35-processor.md` -- the open codes 010, 101, 110, and rules that the ROM shows to be missing -- facts found with the ROM
 
 **Acceptance Criteria:**
 - INV-4: The folders `src/Calcseum.App` and `src/Calcseum.Plugins` shall have no change in this story.
@@ -94,9 +94,26 @@ context: ['_bmad-output/epic-hp35-emulator/hp35-processor.md', '_bmad-output/epi
 
 ## Implementation Notes
 
+- ROM v2 settled the fields: 010 is X, 101 is MS, 110 is XS. The start value of the Design Notes had MS and XS the other way round.
+- A rule was missing in hp35-processor.md: the pointer counts from 0 down to 15, not to 13. With 13, logarithms and powers are wrong.
+- Difference from the Design Notes: the emulator does not show dark moments shorter than 10 instructions. While a key is held, the original program switches the display off for 3 instructions about every 15 ms; at 60 pictures per second, about every tenth one was dark.
+- The next key goes down only after the program asked S0 and it was not set. Asking alone is not enough, because S0 stays set after the key went up until the program resets it.
+- The limit of 0.1 s is in the view; the emulator makes up all the time that it gets.
+- The tests with a ROM ran with `roms/hp-35-v2.rom` on 2026-12-23: all passed, none skipped.
+- Unpacked package, operated by the implementer: `17↑1.05 x^y` shows `2.292018319` with `plugins/hp-35/rom/hp-35.rom` and `2.292018318` without it.
+
 ## Plan Change Log
 
 ## Review Triage Log
+
+Pass 1 (quick): medium 0, low 4, false 0, maybe-false 0.
+
+| Finding | Verdict | Route and evidence |
+|---|---|---|
+| No test with a ROM shows the empty stack and memory at the start | low | patch: test `StackAndMemoryAreEmptyAtTheStart` |
+| No automated test uses the real folder of the ROM file | low | rejected: a test would need more public surface or disturb the others; checked in the unpacked package, and story 2 shows the engine in the menu |
+| Facts on ROM v2 come only from our own processor | low | patch: compared with E v2, all five agree; source corrected, tests added; the dark moments are marked as our own measurement |
+| The plan does not record that the tests with a ROM ran | low | patch: recorded in Implementation Notes |
 
 ## Design Notes
 

@@ -49,12 +49,13 @@ internal static class Keys
     }
 
     /// <summary>The display without dark positions; <c>|</c> stands before the exponent, <c>*</c> means blinking.</summary>
-    public static string ReadDisplay(Hp35Calculator calculator)
+    public static string ReadDisplay(Hp35Calculator calculator) => Shorten(calculator.Display, calculator.IsBlinking);
+
+    public static string Shorten(string display, bool isBlinking)
     {
-        var display = calculator.Display;
         Assert.Equal(15, display.Length);
         var exponent = display[12..].Trim();
-        return (calculator.IsBlinking ? "*" : "")
+        return (isBlinking ? "*" : "")
             + display[..12].Trim()
             + (exponent.Length == 0 ? "" : "|" + exponent);
     }

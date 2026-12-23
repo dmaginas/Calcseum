@@ -5,6 +5,7 @@ What the emulator has to reproduce, in our own words. Sources, best first:
 - **P** = US patent 4,001,569 (HP-45, same family of circuits), with the printed column: <https://patents.google.com/patent/US4001569>. The text on that page is damaged in the tables; read the scan.
 - **L** = Jacques Laporte on the HP-35: [ROM](https://archived.hpcalc.org/laporte/HP35%20ROM.htm), [key codes](https://archived.hpcalc.org/laporte/ROM0%20mapping.htm), [hardware](https://archived.hpcalc.org/laporte/HP35%20Hardware%20basic%20design.htm)
 - **E** = emulator with the original ROM, `https://ashleyf.github.io/HP35/?v=2` and `?v=4`. Only its behaviour is a source, never its code.
+- **ROM v2** = our own processor with the original program, observed on 2026-12-23: a rule counts if the program reproduces the examples of the manual with it and not without it.
 
 P describes the HP-45. The codes were compared with the 22 usable example lines of the HP-35 in L on 2026-12-23: all agree.
 
@@ -12,7 +13,7 @@ P describes the HP-45. The codes were compared with the 22 usable example lines 
 
 - Registers A, B, C, D, E, F, and M with 14 decimal digits each. C is X, D is Y, E is Z, F is T, and M is the memory (P 22, 26).
 - Digits 13 to 0: 13 sign of the mantissa, 12 to 3 mantissa, 2 sign of the exponent, 1 and 0 exponent. A negative sign is 9, a positive one 0. The exponent is in tens complement (L, P 20).
-- Pointer 0 to 13, 12 status bits S0 to S11, one carry, one return address (P 17, 21).
+- Pointer 0 to 13, see also below, 12 status bits S0 to S11, one carry, one return address (P 17, 21).
 - ROM: 3 banks of 256 words of 10 bits, 768 words in all (L).
 
 ## Instructions (P 15 to 24)
@@ -69,6 +70,8 @@ Every instruction resets the carry, except those that set it (P 18).
 | 01110 | A + C to C | 11110 | A + C to A |
 | 01111 | C + 1 to C | 11111 | A + 1 to A |
 
+The pointer counts from 0 down to 15, not to 13, and a digit that the program loads at 15 or 14 is lost (ROM v2: with 13, `100 log` shows `42.78633198` instead of `2.`). In the examples the program often does this, but it never uses the fields P and WP there.
+
 A carry or borrow out of the highest digit of the field sets the carry (P 17, 20).
 
 ### Fields
@@ -77,13 +80,14 @@ A carry or borrow out of the highest digit of the field sets the carry (P 17, 20
 |---|---|---|---|
 | 000 | P | the digit at the pointer | L |
 | 001 | M | 12 to 3 | L |
-| 010 | X | 2 to 0 | open, see below |
+| 010 | X | 2 to 0 | ROM v2 |
 | 011 | W | 13 to 0 | L |
 | 100 | WP | pointer to 0 | L |
-| 101, 110 | MS: 13 to 3, and XS: 2 | | open, see below |
+| 101 | MS | 13 to 3 | ROM v2 |
+| 110 | XS | 2 | ROM v2 |
 | 111 | S | 13 | L |
 
-Open: L has no example line with the codes 010, 101, and 110. Story 1 finds out which code belongs to X, MS, and XS: with a wrong assignment the original program does not reproduce the examples of the manual.
+L has no example line with the codes 010, 101, and 110. Of the six possible assignments, only this one lets the program calculate: with each other one, `12↑3+` does not show `15.` (ROM v2).
 
 ## Keys
 
@@ -108,6 +112,7 @@ Codes in octal (L):
 - A 9 in A at position 13 or 2 is a minus sign, a 0 there is dark.
 - The digit and its decimal point share one digit time, but the point has a place of its own in the display of the HP-35 (hp35-behaviour.md, section Display).
 - The display is dark while the program calculates; the blinking of an error also comes from the program.
+- While a key is held, the program switches the display off for 3 instructions about every 15 ms, too short to be seen; the other dark phases that were measured take at least 68 instructions (measured only in our own processor). Our own choice: the emulator does not show dark moments shorter than 10 instructions.
 
 ## Time and start
 
@@ -117,5 +122,13 @@ Codes in octal (L):
 ## ROM file
 
 Known versions: v2 with bugs, `2.02 ln e^x` shows `2.`, and v4, where it shows `2.02` (E). Whether a v3 exists is unknown.
+
+Where the entry of ROM v2 differs from the rows with source E in hp35-behaviour.md, which are from v4 (E v2 and our own processor agree, observed on 2026-12-23):
+
+- EEX shows no exponent until a digit or CHS follows: `15.6 EEX` shows `15.6`, as the manual prints it (M p. 13).
+- CHS after the digits of an exponent does nothing.
+- The decimal point after EEX does not reset the exponent: `5 EEX CHS 1 .` shows `5.   -10`, then 2 shows `5.   -02`.
+- With ten zeros, EEX is not ignored: `.0000000000 EEX 5` shows the exponent `05`.
+- x⇄y twice, R↓ four times, and STO with RCL lose the sign of a negative zero.
 
 The file is text with one word per line: address, colon, word, both octal. An invented example: `00003:1017`. The addresses ascend, and the order of the lines decides the place of a word, 256 words for each bank. Empty lines do not count. The published file of v2 has this form (checked on 2026-12-23): 768 lines with addresses of four digits that count on from 0000 to 1377 without a gap between the banks. No source gives a checksum or a permission of HP.
