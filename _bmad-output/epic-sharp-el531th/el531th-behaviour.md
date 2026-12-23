@@ -228,7 +228,7 @@ Results of sin⁻¹ and tan⁻¹ lie from −90 to 90 (DEG), −π/2 to π/2 (RA
 
 ### [8] Fractions
 
-`r` is the sign between the parts: 4r5r6 is 4 5/6. A fraction with more than 10 digits becomes a decimal number.
+`r` is the sign between the parts: 4r5r6 is 4 5/6. A fraction with more than 10 digits becomes a decimal number. In the display, a fraction ends with a decimal point, which this table leaves out as the manual does (own choices for story 3).
 
 | Keys | Display |
 |---|---|
@@ -409,6 +409,32 @@ The upper line shows each function in this form. A form takes as many of the 12 
 | 7 2ndF , 3 2ndF →rθ ; 2ndF ←,→ (p. 25) | 7.615773106 ; 23.19859051 |
 | 7.6 2ndF , 23.2 2ndF →xy ; 2ndF ←,→ (p. 25) | 6.985428578 ; 2.993958513 |
 
+### Fractions, times, and number bases (guide)
+
+| Keys | Upper line | Lower line |
+|---|---|---|
+| 3 ab/c 1 ab/c 2 + 5 ab/c 7 = (p. 19) | `3r1r2+5r7=` | 4r3r14. |
+| then ab/c ; ab/c | the same | 4.214285714 ; 4r3r14. |
+| then 2ndF d/c ; 2ndF d/c | the same | 59r14. ; 4r3r14. |
+| 24 D°M'S 28 D°M'S 35 (p. 18) | empty | 24°28'35" |
+| then 2ndF ↔DEG | `24°28°35°=` | 24.47638889 |
+| then 2ndF ↔DEG | the same | 24°28'35" |
+| 2ndF ▶HEX 1AC (p. 26) | empty | 1AC H |
+| then 2ndF ▶BIN | `1AC▶BIN` | 110101100 b |
+| then 2ndF ▶PEN | `110101100▶PE` and → | 3203 P |
+| then 2ndF ▶OCT | `3203▶OCT` | 654 o |
+| then 2ndF ▶DEC | `654▶DEC` | 428. |
+| ON/C 2ndF ▶BIN 1011 AND (p. 26) | `1011AND_` | 0 b |
+| then 101 = | `1011AND101=` | 1 b |
+| then 2ndF ▶DEC | `1▶DEC` | 1. |
+
+- A time is shown as a whole in the lower line while it is entered, and with ° after each part in the upper one (p. 18).
+- ab/c and d/c after a result change only the lower line, and pressed again they lead back (p. 19). So does ↔DEG (p. 18).
+- A conversion to a base shows the value in the old base before `▶`, not `ANS` (p. 26).
+- In a base, numbers have no decimal point (p. 26) and no high strokes (manual [9]).
+- The manual [9] shows A to F, NOT, AND, OR, XOR, XNOR, and NEG as keys without ALPHA before them. RANDOM cannot be selected in a base (manual, Random Function).
+- "Conversion to seconds and minutes notation" is possible with sexagesimal numbers (manual, Time, Decimal and Sexagesimal Calculations). No example shows it.
+
 ## Own choices for story 1
 
 No source shows these cases. Tests name them "own choice".
@@ -516,3 +542,51 @@ The build added these:
 - **RANDOM:** In its menu, a digit only selects the item. MODE and M-CLR also work while a number is shown; ON/C then leads from their menu back to the number.
 - **DRG** has no effect in a menu, after an error, and while RANDOM shows a number.
 - **CA, HOME, MODE 0, and OFF** keep the angular unit. RESET and M-CLR 1 set DEG.
+
+## Own choices for story 3
+
+No source shows these cases. Tests name them "own choice".
+
+The user decided these on 2026-12-23:
+
+- **Decimal point of a fraction:** The lower line ends with a decimal point, `4r3r14.`, as the guide draws it. The manual prints it without one. Here the guide ranks first, because it draws the display itself.
+- **Decimal number to fraction:** ab/c after 1 ÷ 3 = shows `1r3.` It looks for the simplest fraction that equals the value, rounded to 14 digits, and fits into the display. If there is none, as for √2, the key has no effect.
+- **Time and number:** Time ± time is a time, time ± number a decimal number. Time × or ÷ number is a time, time ÷ time a decimal number: 3°45 − 1 is 2.75, and 3°30 × 1.5 is 5°15'0".
+
+Fractions:
+
+- **Places:** Each digit and each `r` takes one of the 10 places. A result is a mixed number if this fits, otherwise an improper fraction, otherwise a decimal number. So (7/5)⁵ is `16807r3125.`, because 5r1182r3125 needs 11 places (manual [8]).
+- **Result as a fraction:** The equation needs at least one fraction; a memory or ANS in the form of a fraction counts. All other numbers have a whole value, also `2E03`, and + − × ÷, the sign, x², x³, x⁻¹, yˣ, √, ³√, and ˣ√ give an exact fraction. A number that is not whole outside a fraction, π, %, or another function makes the result decimal: 1.25 + 2r5 is 1.65 (manual [8]). Inside a fraction, each part can be a decimal number, also from a memory or a parenthesis.
+- **Lowest terms:** A result is always reduced. If it is whole, it is a whole number: 1r2 + 1r2 is `1.`
+- **Large fractions:** If a numerator or a denominator gets more than 10 digits during the calculation, it goes on with decimal numbers.
+- **Entry of a fraction:** A fraction of whole numbers is shown as a whole in the lower line while it is entered, as a time is: `1r.`, then `1r2.` A digit or `r` that does not fit into the 10 places has no effect, and neither has D°M'S. After a number with a decimal point, an Exp, or a time, ab/c moves this number into the equation: `1.2r_`. A decimal point or Exp in the last part moves the parts before it there: `3r_` above and `1.` below.
+- **ab/c in the equation:** After a parenthesis, π, or a memory it enters `r`. After a function after its argument, where no value stands before it, and as the third one of a number, it has no effect. A third `r` in an edited equation is Error 1.
+- **After `r`** follows a number, π, a memory, or a parenthesis. A function or a minus sign there is Error 1.
+- **Mixed numbers:** 3r1r2 is 3 + 1/2, and −3r1r2 is −3.5. The numerator can be larger than the denominator. A denominator of 0 is Error 2, with the cursor on its `r`.
+- **+/−** changes the sign of the whole fraction that is being entered.
+- **ab/c and d/c after a result:** From a mixed number or an improper fraction, ab/c leads to the decimal number, and from there to the mixed number, or to the improper fraction if only this one fits: `16807r3125.`, 5.37824, `16807r3125.` d/c leads from a mixed or a decimal number to the improper fraction, and from there to the mixed number. If the other form does not fit, or the value is whole, the key has no effect. During an entry d/c has none.
+
+Times:
+
+- **Places:** A time has at most 8 digits. The seconds are rounded to the places that are left, without zeros at their end; minutes and seconds have no zero before them. This follows from 1234°56'46.567" as `1234°56'47"` (manual [10]) and from the smallest time 0°0'0.00001" (manual [16]).
+- **Carry:** Seconds that are rounded to 60 carry into the minutes, and 60 minutes into the degrees: 1 ÷ 3 = and ↔DEG show `0°20'0"`, not 0°19'60". Only just below 10000° the seconds are cut instead: `9999°59'59"`.
+- **Entry of a time:** The marks appear with the digits: `24°`, `24°28'`, `24°28'35"`. The seconds, or minutes and seconds, may be left out. Only the last part can have a decimal point. A ninth digit and Exp have no effect. D°M'S has no effect for a fourth part, after a decimal point or an Exp, after more than 8 digits, and without a number.
+- **Times in an edited equation:** Digits behind a ° that have no ° of their own are the next part. A fourth part is Error 1. D°M'S enters ° only directly behind a digit; behind a number with a decimal point in its degrees or minutes, or with an Exp, = gives Error 1.
+- **Large parts:** Minutes and seconds can be 60 or more: 0°0'1500" = shows `0°25'0"`.
+- **Ranges:** A time that is entered, or a value for ↔DEG, outside the range of the table [16] is Error 2. 0 is allowed and is `0°0'0"`, also as a result. A calculated time outside the range is shown as a decimal number.
+- **Kinds of calculation:** For +, −, and ×, the order does not matter. Number ÷ time, time × time, %, and functions give a decimal number. A sign keeps the time, and +/− changes the sign of the whole time that is being entered. A fraction counts as a number: 1°2'3" r 2 is a time (manual [8]).
+- **↔DEG during an entry** calculates the equation as = does, but without the constant K, which it does not change either. Then it shows the other form: a time as a decimal number, everything else as a time. The equation is stored as with =; with ANS or a memory, the stored ones are cleared. With a cleared display it uses ANS, and the upper line shows `ANS=`.
+- **ab/c and d/c** have no effect while a time is shown. ↔DEG changes a fraction into a time.
+- **Only minutes or seconds:** The app offers no such notation for results, because no source names a key for it.
+
+Both:
+
+- **Going on:** ANS keeps the form in the display. After ab/c, d/c, or ↔DEG, the calculation goes on with the form that is shown, but with all digits.
+- **After RCL and after a recalled equation,** ab/c, d/c, and ↔DEG change only the display. The memory, ANS, and the stored answer keep their form.
+- **Memories** keep the form of a value. M+ and M− follow the rules for + and −, but M takes the form of the first value while it is 0: 3°45 M+, 1°15 M+, RCL M shows `5°0'0"`.
+- **Playback** shows an answer in the form that it had after =.
+- **FIX, SCI, and ENG** do not change fractions and times.
+- **MDF** changes a time to the value that is shown. A fraction stays as it is.
+- **Constant:** A fraction or a time alone counts as a number, and K can be one: after 1r2 + 1r2 =, 2r4 = shows `2r4+K=` and `1.`
+- **DRG▶, →rθ, and →xy** give decimal numbers.
+- **Cursor and DEL:** Each `r` and each ° is one character. DEL takes the last one of the entry away.
