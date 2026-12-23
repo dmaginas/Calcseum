@@ -99,6 +99,7 @@ The user switches between the HP-35 and the Datamath by a right-click and gets t
 - Decision: 2026-12-23, The plate shows "Calcseum" in place of the Texas logo and "II" in place of "Datamath II", as the HP-35 shows only "35".
 - Decision: 2026-12-23, The user approved the start without `--model`, the message for an unknown name, the handling of defective and missing plugins, and the loss of the numbers when the model changes (REQ-02 to REQ-07).
 - Decision: 2026-12-23, The user wants each plugin in its own subfolder of `plugins`, for example `plugins/hp-35`. This is story 4, after the three others; until then all plugins lie directly in `plugins`.
+- Decision: 2026-12-23, The folder of a plugin has the name of its model in lower case, `hp-35` and `ti-datamath`; the app does not check it. Libraries directly in `plugins` are ignored without a message.
 - Decision: 2026-12-23, The order of the stories: the plugin system comes first with the HP-35, whose tests show that nothing broke; the Datamath needs it; its look needs its keys.
 - Decision: 2026-12-23, The app stores the name of the last model in a small file in the user's profile. If this model or the HP-35 is missing, it shows the first model by name.
 - Decision: 2026-12-23, `--model` ignores upper and lower case. The menu marks the current model, and choosing it again changes nothing.
