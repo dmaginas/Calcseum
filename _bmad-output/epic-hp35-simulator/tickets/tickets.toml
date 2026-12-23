@@ -1,0 +1,46 @@
+# Table order is build order. `id` is permanent, never reused.
+
+[[entry]]
+id = 1
+type = "story"
+title = "Users calculate with the four basic operations"
+description = "The user enters numbers in a first simple window and calculates with the stack, and the display reads like the original; R↓, x⇄y, CLx, and CLR work too. This story also creates the solution and the test project."
+verify = "In the running app, the examples of manual pages 1 to 5, 7, 12 (first result), 13, and 14 show the listed values, and 1 ENTER 0 ÷ blinks until CLx."
+covers = ["REQ-01", "REQ-02", "REQ-03", "REQ-04", "REQ-05", "REQ-08", "REQ-09", "REQ-10", "REQ-11"]
+invariants = ["INV-1", "INV-2", "INV-3"]
+context = ["_bmad-output/epic-hp35-simulator/hp35-behaviour.md"]
+references = ["behaviour — _bmad-output/epic-hp35-simulator/hp35-behaviour.md"]
+after = []
+hitl = false
+risk = "medium"
+refine = true
+
+[[entry]]
+id = 2
+type = "story"
+title = "Users calculate with functions and memory"
+description = "The function keys, π, STO, and RCL work with modern mathematics. Improper functions blink like the division by zero."
+verify = "In the running app, the examples of manual pages 8 to 19, 32, and 33 show the listed values or the listed deviation, and the root of -1 blinks until CLx."
+covers = ["REQ-02", "REQ-06", "REQ-07", "REQ-08", "REQ-09", "REQ-10", "REQ-11", "REQ-17"]
+invariants = ["INV-1", "INV-2", "INV-3"]
+context = ["_bmad-output/epic-hp35-simulator/hp35-behaviour.md"]
+references = ["behaviour — _bmad-output/epic-hp35-simulator/hp35-behaviour.md"]
+after = [1]
+hitl = false
+risk = "medium"
+refine = true
+
+[[entry]]
+id = 3
+type = "story"
+title = "Users operate a calculator that looks like an HP-35"
+description = "The window becomes a drawn HP-35 with switch and red display that also reacts to the computer keyboard, and it starts from a package without installed .NET. A person compares the look and works through the manual at the end."
+verify = "On Windows without installed .NET, the packaged app starts, shows the keys in the listed arrangement, switches on and off, and takes the example of manual page 4 from the computer keyboard."
+covers = ["REQ-12", "REQ-13", "REQ-14", "REQ-15", "REQ-16"]
+invariants = ["INV-1", "INV-2", "INV-3"]
+context = ["_bmad-output/epic-hp35-simulator/hp35-behaviour.md"]
+references = ["behaviour — _bmad-output/epic-hp35-simulator/hp35-behaviour.md"]
+after = [2]
+hitl = true
+risk = "low"
+refine = true

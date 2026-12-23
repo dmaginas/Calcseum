@@ -16,7 +16,7 @@ Calcseum is an app that reproduces several real calculator models. Read [the for
 
 - Version 1 is only the HP-35 from 1972, as a simulator. Do not build a plugin system, a protocol, or worker processes for it.
 - `docs/vision` is the long-term vision. Where it contradicts the forged idea, the forged idea applies.
-- The stack is not decided. Do not write code before the user has chosen it.
+- The stack is C#/.NET 10 with Avalonia. A web version in TypeScript comes later; do not build or prepare it in version 1.
 - Each test case for the behaviour of a model names its source: the manual, or an emulator that runs the original ROM. Do not invent expected values.
 
 ## Legal
