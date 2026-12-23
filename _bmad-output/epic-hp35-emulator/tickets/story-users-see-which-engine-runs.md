@@ -7,7 +7,7 @@ covers: [REQ-05, REQ-06, REQ-15]
 invariants: [INV-1, INV-4, INV-5]
 context: ["_bmad-output/epic-hp35-emulator/hp35-processor.md"]
 after: [1]
-refined: false
+refined: true
 hitl: false
 risk: low
 ---
@@ -56,4 +56,4 @@ Verify: The menu names the emulator with a valid ROM file, and the simulator wit
 ## Notes
 
 - Decision: 2026-12-23, A missing or invalid ROM file shows no message window.
-- Assumption: The texts in the table Verification.
+- Decision: 2026-12-23, The user approved the grey line below the models and the texts in the table Verification.

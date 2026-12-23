@@ -7,7 +7,7 @@ covers: [REQ-01, REQ-02, REQ-03, REQ-04, REQ-07, REQ-08, REQ-09, REQ-10, REQ-11,
 invariants: [INV-1, INV-2, INV-3, INV-4]
 context: ["_bmad-output/epic-hp35-emulator/hp35-processor.md", "_bmad-output/epic-hp35-simulator/hp35-behaviour.md"]
 after: []
-refined: false
+refined: true
 hitl: true
 risk: medium
 ---
@@ -70,5 +70,5 @@ Verify: With a ROM v4, 17 ENTER 1.05 x^y shows 2.292018319; without the file it 
 
 ## Notes
 
-- Assumption: Keys pressed while the program calculates wait in their order. The original would lose them, because a click on a screen is shorter than a press on a real key.
+- Decision: 2026-12-23, Keys pressed while the program calculates wait in their order. The original would lose them, because a click on a screen is shorter than a press on a real key.
 - Unknown: Which ROM files the user can supply. Without one the story can be built and the processor tested, but REQ-12, REQ-13, and the open field codes stay unproved, so the story is not done.
