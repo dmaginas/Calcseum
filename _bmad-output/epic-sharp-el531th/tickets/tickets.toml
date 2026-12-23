@@ -77,6 +77,7 @@ description = "The EL-531TH is drawn true to scale with its display, all keys, a
 verify = "In the package, the EL-531TH lies on the desktop without a window, looks like the photo, and calculates from the computer keyboard."
 covers = ["REQ-24", "REQ-25", "REQ-26", "REQ-27"]
 invariants = ["INV-1", "INV-2", "INV-4"]
+context = ["_bmad-output/epic-sharp-el531th/el531th-behaviour.md"]
 after = [4]
 hitl = true
 risk = "low"

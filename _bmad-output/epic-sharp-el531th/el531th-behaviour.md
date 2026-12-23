@@ -37,6 +37,32 @@ In the tables, "2ndF x" is the key with the second label x.
 - A number that is being entered stands only in the lower line. The next operation moves it into the equation: 0.32 ÷ shows `0.32÷_` and `0.`, then 1.6 Exp 19 shows `0.32÷_` and `1.6 19`, then = shows `0.32÷1.6E19=` and `2. −20` (guide p. 5).
 - The exponent has two digits, in the lower line and in the equation: `1.496E08` (guide p. 8).
 
+## Computer keyboard
+
+Our own choice, close to that of the other models. A letter presses the key that has it as its green label, or the function that begins with it.
+
+| Key | Calculator key |
+|---|---|
+| 0 to 9, also on the number pad | the digit |
+| . or , | decimal point |
+| + − * / ( ) | + − × ÷ ( ) |
+| Enter or = | = |
+| Arrow keys | ◀ ▶ ▲ ▼ |
+| Backspace | DEL |
+| Delete | ON/C |
+| Home | HOME |
+| Tab | 2ndF |
+| Space | ALPHA |
+| A, B, C, D, F | yˣ, √, x², x³, ln: the keys of A, B, C, D, and F |
+| E | Exp; in HEX and while ALPHA is lit, log: the key of E |
+| X, Y, M | RCL, STO, M+: the keys of X, Y, and M |
+| S, O, T, H | sin, cos, tan, hyp |
+| L | log |
+| P | π |
+| N | +/− |
+
+A key that is held down counts once. Upper and lower case are the same. MODE, SET UP, DRG, ab/c, D°M'S, and RESET need the mouse.
+
 ## Digits of the result
 
 - The EL-531TH calculates with 14 digits of mantissa (manual, Specifications).
@@ -546,7 +572,7 @@ No source shows these cases. The user approved them on 2026-12-23. Tests name th
 - **Place of the error:** Error 2 of a function points to the function. A conversion without `,` is Error 1.
 - **STO, RCL, and ALPHA** wait for a memory key and light ALPHA. Another key cancels them and works as usual. ALPHA before a statistics value has no effect in story 2.
 - **RCL** with a cleared display or after a result shows the value at once, `M=`. Inside an equation it does the same as ALPHA.
-- **hyp** waits for sin, cos, or tan and lights HYP. Another key cancels it.
+- **hyp** waits for sin, cos, or tan and lights HYP, arc hyp lights 2ndF and HYP (manual, Display). Another key cancels it.
 - **DRG** during an entry or after a result changes only the unit, not the number.
 - **MDF** changes ANS and the result to the number that the display shows, also where it was cut. Without a result it has no effect.
 - **←,→** works only directly after a conversion.

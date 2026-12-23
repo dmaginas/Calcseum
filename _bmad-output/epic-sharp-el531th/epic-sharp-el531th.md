@@ -86,6 +86,7 @@ The user enters, corrects, and recalls equations on the EL-531TH and gets the di
 - Decision: 2026-12-23, The fourth model is the Sharp EL-531TH, as a simulator. The user wanted a newer model of a company that Calcseum does not have yet.
 - Decision: 2026-12-23, The user owns no EL-531TH. The manual ranks before the guide; what neither says is an own choice, marked as such in el531th-behaviour.md.
 - Source conflict: The manual puts the RESET switch on the back, the drawing in the guide on the front. Photos decide it in the story for the look.
+- Decision: 2026-12-23, RESET stands on the front. The photos of Sharp show it there, like the guide.
 - Decision: 2026-12-23, The story with fractions, times, and number bases is split: fractions and times first, number bases in a story of their own.
 - Decision: 2026-12-23, Statistics comes after the number bases, because both change the same engine code.
 - Assumption: The drawing has no logo and the name in the menu is `Sharp EL-531TH`, as with the other models.
