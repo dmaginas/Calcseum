@@ -4,9 +4,9 @@ title: "Users calculate with whole equations on a Sharp EL-531TH"
 okrs: []
 invariants: ["INV-1", "INV-2", "INV-3", "INV-4"]
 sources: ["_bmad-output/forge-calculator-models/forge-calculator-models.md"]
-companions: []
+companions: ["_bmad-output/epic-sharp-el531th/el531th-behaviour.md"]
 after: []
-refined: false
+refined: true
 risk: medium
 ---
 
@@ -29,7 +29,7 @@ The user enters, corrects, and recalls equations on the EL-531TH and gets the di
 
 ## Requirements
 
-<!-- The details go into el531th-behaviour.md, which is written before the first story. [n] is the number of the examples in the manual. -->
+<!-- The details are in el531th-behaviour.md. [n] is the number of the examples in the manual. -->
 
 - **REQ-01 — Model:** The app shall offer the EL-531TH as the plugin `sharp-el-531th` with the name `Sharp EL-531TH`.
 - **REQ-02 — Two lines:** The EL-531TH shall show the equation in the upper line and the result with up to 10 digits and a 2-digit exponent below.
@@ -76,6 +76,7 @@ The user enters, corrects, and recalls equations on the EL-531TH and gets the di
 ## References
 
 - idea — _bmad-output/forge-calculator-models/forge-calculator-models.md, section Locked
+- behaviour — _bmad-output/epic-sharp-el531th/el531th-behaviour.md
 - manual — https://www.sharp-calculators.com/wp-content/uploads/manuals/1136-el531tg-el531th_om_en.pdf (Sharp, operation manual EL-531TG/TH, 4 large pages with the examples [1] to [16])
 - guide — https://global.sharp/contents/calculator/support/guidebook/documents/OperationGuide_EL531TH.pdf (Sharp, operation guide, September 2017, 33 pages with drawings of keys and displays)
 - window — _bmad-output/epic-hp35-simulator/epic-hp35-simulator.md

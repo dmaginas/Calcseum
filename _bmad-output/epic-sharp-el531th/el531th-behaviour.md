@@ -1,0 +1,390 @@
+# Behaviour of the Sharp EL-531TH
+
+As of 2026-12-23. The user owns no EL-531TH. Where no source shows a case, it is listed under own choices.
+
+## Sources, in the order of their rank
+
+1. **Manual:** Sharp, operation manual EL-531TG/TH, https://www.sharp-calculators.com/wp-content/uploads/manuals/1136-el531tg-el531th_om_en.pdf (4 large pages, file of May 2021). The examples [1] to [14], the formulas [15], and the ranges [16] are on pages 3 and 4.
+2. **Guide:** Sharp, operation guide EL-531TH series, September 2017, https://global.sharp/contents/calculator/support/guidebook/documents/OperationGuide_EL531TH.pdf (33 pages, with drawings of keys and displays).
+3. **Product page:** Sharp, https://global.sharp/products/calculators/sc_calculator/el-531th_531tg/index.html. Upper line 12 digits, lower line 10 + 2 digits, 273 functions.
+
+In the tables, "2ndF x" is the key with the second label x.
+
+## Keys (guide p. 3)
+
+48 keys and the RESET switch. In brackets: the label for 2ndF, then the one for ALPHA.
+
+| Row | Keys |
+|---|---|
+| Top | HOME, ON/C [OFF], ◀ ▶ ▲ ▼, 2ndF, MODE [CA] |
+| 2 | ALPHA [STAT VAR], SET UP, DEL [INS], RESET |
+| 3 | hyp [arc hyp, NOT], sin [sin⁻¹, AND], cos [cos⁻¹, OR], tan [tan⁻¹, XOR], π [DRG▶, XNOR], DRG |
+| 4 | yˣ [ˣ√, A], √ [–, B], x² [x⁻¹, C], x³ [³√, D], log [10ˣ, E], ln [eˣ, F] |
+| 5 | Exp [←,→], a b/c [d/c], D°M'S [↔DEG], RCL [–, X], STO [`,`, Y] and (x,y), M+ [M−, M] and DATA [CD] |
+| 6 | 7 [RANDOM, ȳ], 8 [→rθ, sy], 9 [→xy, σy], ( [x', a], ) [y', b] |
+| 7 | 4 [n!, x̄], 5 [nCr, sx], 6 [nPr, σx], × [▶HEX, c], ÷ [▶BIN, r] |
+| 8 | 1 [%, Σxy], 2 [–, Σy], 3 [–, Σy²], + [▶PEN], − [▶OCT] |
+| 9 | 0 [MDF, n], . [–, Σx], +/− (NEG) [M-CLR, Σx²], = (ENT) [▶DEC, ANS] |
+
+## Display
+
+- The upper line shows the equation with 12 places of dots, the lower one a sign, 10 digits with a decimal point, and a small exponent with `×10` (guide p. 4, product page).
+- Three digits before the decimal point are set apart by a high stroke: `1'250'000.` The digits after the point are not (manual [2], guide p. 4). In this document it is `'`.
+- A whole number has the decimal point at its end: `21.` After the start, the display is empty but for `0.` and DEG (manual, Replacement Procedure).
+- An arrow ← or → appears if a part of the equation is hidden on this side, ▲ or ▼ if there is more above or below (manual, Display).
+- Signs: 2ndF, HYP, ALPHA, FIX, SCI, ENG, DEG, RAD, GRAD, STAT, M.
+- A number that is being entered stands only in the lower line. The next operation moves it into the equation: 0.32 ÷ shows `0.32÷_` and `0.`, then 1.6 Exp 19 shows `0.32÷_` and `1.6 19`, then = shows `0.32÷1.6E19=` and `2. −20` (guide p. 5).
+- The exponent has two digits, in the lower line and in the equation: `1.496E08` (guide p. 8).
+
+## Digits of the result
+
+- The EL-531TH calculates with 14 digits of mantissa (manual, Specifications).
+- From 1 on, a result is rounded to 10 digits. Below 1, only 9 places after the point fit beside the 0, and the rest is cut off, not rounded: sin 60° is 0.86602540378… and shows `0.866025403`. All 37 results of the manual and the guide with more digits than the display follow this rule (calculated anew on 2026-12-23).
+- With FIX, SCI, and ENG, the display rounds: 5 ÷ 9 with FIX and TAB 1 shows `0.6` (manual [12]).
+- NORM1 shows a number as a decimal number from 0.000000001 to 9999999999, NORM2 from 0.01 to 9999999999, otherwise with an exponent.
+- The range is ±10⁻⁹⁹ to ±9.999999999 × 10⁹⁹ and 0. An absolute value below 10⁻⁹⁹ is 0.
+
+## Entering, correcting, clearing
+
+- ◀ and ▶ move the cursor. After a result they lead back into the equation.
+- 2ndF INS changes between insert (default, triangle as cursor) and overwrite (rectangle). It stays until RESET.
+- DEL deletes at the cursor, and before it if the cursor is at the right end.
+- ▲ shows the equation before and its answer, ▼ the one after, 2ndF ▲ the oldest one. All stored equations together have at most 142 characters; the oldest ones go first.
+- The stored equations are cleared by CA, OFF, a change of the mode, M-CLR, RESET, RANDOM, ANS, calculation with a memory, chain calculation, conversion of angles, coordinates, or bases, storing a value, and statistical data.
+- A `)` just before = or M+ may be left out.
+- HOME leads back to the normal mode, like MODE 0; the entry disappears.
+
+What is cleared (manual, Clearing the Entry and Memories):
+
+| Operation | Entry | M | A–F, X, Y, ANS | Statistics |
+|---|---|---|---|---|
+| ON/C | yes | no | no | no |
+| 2ndF CA | yes | no | yes | yes |
+| MODE 0, MODE 1 | yes | no | yes | yes |
+| 2ndF M-CLR 0 0, or 0 ENT | yes | yes | yes | yes |
+| 2ndF M-CLR 1 0, or 1 ENT; RESET | yes | yes | yes | yes, and all settings |
+
+## Priority (manual)
+
+1. Fractions
+2. Functions after their argument: x⁻¹, x², n! …
+3. yˣ, ˣ√
+4. Implied multiplication of a memory value: 2Y
+5. Functions before their argument: sin, cos …
+6. Implied multiplication of a function: 2sin30
+7. nCr, nPr
+8. ×, ÷
+9. +, −
+10. AND
+11. OR, XOR, XNOR
+12. =, M+, M−, STO, the conversions, DATA, CD
+
+Equal levels are calculated from left to right, also yˣ: 12 yˣ 3 yˣ 4 x⁻¹ is (12³)^¼ (manual [4]). Parentheses come first.
+
+## Errors (manual)
+
+| Error | Cause |
+|---|---|
+| Error 1 | An invalid operation, for example 2 2ndF →rθ |
+| Error 2 | A result from 10¹⁰⁰ on, a division by 0, or an argument outside its range |
+| Error 3 | More than 10 pending numbers (5 in statistics) or 24 pending operations, or more than 100 data items |
+| Error 4 | An equation with more than 142 characters |
+
+◀ or ▶ puts the cursor on the place of the error. ON/C clears the equation.
+
+## Menus (manual)
+
+- SET UP: `FSE TAB` with 0 and 1. 0 leads to `FIX SCI ENG` (0, 1, 2) and, with ▼, `NORM1 NORM2` (3, 4). 1 and a digit from 0 to 9 set the places after the point (TAB).
+- M-CLR: `MEM RESET` with 0 and 1.
+- An item is chosen by its digit, or with ◀ ▶ and ENT. A digit also works if its item is on the other screen. ON/C leaves the menu.
+- DRG changes DEG, RAD, GRAD, DEG.
+
+## Examples of the manual
+
+A row begins with ON/C unless it says "then".
+
+### SET UP (manual p. 1, guide p. 4)
+
+| Keys | Display |
+|---|---|
+| 100000 ÷ 3 = | 33'333.33333 |
+| then SET UP 0 0 | 33'333.33333 with FIX |
+| then SET UP 1 2 | 33'333.33 |
+| then SET UP 0 1 | 3.33 ×10 04 |
+| then SET UP 0 2 | 33.33 ×10 03 |
+| then SET UP 0 3 | 33'333.33333 |
+| 3 ÷ 1000 = | 0.003 |
+| then SET UP 0 4 | 3. ×10 −03 |
+| then SET UP 0 3 | 0.003 |
+| 10000 ÷ 8.1 = | 1'234.567901 |
+| then SET UP 0 0, SET UP 1 3 | 1'234.568 |
+| then SET UP 0 1 | 1.235 ×10 03 |
+| then SET UP 0 2 | 1.235 ×10 03 |
+
+The manual prints 3 ÷ 100 and the keys of the first example for 0.003. This is a misprint: only 3 ÷ 1000 gives 0.003.
+
+### [1] Playback
+
+| Keys | Display |
+|---|---|
+| 3 ( 5 + 2 ) = | 21. |
+| then 3 × 5 + 2 = | 17. |
+| then 3 × 5 + 3 × 2 = | 21. |
+| then 2ndF ▲ | 21. (the first equation) |
+| then ▼ | 17. |
+| then ▼ | 21. (the third equation) |
+| then ▲ | 17. |
+
+### [2] Arithmetic
+
+| Keys | Display |
+|---|---|
+| 45 + 285 ÷ 3 = | 140. |
+| ( 18 + 6 ) ÷ ( 15 − 8 = | 3.428571429 |
+| 42 × +/− 5 + 120 = | −90. |
+| 42 × 5 +/− + 120 = | −90. |
+| 5 Exp 3 ÷ 4 Exp +/− 3 = | 1'250'000. |
+
+### [3] Constant
+
+The second number of +, −, ÷ and the first one of × stay. In the equation, the constant is shown as K.
+
+| Keys | Display |
+|---|---|
+| 34 + 57 = ; 45 = | 91. ; 102. |
+| 79 − 59 = ; 56 = | 20. ; −3. |
+| 56 ÷ 8 = ; 92 = | 7. ; 11.5 |
+| 68 × 25 = ; 40 = | 1'700. ; 2'720. |
+
+### [4] Functions
+
+| Keys | Display |
+|---|---|
+| sin 60 = (DEG) | 0.866025403 |
+| cos ( π ÷ 4 ) = (RAD) | 0.707106781 |
+| 2ndF tan⁻¹ 1 = (GRAD) | 50. |
+| ( hyp cos 1.5 + hyp sin 1.5 ) x² = | 20.08553692 |
+| 2ndF arc hyp tan ( 5 ÷ 7 ) = | 0.895879734 |
+| ln 20 = | 2.995732274 |
+| log 50 = | 1.698970004 |
+| 2ndF eˣ 3 = | 20.08553692 |
+| 2ndF 10ˣ 1.7 = | 50.11872336 |
+| 6 2ndF x⁻¹ + 7 2ndF x⁻¹ = | 0.309523809 |
+| 8 yˣ +/− 2 − 3 yˣ 4 × 5 x² = | −2'024.984375 |
+| 12 yˣ 3 yˣ 4 2ndF x⁻¹ = | 6.447419591 |
+| 8 x³ = | 512. |
+| √ 49 − 4 2ndF ˣ√ 81 = | 4. |
+| 2ndF ³√ 27 = | 3. |
+| 4 2ndF n! = | 24. |
+| 10 2ndF nPr 3 = | 720. |
+| 5 2ndF nCr 2 = | 10. |
+| 500 × 25 2ndF % | 125. |
+| 120 ÷ 400 2ndF % | 30. |
+| 500 + 25 2ndF % | 625. |
+| 400 − 30 2ndF % | 280. |
+| 125 + 10 2ndF % (guide p. 12) | 137.5 |
+| 125 − 20 2ndF % (guide p. 12) | 100. |
+| 125 × 15 2ndF % (guide p. 12) | 18.75 |
+| 125 ÷ 5 2ndF % (guide p. 12) | 2'500. |
+| 1.496 Exp 8 × 2 × π = (guide p. 8) | 939'964'522. , above it `1.496E08×2×π` and → |
+
+Results of sin⁻¹ and tan⁻¹ lie from −90 to 90 (DEG), −π/2 to π/2 (RAD), and −100 to 100 (GRAD); those of cos⁻¹ from 0 to 180, π, and 200.
+
+### [5] Angular units
+
+| Keys | Display |
+|---|---|
+| 90 2ndF DRG▶ | 1.570796327 (RAD), above it `90▶RAD` |
+| then 2ndF DRG▶ | 100. (GRAD), above it `ANS▶GRAD` |
+| then 2ndF DRG▶ | 90. (DEG), above it `ANS▶DEG` |
+| 2ndF sin⁻¹ 0.8 = | 53.13010235 |
+| then 2ndF DRG▶, three times | 0.927295218 ; 59.03344706 ; 53.13010235 |
+
+### [6] Memories
+
+| Keys | Display |
+|---|---|
+| 56 STO A ; 68 STO B | 56. ; 68. |
+| then ALPHA A ÷ 2 + ALPHA B × 4 = | 300. |
+| 8 × 2 STO M | 16. |
+| then 24 ÷ ALPHA M = ; ALPHA M × 5 = | 1.5 ; 80. |
+| ON/C STO M | 0. (clears M) |
+| then 150 × 3 M+ ; 250 M+ | 450. ; 250. |
+| then RCL M × 5 2ndF % ; 2ndF M− RCL M | 35. ; 665. |
+| 110 STO Y | 110. |
+| then 26510 ÷ RCL Y = ; 2750 × RCL Y = | 241. ; 302'500. |
+| 3 STO Y ; π ALPHA Y x² = | 3. ; 28.27433388 |
+| 24 ÷ ( 4 + 6 ) = | 2.4 |
+| then 3 × ALPHA ANS + 60 ÷ ALPHA ANS = | 32.2 |
+
+### [7] Chain
+
+| Keys | Display |
+|---|---|
+| 6 + 4 = ; + 5 = | 10. ; 15. |
+| 8 × 2 = ; x² = | 16. ; 256. |
+| 44 + 37 = ; √ = | 81. ; 9. |
+
+### [8] Fractions
+
+`r` is the sign between the parts: 4r5r6 is 4 5/6. A fraction with more than 10 digits becomes a decimal number.
+
+| Keys | Display |
+|---|---|
+| 3 ab/c 1 ab/c 2 + 4 ab/c 3 = | 4r5r6 |
+| then ab/c ; 2ndF d/c | 4.833333333 ; 29r6 |
+| 2ndF 10ˣ 2 ab/c 3 = | 4.641588834 |
+| 7 ab/c 5 yˣ 5 = | 16807r3125 |
+| 1 ab/c 8 yˣ 1 ab/c 3 = | 1r2 |
+| √ 64 ab/c 225 = | 8r15 |
+| ( 2 yˣ 3 ) ab/c ( 3 yˣ 4 ) = | 8r81 |
+| 1.2 ab/c 2.3 = | 12r23 |
+| 1 D°M'S 2 D°M'S 3 ab/c 2 = | 0°31'1.5" |
+| 1 Exp 3 ab/c 2 Exp 3 = | 1r2 |
+| 7 STO A ; 4 ab/c ALPHA A = | 7. ; 4r7 |
+| 1.25 + 2 ab/c 5 = ; ab/c | 1.65 ; 1r13r20 |
+| 1.65 = ; ab/c ; 2ndF d/c ; ab/c | 1.65 ; 1r13r20 ; 33r20 ; 1.65 |
+| 3 ab/c 1 ab/c 2 + 5 ab/c 7 = (guide p. 19) | 4r3r14 |
+| then ab/c ; ab/c ; 2ndF d/c ; 2ndF d/c (guide p. 19) | 4.214285714 ; 4r3r14 ; 59r14 ; 4r3r14 |
+
+### [9] Number bases
+
+The sign of the base stands at the right: b, P, o, H.
+
+| Keys | Display |
+|---|---|
+| 2ndF ▶DEC 25 2ndF ▶BIN | 11001 b |
+| 2ndF ▶HEX 1AC 2ndF ▶BIN ; ▶PEN ; ▶OCT ; ▶DEC | 110101100 b ; 3203 P ; 654 o ; 428. |
+| 2ndF ▶BIN ( 1010 − 100 ) × 11 = | 10010 b |
+| then NEG 111 = | 1111111001 b |
+| 2ndF ▶HEX 1FF 2ndF ▶OCT + 512 = ; 2ndF ▶HEX | 1511 o ; 349 H |
+| STO M 2ndF ▶HEX 2FEC − 2C9E M+ | 34E H |
+| then 2000 − 1901 M+ ; RCL M | 6FF H ; A4d H |
+| 2ndF ▶BIN 1011 AND 101 = | 1 b |
+| 2ndF ▶HEX 5A OR C3 = | db H |
+| 2ndF ▶BIN NOT 10110 = | 1111101001 b |
+| 2ndF ▶OCT 24 XOR 4 = | 20 o |
+| 2ndF ▶HEX B3 XNOR 2D = ; 2ndF ▶DEC | FFFFFFFF61 H ; −159. |
+
+Fractional parts are cut off. Negative numbers are complements with 10 digits.
+
+### [10] Time
+
+| Keys | Display |
+|---|---|
+| 12 D°M'S 39 D°M'S 18.05 2ndF ↔DEG | 12.65501389 |
+| 123.678 2ndF ↔DEG | 123°40'40.8" |
+| 3 D°M'S 30 D°M'S 45 + 6 D°M'S 45 D°M'S 36 = | 10°16'21" |
+| 1234 D°M'S 56 D°M'S 12 + 0 D°M'S 0 D°M'S 34.567 = | 1234°56'47" |
+| 3 D°M'S 45 − 1.69 = 2ndF ↔DEG | 2°3'36" |
+| sin 62 D°M'S 12 D°M'S 24 = | 0.884635235 |
+
+### [11] Coordinates
+
+| Keys | Display |
+|---|---|
+| 6 2ndF , 4 2ndF →rθ ; 2ndF ←,→ ; 2ndF ←,→ | 7.211102551 ; 33.69006753 ; 7.211102551 |
+| 14 2ndF , 36 2ndF →xy ; 2ndF ←,→ ; 2ndF ←,→ | 11.32623792 ; 8.228993532 ; 11.32623792 |
+
+### [12] Modify (FIX, TAB 1)
+
+| Keys | Display |
+|---|---|
+| 5 ÷ 9 = ; × 9 = | 0.6 ; 5.0 |
+| 5 ÷ 9 = 2ndF MDF ; × 9 = | 0.6 ; 5.4 |
+
+### [13] Statistics
+
+| Keys | Display |
+|---|---|
+| MODE 1 0 ; 95 DATA ; 80 DATA ; DATA ; 75 (x,y) 3 DATA ; 50 DATA | 0. ; 1. ; 2. ; 3. ; 4. ; 5. |
+| RCL x̄ ; σx ; n ; Σx ; Σx² ; sx | 75.71428571 ; 12.37179148 ; 7. ; 530. ; 41'200. ; 13.3630621 |
+| then x² = | 178.5714286 |
+| then ( 95 − ALPHA x̄ ) ÷ ALPHA sx × 10 + 50 = | 64.43210706 |
+| MODE 1 1 ; 2 (x,y) 5 DATA ; DATA ; 12 (x,y) 24 DATA ; 21 (x,y) 40 (x,y) 3 DATA ; 15 (x,y) 25 DATA | 0. ; 1. ; 2. ; 3. ; 4. ; 5. |
+| RCL a ; b ; r ; sx ; sy | 1.050261097 ; 1.826044386 ; 0.995176343 ; 8.541216597 ; 15.67223812 |
+| then 3 2ndF y' ; 46 2ndF x' | 6.528394256 ; 24.61590706 |
+| MODE 1 2 ; 12 (x,y) 41 DATA ; 8 (x,y) 13 DATA ; 5 (x,y) 2 DATA ; 23 (x,y) 200 DATA ; 15 (x,y) 71 DATA | 0. ; 1. ; 2. ; 3. ; 4. ; 5. |
+| RCL a ; b ; c | 5.357506761 ; −3.120289663 ; 0.503334057 |
+| then 10 2ndF y' ; 22 2ndF x' ; 2ndF ←,→ ; 2ndF ←,→ | 24.4880159 ; 9.63201409 ; −3.432772026 ; 9.63201409 |
+
+### [14] Data
+
+| Keys | Display |
+|---|---|
+| MODE 1 0 ; 30 DATA ; 40 (x,y) 2 DATA ; 50 DATA | 0. ; 1. ; 2. ; 3. |
+| then ▼ ▼ ▼ 45 (x,y) 3 DATA ; ▼ | X2= 45. ; N2= 3. |
+| then ▼ 60 DATA | X3= 60. |
+
+### [15] Formulas
+
+x̄ = Σx/n; sx = √((Σx² − n·x̄²)/(n−1)); σx = √((Σx² − n·x̄²)/n); the same for y.
+
+| Mode | Regression |
+|---|---|
+| 1 LINE | y = a + bx |
+| 2 QUAD | y = a + bx + cx² |
+| 3 EXP | y = a·e^(bx) |
+| 4 LOG | y = a + b·ln x |
+| 5 PWR | y = a·x^b (the manual prints a + x^b, a misprint: it says that this mode is made linear, which works only for a·x^b) |
+| 6 INV | y = a + b/x |
+
+### [16] Ranges
+
+Outside them, Error 2 appears. n is an integer.
+
+| Function | Range |
+|---|---|
+| sin, cos, tan | DEG: \|x\| < 10¹⁰; RAD: \|x\| < π/180 × 10¹⁰; GRAD: \|x\| < 10/9 × 10¹⁰; tan not at odd multiples of 90°, π/2, 100 |
+| sin⁻¹, cos⁻¹ | \|x\| ≤ 1 |
+| tan⁻¹, ³√ | \|x\| < 10¹⁰⁰ |
+| ln, log | 10⁻⁹⁹ ≤ x < 10¹⁰⁰ |
+| yˣ | y > 0: −10¹⁰⁰ < x·log y < 100; y = 0: 0 < x < 10¹⁰⁰; y < 0: x = n, or 0 < \|x\| < 1 with 1/x = 2n−1, and −10¹⁰⁰ < x·log\|y\| < 100 |
+| ˣ√y | y > 0: −10¹⁰⁰ < (1/x)·log y < 100, x ≠ 0; y = 0: 0 < x < 10¹⁰⁰; y < 0: x = 2n−1, or 0 < \|x\| < 1 with 1/x = n, and −10¹⁰⁰ < (1/x)·log\|y\| < 100 |
+| eˣ | −10¹⁰⁰ < x ≤ 230.2585092 |
+| 10ˣ | −10¹⁰⁰ < x < 100 |
+| sinh, cosh, tanh | \|x\| ≤ 230.2585092 |
+| sinh⁻¹ | \|x\| < 10⁵⁰ |
+| cosh⁻¹ | 1 ≤ x < 10⁵⁰ |
+| tanh⁻¹ | \|x\| < 1 |
+| x² | \|x\| < 10⁵⁰ |
+| x³ | \|x\| < 2.15443469 × 10³³ |
+| √ | 0 ≤ x < 10¹⁰⁰ |
+| x⁻¹ | \|x\| < 10¹⁰⁰, x ≠ 0 |
+| n! | 0 ≤ n ≤ 69 |
+| nPr | 0 ≤ r ≤ n ≤ 9999999999, n!/(n−r)! < 10¹⁰⁰ |
+| nCr | as nPr, and r ≤ 69 |
+| ↔DEG, D°M'S | 0°0'0.00001" ≤ \|x\| < 10000° |
+| x, y → r, θ | √(x² + y²) < 10¹⁰⁰ |
+| r, θ → x, y | 0 ≤ r < 10¹⁰⁰; θ as for sin |
+| DRG▶ | DEG→RAD, GRAD→DEG: \|x\| < 10¹⁰⁰; RAD→GRAD: \|x\| < π/2 × 10⁹⁸ |
+| ▶DEC | \|x\| ≤ 9999999999 |
+| ▶BIN, AND, OR, XOR, XNOR | 1000000000 to 1111111111, 0 to 111111111 |
+| the same in PEN | 2222222223 to 4444444444, 0 to 2222222222 |
+| the same in OCT | 4000000000 to 7777777777, 0 to 3777777777 |
+| the same in HEX | FDABF41C01 to FFFFFFFFFF, 0 to 2540BE3FF |
+| NOT | as above, but PEN only up to 2222222221 and HEX up to 2540BE3FE |
+| NEG | as above, but BIN from 1000000001 and OCT from 4000000001 |
+
+## Own choices for story 1
+
+No source shows these cases. Tests name them "own choice".
+
+- **Digits:** A result is first rounded to 10 digits of mantissa and then cut to the places of the display. So 1 ÷ 3 × 3 shows `1.`
+- **Implied multiplication before a parenthesis** ranks like that of a memory value, above × and ÷: 6 ÷ 2 ( 1 + 2 ) = shows `1.` The manual ranks the other implied multiplications above ÷ too.
+- **Error display:** `Error 1` to `Error 4` stands in the upper line, and the lower one is empty. Only ON/C, ◀, ▶, CA, M-CLR, MODE, HOME, OFF, and RESET work then.
+- **Place of the error:** Error 2 points to the operation that failed, Error 1 to the first character that does not fit, Error 3 to the operation that was one too many, Error 4 to the end.
+- **Error 3:** A pending number or operation is one that waits because a parenthesis or a higher level comes first. An open parenthesis counts as an operation.
+- **Error 4** appears at the entry of the character that is one too many.
+- **Entering a number:** Further digits after the 10th and a second decimal point have no effect. After Exp, each further digit pushes the exponent to the left, so the last two count. Exp without a number enters 1.
+- **+/−** changes the sign of the number or exponent that is being entered. Without a number it enters a minus sign.
+- **Two operations in a row:** The later one of + − × ÷ replaces the earlier one. The sign from +/− is not an operation: 42 × +/− 5 stays as it is.
+- **= without an entry** repeats the result and changes nothing.
+- **A digit after a result** begins a new equation. An operation continues with the result; the equation begins with `ANS`.
+- **After playback or ◀ ▶,** a digit is entered at the cursor.
+- **The cursor** does not flash, because the engine has no clock.
+- **Hidden parts:** While entering, the end of the equation is visible; after =, its beginning.
+- **Overflow of the notation:** If a number does not fit into FIX, it is shown as with SCI. TAB is 9 after RESET.
+- **SET UP during an entry** keeps the entry.
+- **OFF** makes the display empty. Only ON/C works then; M and the settings stay.
+- **Keys of the later stories** have no effect in story 1, and so do MODE 1 and the signs of these functions.
