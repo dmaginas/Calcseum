@@ -4,7 +4,7 @@ Calcseum is an app that reproduces several real calculator models. Read [the for
 
 ## Language
 
-- The project language is **English**: Markdown files, code, code comments, and commit messages. The concept paper in `docs/vision` stays German.
+- The project language is **English**: Markdown files, code, code comments, and commit messages. The concept paper in `docs/vision` is the exception: the German original stays, with an English translation beside it. A change goes into both files.
 - The conversation with the user is in **German**.
 
 ## Way of working

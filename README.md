@@ -9,7 +9,7 @@ The first version contains one model: the HP-35 from 1972 as a simulator. It beh
 | Path | Content |
 |---|---|
 | [_bmad-output/forge-calculator-models](_bmad-output/forge-calculator-models/forge-calculator-models.md) | What is decided, what was rejected, and what is still open |
-| [docs/vision](docs/vision/Technisches_Konzept_Universal_Calculator_CEP.md) | Long-term technical concept, in German; not the scope of the first version |
+| [docs/vision](docs/vision/Technical_Concept_Universal_Calculator_CEP.md) | Long-term technical concept, with the [German original](docs/vision/Technisches_Konzept_Universal_Calculator_CEP.md); not the scope of the first version |
 
 ## License
 

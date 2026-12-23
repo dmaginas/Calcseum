@@ -8,7 +8,7 @@ status: hardened
 
 - The goal is the product itself. It is for the user first; collectors are a later target group.
 - Open source, in its own repository. The name is Calcseum (calculator and museum). It is distributed through emaginasion.com.
-- The calculator is the centre, not the platform. The concept paper ([Technisches_Konzept_Universal_Calculator_CEP.md](../../docs/vision/Technisches_Konzept_Universal_Calculator_CEP.md), version 0.1) is the long-term vision. Where it contradicts this file, this file applies.
+- The calculator is the centre, not the platform. The concept paper ([Technical_Concept_Universal_Calculator_CEP.md](../../docs/vision/Technical_Concept_Universal_Calculator_CEP.md), version 0.1) is the long-term vision. Where it contradicts this file, this file applies.
 - Each model has exactly one engine, emulator or simulator, behind a common interface.
 - Version 1 contains only the HP-35 from 1972, as a simulator.
 - The HP-35 is true to the original in its operation (stack, keys, display format, errors) but calculates with modern mathematics. The last digits may differ.
