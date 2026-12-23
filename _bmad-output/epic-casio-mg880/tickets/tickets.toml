@@ -19,14 +19,14 @@ refine = true
 id = 2
 type = "story"
 title = "Users calculate on an MG-880"
-description = "The MG-880 calculates with 8 digits, constant, percent, and memory. The manual of the MG-880, if the user can get it, settles the open points first."
+description = "The MG-880 calculates with 8 digits, constant, percent, and memory. The manuals of the SL-880, the H-1, and the CQ-1 are the sources."
 verify = "The examples of the section Calculator show the listed values."
 covers = ["REQ-02", "REQ-03", "REQ-04"]
 invariants = ["INV-1", "INV-2", "INV-3", "INV-4"]
 context = ["_bmad-output/epic-casio-mg880/mg880-behaviour.md"]
 references = ["behaviour — _bmad-output/epic-casio-mg880/mg880-behaviour.md"]
 after = [1]
-hitl = true
+hitl = false
 risk = "medium"
 refine = true
 

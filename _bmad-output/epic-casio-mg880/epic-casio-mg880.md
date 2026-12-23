@@ -34,7 +34,7 @@ The user calculates, plays the invader game, and plays melodies on the MG-880 as
 - **REQ-01 — Model:** The app shall offer the MG-880 as the plugin `casio-mg-880` with the name `Casio MG-880`.
 - **REQ-02 — Calculation:** WHEN the user presses the calculator keys, the MG-880 shall calculate as the section Calculator describes.
 - **REQ-03 — Eight digits:** The MG-880 shall show numbers with at most 8 digits.
-- **REQ-04 — Error:** IF a divisor is zero or a result has more than 8 integer digits, THEN the MG-880 shall show `E`.
+- **REQ-04 — Error:** IF a divisor is zero or a result has more integer digits than the display can show, THEN the MG-880 shall show `E`.
 - **REQ-05 — Game start:** WHEN the user presses GAME in the position CAL, the MG-880 shall show the high score, `16-30`, and round 1.
 - **REQ-06 — Invaders:** WHILE a round runs, the MG-880 shall let 16 invaders advance as the section Game describes.
 - **REQ-07 — Aim and fire:** WHEN the user presses AIM or FIRE, the MG-880 shall change the sight or shoot as the section Game describes.
@@ -94,4 +94,4 @@ The user calculates, plays the invader game, and plays melodies on the MG-880 as
 - Decision: 2026-12-23, If no source shows the speed of the later rounds, it is estimated and marked as an estimate in mg880-behaviour.md. Tests then check only that each round is faster than the one before.
 - Decision: 2026-12-23, The game comes before the calculator, because its sources are complete enough and the manual for the calculator is still missing. The user approved this order.
 - Decision: 2026-12-23, REQ-10 and the check of the points are corrected after two more videos: a lost life does not start the round anew, and the hits of round 1 in video A give 610 by their places, not 600.
-- Open question: How do percent, constant, memory, and overflow of the MG-880 differ from the SL-880? The manual of the MG-880 would answer it.
+- Decision: 2026-12-23, The calculator follows the manuals of the SL-880, the H-1, and the CQ-1, because no manual of the MG-880 was found. Where they contradict each other, the older ones with 8 digits count. The user approved the own choices in mg880-behaviour.md.

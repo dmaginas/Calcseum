@@ -9,7 +9,9 @@ Draft of 2026-12-23. Open points are in the last section; nothing there may be g
    - **Video C:** a real MG-880, https://www.youtube.com/watch?v=bKkvV44yh0w (game from 290 s to 380 s, with rounds 5 and 8).
 2. **Photo:** the front of a real MG-880, https://kakakumag.com/houseware/?id=11983.
 3. **SL-880 manual:** Casio, 2018, https://www.casio.com/content/dam/casio/global/support/manuals/calculators/pdf/004-ja/s/SL-880_WA_JA.pdf. The successor. Press reports say that its game has the same rules. It has 10 digits, and the keys √, +/−, MC, ▶, and tax, which the MG-880 does not have.
-4. **Catalogue:** https://calcuseum.com/SCRAPBOOK/BONUS/15758%5C1.htm (August 1980, 114 × 68 × 7 mm, 23 keys, LCD).
+4. **H-1 manual:** Casio, undated, with a vacuum fluorescent display, https://www.wass.net/manuals/Casio%20H-1.pdf. 8 digits; it mentions no sign for the constant. The scan contains the English text, but not the pages with the examples.
+5. **CQ-1 manual:** Casio, about 1977 (its examples are from June 1977), https://www.wass.net/manuals/Casio%20CQ-1.pdf. A clock with a calculator with 8 digits, without percent and memory.
+6. **Catalogue:** https://calcuseum.com/SCRAPBOOK/BONUS/15758%5C1.htm (August 1980, 114 × 68 × 7 mm, 23 keys, LCD).
 
 ## Keys and switch (photo)
 
@@ -90,29 +92,60 @@ The place counts from the right, 1 = 60 points, 6 = 10 points.
 - **Video A, round 2:** invaders 7 5 4 8 2 6 n 5 1 0 5 8 9 0 4 8. The hits give 790, and the display goes from 600 to 1390. The UFO follows 5 + 7 + 8 = 20.
 - **Video A, round 1:** invaders 3 0 5 1 1 6 2 1 3 9 3 8 0 1 7 0. The hits by their places give 610, the display shows 600. **Round 3:** 980 by their places, 950 shown (1390 to 2340). In 1 and 3 of these hits a step came at the same moment.
 
-## Calculator (SL-880 manual, not yet confirmed for the MG-880)
+## Calculator
 
-Only examples whose keys exist on the MG-880:
+No manual of the MG-880 was found. The examples come from the SL-880, H-1, and CQ-1 manuals. Where they contradict each other, the older ones count: like the MG-880, both have 8 digits, and the H-1 has the same keys for memory and clearing (MR, M−, M+, C, AC, no MC).
 
-| Keys | Display |
-|---|---|
-| 4 − 6 = | −2. |
-| 1 + 2 ÷ 3 × 4 − 5 . 5 = | −1.5 |
-| 2 + 3 C 4 = | 6. |
-| 2 + − 7 = | −5. |
-| 23 + + 12 = , then 45 = | 35. , 68. (constant, sign K) |
-| 5 − − 7 = , then 2 = | 2. , −3. |
-| 12 × × 2 = , then 4 = | 24. , 48. |
-| 9 ÷ ÷ 45 = , then 72 = | 5. , 8. |
-| 200 × 5 % | 10. |
-| 100 × 5 % , then + | 5. , 105. |
-| 500 × 20 % , then − | 100. , 400. |
-| 30 ÷ 60 % | 50. |
-| 12 − 10 % | 20. |
-| 120 + 25 % , then − | 160. , 40. |
-| 80 × 9 M+ 50 × 6 M− 20 × 3 M+ MR | 720. , 300. , 60. , 480. (sign M, memory empty before) |
+| Keys | Display | Source |
+|---|---|---|
+| 4 − 6 = | −2. | SL-880 |
+| 1 + 2 ÷ 3 × 4 − 5 . 5 = | −1.5 | SL-880 |
+| 12 + 3 − 45.6 × 89 ÷ 7 = | −389.0571 | CQ-1 p. 14 |
+| 2 + 3 C 4 = | 6. | SL-880 |
+| 2 + − 7 = | −5. | SL-880 |
+| 23 + + 12 = , then 45 = | 35. , 68. (sign K) | SL-880 |
+| 5 − − 7 = , then 2 = | 2. , −3. (sign K) | SL-880 |
+| 12 × × 2 = , then 4 = | 24. , 48. (sign K) | SL-880 |
+| 9 ÷ ÷ 45 = , then 72 = | 5. , 8. (sign K) | SL-880 |
+| 3.3 × × 23 = , then 116 = | 75.9 , 382.8 | CQ-1 p. 15 |
+| 12 ÷ ÷ 963 = , then 2580 = | 80.25 , 215. | CQ-1 p. 15 |
+| 200 × 5 % | 10. | SL-880 |
+| 100 × 5 % , then + | 5. , 105. | SL-880 |
+| 500 × 20 % , then − | 100. , 400. | SL-880 |
+| 30 ÷ 60 % | 50. | SL-880 |
+| 12 − 10 % | 20. | SL-880 |
+| 120 + 25 % , then − | 160. , 40. | SL-880 |
+| 80 × 9 M+ 50 × 6 M− 20 × 3 M+ MR | 720. , 300. , 60. , 480. (sign M, memory empty before) | SL-880 |
 
-- AC does not clear the memory. A division by zero and a result with too many integer digits show `E`; C continues, AC starts anew. On the SL-880 the limit is 10 digits, on the MG-880 it must be 8.
+### Rules
+
+- The keys work in the order in which they are pressed, without precedence (SL-880). A wrong operation key is replaced by the next one (SL-880, H-1 p. 2).
+- The display has 8 positions, and a minus sign takes one of them. So a negative number has 7 digits (H-1 p. 6 and 7, CQ-1 p. 14).
+- Digits after the decimal point that do not fit are dropped, "underflow" (H-1 p. 4, CQ-1 p. 20).
+- An operation key pressed twice keeps the number as a constant for the second place: 5 − − 7 = is 7 − 5 (SL-880, CQ-1 p. 15).
+- `a × b %` is a × b ÷ 100, and + or − then adds it to a or takes it from a. `a ÷ b %` is a ÷ b × 100. `a − b %` is (a − b) ÷ b × 100. `a + b %` is a ÷ (1 − b ÷ 100), and − then shows the difference to a (all SL-880, derived from the examples).
+- M+ and M− finish the calculation and add the result to the memory or take it away. MR shows the memory without clearing it (H-1 p. 3).
+- C clears the number just entered. After an operation key, it clears everything but the memory (H-1 p. 3).
+- AC clears everything, also the memory, and ends an error (H-1 p. 4). On the SL-880, AC keeps the memory, but that one has the key MC.
+- A division by zero and a result, an intermediate result, or a memory with more than 8 integer digits, 7 if negative, show `E` in the first position and lock the calculator. Only AC ends that (H-1 p. 6, CQ-1 p. 14). On the SL-880, C continues.
+- With `E`, the display also shows the result divided by 100 000 000 (H-1 p. 6; the SL-880 does the same for its 10 digits).
+
+### Own choices for the calculator
+
+No source shows these cases. Tests name them "own choice".
+
+- Digits that do not fit are cut and not rounded, and the calculation goes on with the cut number: 2 ÷ 3 = shows 0.6666666, and 1 ÷ 3 × 3 = shows 0.9999999. The zero before the point takes a position, so −2 ÷ 3 = shows −0.666666.
+- Zeros at the end of the decimals are not shown in a result, but in an entry they are. −0 does not appear.
+- An entry has at most 8 digits; further digits and a second point do nothing. A first point enters `0.`.
+- = after an operation key without a second number drops the operation, and the number stays. A further = without a constant does nothing. A digit after = starts a new calculation, an operation key goes on with the result.
+- With a constant, a further = calculates with the result: 23 + + 12 = = shows 58. The same operation key pressed a third time changes nothing. Another operation key, C after an operation key or =, and AC end the constant.
+- C after = clears like C after an operation key.
+- After `× %`, only the first + or − has the special meaning, after `+ %` only the first −. It shows a finished result; the key does not wait for another number. Every other key goes on as after =.
+- % without a pending operation, without a second number, or with a constant does nothing.
+- MR counts like an entered number. A digit after it starts a new number.
+- The signs K and M stand at the top of the display, as on the SL-880. M is lit while the memory is not 0.
+- With `E`, the number stands at the right end: 99999999 + 1 = shows `E` and 1. , 12345678 × 100 = shows `E` and 12.34567 (7 positions are left). A division by zero shows `E` and 0.
+- GAME ends the open calculation; the memory stays until AC, which also leads back from the game. With `E`, GAME does nothing.
 
 ## Sound (video, base pitch, about ±1 %)
 
@@ -122,5 +155,4 @@ Only examples whose keys exist on the MG-880:
 
 ## Open
 
-1. Calculator of the MG-880: percent, constant, memory, overflow, and how the memory is cleared without MC. The SL-880 manual shows examples only for its own keys.
-2. Melody mode: display, and whether a tone lasts as long as its key is held.
+1. Melody mode: display, and whether a tone lasts as long as its key is held.
