@@ -40,7 +40,7 @@ The user calculates, plays the invader game, and plays melodies on the MG-880 as
 - **REQ-07 — Aim and fire:** WHEN the user presses AIM or FIRE, the MG-880 shall change the sight or shoot as the section Game describes.
 - **REQ-08 — Score:** WHEN a shot hits, the MG-880 shall add the points for the place, and 300 more for a UFO.
 - **REQ-09 — UFO:** WHEN the sum of the digits hit in a round reaches a multiple of 10, the MG-880 shall send a UFO as the next invader.
-- **REQ-10 — Lost life:** IF an invader passes the last place, THEN the MG-880 shall take a life, show the score, and start the round again.
+- **REQ-10 — Lost life:** IF an invader passes the last place, THEN the MG-880 shall take a life, show the score, and continue the round with an empty field.
 - **REQ-11 — Game over:** IF no life is left or 30 shots end the round early, THEN the MG-880 shall show the round and the score.
 - **REQ-12 — Rounds:** WHEN 16 invaders are gone, the MG-880 shall show round and score, and start the next, faster round.
 - **REQ-13 — High score:** WHEN a game ends with a new high score, the MG-880 shall keep it, also after the app is closed.
@@ -67,7 +67,7 @@ The user calculates, plays the invader game, and plays melodies on the MG-880 as
 ## Done when
 
 - Every example and observation in mg880-behaviour.md passes as an automated test with its source.
-- The hits of round 1 in the video give the 600 points that the original shows.
+- The replays of the videos give the points that the original shows: 220 in video B and 790 in round 2 of video A.
 - All tests of the other models still pass.
 - The user calculates, plays a game, and plays the song in the packaged app.
 
@@ -93,4 +93,5 @@ The user calculates, plays the invader game, and plays melodies on the MG-880 as
 - Decision: 2026-12-23, The drawing is true to scale without the Casio logo. The name in the menu is `Casio MG-880`; because of the space, `--model` needs it in quotation marks.
 - Decision: 2026-12-23, If no source shows the speed of the later rounds, it is estimated and marked as an estimate in mg880-behaviour.md. Tests then check only that each round is faster than the one before.
 - Decision: 2026-12-23, The game comes before the calculator, because its sources are complete enough and the manual for the calculator is still missing. The user approved this order.
+- Decision: 2026-12-23, REQ-10 and the check of the points are corrected after two more videos: a lost life does not start the round anew, and the hits of round 1 in video A give 610 by their places, not 600.
 - Open question: How do percent, constant, memory, and overflow of the MG-880 differ from the SL-880? The manual of the MG-880 would answer it.
