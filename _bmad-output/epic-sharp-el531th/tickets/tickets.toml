@@ -1,0 +1,66 @@
+# Table order is build order. `id` is permanent, never reused.
+
+[[entry]]
+id = 1
+type = "story"
+title = "Users calculate with equations on an EL-531TH"
+description = "The EL-531TH is the fourth plugin, with a plain drawing. The user enters, corrects, and recalls equations with the four operations and parentheses, and chooses the notation of the result."
+verify = "The examples [1] to [3] and those of SET UP show the listed displays; each of the four errors appears, and the cursor goes to its place."
+covers = ["REQ-01", "REQ-02", "REQ-03", "REQ-04", "REQ-05", "REQ-06", "REQ-07", "REQ-08", "REQ-09", "REQ-10", "REQ-23"]
+invariants = ["INV-1", "INV-2", "INV-3", "INV-4"]
+after = []
+hitl = false
+risk = "medium"
+refine = true
+
+[[entry]]
+id = 2
+type = "story"
+title = "Users calculate scientific functions on an EL-531TH"
+description = "The function keys, angular units, memories, chain calculations, the modify function, and random numbers work."
+verify = "The examples [4] to [7], [11], and [12] show the listed displays; the ranges in [16] end where the table says."
+covers = ["REQ-11", "REQ-12", "REQ-13", "REQ-14", "REQ-15", "REQ-16", "REQ-17"]
+invariants = ["INV-1", "INV-2", "INV-3", "INV-4"]
+after = [1]
+hitl = false
+risk = "medium"
+refine = true
+
+[[entry]]
+id = 3
+type = "story"
+title = "Users calculate with fractions, times, and number bases on an EL-531TH"
+description = "The EL-531TH calculates and converts fractions, sexagesimal numbers, and numbers of the bases 2, 5, 8, and 16 with logical operations."
+verify = "The examples [8] to [10] show the listed displays."
+covers = ["REQ-18", "REQ-19", "REQ-20"]
+invariants = ["INV-1", "INV-2", "INV-3", "INV-4"]
+after = [2]
+hitl = false
+risk = "medium"
+refine = true
+
+[[entry]]
+id = 4
+type = "story"
+title = "Users evaluate data on an EL-531TH"
+description = "The statistics mode takes up to 100 data items, lets the user correct them, and gives mean, deviations, sums, and six regressions."
+verify = "The examples [13] and [14] show the listed displays."
+covers = ["REQ-21", "REQ-22"]
+invariants = ["INV-1", "INV-2", "INV-3", "INV-4"]
+after = [2]
+hitl = false
+risk = "low"
+refine = true
+
+[[entry]]
+id = 5
+type = "story"
+title = "Users operate a calculator that looks like an EL-531TH"
+description = "The EL-531TH is drawn true to scale with its display, all keys, and their second labels, and takes the computer keyboard. A person compares the look and calculates at the end."
+verify = "In the package, the EL-531TH lies on the desktop without a window, looks like the photo, and calculates from the computer keyboard."
+covers = ["REQ-24", "REQ-25", "REQ-26", "REQ-27"]
+invariants = ["INV-1", "INV-2", "INV-4"]
+after = [3, 4]
+hitl = true
+risk = "low"
+refine = true
