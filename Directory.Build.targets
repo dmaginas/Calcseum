@@ -1,0 +1,8 @@
+<Project>
+  <!-- A plugin tells the app its subfolder of plugins: the path of its library, which each project reference gets, carries it. -->
+  <ItemDefinitionGroup Condition="'$(PluginFolder)' != ''">
+    <TargetPathWithTargetPlatformMoniker>
+      <PluginFolder>$(PluginFolder)</PluginFolder>
+    </TargetPathWithTargetPlatformMoniker>
+  </ItemDefinitionGroup>
+</Project>

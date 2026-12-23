@@ -1,4 +1,5 @@
-# Builds the app for Windows x64 as a zip file that needs no installed .NET: one executable and the folder plugins.
+# Builds the app for Windows x64 as a zip file that needs no installed .NET: one executable and the folder plugins
+# with one subfolder for each plugin.
 # Usage: powershell -File scripts/package.ps1
 $ErrorActionPreference = 'Stop'
 
@@ -61,12 +62,19 @@ Copy-PackageLicense $runtime $runtimeVersion 'THIRD-PARTY-NOTICES.TXT' 'DotNet-N
 
 Compress-Archive -Path (Join-Path $package '*') -DestinationPath $zip
 
-# The executable, the plugins, and nothing else that Windows would load. Windows PowerShell writes \ into the names.
+# The executable, one folder for each plugin, and nothing else that Windows would load. Windows PowerShell writes \ into the names.
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 $archive = [IO.Compression.ZipFile]::OpenRead($zip)
 try { $programs = @($archive.Entries | Where-Object { $_.Name -match '\.(exe|dll)$' } | ForEach-Object { $_.FullName -replace '\\', '/' }) }
 finally { $archive.Dispose() }
-$unexpected = @($programs | Where-Object { $_ -ne 'Calcseum.exe' -and $_ -notmatch '^plugins/[^/]+\.dll$' })
+$unexpected = @($programs | Where-Object { $_ -ne 'Calcseum.exe' -and $_ -notmatch '^plugins/[^/]+/[^/]+\.dll$' })
 if ($unexpected) { throw "Unexpected programs in the zip file: $unexpected" }
-if ($programs -notcontains 'Calcseum.exe' -or -not ($programs -match '\.Plugin\.dll$')) { throw "The app or its plugins are missing in the zip file: $programs" }
+if ($programs -notcontains 'Calcseum.exe') { throw "The app is missing in the zip file: $programs" }
+$projects = @(Get-ChildItem (Join-Path $root 'src/*.Plugin/*.Plugin.csproj') | ForEach-Object { $_.BaseName })
+if (-not $projects) { throw 'There is no project of a plugin.' }
+foreach ($name in $projects) {
+    if (@($programs -like "plugins/*/$name.dll").Count -ne 1) { throw "The plugin $name is not exactly once in the zip file: $programs" }
+}
+$folders = @($programs -like 'plugins/*' | ForEach-Object { ($_ -split '/')[1] } | Sort-Object -Unique)
+if ($folders.Count -ne $projects.Count) { throw "Not each plugin has a folder of its own in the zip file: $programs" }
 Write-Host "Package: $zip"

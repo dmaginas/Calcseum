@@ -28,7 +28,7 @@ dotnet test Calcseum.slnx
 dotnet run --project src/Calcseum.App
 ```
 
-The build puts each project `src/*.Plugin` into the folder `plugins` beside the app. A new model needs no change to the app.
+The build puts each project `src/*.Plugin` into its own subfolder of `plugins` beside the app, for example `plugins/hp-35`. A new model needs no change to the app. Its project names the subfolder in the property `PluginFolder`: the name of the model in lower case. Without this property the build stops.
 
 ## Use
 
@@ -85,7 +85,9 @@ The mouse presses all keys. All of them also work on the computer keyboard:
 powershell -ExecutionPolicy Bypass -File scripts/package.ps1
 ```
 
-This creates `artifacts/Calcseum-win-x64.zip` with `Calcseum.exe`, the folder `plugins`, and the licences of the parts inside. The app runs on Windows x64 without an installed .NET. Keep `plugins` beside `Calcseum.exe`: the app looks for its models only there. `Calcseum.exe` is not signed, so Windows can show a warning at the first start.
+This creates `artifacts/Calcseum-win-x64.zip` with `Calcseum.exe`, the folder `plugins` with one subfolder for each model, and the licences of the parts inside. The app runs on Windows x64 without an installed .NET. Keep `plugins` beside `Calcseum.exe`: the app looks for its models only there. `Calcseum.exe` is not signed, so Windows can show a warning at the first start.
+
+All files of a model are in its subfolder: `plugins/hp-35` or `plugins/ti-datamath`. To remove a model, close the app and delete its subfolder. To add one, put its subfolder into `plugins`. You can rename a subfolder; the name in the menu comes from the plugin. The app ignores libraries that are directly in `plugins` or deeper than one subfolder.
 
 Plugins are programs that run with the same rights as the app. Put only plugins that you trust into the folder.
 

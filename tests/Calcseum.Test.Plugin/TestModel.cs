@@ -6,7 +6,7 @@ using Calcseum.Plugins;
 namespace Calcseum.Test.Plugin;
 
 /// <summary>A calculator with the outline of a diamond that only collects its input.</summary>
-public sealed class TestModel : ICalculatorModel
+public class TestModel : ICalculatorModel
 {
     public string Name => "Test model";
 

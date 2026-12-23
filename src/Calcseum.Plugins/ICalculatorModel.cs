@@ -5,7 +5,7 @@ namespace Calcseum.Plugins;
 
 /// <summary>
 /// A calculator model. The app finds each class with this interface and a constructor without parameters
-/// in the files <c>*.Plugin.dll</c> of its folder <c>plugins</c>.
+/// in the files <c>*.Plugin.dll</c> of the subfolders of its folder <c>plugins</c>.
 /// </summary>
 public interface ICalculatorModel
 {

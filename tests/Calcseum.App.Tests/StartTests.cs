@@ -10,11 +10,31 @@ using Calcseum.Test.Plugin;
 
 namespace Calcseum.App.Tests;
 
-/// <summary>What the app finds in the folder plugins and what it shows first: REQ-01 to REQ-03 and REQ-05 to REQ-07.</summary>
+/// <summary>What the app finds in the folder plugins and what it shows first: REQ-01 to REQ-03, REQ-05 to REQ-07, and REQ-23.</summary>
 public class StartTests
 {
     private const string Hp35 = "HP-35";
     private const string Test = "Test model";
+
+    /// <summary>
+    /// REQ-23: the build gives each plugin a folder with its own libraries and no others. Libraries directly in plugins
+    /// can stay from an older build, so only the package script checks that there are none.
+    /// </summary>
+    [Fact]
+    public void BuildPutsEachPluginIntoItsOwnFolder()
+    {
+        var files = Directory.GetDirectories(PluginFolder.DefaultPath)
+            .SelectMany(folder => Directory.GetFileSystemEntries(folder, "*", SearchOption.AllDirectories))
+            .Select(file => Path.GetRelativePath(PluginFolder.DefaultPath, file).Replace('\\', '/'))
+            .Order(StringComparer.Ordinal);
+
+        Assert.Equal(
+            [
+                "hp-35/Calcseum.Hp35.Plugin.dll", "hp-35/Calcseum.Hp35.dll",
+                "ti-datamath/Calcseum.Datamath.Plugin.dll", "ti-datamath/Calcseum.Datamath.dll",
+            ],
+            files);
+    }
 
     /// <summary>REQ-01. The test plugin also contains a model that throws, REQ-02.</summary>
     [AvaloniaFact]
@@ -25,23 +45,72 @@ public class StartTests
         Assert.Equal([Hp35, Test], FindNames(plugins));
     }
 
-    /// <summary>REQ-02.</summary>
+    /// <summary>REQ-23.</summary>
     [AvaloniaFact]
-    public void DamagedFileIsSkipped()
+    public void ModelIsGoneWithItsFolder()
     {
-        using var plugins = TemporaryFolder.WithHp35();
-        plugins.Write("Calcseum.Damaged.Plugin.dll", "This is not a library.");
+        using var plugins = TemporaryFolder.WithBothModels();
+        Directory.Delete(Path.Combine(plugins.Path, "hp-35"), recursive: true);
+
+        Assert.Equal([Test], FindNames(plugins));
+    }
+
+    /// <summary>REQ-23.</summary>
+    [AvaloniaFact]
+    public void NameOfTheFolderDoesNotCount()
+    {
+        using var plugins = TemporaryFolder.WithHp35("my calculator");
 
         Assert.Equal([Hp35], FindNames(plugins));
     }
 
+    /// <summary>REQ-23. "" stands for the folder plugins itself.</summary>
+    [AvaloniaTheory]
+    [InlineData("")]
+    [InlineData("test-model/deeper")]
+    public void PluginOnTheWrongLevelIsIgnored(string subfolder)
+    {
+        using var plugins = TemporaryFolder.WithHp35();
+        plugins.AddTestPlugin(subfolder);
+
+        Assert.Equal([Hp35], FindNames(plugins));
+    }
+
+    /// <summary>REQ-02. The names of the folders come before the one of the HP-35.</summary>
     [AvaloniaFact]
-    public void ModelInTwoFilesAppearsOnce()
+    public void DefectiveFoldersAreSkipped()
+    {
+        using var plugins = TemporaryFolder.WithHp35();
+        plugins.Write("a-damaged", "Calcseum.Damaged.Plugin.dll", "This is not a library.");
+        plugins.AddFolder("b-empty");
+        plugins.Write("c-without-plugin", "Notes.txt", "This is not a plugin.");
+        plugins.AddUnreadableFolder("d-unreadable");
+
+        Assert.Equal([Hp35], FindNames(plugins));
+    }
+
+    /// <summary>REQ-01.</summary>
+    [AvaloniaFact]
+    public void ModelInTwoFoldersAppearsOnce()
     {
         using var plugins = TemporaryFolder.WithBothModels();
-        plugins.AddTestPlugin("Another.Plugin.dll");
+        plugins.AddTestPlugin("another");
 
         Assert.Equal([Hp35, Test], FindNames(plugins));
+    }
+
+    /// <summary>REQ-01: the name of the folder counts, not the one of the file.</summary>
+    [AvaloniaFact]
+    public void OfTwoModelsWithTheSameNameTheOneInTheFirstFolderCounts()
+    {
+        using var plugins = new TemporaryFolder();
+        plugins.AddDerivedTestPlugin("second", "A.Plugin");
+        plugins.AddDerivedTestPlugin("first", "Z.Plugin");
+
+        var model = Assert.Single(PluginFolder.LoadModels(plugins.Path));
+
+        Assert.Equal(Test, model.Name);
+        Assert.Equal("Z.Plugin", model.GetType().Assembly.GetName().Name);
     }
 
     /// <summary>REQ-03.</summary>
@@ -56,6 +125,9 @@ public class StartTests
         AssertMessage(StartWindow.Create(args, missing, new LastModelFile(folder.Path)), missing);
 
         Directory.CreateDirectory(missing);
+        AssertMessage(StartWindow.Create(args, missing, new LastModelFile(folder.Path)), missing);
+
+        folder.AddTestPlugin("plugins"); // Directly in it.
         AssertMessage(StartWindow.Create(args, missing, new LastModelFile(folder.Path)), missing);
     }
 

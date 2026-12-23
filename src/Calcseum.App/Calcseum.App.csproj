@@ -22,12 +22,15 @@
     <!-- Builds each plugin, but the app does not know its types. -->
     <ProjectReference Include="..\*.Plugin\*.Plugin.csproj" ReferenceOutputAssembly="false" OutputItemType="BuiltPlugin" />
   </ItemGroup>
-  <!-- A plugin builds only its own libraries into its output folder. They go to the folder plugins beside the app. -->
+  <!-- A plugin builds only its own libraries into its output folder. They go beside the app, into the subfolder
+       of plugins that the project of the plugin names in its property PluginFolder (see Directory.Build.targets). -->
   <Target Name="AddPlugins" BeforeTargets="AssignTargetPaths" DependsOnTargets="ResolveProjectReferences">
+    <Error Condition="'@(BuiltPlugin)' != '' and '%(BuiltPlugin.PluginFolder)' == ''"
+           Text="The project %(BuiltPlugin.MSBuildSourceProjectFile) sets no property PluginFolder: the name of its subfolder of plugins." />
     <ItemGroup>
-      <PluginLibrary Include="%(BuiltPlugin.RootDir)%(BuiltPlugin.Directory)*.dll" />
+      <PluginLibrary Include="%(BuiltPlugin.RootDir)%(BuiltPlugin.Directory)*.dll" PluginFolder="%(BuiltPlugin.PluginFolder)" />
       <None Include="@(PluginLibrary)"
-            Link="plugins\%(Filename)%(Extension)"
+            Link="plugins\%(PluginLibrary.PluginFolder)\%(Filename)%(Extension)"
             CopyToOutputDirectory="PreserveNewest"
             CopyToPublishDirectory="PreserveNewest"
             ExcludeFromSingleFile="true" />

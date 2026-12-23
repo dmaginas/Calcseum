@@ -1,4 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
+  <!-- The subfolder of plugins: the name of the model in lower case. -->
+  <PropertyGroup>
+    <PluginFolder>hp-35</PluginFolder>
+  </PropertyGroup>
   <ItemGroup>
     <AvaloniaResource Include="Assets\**" />
   </ItemGroup>
