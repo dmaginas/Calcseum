@@ -41,7 +41,7 @@ The user puts a ROM file beside the HP-35 and gets the displays that the manual 
 - **REQ-09 — Short press:** IF a key is down for a shorter time than the program needs to notice it, THEN the emulator shall hold it until then.
 - **REQ-10 — Display:** The HP-35 shall show the registers A and B as the section Display of hp35-processor.md describes.
 - **REQ-11 — Switch:** WHEN the user moves the switch to ON, the emulator shall start as the section Time and start describes.
-- **REQ-12 — Original digits:** WHERE a ROM v4 is present, the HP-35 shall show the column Manual of the known deviations in hp35-behaviour.md.
+- **REQ-12 — Original digits:** WHERE a ROM v2 is present, the HP-35 shall show the column Manual of the known deviations in hp35-behaviour.md.
 - **REQ-13 — Original bugs:** WHERE a ROM v2 is present, the HP-35 shall show `2.` for `2.02 ln e^x`.
 - **REQ-14 — Simulator unchanged:** WHILE the simulator runs, the HP-35 shall behave as epic-hp35-simulator demands.
 - **REQ-15 — Package:** IF the folder to be packed contains a ROM file, THEN the package script shall stop with a message.
@@ -56,7 +56,7 @@ The user puts a ROM file beside the HP-35 and gets the displays that the manual 
 ## Done when
 
 - Each instruction has a test with a small program of our own; these tests need no ROM.
-- With a ROM v4 on the computer of the user, the examples of hp35-behaviour.md pass with the digits of the manual; without a ROM these tests are reported as skipped.
+- With a ROM v2 on the computer of the user, the examples of hp35-behaviour.md pass with the digits of the manual; without a ROM these tests are reported as skipped.
 - With a ROM v2, `2.02 ln e^x` shows `2.`.
 - All earlier tests still pass.
 - The user works with the HP-35 in the packaged app with a ROM and without one, and the menu names the engine each time.
@@ -84,4 +84,4 @@ The user puts a ROM file beside the HP-35 and gets the displays that the manual 
 - Decision: 2026-12-23, The emulator runs at the speed of the original, so sine takes about half a second.
 - Decision: 2026-12-23, The file decides the version of the ROM; there is no choice in the menu.
 - Decision: 2026-12-23, A missing or invalid ROM shows no message window; the context menu names the engine and the reason.
-- Unknown: Which ROM file the user can supply for the tests of story 1, and whether a file of v4 exists in the expected form. Without a ROM, REQ-12 and REQ-13 cannot be proved.
+- Decision: 2026-12-23, The user supplies only ROM v2, because the virus scanner blocks the download of v4. The emulator of the sources with `?v=2` shows all 11 values of the column Manual (observed on 2026-12-23), so v2 proves REQ-12 and REQ-13.

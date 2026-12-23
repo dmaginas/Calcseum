@@ -29,7 +29,7 @@ With a ROM file in its plugin folder, the HP-35 runs the original program at its
 - **REQ-09 — Short press:** IF a key is down for a shorter time than the program needs to notice it, THEN the emulator shall hold it until then.
 - **REQ-10 — Display:** The HP-35 shall show the registers A and B as the section Display of hp35-processor.md describes.
 - **REQ-11 — Switch:** WHEN the user moves the switch to ON, the emulator shall start as the section Time and start describes.
-- **REQ-12 — Original digits:** WHERE a ROM v4 is present, the HP-35 shall show the column Manual of the known deviations in hp35-behaviour.md.
+- **REQ-12 — Original digits:** WHERE a ROM v2 is present, the HP-35 shall show the column Manual of the known deviations in hp35-behaviour.md.
 - **REQ-13 — Original bugs:** WHERE a ROM v2 is present, the HP-35 shall show `2.` for `2.02 ln e^x`.
 - **REQ-14 — Simulator unchanged:** WHILE the simulator runs, the HP-35 shall behave as epic-hp35-simulator demands.
 
@@ -40,7 +40,7 @@ With a ROM file in its plugin folder, the HP-35 runs the original program at its
 
 ## Verification
 
-Tests with a ROM read it from the folder `roms` in the repository, which Git ignores: `hp-35-v2.rom` and `hp-35-v4.rom`. If a file is missing, its tests are reported as skipped.
+Tests with a ROM read it from the folder `roms` in the repository, which Git ignores: `hp-35-v2.rom`. If the file is missing, its tests are reported as skipped.
 
 | Case / ID | Input / Condition | Expected Observable Output | Check Method |
 | --- | --- | --- | --- |
@@ -55,12 +55,12 @@ Tests with a ROM read it from the folder `roms` in the repository, which Git ign
 | REQ-09 | A key is pressed and released at once, also during a calculation | It counts once | Test with a ROM |
 | REQ-09 | Several keys are pressed quickly one after the other | All count, in their order | Test with a ROM |
 | REQ-10 | Registers A and B with digits, mask, point, and signs | The 15 positions of the display | Automated test without a ROM |
-| REQ-12 | The examples and known deviations of hp35-behaviour.md with a ROM v4 | The displays of the manual, except for the print simplifications | Test with a ROM |
-| REQ-13 | `2.02 ln e^x` with a ROM v2, and with v4 | `2.` and `2.02` | Test with a ROM |
+| REQ-12 | The examples and known deviations of hp35-behaviour.md with a ROM v2 | The displays of the manual, except for the print simplifications | Test with a ROM |
+| REQ-13 | `2.02 ln e^x` with a ROM v2 | `2.` | Test with a ROM |
 | REQ-14 | All earlier tests of the HP-35 | They pass unchanged | Automated test |
 | INV-1 | The files of the story | No ROM, no part of a listing, no emulator code | Review |
 
-Verify: With a ROM v4, 17 ENTER 1.05 x^y shows 2.292018319; without the file it shows 2.292018318.
+Verify: With a ROM v2, 17 ENTER 1.05 x^y shows 2.292018319; without the file it shows 2.292018318.
 
 ## References
 
@@ -71,4 +71,4 @@ Verify: With a ROM v4, 17 ENTER 1.05 x^y shows 2.292018319; without the file it 
 ## Notes
 
 - Decision: 2026-12-23, Keys pressed while the program calculates wait in their order. The original would lose them, because a click on a screen is shorter than a press on a real key.
-- Unknown: Which ROM files the user can supply. Without one the story can be built and the processor tested, but REQ-12, REQ-13, and the open field codes stay unproved, so the story is not done.
+- Decision: 2026-12-23, The user supplies only ROM v2, because the virus scanner blocks the download of v4. The emulator of the sources with `?v=2` shows all 11 values of the column Manual (observed on 2026-12-23), so v2 proves REQ-12 and REQ-13.

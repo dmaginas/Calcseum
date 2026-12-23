@@ -118,4 +118,4 @@ Codes in octal (L):
 
 Known versions: v2 with bugs, `2.02 ln e^x` shows `2.`, and v4, where it shows `2.02` (E). Whether a v3 exists is unknown.
 
-The file is text with one word per line: address, colon, word, both octal. An invented example: `00003:1017`. The addresses ascend, and the order of the lines decides the place of a word, 256 words for each bank. Empty lines do not count. The published file of v2 has this form according to a [program that reads it](https://wiki.epfl.ch/polymac/documents/HP/Classic/Program65.html); the file itself has not been looked at yet. No source gives a checksum or a permission of HP.
+The file is text with one word per line: address, colon, word, both octal. An invented example: `00003:1017`. The addresses ascend, and the order of the lines decides the place of a word, 256 words for each bank. Empty lines do not count. The published file of v2 has this form (checked on 2026-12-23): 768 lines with addresses of four digits that count on from 0000 to 1377 without a gap between the banks. No source gives a checksum or a permission of HP.
