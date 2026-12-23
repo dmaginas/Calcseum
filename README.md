@@ -2,9 +2,9 @@
 
 One app for several real pocket calculators. Each model has its own display, its own keys, and its own way of calculating, and you switch between them.
 
-> Status: early development. The HP-35 is complete: it looks like the original, has its switch and all of its 35 keys, and starts from a package without an installed .NET. With a ROM file of your own, an emulator runs the original program instead of the simulator. It is the first plugin of the app. The second one, the Texas Instruments Datamath II, is complete too: it calculates and looks like the original, with its switch and all of its 19 keys. The third one, the Casio MG-880, is complete too: it looks like the original, calculates, plays its game and its melodies with sound, and has its switch and all of its 23 keys.
+> Status: early development. The HP-35 is complete: it looks like the original, has its switch and all of its 35 keys, and starts from a package without an installed .NET. With a ROM file of your own, an emulator runs the original program instead of the simulator. It is the first plugin of the app. The second one, the Texas Instruments Datamath II, is complete too: it calculates and looks like the original, with its switch and all of its 19 keys. The third one, the Casio MG-880, is complete too: it looks like the original, calculates, plays its game and its melodies with sound, and has its switch and all of its 23 keys. The fourth one, the Sharp EL-531TH, is in progress: it calculates with whole equations of the four operations, in a plain drawing.
 
-The HP-35 from 1972 is a simulator. It behaves like the original (stack, keys, display format, errors) but calculates with modern mathematics, so the last digits can differ. If you supply [a ROM file](#rom-file), an emulator of the original processor runs the original program at its original speed instead. The Datamath II (TI-2500 II) from 1974 is a simulator too, with 8 digits that are cut and not rounded, constants, and percent. The MG-880 from 1980 is a simulator too, with 8 digits, constants, percent, a memory, the game Digital Invader, and a melody mode. Its tones are calculated; there is no recording. More models follow later. This repository contains no ROMs.
+The HP-35 from 1972 is a simulator. It behaves like the original (stack, keys, display format, errors) but calculates with modern mathematics, so the last digits can differ. If you supply [a ROM file](#rom-file), an emulator of the original processor runs the original program at its original speed instead. The Datamath II (TI-2500 II) from 1974 is a simulator too, with 8 digits that are cut and not rounded, constants, and percent. The MG-880 from 1980 is a simulator too, with 8 digits, constants, percent, a memory, the game Digital Invader, and a melody mode. Its tones are calculated; there is no recording. The EL-531TH, a scientific school calculator of the 2010s, is a simulator too. It calculates with 14 digits and shows 10. More models follow later. This repository contains no ROMs.
 
 | Path | Content |
 |---|---|
@@ -16,6 +16,8 @@ The HP-35 from 1972 is a simulator. It behaves like the original (stack, keys, d
 | [src/Calcseum.Datamath](src/Calcseum.Datamath) | The engine of the Datamath II without a user interface |
 | [src/Calcseum.CasioMg880.Plugin](src/Calcseum.CasioMg880.Plugin) | The MG-880 as a plugin: drawing, keys, computer keyboard, sound output, and the file with the high score |
 | [src/Calcseum.CasioMg880](src/Calcseum.CasioMg880) | The engine of the MG-880, calculator, game, and melody mode, without a user interface; it reports its tones |
+| [src/Calcseum.SharpEl531th.Plugin](src/Calcseum.SharpEl531th.Plugin) | The EL-531TH as a plugin: a plain drawing and the keys |
+| [src/Calcseum.SharpEl531th](src/Calcseum.SharpEl531th) | The engine of the EL-531TH without a user interface |
 | [tests](tests) | Tests of all parts; each behaviour names its source. `Calcseum.Test.Plugin` is a model only for the tests |
 | [_bmad-output/forge-calculator-models](_bmad-output/forge-calculator-models/forge-calculator-models.md) | What is decided, what was rejected, and what is still open |
 | [docs/vision](docs/vision/Technical_Concept_Universal_Calculator_CEP.md) | Long-term technical concept, with the [German original](docs/vision/Technisches_Konzept_Universal_Calculator_CEP.md); not the scope of the first version |
@@ -42,6 +44,7 @@ Right-click the calculator to choose a model; the menu marks the current one. Th
 Calcseum.exe --model HP-35
 Calcseum.exe --model TI-Datamath
 Calcseum.exe --model "Casio MG-880"
+Calcseum.exe --model "Sharp EL-531TH"
 ```
 
 If there is no model with this name, a message lists the available ones.
@@ -175,6 +178,28 @@ MELODY, the blue key, plays "When the Saints Go Marching In" again and again, an
 
 There is a package only for Windows; on the other systems, start the app from the source. Without the library, the MG-880 works silently. After 30 seconds of silence, the app closes the sound output. The next tone then comes a moment later. If you let its key go before that, you hear the note only briefly.
 
+### Sharp EL-531TH
+
+This model is not finished. The four operations, parentheses, the editor, and the notations work. The keys for functions, memories, fractions, time, number bases, and statistics are there but do nothing yet. Only the mouse presses the keys.
+
+Enter a whole equation and press =. The upper line shows the equation, the lower one the number that you are typing or the result. × and ÷ come before + and −, and `2(1+2)` multiplies without ×, even before ÷: `6÷2(1+2)=` shows `1.` 2ndF chooses the orange label above a key. The green labels belong to functions that are not there yet.
+
+- **Correct:** ◀ and ▶ move the cursor, also after a result. DEL deletes the character at the cursor, or the last one at the end. 2ndF INS changes between inserting (a triangle as cursor) and overwriting (a rectangle).
+- **Earlier equations:** ▲ and ▼ show them with their results, 2ndF ▲ the oldest one. Together they have at most 142 characters.
+- **Go on with a result:** an operation continues with it; the equation then begins with `ANS`. This clears the earlier equations.
+- **Constant:** after a result, enter only a number and press =. The last operation is repeated: `34+57=` shows `91.`, then `45=` shows `102.` The constant is shown as K. ON/C ends it.
+- **Notation:** SET UP 0 and then 0 FIX, 1 SCI, 2 ENG, 3 NORM1, or 4 NORM2. SET UP 1 and a digit set the places after the decimal point for FIX, SCI, and ENG. ◀ ▶ and = choose an item too, and ON/C leaves the menu.
+- **Clearing:** ON/C clears the equation. 2ndF CA, HOME, and MODE 0 also clear ANS and the earlier equations. RESET sets everything back, also the notation. 2ndF OFF makes the display empty; ON/C switches on again.
+
+| Error | Cause |
+|---|---|
+| `Error 1` | The equation is not complete or not valid |
+| `Error 2` | A division by zero, or a number that is too large |
+| `Error 3` | Too many parentheses and operations that wait for each other |
+| `Error 4` | More than 142 characters |
+
+After an error, ◀ or ▶ puts the cursor on its place, and ON/C clears the equation.
+
 ## Package for Windows
 
 ```sh
@@ -183,7 +208,7 @@ powershell -ExecutionPolicy Bypass -File scripts/package.ps1
 
 This creates `artifacts/Calcseum-win-x64.zip` with `Calcseum.exe`, the folder `plugins` with one subfolder for each model, and the licences of the parts inside. If a file `*.rom` or a folder `rom` is among the files to be packed, the script stops and creates no zip file. The app runs on Windows x64 without an installed .NET. Keep `plugins` beside `Calcseum.exe`: the app looks for its models only there. `Calcseum.exe` is not signed, so Windows can show a warning at the first start.
 
-All files of a model are in its subfolder: `plugins/hp-35`, `plugins/ti-datamath`, or `plugins/casio-mg-880`. To remove a model, close the app and delete its subfolder. To add one, put its subfolder into `plugins`. You can rename a subfolder; the name in the menu comes from the plugin. The app ignores libraries that are directly in `plugins` or deeper than one subfolder.
+All files of a model are in its subfolder: `plugins/hp-35`, `plugins/ti-datamath`, `plugins/casio-mg-880`, or `plugins/sharp-el-531th`. To remove a model, close the app and delete its subfolder. To add one, put its subfolder into `plugins`. You can rename a subfolder; the name in the menu comes from the plugin. The app ignores libraries that are directly in `plugins` or deeper than one subfolder.
 
 Plugins are programs that run with the same rights as the app. Put only plugins that you trust into the folder.
 

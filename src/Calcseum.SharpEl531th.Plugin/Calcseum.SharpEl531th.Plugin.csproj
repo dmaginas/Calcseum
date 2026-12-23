@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The subfolder of plugins: the name of the model in lower case. -->
+  <PropertyGroup>
+    <PluginFolder>sharp-el-531th</PluginFolder>
+  </PropertyGroup>
+  <!-- The app brings Avalonia and Calcseum.Plugins, so they do not belong into the folder plugins. -->
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="12.2.2" ExcludeAssets="runtime" />
+    <ProjectReference Include="..\Calcseum.Plugins\Calcseum.Plugins.csproj" Private="false" ExcludeAssets="runtime" />
+    <ProjectReference Include="..\Calcseum.SharpEl531th\Calcseum.SharpEl531th.csproj" />
+  </ItemGroup>
+</Project>

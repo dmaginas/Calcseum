@@ -1,0 +1,216 @@
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Media;
+
+namespace Calcseum.SharpEl531th.Plugin;
+
+/// <summary>
+/// The LCD: signs at the top, the equation in 12 places of dots, and the number in 11 places of segments with a small
+/// exponent. Unlit parts are invisible.
+/// </summary>
+public sealed class LiquidCrystalDisplay : Control
+{
+    public static readonly StyledProperty<El531thDisplay?> ContentProperty =
+        AvaloniaProperty.Register<LiquidCrystalDisplay, El531thDisplay?>(nameof(Content));
+
+    private const double Left = 20;
+    private const double PlaceWidth = 54;
+
+    private const double SignY = 22;
+    private const double SignSize = 21;
+
+    private const double DotDistance = 8;
+    private const double DotSize = 7;
+    private const double DotTop = 50;
+    private const double CursorY = DotTop + (DotMatrix.Rows * DotDistance) + 4;
+    private const double CursorHeight = 10;
+
+    private const double SegmentWidth = 8;
+    private const double NumberMiddle = 192;
+    private const double PointDistance = 27;
+
+    // The middle of the lines of a digit, from its centre.
+    private const double HalfHeight = 40;
+    private const double Side = 15;
+    private const double Gap = 5;
+
+    private const double ExponentScale = 0.45;
+    private const double ExponentLeft = Left + (El531thDisplay.NumberPlaces * PlaceWidth) + 12;
+    private const double ExponentDistance = 22;
+    private const double ExponentMiddle = NumberMiddle - HalfHeight + (HalfHeight * ExponentScale);
+    private const int ExponentPlaces = 3;
+
+    private static readonly IBrush PaneBrush = Paint.Solid("#B9C2AE");
+    private static readonly IBrush DarkBrush = Paint.Solid("#1C211D");
+    private static readonly IPen SegmentPen = Paint.Line(DarkBrush, SegmentWidth);
+    private static readonly IPen CursorPen = Paint.Line(DarkBrush, 3);
+
+    private static readonly (DisplaySigns Sign, string Label, double X)[] Signs =
+    [
+        (DisplaySigns.MoreLeft, "←", 28),
+        (DisplaySigns.MoreAbove, "▲", 70),
+        (DisplaySigns.MoreBelow, "▼", 102),
+        (DisplaySigns.SecondFunction, "2ndF", 170),
+        (DisplaySigns.Fix, "FIX", 290),
+        (DisplaySigns.Sci, "SCI", 350),
+        (DisplaySigns.Eng, "ENG", 412),
+        (DisplaySigns.Deg, "DEG", 500),
+        (DisplaySigns.MoreRight, "→", 660),
+    ];
+
+    /// <summary>The segments a to f clockwise from the top, and g in the middle. Their ends leave small gaps.</summary>
+    private static readonly Dictionary<char, (Point Start, Point End)> Segments = new()
+    {
+        ['a'] = (new(-Side + Gap, -HalfHeight), new(Side - Gap, -HalfHeight)),
+        ['b'] = (new(Side, -HalfHeight + Gap), new(Side, -Gap)),
+        ['c'] = (new(Side, Gap), new(Side, HalfHeight - Gap)),
+        ['d'] = (new(Side - Gap, HalfHeight), new(-Side + Gap, HalfHeight)),
+        ['e'] = (new(-Side, HalfHeight - Gap), new(-Side, Gap)),
+        ['f'] = (new(-Side, -Gap), new(-Side, -HalfHeight + Gap)),
+        ['g'] = (new(-Side + Gap, 0), new(Side - Gap, 0)),
+    };
+
+    static LiquidCrystalDisplay() => AffectsRender<LiquidCrystalDisplay>(ContentProperty);
+
+    public LiquidCrystalDisplay()
+    {
+        Width = CaseDrawing.DisplayWindow.Width;
+        Height = CaseDrawing.DisplayWindow.Height;
+        IsHitTestVisible = false;
+        Canvas.SetLeft(this, CaseDrawing.DisplayWindow.X);
+        Canvas.SetTop(this, CaseDrawing.DisplayWindow.Y);
+    }
+
+    /// <summary>What the engine shows.</summary>
+    public El531thDisplay? Content
+    {
+        get => GetValue(ContentProperty);
+        set => SetValue(ContentProperty, value);
+    }
+
+    public override void Render(DrawingContext context)
+    {
+        context.DrawRectangle(PaneBrush, null, new Rect(Bounds.Size));
+        if (Content is not { } content)
+        {
+            return;
+        }
+
+        foreach (var (_, label, x) in Signs.Where(sign => content.Signs.HasFlag(sign.Sign)))
+        {
+            Paint.DrawLabel(context, label, new Point(x, SignY), SignSize, DarkBrush);
+        }
+
+        for (var place = 0; place < content.Equation.Length; place++)
+        {
+            foreach (var (column, row) in DotMatrix.Dots(content.Equation[place]))
+            {
+                context.DrawRectangle(
+                    DarkBrush, null,
+                    new Rect(DotLeft(place) + (column * DotDistance), DotTop + (row * DotDistance), DotSize, DotSize));
+            }
+        }
+
+        if (content.CursorPlace is { } cursor)
+        {
+            DrawCursor(context, cursor, content.CursorForm);
+        }
+
+        DrawNumber(context, content.Number);
+        if (content.Exponent.Length > 0)
+        {
+            DrawExponent(context, content.Exponent);
+        }
+    }
+
+    private static double DotLeft(int place) => Left + (place * PlaceWidth) + ((PlaceWidth - (DotMatrix.Columns * DotDistance)) / 2);
+
+    /// <summary>The triangle points to one place from below, the rectangle surrounds it.</summary>
+    private static void DrawCursor(DrawingContext context, int place, CursorForm form)
+    {
+        var left = DotLeft(place);
+        const double width = DotMatrix.Columns * DotDistance;
+        if (form == CursorForm.Overwrite)
+        {
+            context.DrawRectangle(CursorPen, new Rect(left, DotTop, width, DotMatrix.Rows * DotDistance).Inflate(5));
+            return;
+        }
+
+        var triangle = new PolylineGeometry(
+            [
+                new(left + (width / 2), CursorY), new(left + width - 8, CursorY + CursorHeight),
+                new(left + 8, CursorY + CursorHeight),
+            ],
+            isFilled: true);
+        context.DrawGeometry(DarkBrush, null, triangle);
+    }
+
+    /// <summary>The number ends at the last place. The point and the high stroke stand behind their digit.</summary>
+    private static void DrawNumber(DrawingContext context, string number)
+    {
+        var place = El531thDisplay.NumberPlaces - number.Count(character => character is not ('.' or '\''));
+        foreach (var character in number)
+        {
+            if (character is '.' or '\'')
+            {
+                var x = PlaceCenter(place - 1) + PointDistance;
+                if (character == '.')
+                {
+                    context.DrawEllipse(DarkBrush, null, new Point(x, NumberMiddle + HalfHeight), SegmentWidth / 2, SegmentWidth / 2);
+                }
+                else
+                {
+                    var top = NumberMiddle - HalfHeight;
+                    context.DrawLine(CursorPen, new Point(x + 1, top - 4), new Point(x - 1, top + 8));
+                }
+
+                continue;
+            }
+
+            DrawDigit(context, character, new Point(PlaceCenter(place), NumberMiddle), 1);
+            place++;
+        }
+
+        static double PlaceCenter(int place) => Left + ((place + 0.5) * PlaceWidth);
+    }
+
+    private static void DrawExponent(DrawingContext context, string exponent)
+    {
+        var first = ExponentPlaces - exponent.Length;
+        for (var i = 0; i < exponent.Length; i++)
+        {
+            DrawDigit(
+                context, exponent[i], new Point(ExponentLeft + ((first + i) * ExponentDistance), ExponentMiddle), ExponentScale);
+        }
+
+        Paint.DrawLabel(
+            context, "×10", new Point(ExponentLeft + ExponentDistance, NumberMiddle + HalfHeight - 10), SignSize, DarkBrush);
+    }
+
+    private static void DrawDigit(DrawingContext context, char character, Point center, double scale)
+    {
+        using var place = context.PushTransform(Matrix.CreateScale(scale, scale) * Matrix.CreateTranslation(center.X, center.Y));
+        foreach (var segment in LitSegments(character))
+        {
+            var (start, end) = Segments[segment];
+            context.DrawLine(SegmentPen, start, end);
+        }
+    }
+
+    private static string LitSegments(char character) => character switch
+    {
+        '0' => "abcdef",
+        '1' => "bc",
+        '2' => "abged",
+        '3' => "abgcd",
+        '4' => "fgbc",
+        '5' => "afgcd",
+        '6' => "afgedc",
+        '7' => "abc",
+        '8' => "abcdefg",
+        '9' => "abcdfg",
+        '-' => "g",
+        ' ' => "",
+        _ => throw new ArgumentOutOfRangeException(nameof(character), character, "The display cannot show this character."),
+    };
+}

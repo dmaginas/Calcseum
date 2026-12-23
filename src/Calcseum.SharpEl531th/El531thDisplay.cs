@@ -1,0 +1,57 @@
+namespace Calcseum.SharpEl531th;
+
+/// <summary>What the display shows. The drawing needs no rules of the calculator.</summary>
+/// <param name="Equation">
+/// The visible part of the upper line, up to 12 characters. <c>-</c> is the sign of a number, <c>−</c> the operation.
+/// </param>
+/// <param name="CursorPlace">The place of the cursor in the upper line, from 0; null without a cursor.</param>
+/// <param name="Number">
+/// The lower line, right-justified in 11 places: a sign and 10 digits. A decimal point and a high stroke <c>'</c>
+/// belong to the digit before them.
+/// </param>
+/// <param name="Exponent">Two digits with a sign before them if it is negative, or empty.</param>
+public sealed record El531thDisplay(
+    string Equation, int? CursorPlace, CursorForm CursorForm, string Number, string Exponent, DisplaySigns Signs)
+{
+    public const int EquationPlaces = 12;
+    public const int NumberPlaces = 11;
+}
+
+/// <summary>
+/// The form of the cursor shows what a key does with the symbol at the cursor. It covers one place: of <c>ANS</c> and of
+/// a menu item, the first character.
+/// </summary>
+public enum CursorForm
+{
+    /// <summary>A triangle.</summary>
+    Insert,
+
+    /// <summary>A rectangle; also on the selected item of a menu.</summary>
+    Overwrite,
+}
+
+/// <summary>The signs around the two lines.</summary>
+[Flags]
+public enum DisplaySigns
+{
+    None = 0,
+
+    /// <summary>← : a part of the equation is hidden on the left.</summary>
+    MoreLeft = 1,
+
+    /// <summary>→ : a part of the equation is hidden on the right.</summary>
+    MoreRight = 2,
+
+    /// <summary>▲</summary>
+    MoreAbove = 4,
+
+    /// <summary>▼</summary>
+    MoreBelow = 8,
+
+    /// <summary>2ndF</summary>
+    SecondFunction = 16,
+    Fix = 32,
+    Sci = 64,
+    Eng = 128,
+    Deg = 256,
+}

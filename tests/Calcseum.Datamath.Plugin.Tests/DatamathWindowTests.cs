@@ -133,7 +133,7 @@ public class DatamathWindowTests
     [AvaloniaFact]
     public void AppFindsAndStartsTheModel()
     {
-        Assert.Equal(["Casio MG-880", "HP-35", "TI-Datamath"], PluginFolder.LoadModels(PluginFolder.DefaultPath).Select(model => model.Name));
+        Assert.Equal(["Casio MG-880", "HP-35", "Sharp EL-531TH", "TI-Datamath"], PluginFolder.LoadModels(PluginFolder.DefaultPath).Select(model => model.Name));
 
         var profile = Path.Combine(AppContext.BaseDirectory, "profile");
         var window = Assert.IsType<MainWindow>(

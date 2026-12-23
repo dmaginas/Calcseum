@@ -1,0 +1,152 @@
+using System.Globalization;
+
+namespace Calcseum.SharpEl531th;
+
+/// <summary>The notations of the menu SET UP, in the order of their digits.</summary>
+internal enum Notation
+{
+    Fix,
+    Sci,
+    Eng,
+    Norm1,
+    Norm2,
+}
+
+/// <summary>The lower line: up to 10 digits with a sign, a decimal point, and high strokes, and an exponent or "".</summary>
+internal readonly record struct NumberText(string Number, string Exponent);
+
+/// <summary>Shows a number in a notation (el531th-behaviour.md, Digits of the result).</summary>
+/// <param name="Tab">The places after the decimal point with FIX, SCI, and ENG.</param>
+internal readonly record struct NumberFormat(Notation Notation, int Tab)
+{
+    private const int Places = 10;
+
+    /// <summary>The setting after RESET.</summary>
+    public static NumberFormat Default { get; } = new(Notation.Norm1, Places - 1);
+
+    public NumberText Format(El531thNumber value) => Notation switch
+    {
+        Notation.Fix => FormatFixed(value),
+        Notation.Sci => FormatExponential(value, 1),
+        Notation.Eng => FormatExponential(value, 3),
+        Notation.Norm1 => FormatNormal(value, 1 - Places),
+        Notation.Norm2 => FormatNormal(value, -2),
+        _ => throw new InvalidOperationException($"Unknown notation {Notation}."),
+    };
+
+    /// <summary>Joins the parts of a number: the decimal point is always there, and high strokes set apart three digits.</summary>
+    public static string Join(bool isNegative, string whole, string places)
+    {
+        for (var i = whole.Length - 3; i > 0; i -= 3)
+        {
+            whole = whole.Insert(i, "'");
+        }
+
+        return $"{(isNegative ? "-" : "")}{whole}.{places}";
+    }
+
+    /// <summary>NORM1 and NORM2: rounded to 10 digits, then cut to the places of the display.</summary>
+    private static NumberText FormatNormal(El531thNumber value, int minExponent)
+    {
+        if (value.IsZero)
+        {
+            return new(Join(false, "0", ""), "");
+        }
+
+        var (rounded, exponent) = Round(value, Places);
+        var digits = rounded.ToString(CultureInfo.InvariantCulture);
+        if (exponent < minExponent || exponent >= Places)
+        {
+            return new(Join(value.IsNegative, digits[..1], digits[1..].TrimEnd('0')), FormatExponent(exponent));
+        }
+
+        var (whole, places) = exponent >= 0
+            ? (digits[..(exponent + 1)], digits[(exponent + 1)..])
+            : ("0", (new string('0', -exponent - 1) + digits)[..(Places - 1)]);
+        return new(Join(value.IsNegative, whole, places.TrimEnd('0')), "");
+    }
+
+    private NumberText FormatFixed(El531thNumber value)
+    {
+        // Rounding can add a digit before the decimal point; then one place less fits behind it.
+        for (var wholeDigits = Math.Max(value.Exponent + 1, 1); wholeDigits <= Places; wholeDigits++)
+        {
+            var places = Math.Min(Tab, Places - wholeDigits);
+            var rounded = RoundMantissa(value.Mantissa, value.Exponent + 1 + places);
+            var digits = rounded.ToString(CultureInfo.InvariantCulture).PadLeft(places + 1, '0');
+            if (digits.Length <= wholeDigits + places)
+            {
+                return new(Join(value.IsNegative && rounded != 0, digits[..^places], digits[^places..]), "");
+            }
+        }
+
+        return FormatExponential(value, 1);
+    }
+
+    /// <param name="step">The exponent is a multiple of it.</param>
+    private NumberText FormatExponential(El531thNumber value, int step)
+    {
+        if (value.IsZero)
+        {
+            return new(Join(false, "0", new string('0', Tab)), FormatExponent(0));
+        }
+
+        var wholeDigits = CountWholeDigits(value.Exponent);
+        var (rounded, exponent) = Round(value, wholeDigits + Math.Min(Tab, Places - wholeDigits));
+        var digits = rounded.ToString(CultureInfo.InvariantCulture);
+        if (exponent != value.Exponent)
+        {
+            // Now it is a power of ten, so its places are zeros.
+            wholeDigits = CountWholeDigits(exponent);
+            digits = "1".PadRight(wholeDigits + Math.Min(Tab, Places - wholeDigits), '0');
+        }
+
+        return new(
+            Join(value.IsNegative, digits[..wholeDigits], digits[wholeDigits..]),
+            FormatExponent(exponent - wholeDigits + 1));
+
+        int CountWholeDigits(int power) => (((power % step) + step) % step) + 1;
+    }
+
+    /// <summary>
+    /// Rounds a number other than zero to this many digits. The largest numbers are cut, because the display has no
+    /// exponent for 10^100.
+    /// </summary>
+    private static (long Digits, int Exponent) Round(El531thNumber value, int digits)
+    {
+        var rounded = RoundMantissa(value.Mantissa, digits);
+        if (rounded < PowerOfTen(digits))
+        {
+            return (rounded, value.Exponent);
+        }
+
+        return value.Exponent == El531thNumber.MaxExponent
+            ? (rounded - 1, value.Exponent)
+            : (rounded / 10, value.Exponent + 1);
+    }
+
+    /// <summary>The first digits of the mantissa, rounded; with a negative count, the number is too small to be seen.</summary>
+    private static long RoundMantissa(long mantissa, int digits)
+    {
+        if (digits < 0)
+        {
+            return 0;
+        }
+
+        var divisor = PowerOfTen(El531thNumber.Digits - digits);
+        return (mantissa + (divisor / 2)) / divisor;
+    }
+
+    private static long PowerOfTen(int exponent)
+    {
+        var power = 1L;
+        for (; exponent > 0; exponent--)
+        {
+            power *= 10;
+        }
+
+        return power;
+    }
+
+    private static string FormatExponent(int exponent) => exponent.ToString("00", CultureInfo.InvariantCulture);
+}

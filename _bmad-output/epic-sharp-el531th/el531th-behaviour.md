@@ -388,3 +388,35 @@ No source shows these cases. Tests name them "own choice".
 - **SET UP during an entry** keeps the entry.
 - **OFF** makes the display empty. Only ON/C works then; M and the settings stay.
 - **Keys of the later stories** have no effect in story 1, and so do MODE 1 and the signs of these functions.
+
+The user decided these on 2026-12-23:
+
+- **Cursor after a result or a recalled equation:** ◀ goes to the end and ▶ to the beginning. Typing at once after a recall goes on at the end.
+- **An operation with a cleared display** begins the equation with `ANS`. After the start, ANS is 0.
+- **Constant:** K repeats the operation that was calculated last: after 45 + 285 ÷ 3 =, 4 = shows `99.` ON/C ends the constant.
+- **Implied multiplication:** (1 + 2)(3 + 4) and (1 + 2) 3 multiply like 2 (1 + 2).
+- **Length:** The = counts as one of the 142 characters, and `ANS` as three. So 141 characters and = are accepted.
+- **Playback:** An equation with `ANS` clears the stored ones and is not stored itself. ▲ or ▼ during an entry shows the stored equation; the entry is lost.
+- **Digits:** The 14th digit is rounded.
+- **HOME** clears the same as MODE 0.
+
+The build added these:
+
+- **Lower line while editing:** It shows `0.` while the user edits the equation. A digit goes into the equation if the cursor is inside it or right behind a number, otherwise into the lower line. ◀ moves a number from the lower line into the equation; ▶ at the end changes nothing.
+- **Cursor:** It steps over `ANS` at once. ◀ stops at the beginning. With the cleared display there is none. The triangle stands below a place, the rectangle around it. Both cover only one place: the first character of `ANS` or of a menu item.
+- **Exponent under entry:** It has two digits from the start: 2 Exp shows `2. 00`. DEL takes away its digits, its sign, and then the Exp.
+- **DEL after a result or a recall** deletes the last character of the equation.
+- **( ) Exp . and +/− after a result** begin a new equation, like a digit.
+- **+/− inside the equation** enters a minus sign. It is allowed before a number, a parenthesis, ANS, and K; after a value it is Error 1.
+- **Edited numbers** count as they stand, also with more than 10 digits or an exponent with more than 2. A second decimal point is Error 1.
+- **Constant:** An error ends it too. It also counts for a number that is the rest of an edited equation.
+- **▲ and ▼ during an entry** show the newest equation, also after ON/C. The sign ▲ is lit then. ▲ at the oldest and ▼ at the newest equation have no effect.
+- **An operation directly before another one:** While inserting, it stands beside the operation at the cursor, and = gives Error 1 at the second one. Only an operation before the cursor is replaced. While overwriting, the symbol at the cursor is overwritten, as the manual says.
+- **Zero in SCI and ENG** has as many places as TAB sets, and the exponent 00: with TAB 2 `0.00 00`.
+- **A negative number that FIX rounds to zero** is shown without a minus sign.
+- **Error 3:** An operation without a parenthesis or a higher level after it does not wait: 1 + 2 has no pending number.
+- **Error 4:** The character that is one too many is not entered. If = is the 143rd one, the equation stays as it is. This also counts the operation and K of a constant calculation; they are not added then.
+- **The largest numbers:** From 9.9999999995 × 10⁹⁹ on, the display cuts the number, because it has no exponent for 10¹⁰⁰.
+- **OFF** clears ANS too, because only M and the settings stay.
+- **2ndF** pressed twice has no effect, and neither has 2ndF before a key without a second label: the key works as usual.
+- **Menus:** They show their items above and the digits below, with the rectangle on the first character of the item for ENT. The words `NORMAL STAT`, `TAB 0-9`, `CLEAR MEM?`, and `RESET?` are our own. TAB is chosen only by its digit. HOME, MODE, SET UP, CA, M-CLR, OFF, and RESET also work inside a menu.
