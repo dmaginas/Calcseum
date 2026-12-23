@@ -53,6 +53,7 @@ The user switches between the HP-35 and the Datamath by a right-click and gets t
 - **REQ-19 — Keyboard:** WHEN the user presses a key of the section Computer keyboard, the app shall press the matching key of the Datamath.
 - **REQ-20 — Look:** The app shall show the Datamath as a vector drawing true to scale, measured from reference photos, without the logo of the manufacturer.
 - **REQ-21 — Only the calculator:** Each model shall appear and be moved, scaled, minimized, and closed as REQ-19 and REQ-20 of epic-hp35-simulator demand.
+- **REQ-23 — Own folder:** The app shall load each plugin from its own subfolder of `plugins`, for example `plugins/hp-35`.
 
 ## Story Coverage Matrix
 
@@ -61,6 +62,7 @@ The user switches between the HP-35 and the Datamath by a right-click and gets t
 | **S1** | The HP-35 becomes a plugin; menu, command line, and package | REQ-01, REQ-02, REQ-03, REQ-04, REQ-05, REQ-06, REQ-07, REQ-08, REQ-09, REQ-21 | INV-1, INV-3, INV-4 | none |
 | **S2** | The Datamath calculates, as a plugin with a plain drawing | REQ-10, REQ-11, REQ-12, REQ-13, REQ-14, REQ-15, REQ-16, REQ-17 | INV-1, INV-2, INV-3, INV-4 | none |
 | **S3** | The Datamath looks like the original, with switch and computer keyboard | REQ-04, REQ-09, REQ-18, REQ-19, REQ-20, REQ-21, REQ-22 | INV-1, INV-2, INV-4 | none |
+| **S4** | Each plugin has its own subfolder, in the build and in the package | REQ-01, REQ-02, REQ-03, REQ-09, REQ-23 | INV-1, INV-4 | none |
 
 ## Done when
 
@@ -96,6 +98,7 @@ The user switches between the HP-35 and the Datamath by a right-click and gets t
 - Decision: 2026-12-23, The power switch, on the left side of the original, is drawn as a small slider at the left edge of the case, and it is ON when the model appears.
 - Decision: 2026-12-23, The plate shows "Calcseum" in place of the Texas logo and "II" in place of "Datamath II", as the HP-35 shows only "35".
 - Decision: 2026-12-23, The user approved the start without `--model`, the message for an unknown name, the handling of defective and missing plugins, and the loss of the numbers when the model changes (REQ-02 to REQ-07).
+- Decision: 2026-12-23, The user wants each plugin in its own subfolder of `plugins`, for example `plugins/hp-35`. This is story 4, after the three others; until then all plugins lie directly in `plugins`.
 - Decision: 2026-12-23, The order of the stories: the plugin system comes first with the HP-35, whose tests show that nothing broke; the Datamath needs it; its look needs its keys.
 - Decision: 2026-12-23, The app stores the name of the last model in a small file in the user's profile. If this model or the HP-35 is missing, it shows the first model by name.
 - Decision: 2026-12-23, `--model` ignores upper and lower case. The menu marks the current model, and choosing it again changes nothing.
