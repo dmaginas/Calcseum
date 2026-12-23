@@ -16,6 +16,12 @@ internal sealed class TestedModel : ICalculatorModel, IDisposable
     /// <summary>All invaders are equal.</summary>
     public int Invader { get; init; }
 
+    /// <summary>The tones that the view plays. No test opens a sound device.</summary>
+    public List<Tone> Tones { get; } = [];
+
+    /// <summary>What plays the tones instead of <see cref="Tones"/>.</summary>
+    public Action<Tone>? Play { get; init; }
+
     /// <summary>A folder that does not exist yet, as at the first start of the app.</summary>
     public string Folder => Path.Combine(_folder.FullName, "Calcseum");
 
@@ -29,7 +35,7 @@ internal sealed class TestedModel : ICalculatorModel, IDisposable
 
     public double StartHeight => _model.StartHeight;
 
-    public CalculatorView CreateView() => new Mg880View(Folder, _clock, () => Invader);
+    public CalculatorView CreateView() => new Mg880View(Folder, _clock, () => Invader, Play ?? Tones.Add);
 
     public void WriteHighScore(string text)
     {
@@ -39,7 +45,7 @@ internal sealed class TestedModel : ICalculatorModel, IDisposable
 
     public void PassTime(TimeSpan time) => _clock.Advance(time);
 
-    /// <summary>The view makes up only 0.1 s at once. A key without a meaning in the game gives it this time.</summary>
+    /// <summary>The view makes up only 0.1 s at once. A key without a meaning in the game and in the song gives it this time.</summary>
     public void Wait(MainWindow window, double seconds)
     {
         for (var i = 0; i < Math.Round(seconds * 10); i++)

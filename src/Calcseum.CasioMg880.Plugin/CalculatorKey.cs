@@ -42,6 +42,9 @@ public sealed class CalculatorKey : Button
         Canvas.SetTop(this, place.Area.Y);
     }
 
+    /// <summary>The key goes up: neither the mouse nor the computer keyboard holds it any more.</summary>
+    public event Action? Released;
+
     public bool IsHeld
     {
         get => GetValue(IsHeldProperty);
@@ -52,6 +55,15 @@ public sealed class CalculatorKey : Button
 
     /// <summary>The key draws itself, so it does not use the look of a button.</summary>
     protected override Type StyleKeyOverride => typeof(CalculatorKey);
+
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+        if ((change.Property == IsPressedProperty || change.Property == IsHeldProperty) && !IsDown)
+        {
+            Released?.Invoke();
+        }
+    }
 
     public override void Render(DrawingContext context)
     {

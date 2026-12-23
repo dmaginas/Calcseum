@@ -135,9 +135,10 @@ public class DatamathWindowTests
     {
         Assert.Equal(["Casio MG-880", "HP-35", "TI-Datamath"], PluginFolder.LoadModels(PluginFolder.DefaultPath).Select(model => model.Name));
 
-        var profile = new LastModelFile(Path.Combine(AppContext.BaseDirectory, "profile"));
+        var profile = Path.Combine(AppContext.BaseDirectory, "profile");
         var window = Assert.IsType<MainWindow>(
-            StartWindow.Create(["--model", "TI-Datamath"], PluginFolder.DefaultPath, profile));
+            StartWindow.Create(
+                ["--model", "TI-Datamath"], PluginFolder.DefaultPath, new LastModelFile(profile), new SoundFile(profile)));
         window.Show();
         Dispatcher.UIThread.RunJobs();
 
@@ -172,4 +173,8 @@ public class DatamathWindowTests
         System.Runtime.InteropServices.Marshal.Copy(buffer.Address, pixels, 0, pixels.Length);
         return pixels;
     }
+
+    /// <summary>REQ-17 of the story "Users hear the sounds and the melody of an MG-880": this model has no sound.</summary>
+    [AvaloniaFact]
+    public void MenuHasNoEntryForSound() => Assert.False(Open().FindControl<MenuItem>("SoundItem")!.IsVisible);
 }

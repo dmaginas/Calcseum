@@ -13,7 +13,10 @@ public sealed class App : Application
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
             desktop.MainWindow = StartWindow.Create(
-                desktop.Args ?? [], PluginFolder.DefaultPath, new LastModelFile(LastModelFile.DefaultFolder));
+                desktop.Args ?? [],
+                PluginFolder.DefaultPath,
+                new LastModelFile(LastModelFile.DefaultFolder),
+                new SoundFile(LastModelFile.DefaultFolder));
         }
 
         base.OnFrameworkInitializationCompleted();

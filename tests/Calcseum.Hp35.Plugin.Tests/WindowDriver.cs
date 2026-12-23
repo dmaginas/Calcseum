@@ -16,13 +16,14 @@ internal static class WindowDriver
 {
     private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(10);
 
-    /// <summary>Not the user's own file.</summary>
+    // Not the user's own files.
     private static readonly LastModelFile LastModel = new(Path.Combine(AppContext.BaseDirectory, "profile"));
+    private static readonly SoundFile Sound = new(Path.Combine(AppContext.BaseDirectory, "profile"));
 
     public static MainWindow Open() => Open(new Hp35Model());
 
     /// <summary>The window shows the first model, and the menu offers all of them.</summary>
-    public static MainWindow Create(params ICalculatorModel[] models) => new(models, models[0], LastModel);
+    public static MainWindow Create(params ICalculatorModel[] models) => new(models, models[0], LastModel, Sound);
 
     public static MainWindow Open(params ICalculatorModel[] models)
     {

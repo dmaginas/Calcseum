@@ -206,5 +206,14 @@ No source shows these cases. Tests name them "own choice".
 - If the app stood still, the song makes up at most 0.1 s, like the game.
 - After the 30th shot, `GAME OVER` has the same tone as after the last life.
 - A new tone ends the one before.
+- "Sound on" does not bring back a tone of the game or a note that "sound off" has ended, only the song.
+- In the song, each of the 8 volumes of a note, 100 % to 30 %, lasts one eighth of the note.
+- AC or a new game during the dark time after the last shot also ends the tone that would come with the score.
+- MELODY ends a held note. A key that the mouse and the computer keyboard hold together goes up with the last of them.
+- A click on the current position of the switch changes nothing.
+- If the computer cannot play sound, the MG-880 is silent without a message, and the next tone tries again.
+- The sound output closes after 30 s of silence. The next tone opens it again.
+- Moving the switch to melody opens the sound output without a sound, so that the first note is not late.
+- A note whose key goes up while the sound output still opens is heard for 0.05 s as soon as it is open. The same applies to every other tone that is ended meanwhile.
 - The entry in the menu is `Sound` with a check mark, on at the first start. "Sound off" is kept for all models, also after a restart of the app. If its file is missing or damaged, the sound is on; if it cannot be written, there is no message. Everything else behaves as with sound.
 - The app starts in the position CAL. The switch ends a running game without a new high score.

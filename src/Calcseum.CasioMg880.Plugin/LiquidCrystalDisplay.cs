@@ -145,7 +145,7 @@ public sealed class LiquidCrystalDisplay : Control
         '9' => "abcdfg",
         'E' => "adefg", // An error.
         'n' => "ceg",
-        '≡' => "agd", // Three lives.
+        '≡' => "agd", // Three lives, and the song.
         '=' => "gd", // Two lives: the middle and the lower bar (video B).
         '-' => "g", // One life, and the line in a score.
         ' ' => "",

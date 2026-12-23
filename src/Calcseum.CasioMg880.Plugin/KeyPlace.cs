@@ -16,7 +16,7 @@ public sealed record KeyPlace(Mg880Key Key, string Label, int Column, int Row, s
     /// <summary>The keys from top to bottom, each row from left to right (mg880-behaviour.md, Keys and switch).</summary>
     public static IReadOnlyList<KeyPlace> All { get; } =
     [
-        // The first two places of this row belong to the switch.
+        // The first two places of this row belong to the switch, see ModeSwitch.
         new(Mg880Key.MemoryRecall, "MR", 2, 0),
         new(Mg880Key.MemorySubtract, "M−", 3, 0),
         new(Mg880Key.MemoryAdd, "M+", 4, 0),

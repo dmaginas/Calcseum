@@ -193,7 +193,7 @@ public class Mg880CalculatorTests
         Assert.Equal("       4.", player.Display);
     }
 
-    /// <summary>REQ-02. Own choice: GAME ends the calculation, the keys play, and AC clears the memory too.</summary>
+    /// <summary>REQ-02, REQ-19. Own choice: GAME ends the calculation. Collector page: it clears the memory.</summary>
     [Fact]
     public void GameEndsTheCalculationAndAllClearLeadsBack()
     {
@@ -203,20 +203,19 @@ public class Mg880CalculatorTests
         player.StartGame();
         Assert.Equal("0≡     1", player.Display);
         Assert.False(player.Game.HasConstant);
-        Assert.True(player.Game.HasMemory);
+        Assert.False(player.Game.HasMemory);
 
         player.Press(Mg880Key.DecimalPoint);
         Assert.Equal("1≡     1", player.Display);
         player.Press(Mg880Key.Add);
         Assert.Equal("        ", player.Display);
-        Assert.False(player.Game.HasMemory); // The whole display is dark.
         player.WaitUntilLit();
         Assert.Equal("1≡      ", player.Display);
-        Assert.True(player.Game.HasMemory);
 
         player.Press(Mg880Key.AllClear);
         Assert.Equal("       0.", player.Display);
-        Assert.False(player.Game.HasMemory);
+        Press(player, Mg880Key.MemoryRecall);
+        Assert.Equal("       0.", player.Display);
         Press(player, Mg880Key.Digit3, Mg880Key.Equals);
         Assert.Equal("       3.", player.Display); // 2 + is gone.
     }

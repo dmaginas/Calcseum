@@ -3,7 +3,6 @@ using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Headless.XUnit;
 using Avalonia.Input;
-using Avalonia.Media.Imaging;
 using Avalonia.Threading;
 using Calcseum.App;
 using Calcseum.Hp35.Plugin;
@@ -46,11 +45,13 @@ public sealed class Mg880WindowTests : IDisposable
         var outline = _model.Outline.Bounds;
         var window = Open(_model);
         var places = Keys(window).Select(key => key.Bounds).ToList();
+        Assert.True(outline.Contains(Switch(window).Bounds));
 
         for (var i = 0; i < places.Count; i++)
         {
             Assert.True(outline.Contains(places[i]));
             Assert.False(places[i].Intersects(Display(window).Bounds));
+            Assert.False(places[i].Intersects(Switch(window).Bounds));
             Assert.All(places.Skip(i + 1), other => Assert.False(places[i].Intersects(other)));
         }
     }
@@ -392,7 +393,7 @@ public sealed class Mg880WindowTests : IDisposable
         Assert.True(File.Exists(Path.Combine(PluginFolder.DefaultPath, "casio-mg-880", "Calcseum.CasioMg880.dll")));
 
         var window = Assert.IsType<MainWindow>(
-            StartWindow.Create(["--model", "Casio MG-880"], PluginFolder.DefaultPath, LastModel));
+            StartWindow.Create(["--model", "Casio MG-880"], PluginFolder.DefaultPath, LastModel, SoundSetting));
         window.Show();
         Dispatcher.UIThread.RunJobs();
 
@@ -407,7 +408,7 @@ public sealed class Mg880WindowTests : IDisposable
         var model = new Mg880Model();
         Assert.Equal(new Size(680, 1140), model.DrawingSize);
         Assert.Equal(4.9, model.StartHeight / 114, 0.01);
-        Assert.Equal("Simulator", new Mg880View(_model.Folder, TimeProvider.System, () => 0).EngineLine);
+        Assert.Equal("Simulator", new Mg880View(_model.Folder, TimeProvider.System, () => 0, _ => { }).EngineLine);
     }
 
     /// <summary>Each character that the MG-880 can show is drawn, and each looks different, as does each sign. No view overwrites the text here.</summary>
@@ -474,15 +475,5 @@ public sealed class Mg880WindowTests : IDisposable
         }
 
         Assert.Equal(text, Text(window));
-    }
-
-    private static string ReadPixels(Window window)
-    {
-        Dispatcher.UIThread.RunJobs();
-        using var frame = window.CaptureRenderedFrame()!;
-        using var buffer = frame.Lock();
-        var pixels = new byte[buffer.RowBytes * buffer.Size.Height];
-        System.Runtime.InteropServices.Marshal.Copy(buffer.Address, pixels, 0, pixels.Length);
-        return Convert.ToHexString(pixels);
     }
 }

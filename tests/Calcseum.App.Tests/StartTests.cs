@@ -123,13 +123,13 @@ public class StartTests
         using var folder = new TemporaryFolder();
         var missing = Path.Combine(folder.Path, "plugins");
 
-        AssertMessage(StartWindow.Create(args, missing, new LastModelFile(folder.Path)), missing);
+        AssertMessage(StartWindow.Create(args, missing, new LastModelFile(folder.Path), new SoundFile(folder.Path)), missing);
 
         Directory.CreateDirectory(missing);
-        AssertMessage(StartWindow.Create(args, missing, new LastModelFile(folder.Path)), missing);
+        AssertMessage(StartWindow.Create(args, missing, new LastModelFile(folder.Path), new SoundFile(folder.Path)), missing);
 
         folder.AddTestPlugin("plugins"); // Directly in it.
-        AssertMessage(StartWindow.Create(args, missing, new LastModelFile(folder.Path)), missing);
+        AssertMessage(StartWindow.Create(args, missing, new LastModelFile(folder.Path), new SoundFile(folder.Path)), missing);
     }
 
     /// <summary>REQ-05: the command line counts more than the last model, and the case of its letters does not count.</summary>
@@ -241,8 +241,8 @@ public class StartTests
     private static IEnumerable<string> FindNames(TemporaryFolder plugins) =>
         PluginFolder.LoadModels(plugins.Path).Select(model => model.Name);
 
-    private static Window Start(TemporaryFolder plugins, TemporaryFolder profile, params string[] args) =>
-        StartWindow.Create(args, plugins.Path, new LastModelFile(profile.Path));
+    internal static Window Start(TemporaryFolder plugins, TemporaryFolder profile, params string[] args) =>
+        StartWindow.Create(args, plugins.Path, new LastModelFile(profile.Path), new SoundFile(profile.Path));
 
     private static CalculatorView FindView(Window window) => SwitchTests.FindView(Assert.IsType<MainWindow>(window));
 

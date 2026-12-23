@@ -2,9 +2,9 @@
 
 One app for several real pocket calculators. Each model has its own display, its own keys, and its own way of calculating, and you switch between them.
 
-> Status: early development. The HP-35 is complete: it looks like the original, has its switch and all of its 35 keys, and starts from a package without an installed .NET. With a ROM file of your own, an emulator runs the original program instead of the simulator. It is the first plugin of the app. The second one, the Texas Instruments Datamath II, is complete too: it calculates and looks like the original, with its switch and all of its 19 keys. The third one, the Casio MG-880, is in progress: it calculates and plays its game, but it has no melody mode, no sound, and no switch yet, and is drawn plainly.
+> Status: early development. The HP-35 is complete: it looks like the original, has its switch and all of its 35 keys, and starts from a package without an installed .NET. With a ROM file of your own, an emulator runs the original program instead of the simulator. It is the first plugin of the app. The second one, the Texas Instruments Datamath II, is complete too: it calculates and looks like the original, with its switch and all of its 19 keys. The third one, the Casio MG-880, is in progress: it calculates, plays its game and its melodies, and has its switch and its sound, but it is still drawn plainly.
 
-The HP-35 from 1972 is a simulator. It behaves like the original (stack, keys, display format, errors) but calculates with modern mathematics, so the last digits can differ. If you supply [a ROM file](#rom-file), an emulator of the original processor runs the original program at its original speed instead. The Datamath II (TI-2500 II) from 1974 is a simulator too, with 8 digits that are cut and not rounded, constants, and percent. The MG-880 from 1980 is a simulator too, with 8 digits, constants, percent, a memory, and the game Digital Invader. More models follow later. This repository contains no ROMs.
+The HP-35 from 1972 is a simulator. It behaves like the original (stack, keys, display format, errors) but calculates with modern mathematics, so the last digits can differ. If you supply [a ROM file](#rom-file), an emulator of the original processor runs the original program at its original speed instead. The Datamath II (TI-2500 II) from 1974 is a simulator too, with 8 digits that are cut and not rounded, constants, and percent. The MG-880 from 1980 is a simulator too, with 8 digits, constants, percent, a memory, the game Digital Invader, and a melody mode. Its tones are calculated; there is no recording. More models follow later. This repository contains no ROMs.
 
 | Path | Content |
 |---|---|
@@ -14,8 +14,8 @@ The HP-35 from 1972 is a simulator. It behaves like the original (stack, keys, d
 | [src/Calcseum.Hp35](src/Calcseum.Hp35) | The two engines of the HP-35, simulator and emulator, without a user interface |
 | [src/Calcseum.Datamath.Plugin](src/Calcseum.Datamath.Plugin) | The Datamath II as a plugin: drawing, keys, and computer keyboard |
 | [src/Calcseum.Datamath](src/Calcseum.Datamath) | The engine of the Datamath II without a user interface |
-| [src/Calcseum.CasioMg880.Plugin](src/Calcseum.CasioMg880.Plugin) | The MG-880 as a plugin: plain drawing, keys, and the file with the high score |
-| [src/Calcseum.CasioMg880](src/Calcseum.CasioMg880) | The engine of the MG-880, calculator and game, without a user interface |
+| [src/Calcseum.CasioMg880.Plugin](src/Calcseum.CasioMg880.Plugin) | The MG-880 as a plugin: plain drawing, keys, sound output, and the file with the high score |
+| [src/Calcseum.CasioMg880](src/Calcseum.CasioMg880) | The engine of the MG-880, calculator, game, and melody mode, without a user interface; it reports its tones |
 | [tests](tests) | Tests of all parts; each behaviour names its source. `Calcseum.Test.Plugin` is a model only for the tests |
 | [_bmad-output/forge-calculator-models](_bmad-output/forge-calculator-models/forge-calculator-models.md) | What is decided, what was rejected, and what is still open |
 | [docs/vision](docs/vision/Technical_Concept_Universal_Calculator_CEP.md) | Long-term technical concept, with the [German original](docs/vision/Technisches_Konzept_Universal_Calculator_CEP.md); not the scope of the first version |
@@ -47,6 +47,8 @@ Calcseum.exe --model "Casio MG-880"
 If there is no model with this name, a message lists the available ones.
 
 Only the calculator is visible, without a window around it. Drag its case to move it, turn the mouse wheel with Ctrl to change its size, and right-click it to reset the size, minimize, or close it.
+
+A model with sound has the entry `Sound` in the menu. It turns the sound off and on, and the choice counts for all models and also after a new start of the app. If the computer cannot play sound, everything else works.
 
 ### HP-35
 
@@ -109,7 +111,11 @@ The mouse presses all keys. All of them also work on the computer keyboard:
 
 ### Casio MG-880
 
-The MG-880 calculates and plays its game. There is no switch, no melody mode, and no sound yet, and the mouse is needed for most keys.
+The switch at the left has three positions; click on one to move it there. The mouse is needed for most keys.
+
+- **OFF:** the display is dark, and the keys do nothing. Switching off clears the calculation and the memory. The high score stays.
+- **♪:** the [melody mode](#melody-mode). The calculation stays when you move the switch between ♪ and CAL.
+- **CAL:** the calculator and the game. The MG-880 starts here. Moving the switch ends a running game without a new high score.
 
 #### Calculator
 
@@ -123,7 +129,7 @@ The keys work in the order in which you press them: `1 + 2 ÷ 3 × 4 − 5.5 =` 
 
 #### Game
 
-GAME starts the game and ends an open calculation; the memory stays. The display shows the high score, then `16-30` for 16 invaders and 30 shots, and then round 1. The left digit is your sight, the bars beside it are your three lives, and the invaders come from the right.
+GAME starts the game and clears the calculation and the memory. A hit, a miss, a UFO, a cleared round, and a lost life have different tones. The display shows the high score, then `16-30` for 16 invaders and 30 shots, and then round 1. The left digit is your sight, the bars beside it are your three lives, and the invaders come from the right.
 
 - AIM counts the sight up: 0 to 9, then `n`, then 0 again.
 - FIRE removes an invader that equals the sight, the left one if there are several. The further left it is, the fewer points it brings: 60 to 10.
@@ -137,7 +143,23 @@ GAME starts the game and ends an open calculation; the memory stays. The display
 | . or , | decimal point, AIM in the game |
 | + | +, FIRE in the game |
 
-The mouse presses all keys. The high score stays after the app is closed. It is in the file `%LOCALAPPDATA%\Calcseum\casio-mg-880-high-score.txt`; delete the file while the app is closed to start with 0 again.
+The mouse presses all keys. These two also work in the melody mode. The high score stays after the app is closed. It is in the file `%LOCALAPPDATA%\Calcseum\casio-mg-880-high-score.txt`; delete the file while the app is closed to start with 0 again.
+
+#### Melody mode
+
+The keys `.` and 0 to 9 play notes from La to Re, and 1 to 8 are a scale from Do to Do. A note lasts as long as you hold its key, and it fades. The other keys play a short blip. All of them calculate meanwhile, so the scale shows `12345678.`
+
+MELODY plays "When the Saints Go Marching In" again and again, and the display shows three bars. MELODY, AC, a note key, or the switch stops it.
+
+#### Sound on the operating systems
+
+| System | Sound output | State |
+|---|---|---|
+| Windows | `winmm`, part of Windows | measured |
+| Linux | ALSA, the library `libasound.so.2`; most desktops have it, on Debian and Ubuntu it is in the package `libasound2` or `libasound2t64` | measured in a container, without a real sound card |
+| macOS | AudioToolbox, part of macOS | not tested, because no Mac was available |
+
+There is a package only for Windows; on the other systems, start the app from the source. Without the library, the MG-880 works silently. After 30 seconds of silence, the app closes the sound output. The next tone then comes a moment later. If you let its key go before that, you hear the note only briefly.
 
 ## Package for Windows
 

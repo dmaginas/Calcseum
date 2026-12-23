@@ -13,10 +13,14 @@ public sealed partial class MainWindow : Window
     private const double SizeStep = 1.1;
 
     private readonly LastModelFile _lastModel;
+    private readonly SoundFile _sound;
     private readonly Dictionary<ICalculatorModel, MenuItem> _modelItems = [];
 
     private ICalculatorModel _model;
     private CalculatorView _view;
+
+    /// <summary>The choice for all models. The file is no source for it, because it can be unwritable.</summary>
+    private bool _isSoundOn;
 
     /// <summary>
     /// The height that the user chose in relation to the start height. The height of the window is no source for it:
@@ -24,14 +28,18 @@ public sealed partial class MainWindow : Window
     /// </summary>
     private double _scaleFactor = 1;
 
-    public MainWindow(IReadOnlyList<ICalculatorModel> models, ICalculatorModel start, LastModelFile lastModel)
+    public MainWindow(
+        IReadOnlyList<ICalculatorModel> models, ICalculatorModel start, LastModelFile lastModel, SoundFile sound)
     {
         InitializeComponent();
         _lastModel = lastModel;
+        _sound = sound;
+        _isSoundOn = sound.Read();
         AddModelItems(models);
         ShowModel(start);
         Height = start.StartHeight;
         Width = Math.Round(FindWidth(start.StartHeight)); // A window has whole pixels.
+        SoundItem.Click += (_, _) => SwitchSound();
         ResetSizeItem.Click += (_, _) => ScaleTo(_model.StartHeight);
         MinimizeItem.Click += (_, _) => WindowState = WindowState.Minimized;
         CloseItem.Click += (_, _) => Close();
@@ -136,6 +144,23 @@ public sealed partial class MainWindow : Window
     /// <summary>A single underscore in a menu marks an access key and disappears; a double one shows one.</summary>
     private void ShowEngineLine() => EngineItem.Header = _view.EngineLine.Replace("_", "__");
 
+    private void SwitchSound()
+    {
+        _isSoundOn = !_isSoundOn;
+        _sound.Write(_isSoundOn);
+        ApplySound();
+    }
+
+    private void ApplySound()
+    {
+        SoundItem.IsVisible = _view is ISoundSource;
+        SoundItem.IsChecked = _isSoundOn;
+        if (_view is ISoundSource source)
+        {
+            source.IsSoundOn = _isSoundOn;
+        }
+    }
+
     /// <summary>Keeps the centre and the scale factor: an enlarged calculator is followed by an enlarged one.</summary>
     private void SwitchTo(ICalculatorModel model)
     {
@@ -156,6 +181,7 @@ public sealed partial class MainWindow : Window
         _view = model.CreateView();
         _view.Width = model.DrawingSize.Width;
         _view.Height = model.DrawingSize.Height;
+        ApplySound();
         Drawing.Child = _view;
         foreach (var (other, item) in _modelItems)
         {

@@ -107,10 +107,12 @@ public class Mg880GameTests
         for (var i = 0; i < 29; i++)
         {
             player.Press(Mg880Key.Add);
+            player.WaitUntilLit();
             Assert.Equal("0≡     5", player.Display);
         }
 
         player.Press(Mg880Key.Add);
+        player.WaitUntilLit();
         Assert.Equal("1-000000", player.Display);
         Assert.True(player.Game.IsGameOver);
     }
@@ -128,6 +130,36 @@ public class Mg880GameTests
         Assert.Equal("0≡      ", player.Display);
         player.Wait(0.01);
         Assert.Equal("0≡     5", player.Display);
+    }
+
+    /// <summary>REQ-14, correction. Video A, 54.3 and 91.7 s. That the time of the step stands still: own choice.</summary>
+    [Fact]
+    public void DisplayIsDarkAfterAMissAndTheStepWaits()
+    {
+        var player = Player.InRound1("55");
+        player.Wait(1);
+        player.Press(Mg880Key.Add);
+        AssertDarkFor(player, 0.1, "0≡     5");
+
+        player.Wait(Step - 1 - 0.01);
+        Assert.Equal("0≡     5", player.Display);
+        player.Wait(0.01);
+        Assert.Equal("0≡    55", player.Display);
+    }
+
+    /// <summary>REQ-14, correction. Own choice: a miss does not shorten the 0.5 s after a UFO.</summary>
+    [Fact]
+    public void MissDoesNotShortenTheDarkTimeAfterAUfo()
+    {
+        var player = Player.InRound1("73");
+        player.HitAt('7', 1);
+        player.HitAt('3', 1);
+        player.WaitFor('n', 1);
+        player.Aim('n');
+        player.Press(Mg880Key.Add);
+        player.Wait(0.1);
+        player.Press(Mg880Key.Add);
+        AssertDarkFor(player, 0.4, "n≡      ");
     }
 
     /// <summary>REQ-07, REQ-08, REQ-09. Video A, 93 s; SL-880: 300 points more.</summary>
@@ -639,12 +671,15 @@ public class Mg880GameTests
         Assert.Equal(after, player.Display);
     }
 
+    /// <summary>Fires without a pause, then waits until the dark time of the last shot is over.</summary>
     private static void Fire(Player player, int shots)
     {
         for (var i = 0; i < shots; i++)
         {
             player.Press(Mg880Key.Add);
         }
+
+        player.WaitUntilLit();
     }
 
     private static void ClearRounds(Player player, int rounds)

@@ -14,13 +14,18 @@ namespace Calcseum.CasioMg880.Plugin.Tests;
 /// <summary>Operates the window like a person: clicks, types, chooses a model, and reads the display.</summary>
 internal static class WindowDriver
 {
-    /// <summary>Not the user's own file.</summary>
+    // Not the user's own files.
     public static LastModelFile LastModel { get; } = new(Path.Combine(AppContext.BaseDirectory, "profile"));
 
+    /// <summary>A test that changes the sound uses its own file.</summary>
+    public static SoundFile SoundSetting { get; } = new(Path.Combine(AppContext.BaseDirectory, "profile"));
+
     /// <summary>The window shows the first model, and the menu offers all of them.</summary>
-    public static MainWindow Open(params ICalculatorModel[] models)
+    public static MainWindow Open(params ICalculatorModel[] models) => Open(null, models);
+
+    public static MainWindow Open(SoundFile? sound, params ICalculatorModel[] models)
     {
-        var window = new MainWindow(models, models[0], LastModel);
+        var window = new MainWindow(models, models[0], LastModel, sound ?? SoundSetting);
         window.Show();
         Dispatcher.UIThread.RunJobs(); // The keys get their final places.
         return window;
@@ -28,9 +33,32 @@ internal static class WindowDriver
 
     public static void Click(Window window, Mg880Key key)
     {
-        var center = Center(window, FindKey(window, key));
-        window.MouseDown(center, MouseButton.Left);
-        window.MouseUp(center, MouseButton.Left);
+        Hold(window, key);
+        LetGo(window, key);
+    }
+
+    /// <summary>Presses the mouse button on a key and does not let it go.</summary>
+    public static void Hold(Window window, Mg880Key key) =>
+        window.MouseDown(Center(window, FindKey(window, key)), MouseButton.Left);
+
+    public static void LetGo(Window window, Mg880Key key) =>
+        window.MouseUp(Center(window, FindKey(window, key)), MouseButton.Left);
+
+    public static void ClickSwitch(Window window, Mg880SwitchPosition position)
+    {
+        var point = Switch(window).TranslatePoint(ModeSwitch.FindArea(position).Center, window)!.Value;
+        window.MouseDown(point, MouseButton.Left);
+        window.MouseUp(point, MouseButton.Left);
+    }
+
+    public static ModeSwitch Switch(Window window) => window.GetVisualDescendants().OfType<ModeSwitch>().Single();
+
+    public static MenuItem SoundItem(Window window) => window.FindControl<MenuItem>("SoundItem")!;
+
+    public static void ChooseSound(Window window)
+    {
+        SoundItem(window).RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+        Dispatcher.UIThread.RunJobs();
     }
 
     public static void Type(Window window, Key key, string? symbol, RawInputModifiers modifiers = RawInputModifiers.None)
@@ -58,6 +86,16 @@ internal static class WindowDriver
     public static string Text(Window window) => Display(window).Text.Trim();
 
     public static Control View(Window window) => window.FindControl<Viewbox>("Drawing")!.Child!;
+
+    public static string ReadPixels(Window window)
+    {
+        Dispatcher.UIThread.RunJobs();
+        using var frame = window.CaptureRenderedFrame()!;
+        using var buffer = frame.Lock();
+        var pixels = new byte[buffer.RowBytes * buffer.Size.Height];
+        System.Runtime.InteropServices.Marshal.Copy(buffer.Address, pixels, 0, pixels.Length);
+        return Convert.ToHexString(pixels);
+    }
 
     private static Point Center(Window window, Control control) =>
         control.TranslatePoint(new Point(control.Bounds.Width / 2, control.Bounds.Height / 2), window)!.Value;

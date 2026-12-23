@@ -1,3 +1,5 @@
+using System.Globalization;
+
 namespace Calcseum.CasioMg880.Tests;
 
 /// <summary>Plays the game with a time and invaders that the test chooses.</summary>
@@ -6,12 +8,14 @@ internal sealed class Player
     private const int Sights = 11;
 
     private readonly Queue<int> _digits;
+    private readonly List<Tone> _tones = [];
 
     /// <param name="digits">The invaders without the UFOs; after them come zeros.</param>
     public Player(string digits = "", int highScore = 0)
     {
         _digits = new Queue<int>(digits.Where(char.IsDigit).Select(digit => digit - '0'));
         Game = new Mg880Simulator(NextDigit, highScore);
+        Game.ToneChanged += tone => _tones.Add(tone);
     }
 
     public Mg880Simulator Game { get; }
@@ -20,6 +24,30 @@ internal sealed class Player
 
     /// <summary>The invaders that came without the UFOs, in all rounds.</summary>
     public int DigitCount { get; private set; }
+
+    /// <summary>The tones since the last call, in the form of <see cref="Describe"/>.</summary>
+    public string[] TakeTones()
+    {
+        var tones = _tones.Select(Describe).ToArray();
+        _tones.Clear();
+        return tones;
+    }
+
+    /// <summary>
+    /// The parts of a tone with frequency, volume, and length: <c>495 100% 0.03s</c>. A sweep has two frequencies, a gap
+    /// has none, and an open part has no length. No parts are <c>silence</c>.
+    /// </summary>
+    public static string Describe(Tone tone) => tone.Parts.Count == 0
+        ? "silence"
+        : string.Join(", ", tone.Parts.Select(part =>
+        {
+            var frequency = part.StartFrequency == part.EndFrequency
+                ? $"{part.StartFrequency}" : $"{part.StartFrequency}-{part.EndFrequency}";
+            var sound = part.Volume == 0 ? "gap" : $"{frequency} {Math.Round(part.Volume * 100)}%";
+            return part.Length is { } length
+                ? string.Create(CultureInfo.InvariantCulture, $"{sound} {length.TotalSeconds}s")
+                : $"{sound} open";
+        }));
 
     /// <summary>GAME, the high score, and <c>16-30</c>; then the first invader is there.</summary>
     public static Player InRound1(string digits = "", int highScore = 0)
@@ -36,6 +64,14 @@ internal sealed class Player
     }
 
     public void Press(Mg880Key key) => Game.Press(key);
+
+    public void Press(params Mg880Key[] keys)
+    {
+        foreach (var key in keys)
+        {
+            Game.Press(key);
+        }
+    }
 
     /// <summary>Whole milliseconds, so that the rounding of the seconds does not matter.</summary>
     public void Wait(double seconds) => Game.Advance(TimeSpan.FromMilliseconds(Math.Round(seconds * 1000)));

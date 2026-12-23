@@ -5,7 +5,8 @@ namespace Calcseum.CasioMg880;
 /// </summary>
 /// <param name="nextDigit">Gives the next invader, 0 to 9. The UFOs do not come from here.</param>
 /// <param name="highScore">The high score of earlier games.</param>
-public sealed class Mg880Game(Func<int> nextDigit, int highScore = 0)
+/// <param name="report">Gets each new tone at the moment when it starts.</param>
+public sealed class Mg880Game(Func<int> nextDigit, int highScore, Action<Tone> report)
 {
     /// <summary>The highest score that the display can show.</summary>
     public const int LargestScore = 999_999;
@@ -25,8 +26,16 @@ public sealed class Mg880Game(Func<int> nextDigit, int highScore = 0)
     /// <summary>For the high score, <c>16-30</c>, and the score during a game.</summary>
     private static readonly TimeSpan ShowTime = TimeSpan.FromSeconds(2);
 
-    private static readonly TimeSpan HitDarkTime = TimeSpan.FromMilliseconds(100);
+    private static readonly TimeSpan ShotDarkTime = TimeSpan.FromMilliseconds(100);
     private static readonly TimeSpan UfoDarkTime = TimeSpan.FromMilliseconds(500);
+
+    // mg880-behaviour.md, Sound.
+    private static readonly Tone StartTone = Tone.Steady(1088, 0.03);
+    private static readonly Tone HitTone = Tone.Steady(1088, 0.05);
+    private static readonly Tone MissTone = Tone.Steady(495, 0.03);
+    private static readonly Tone UfoTone = new(new TonePart(2060, 1540, 1, TimeSpan.FromSeconds(0.4)));
+    private static readonly Tone LostLifeTone = Tone.Steady(736, 1.95);
+    private static readonly Tone ClearedRoundTone = CreateClearedRoundTone();
 
     /// <summary>The invaders in the field from left to right. They stand without gaps.</summary>
     private readonly List<char> _invaders = [];
@@ -38,6 +47,9 @@ public sealed class Mg880Game(Func<int> nextDigit, int highScore = 0)
 
     /// <summary>While the display is dark, the time of the phase stands still.</summary>
     private TimeSpan _darkTimeLeft;
+
+    /// <summary>The tone of a score that appears when the display is lit again.</summary>
+    private Tone? _nextTone;
 
     private int _stage;
     private int _round;
@@ -90,7 +102,7 @@ public sealed class Mg880Game(Func<int> nextDigit, int highScore = 0)
             _ => $"{_round}-{_score:000000}",
         };
 
-    /// <summary>For a short time after a hit.</summary>
+    /// <summary>For a short time after a shot.</summary>
     public bool IsDark => _darkTimeLeft > TimeSpan.Zero;
 
     private string Field => (string.Concat(_invaders) + new string(' ', _emptyPlaces)).PadLeft(FieldSize);
@@ -112,6 +124,7 @@ public sealed class Mg880Game(Func<int> nextDigit, int highScore = 0)
             case Mg880Key.AllClear:
                 _phase = Phase.Off;
                 _darkTimeLeft = TimeSpan.Zero;
+                _nextTone = null;
                 break;
             case Mg880Key.DecimalPoint when _phase == Phase.Round:
                 _sight = (_sight + 1) % Sights.Length;
@@ -130,6 +143,7 @@ public sealed class Mg880Game(Func<int> nextDigit, int highScore = 0)
             if (IsDark)
             {
                 Pass(ref _darkTimeLeft);
+                ReportNextTone();
             }
             else if (_phase is Phase.Off or Phase.GameOver)
             {
@@ -181,13 +195,31 @@ public sealed class Mg880Game(Func<int> nextDigit, int highScore = 0)
         _timeLeft = ShowTime;
     }
 
+    /// <summary>The tone starts together with the score: after the last shot, the display is dark first.</summary>
+    private void PlayWithScore(Tone tone)
+    {
+        _nextTone = tone;
+        ReportNextTone();
+    }
+
+    private void ReportNextTone()
+    {
+        if (!IsDark && _nextTone is { } tone)
+        {
+            _nextTone = null;
+            report(tone);
+        }
+    }
+
     private void StartGame()
     {
         _stage = 1;
         _round = 1;
         _score = 0;
         _darkTimeLeft = TimeSpan.Zero;
+        _nextTone = null;
         Show(Phase.HighScore);
+        report(StartTone);
     }
 
     private void GoToNextRound()
@@ -254,6 +286,7 @@ public sealed class Mg880Game(Func<int> nextDigit, int highScore = 0)
         if (_lives > 0)
         {
             Show(Phase.LostLife);
+            PlayWithScore(LostLifeTone);
         }
         else
         {
@@ -269,10 +302,16 @@ public sealed class Mg880Game(Func<int> nextDigit, int highScore = 0)
         {
             Hit(target);
         }
+        else
+        {
+            Darken(ShotDarkTime);
+            report(MissTone);
+        }
 
         if (_hits == InvadersPerRound)
         {
             Show(Phase.ClearedRound);
+            PlayWithScore(ClearedRoundTone);
         }
         else if (_shots == ShotsPerRound)
         {
@@ -290,16 +329,21 @@ public sealed class Mg880Game(Func<int> nextDigit, int highScore = 0)
         if (invader == Ufo)
         {
             points += UfoPoints;
-            _darkTimeLeft = UfoDarkTime;
+            Darken(UfoDarkTime);
+            report(UfoTone);
         }
         else
         {
             CountDigit(invader - '0');
-            _darkTimeLeft = _darkTimeLeft > HitDarkTime ? _darkTimeLeft : HitDarkTime;
+            Darken(ShotDarkTime);
+            report(HitTone);
         }
 
         _score = Math.Min(_score + points, LargestScore);
     }
+
+    /// <summary>A shot during a longer dark time does not shorten it.</summary>
+    private void Darken(TimeSpan time) => _darkTimeLeft = _darkTimeLeft > time ? _darkTimeLeft : time;
 
     /// <summary>Only a hit that changes the sum brings a UFO. It takes the place of the next invader, if one still comes.</summary>
     private void CountDigit(int digit)
@@ -312,5 +356,16 @@ public sealed class Mg880Game(Func<int> nextDigit, int highScore = 0)
     {
         _phase = Phase.GameOver;
         HighScore = Math.Max(HighScore, _score);
+        PlayWithScore(LostLifeTone);
+    }
+
+    private static Tone CreateClearedRoundTone()
+    {
+        const double frequency = 1088;
+        var gap = Part(0, 0.22);
+        return new Tone(Part(1, 0.21), gap, Part(1, 0.43), gap, Part(1, 0.43), gap, Part(1, 0.21));
+
+        static TonePart Part(double volume, double seconds) =>
+            new(frequency, frequency, volume, TimeSpan.FromSeconds(seconds));
     }
 }

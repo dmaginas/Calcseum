@@ -14,15 +14,16 @@ namespace Calcseum.Datamath.Plugin.Tests;
 /// <summary>Operates the window like a person: clicks, chooses a model, and reads the display.</summary>
 internal static class WindowDriver
 {
-    /// <summary>Not the user's own file.</summary>
+    // Not the user's own files.
     private static readonly LastModelFile LastModel = new(Path.Combine(AppContext.BaseDirectory, "profile"));
+    private static readonly SoundFile Sound = new(Path.Combine(AppContext.BaseDirectory, "profile"));
 
     public static MainWindow Open() => Open(new DatamathModel());
 
     /// <summary>The window shows the first model, and the menu offers all of them.</summary>
     public static MainWindow Open(params ICalculatorModel[] models)
     {
-        var window = new MainWindow(models, models[0], LastModel);
+        var window = new MainWindow(models, models[0], LastModel, Sound);
         window.Show();
         Dispatcher.UIThread.RunJobs(); // The keys get their final places.
         return window;

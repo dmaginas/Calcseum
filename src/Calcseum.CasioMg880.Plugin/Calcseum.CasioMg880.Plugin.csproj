@@ -2,6 +2,8 @@
   <!-- The subfolder of plugins: the name of the model in lower case. -->
   <PropertyGroup>
     <PluginFolder>casio-mg-880</PluginFolder>
+    <!-- The calls of the sound libraries of the operating systems need it. -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
   <!-- The app brings Avalonia and Calcseum.Plugins, so they do not belong into the folder plugins. -->
   <ItemGroup>

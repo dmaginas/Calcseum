@@ -5,7 +5,7 @@ using Calcseum.Plugins;
 
 namespace Calcseum.Test.Plugin;
 
-/// <summary>A calculator with the outline of a diamond that only collects its input.</summary>
+/// <summary>A calculator with the outline of a diamond that only collects its input. It says that it has sound.</summary>
 public class TestModel : ICalculatorModel
 {
     public string Name => "Test model";
@@ -19,13 +19,15 @@ public class TestModel : ICalculatorModel
     public CalculatorView CreateView() => new TestView(Outline);
 }
 
-public sealed class TestView : CalculatorView
+public sealed class TestView : CalculatorView, ISoundSource
 {
     public TestView(Geometry outline) =>
         Children.Add(new Avalonia.Controls.Shapes.Path { Data = outline, Fill = Brushes.Green, IsHitTestVisible = false });
 
     /// <summary>The app must show it as it is, also the underscore.</summary>
     public override string EngineLine => "Engine of the test_model";
+
+    public bool IsSoundOn { get; set; } = true;
 
     public string Typed { get; private set; } = "";
 
