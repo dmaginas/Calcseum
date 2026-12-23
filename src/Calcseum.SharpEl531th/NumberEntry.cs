@@ -1,9 +1,11 @@
+using System.Globalization;
+
 namespace Calcseum.SharpEl531th;
 
 /// <summary>A number that the user is typing. It stands only in the lower line until the next operation.</summary>
 /// <param name="Mantissa">
 /// The digits and the decimal point as typed; empty after +/− alone. A fraction of whole numbers contains <c>r</c>, a
-/// time <c>°</c> after its degrees and minutes.
+/// time <c>°</c> after its degrees and minutes. In a number base, <c>A</c> to <c>F</c> are digits too.
 /// </param>
 /// <param name="ExponentDigits">Null before Exp, then up to two digits.</param>
 internal sealed record NumberEntry(
@@ -23,7 +25,7 @@ internal sealed record NumberEntry(
     /// <summary>The part of a fraction or a time that is being typed.</summary>
     private string LastPart => Mantissa[(Mantissa.LastIndexOfAny(['r', '°']) + 1)..];
 
-    private int DigitCount => Mantissa.Count(char.IsAsciiDigit);
+    private int DigitCount => Mantissa.Count(char.IsAsciiHexDigitUpper);
 
     /// <summary>False if there is no room for a digit.</summary>
     private bool TakesDigit => IsTime ? DigitCount < Sexagesimal.MaxDigits
@@ -58,22 +60,37 @@ internal sealed record NumberEntry(
             // In the equation, each part of a time has its °, but not minutes with a decimal point: there it is not valid.
             var parts = Mantissa.Split('°');
             var isOpen = IsTime && LastPart.Length > 0 && (parts.Length == MaxTimeParts || !LastPart.Contains('.'));
-            var text = (IsNegative ? "-" : "") + Mantissa + (isOpen ? "°" : "");
-            if (ExponentDigits is not null)
-            {
-                text += "E" + (IsExponentNegative ? "-" : "") + Exponent;
-            }
-
-            return text.Select(character => character switch
-            {
-                '-' => new Symbol(SymbolKind.Sign),
-                '.' => new Symbol(SymbolKind.Point),
-                'E' => new Symbol(SymbolKind.Exponent),
-                'r' => new Symbol(SymbolKind.Fraction),
-                '°' => new Symbol(SymbolKind.Sexagesimal),
-                _ => new Symbol(SymbolKind.Digit, character - '0'),
-            });
+            var mantissa = ToSymbols((IsNegative ? "-" : "") + Mantissa + (isOpen ? "°" : ""));
+            return ExponentDigits is null
+                ? mantissa
+                : [.. mantissa, new(SymbolKind.Exponent), .. ToSymbols((IsExponentNegative ? "-" : "") + Exponent)];
         }
+    }
+
+    /// <summary>A decimal number with all its digits, as if it was typed.</summary>
+    public static NumberEntry FromNumber(El531thNumber number)
+    {
+        const int lastPlace = MaxDigits - 1;
+        var digits = number.Mantissa.ToString(CultureInfo.InvariantCulture).TrimEnd('0');
+        if (number.IsZero)
+        {
+            return new(Mantissa: "0");
+        }
+
+        var (point, exponent) = number.Exponent switch
+        {
+            > lastPlace or < -lastPlace => (1, Math.Abs(number.Exponent).ToString("00", CultureInfo.InvariantCulture)),
+            _ => (Math.Max(number.Exponent, 0) + 1, null),
+        };
+        if (exponent is null && number.Exponent < 0)
+        {
+            digits = new string('0', -number.Exponent) + digits;
+        }
+
+        digits = digits.PadRight(point, '0');
+        return new(
+            number.IsNegative, digits.Length > point ? digits.Insert(point, ".") : digits, exponent,
+            exponent is not null && number.Exponent < 0);
     }
 
     /// <summary>In the exponent, a third digit pushes the first one out.</summary>
@@ -87,10 +104,10 @@ internal sealed record NumberEntry(
 
         if (LastPart == "0")
         {
-            return this with { Mantissa = $"{Mantissa[..^1]}{digit}" };
+            return this with { Mantissa = Mantissa[..^1] + NumberBase.ToCharacter(digit) };
         }
 
-        return TakesDigit ? this with { Mantissa = Mantissa + digit } : this;
+        return TakesDigit ? this with { Mantissa = Mantissa + NumberBase.ToCharacter(digit) } : this;
     }
 
     public NumberEntry AppendPoint()
@@ -157,6 +174,16 @@ internal sealed record NumberEntry(
         { Mantissa.Length: > 0 } => this with { Mantissa = Mantissa[..^1] },
         _ => this with { IsNegative = false },
     }).OrNull();
+
+    private static IEnumerable<Symbol> ToSymbols(string text) => text.Select(character => character switch
+    {
+        '-' => new Symbol(SymbolKind.Sign),
+        '.' => new Symbol(SymbolKind.Point),
+        'r' => new Symbol(SymbolKind.Fraction),
+        '°' => new Symbol(SymbolKind.Sexagesimal),
+        _ => new Symbol(
+            SymbolKind.Digit, int.Parse(character.ToString(), NumberStyles.HexNumber, CultureInfo.InvariantCulture)),
+    });
 
     private NumberEntry? OrNull() => IsNegative || Mantissa.Length > 0 ? this : null;
 }

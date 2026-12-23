@@ -43,23 +43,30 @@ internal sealed class Evaluator
     private readonly Ending _ending;
     private readonly Memories _memories;
     private readonly AngularUnit _unit;
+    private readonly NumberBase? _base;
     private readonly List<Waiting> _waiting = [];
     private readonly Stack<El531thValue> _numbers = [];
     private Constant? _lastOperation;
     private int _place;
 
-    private Evaluator(IReadOnlyList<Symbol> symbols, Ending ending, Memories memories, AngularUnit unit)
+    private Evaluator(
+        IReadOnlyList<Symbol> symbols, Ending ending, Memories memories, AngularUnit unit, NumberBase? numberBase)
     {
         _symbols = symbols;
         _ending = ending;
         _memories = memories;
         _unit = unit;
+        _base = numberBase;
     }
 
     /// <summary>The levels of the priority; a higher one comes first.</summary>
     private enum Level
     {
         Parenthesis,
+
+        /// <summary>OR, XOR, and XNOR.</summary>
+        Or,
+        And,
         Sum,
         Product,
 
@@ -83,15 +90,19 @@ internal sealed class Evaluator
         Fraction,
     }
 
+    /// <summary>The keys enter logical operations, NOT, and NEG only in a base.</summary>
+    private NumberBase CurrentBase => _base ?? throw new InvalidOperationException("Decimal numbers have no bits.");
+
     private SymbolKind? Current => _place < _symbols.Count ? _symbols[_place].Kind : null;
 
     /// <param name="unit">The angular unit of the calculator, before a conversion.</param>
+    /// <param name="numberBase">The base of the calculator, before a conversion; null with decimal numbers.</param>
     public static Evaluation Evaluate(
-        IReadOnlyList<Symbol> symbols, Ending ending, Memories memories, AngularUnit unit)
+        IReadOnlyList<Symbol> symbols, Ending ending, Memories memories, AngularUnit unit, NumberBase? numberBase)
     {
         try
         {
-            var evaluator = new Evaluator(symbols, ending, memories, unit);
+            var evaluator = new Evaluator(symbols, ending, memories, unit, numberBase);
             evaluator.Run();
             return evaluator.Finish();
         }
@@ -114,6 +125,12 @@ internal sealed class Evaluator
                     break;
                 case SymbolKind.Multiply or SymbolKind.Divide:
                     ReadOperation(kind, Level.Product);
+                    break;
+                case SymbolKind.And:
+                    ReadOperation(kind, Level.And);
+                    break;
+                case SymbolKind.Or or SymbolKind.Xor or SymbolKind.Xnor:
+                    ReadOperation(kind, Level.Or);
                     break;
                 case SymbolKind.Permutations or SymbolKind.Combinations:
                     ReadOperation(kind, Level.Selection);
@@ -162,6 +179,11 @@ internal sealed class Evaluator
         CalculateDownTo(Level.Parenthesis);
         var result = _numbers.Pop();
         var value = result.Number;
+        if (_base is not null)
+        {
+            return new(new(CheckRange(() => _base.Convert(value), _place)), null, _lastOperation);
+        }
+
         if (_ending.Kind == EndingKind.ConvertAngle)
         {
             return new(new(CheckRange(() => El531thFunctions.ConvertToNextUnit(value, _unit), _place)), null, null);
@@ -320,6 +342,12 @@ internal sealed class Evaluator
     private El531thValue ReadNumber()
     {
         var start = _place;
+        if (_base is not null)
+        {
+            var baseDigits = ReadDigits();
+            return CheckRange(() => new El531thValue(_base.Read(baseDigits)).ToOperand(), start);
+        }
+
         var (significand, places) = ReadDecimal();
         if (Current == SymbolKind.Sexagesimal)
         {
@@ -413,7 +441,7 @@ internal sealed class Evaluator
         var digits = new StringBuilder();
         for (; Current == SymbolKind.Digit; _place++)
         {
-            digits.Append(_symbols[_place].Digit);
+            digits.Append(NumberBase.ToCharacter(_symbols[_place].Digit));
         }
 
         return digits.ToString();
@@ -421,7 +449,7 @@ internal sealed class Evaluator
 
     private void CloseParenthesis()
     {
-        CalculateDownTo(Level.Sum);
+        CalculateDownTo(Level.Or);
         if (_waiting.Count == 0)
         {
             throw Invalid();
@@ -489,10 +517,10 @@ internal sealed class Evaluator
                 SymbolKind.Root => El531thValue.Root(left, right),
                 SymbolKind.Permutations => new(El531thFunctions.Permutations(left.Number, right.Number)),
                 SymbolKind.Combinations => new(El531thFunctions.Combinations(left.Number, right.Number)),
-                _ => throw new InvalidOperationException($"{operation.Kind} is not an operation."),
+                _ => new(CurrentBase.Combine(operation.Kind, left.Number, right.Number)),
             },
             operation.Place));
-        _lastOperation = new Symbol(operation.Kind).IsOperation
+        _lastOperation = new Symbol(operation.Kind).IsArithmeticOperation
             ? new(operation.Kind, operation.Kind == SymbolKind.Multiply ? left : right)
             : null;
     }
@@ -509,6 +537,8 @@ internal sealed class Evaluator
                 SymbolKind.Reciprocal => value.Reciprocal(),
                 SymbolKind.SquareRoot => value.SquareRoot(),
                 SymbolKind.CubeRoot => value.CubeRoot(),
+                SymbolKind.Not => new(CurrentBase.Not(value.Number)),
+                SymbolKind.Negate => new(CurrentBase.Negate(value.Number)),
                 _ => new(CalculateDecimalFunction(function, value.Number)),
             },
             place));

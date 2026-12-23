@@ -1,5 +1,3 @@
-using System.Globalization;
-
 namespace Calcseum.SharpEl531th;
 
 internal enum SymbolKind
@@ -41,6 +39,12 @@ internal enum SymbolKind
     Permutations,
     Combinations,
 
+    // Logical operations, only in a number base.
+    And,
+    Or,
+    Xor,
+    Xnor,
+
     // Functions after their argument.
     Factorial,
     Square,
@@ -66,16 +70,27 @@ internal enum SymbolKind
     ArcHyperbolicSine,
     ArcHyperbolicCosine,
     ArcHyperbolicTangent,
+
+    /// <summary>NOT, only in a number base.</summary>
+    Not,
+
+    /// <summary>NEG, only in a number base; with decimal numbers, <see cref="Sign"/> stands for the key.</summary>
+    Negate,
 }
 
 /// <summary>What the cursor steps over in the equation.</summary>
-/// <param name="Digit">Only for a digit.</param>
+/// <param name="Digit">Only for a digit; from 10 to 15 for A to F.</param>
 /// <param name="Memory">Only for a memory.</param>
 /// <param name="Value">Only for K: it carries its number, so that a recalled equation gives the same answer.</param>
 internal readonly record struct Symbol(SymbolKind Kind, int Digit = 0, Memory Memory = default, El531thValue Value = default)
 {
-    public bool IsOperation =>
+    /// <summary>+ − × ÷, which a constant can repeat.</summary>
+    public bool IsArithmeticOperation =>
         Kind is SymbolKind.Add or SymbolKind.Subtract or SymbolKind.Multiply or SymbolKind.Divide;
+
+    /// <summary>Of two operations in a row, the later one replaces the earlier one.</summary>
+    public bool IsOperation => IsArithmeticOperation
+        || Kind is SymbolKind.And or SymbolKind.Or or SymbolKind.Xor or SymbolKind.Xnor;
 
     /// <summary>A fraction is made of several numbers.</summary>
     public bool IsPartOfNumber =>
@@ -94,7 +109,7 @@ internal readonly record struct Symbol(SymbolKind Kind, int Digit = 0, Memory Me
     /// <summary>Its characters in the upper line. <c>⁻</c> stands for ⁻¹, which takes only one place.</summary>
     public string Text => Kind switch
     {
-        SymbolKind.Digit => Digit.ToString(CultureInfo.InvariantCulture),
+        SymbolKind.Digit => NumberBase.ToCharacter(Digit).ToString(),
         SymbolKind.Point => ".",
         SymbolKind.Exponent => "E",
         SymbolKind.Sign => "-",
@@ -114,6 +129,10 @@ internal readonly record struct Symbol(SymbolKind Kind, int Digit = 0, Memory Me
         SymbolKind.Root => "x√",
         SymbolKind.Permutations => "P",
         SymbolKind.Combinations => "C",
+        SymbolKind.And => "AND",
+        SymbolKind.Or => "OR",
+        SymbolKind.Xor => "XOR",
+        SymbolKind.Xnor => "XNOR",
         SymbolKind.Factorial => "!",
         SymbolKind.Square => "²",
         SymbolKind.Cube => "³",
@@ -136,6 +155,8 @@ internal readonly record struct Symbol(SymbolKind Kind, int Digit = 0, Memory Me
         SymbolKind.ArcHyperbolicSine => "sinh⁻",
         SymbolKind.ArcHyperbolicCosine => "cosh⁻",
         SymbolKind.ArcHyperbolicTangent => "tanh⁻",
+        SymbolKind.Not => "NOT",
+        SymbolKind.Negate => "NEG",
         _ => throw new InvalidOperationException($"Unknown symbol {Kind}."),
     };
 }

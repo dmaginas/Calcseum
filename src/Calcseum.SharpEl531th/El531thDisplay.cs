@@ -8,7 +8,8 @@ namespace Calcseum.SharpEl531th;
 /// <param name="CursorPlace">The place of the cursor in the upper line, from 0; null without a cursor.</param>
 /// <param name="Number">
 /// The lower line, right-justified in 11 places: a sign and 10 digits. In a fraction, <c>r</c> stands between the
-/// numbers. The <see cref="Marks"/> belong to the digit before them.
+/// numbers. The <see cref="Marks"/> belong to the digit before them. In a number base, the digits above 9 are
+/// <c>A</c>, <c>b</c>, <c>C</c>, <c>d</c>, <c>E</c>, and <c>F</c>, and there are no marks.
 /// </param>
 /// <param name="Exponent">Two digits with a sign before them if it is negative, or empty.</param>
 public sealed record El531thDisplay(
@@ -72,4 +73,16 @@ public enum DisplaySigns
 
     /// <summary>M: the memory M is not 0.</summary>
     Memory = 8192,
+
+    /// <summary>b: the numbers are binary.</summary>
+    Binary = 16384,
+
+    /// <summary>P</summary>
+    Pental = 32768,
+
+    /// <summary>o</summary>
+    Octal = 65536,
+
+    /// <summary>H</summary>
+    Hexadecimal = 131072,
 }

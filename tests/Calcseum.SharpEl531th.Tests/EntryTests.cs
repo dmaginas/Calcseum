@@ -242,15 +242,14 @@ public class EntryTests
     public void MenusShowTheirItems(string source, string steps) => Keys.Check(source, steps);
 
     /// <summary>
-    /// Own choice: the keys of the later stories have no effect: number bases and statistics, as labels for 2ndF and ALPHA.
+    /// Own choice: the keys of the later stories have no effect: statistics, as labels for 2ndF and ALPHA.
     /// </summary>
     [Fact]
     public void KeysOfLaterStoriesDoNothing()
     {
         El531thKey[] afterSecondFunction =
         [
-            El531thKey.Alpha, El531thKey.Add, El531thKey.Subtract, El531thKey.Multiply, El531thKey.Divide,
-            El531thKey.OpenParenthesis, El531thKey.CloseParenthesis, El531thKey.Equals,
+            El531thKey.Alpha, El531thKey.OpenParenthesis, El531thKey.CloseParenthesis,
         ];
         El531thKey[] afterAlpha =
         [

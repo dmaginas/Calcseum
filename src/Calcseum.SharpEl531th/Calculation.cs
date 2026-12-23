@@ -20,12 +20,17 @@ internal enum EndingKind
 
     /// <summary>→xy</summary>
     ToRectangular,
+
+    /// <summary>▶BIN, ▶PEN, ▶OCT, ▶HEX, or ▶DEC</summary>
+    ConvertBase,
 }
 
 /// <summary>How a calculation ends. It stands behind the equation, but is not a part of it.</summary>
 /// <param name="Memory">Only for STO.</param>
 /// <param name="Unit">Only for DRG▶: the new angular unit.</param>
-internal readonly record struct Ending(EndingKind Kind, Memory Memory = default, AngularUnit Unit = default)
+/// <param name="Base">Only for a conversion of bases: the new one, or null for decimal numbers.</param>
+internal readonly record struct Ending(
+    EndingKind Kind, Memory Memory = default, AngularUnit Unit = default, NumberBase? Base = null)
 {
     /// <summary>The coordinates that are converted, separated by a comma.</summary>
     public bool TakesPair => Kind is EndingKind.ToPolar or EndingKind.ToRectangular;
@@ -47,6 +52,7 @@ internal readonly record struct Ending(EndingKind Kind, Memory Memory = default,
         EndingKind.MemoryAdd => "M+",
         EndingKind.MemorySubtract => "M-",
         EndingKind.ConvertAngle => $"▶{Unit.ToString().ToUpperInvariant()}",
+        EndingKind.ConvertBase => $"▶{Base?.Name ?? "DEC"}",
         _ => throw new InvalidOperationException($"Unknown ending {Kind}."),
     };
 }
@@ -55,8 +61,13 @@ internal readonly record struct Ending(EndingKind Kind, Memory Memory = default,
 /// <param name="Value">The value in the lower line, in the form that is shown.</param>
 /// <param name="Other">The other one of two coordinates; null after all other calculations.</param>
 /// <param name="IsSecondShown">Only with coordinates: the value is θ or y.</param>
+/// <param name="Converted">
+/// Only after a conversion of bases: the text before ▶. The equation holds the new number then, because the old digits
+/// can be invalid in the new base.
+/// </param>
 internal sealed record Calculation(
-    Equation Equation, Ending Ending, El531thValue Value, El531thValue? Other = null, bool IsSecondShown = false)
+    Equation Equation, Ending Ending, El531thValue Value, El531thValue? Other = null, bool IsSecondShown = false,
+    string? Converted = null)
 {
     /// <summary>The upper line. After a conversion of coordinates it names the value.</summary>
     public string Text => (Ending.Kind, IsSecondShown) switch
@@ -65,7 +76,7 @@ internal sealed record Calculation(
         (EndingKind.ToPolar, true) => "θ=",
         (EndingKind.ToRectangular, false) => "x=",
         (EndingKind.ToRectangular, true) => "y=",
-        _ => Equation.Text + Ending.Text,
+        _ => (Converted ?? Equation.Text) + Ending.Text,
     };
 
     /// <summary>←,→</summary>

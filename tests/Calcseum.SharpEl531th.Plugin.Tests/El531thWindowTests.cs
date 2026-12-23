@@ -16,7 +16,7 @@ public class El531thWindowTests
     private const DisplaySigns AllSigns = DisplaySigns.MoreLeft | DisplaySigns.MoreRight | DisplaySigns.MoreAbove
         | DisplaySigns.MoreBelow | DisplaySigns.SecondFunction | DisplaySigns.Fix | DisplaySigns.Sci | DisplaySigns.Eng
         | DisplaySigns.Deg | DisplaySigns.Rad | DisplaySigns.Grad | DisplaySigns.Hyperbolic | DisplaySigns.Alpha
-        | DisplaySigns.Memory;
+        | DisplaySigns.Memory | DisplaySigns.Binary | DisplaySigns.Pental | DisplaySigns.Octal | DisplaySigns.Hexadecimal;
 
     private static readonly El531thDisplay Dark = new("", null, CursorForm.Insert, "", "", DisplaySigns.None);
 
@@ -175,6 +175,58 @@ public class El531thWindowTests
         CapturePixels(window);
     }
 
+    /// <summary>REQ-20: the conversions of G p. 26, the letters, and the logical operations.</summary>
+    [AvaloniaFact]
+    public void ClicksCalculateWithNumberBases()
+    {
+        const El531thKey second = El531thKey.SecondFunction;
+        var window = Open();
+
+        // M [9]
+        Click(window, El531thKey.Digit2, El531thKey.Digit5, second, El531thKey.Divide);
+        AssertShown("25▶BIN", "11001", DisplaySigns.Binary);
+
+        // G p. 26
+        Click(window, El531thKey.OnClear, second, El531thKey.Multiply, El531thKey.Digit1, El531thKey.Power, El531thKey.Square);
+        AssertShown("", "1AC", DisplaySigns.Hexadecimal);
+        Click(window, second, El531thKey.Divide);
+        AssertShown("1AC▶BIN", "110101100", DisplaySigns.Binary);
+        Click(window, second, El531thKey.Add);
+        AssertShown("110101100▶PE", "3203", DisplaySigns.Pental | DisplaySigns.MoreRight);
+        Click(window, second, El531thKey.Subtract);
+        AssertShown("3203▶OCT", "654", DisplaySigns.Octal);
+        Click(window, second, El531thKey.Equals);
+        AssertShown("654▶DEC", "428.", DisplaySigns.None);
+
+        // G p. 26
+        Click(window, El531thKey.OnClear, second, El531thKey.Divide);
+        Click(window, El531thKey.Digit1, El531thKey.Digit0, El531thKey.Digit1, El531thKey.Digit1, El531thKey.Sine);
+        AssertShown("1011AND", "0", DisplaySigns.Binary);
+        Click(window, El531thKey.Digit1, El531thKey.Digit0, El531thKey.Digit1, El531thKey.Equals);
+        AssertShown("1011AND101=", "1", DisplaySigns.Binary);
+
+        // M [9]: 5A OR C3
+        Click(window, El531thKey.OnClear, second, El531thKey.Multiply, El531thKey.Digit5, El531thKey.Power, El531thKey.Cosine);
+        Click(window, El531thKey.Square, El531thKey.Digit3, El531thKey.Equals);
+        AssertShown("5AORC3=", "db", DisplaySigns.Hexadecimal);
+
+        // Own choice: form of the other operations
+        foreach (var (key, text) in new[]
+            { (El531thKey.Hyperbolic, "NOT"), (El531thKey.Tangent, "ANSXOR"), (El531thKey.Pi, "ANSXNOR"), (El531thKey.ChangeSign, "NEG") })
+        {
+            Click(window, El531thKey.OnClear, key);
+            Assert.Equal((text, "0"), Text(window));
+            CapturePixels(window);
+        }
+
+        void AssertShown(string equation, string number, DisplaySigns signs)
+        {
+            Assert.Equal((equation, number), Text(window));
+            Assert.Equal(DisplaySigns.Deg | signs, Display(window).Content!.Signs);
+            CapturePixels(window); // A character without a drawing would end the app.
+        }
+    }
+
     /// <summary>A character without a drawing would end the app, so each form of the upper line is drawn once.</summary>
     [AvaloniaFact]
     public void FunctionsAndEndingsCanBeDrawn()
@@ -253,7 +305,7 @@ public class El531thWindowTests
     [AvaloniaFact]
     public void UpperLineDrawsEachCharacterDifferently()
     {
-        const string characters = " 0123456789.E-−+×÷()=ANSKFTBIXCGORMLro?!%,^√⇒▶πθ²³⁻DPYaceghilnstxy°";
+        const string characters = " 0123456789.E-−+×÷()=ANSKFTBIXCGORMLro?!%,^√⇒▶πθ²³⁻DPYHaceghilnstxy°";
         AssertAllDifferent(characters.Select(character => Dark with { Equation = character.ToString() }));
         AssertAllDifferent([Dark, Dark with { Equation = "1" }, Dark with { Equation = " 1" }, Dark with { Equation = "           1" }]);
     }
@@ -262,7 +314,7 @@ public class El531thWindowTests
     public void LowerLineDrawsEachCharacterDifferently()
     {
         string[] numbers = ["", "0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "-", "0.", "1'000", "1000", "1000.", "-1'234'567'890.",
-            "r", "1r2.", "112.", "4r5r6.", "-16807r3125.", "1°", "1′", "1\"", "1°0′0\"", "1000′", "1′000", "1.5\"", "1.5′", "-1234°56′47\""];
+            "A", "b", "C", "d", "E", "F", "A4d", "FFFFFFFF61", "r", "1r2.", "112.", "4r5r6.", "-16807r3125.", "1°", "1′", "1\"", "1°0′0\"", "1000′", "1′000", "1.5\"", "1.5′", "-1234°56′47\""];
         AssertAllDifferent(numbers.Select(number => Dark with { Number = number }));
         string[] exponents = ["", "00", "01", "10", "-01", "99", "-99"];
         AssertAllDifferent(exponents.Select(exponent => Dark with { Number = "1.", Exponent = exponent }));

@@ -648,3 +648,12 @@ Memories:
 
 - **A memory, ANS, or K** counts in a base with all its digits, and the result is cut: with 1.5 in A, A × 10 in BIN is `11`. RCL shows the cut value, but the memory stays as it is. If RCL cannot show the value in the base, Error 2 appears.
 - **STO, M+, and M−** store and add the value of the display.
+
+The build added these:
+
+- **Angular unit:** The sign DEG, RAD, or GRAD stays lit in a base.
+- **Prefixes:** A key without a meaning ends 2ndF, STO, RCL, and ALPHA, as another key does with decimal numbers.
+- **Almost whole:** The unit is that of the 14th digit of the whole number: 0.9999999999998 counts as 1.
+- **Digits after ▶DEC:** The equation that ◀ leads into has all digits of the new number, also if the notation shows fewer: with SCI and TAB 0, 1AC ▶DEC shows `4. 02`, and ◀ shows `428`. A fraction or a time that ▶DEC converts keeps its 14 digits.
+- **Failed conversion after a result:** ◀ leads into the equation of the result, not to its number. ANS stays.
+- **Constant:** A number whose sign NEG changed during its entry counts as a number, so K joins it. NEG in the equation is a function, so K does not.

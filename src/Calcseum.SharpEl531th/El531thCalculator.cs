@@ -17,6 +17,12 @@ public sealed class El531thCalculator
     private NumberFormat _format = NumberFormat.Default;
     private AngularUnit _unit;
 
+    /// <summary>
+    /// Null with decimal numbers. The values in the display are whole then and inside the range; those in the memories
+    /// need not be.
+    /// </summary>
+    private NumberBase? _base;
+
     /// <summary>It lies over the equation, which stays as it is.</summary>
     private Menu? _menu;
 
@@ -99,6 +105,7 @@ public sealed class El531thCalculator
 
     private DisplaySigns SettingSigns => DisplaySigns.None
         | (_memories[Memory.M].Number.IsZero ? 0 : DisplaySigns.Memory)
+        | (_base?.Sign ?? DisplaySigns.None)
         | _unit switch
         {
             AngularUnit.Rad => DisplaySigns.Rad,
@@ -137,7 +144,12 @@ public sealed class El531thCalculator
         _prefix = key == El531thKey.SecondFunction && prefix != KeyPrefix.SecondFunction
             ? KeyPrefix.SecondFunction
             : KeyPrefix.None;
-        if (prefix == KeyPrefix.SecondFunction && HasSecondFunction(key))
+        if (_menu is null && !KeyMeaning.HasMeaning(_base, prefix, key))
+        {
+            return;
+        }
+
+        if (prefix == KeyPrefix.SecondFunction && KeyMeaning.HasSecondFunction(key))
         {
             PressSecondFunction(key);
         }
@@ -176,7 +188,7 @@ public sealed class El531thCalculator
     {
         switch (prefix)
         {
-            case KeyPrefix.Hyperbolic or KeyPrefix.ArcHyperbolic when KeyMeaning.FindSymbol(prefix, key) is { } function:
+            case KeyPrefix.Hyperbolic or KeyPrefix.ArcHyperbolic when KeyMeaning.FindSymbol(_base, prefix, key) is { } function:
                 EnterSymbol(new(function));
                 return true;
             case KeyPrefix.Alpha when KeyMeaning.FindMemory(prefix, key) is { } memory:
@@ -189,24 +201,24 @@ public sealed class El531thCalculator
                 RecallMemory(memory);
                 return true;
             case KeyPrefix.Hyperbolic when key == El531thKey.Hyperbolic: // Pressed twice, like 2ndF.
-            case KeyPrefix.Alpha when key == El531thKey.Alpha || KeyMeaning.HasUnusedAlphaLabel(key):
+            case KeyPrefix.Alpha when key == El531thKey.Alpha || KeyMeaning.HasUnusedAlphaLabel(_base, key):
                 return true;
             default:
                 return false;
         }
     }
 
-    /// <summary>The other keys have no second label, so 2ndF changes nothing.</summary>
-    private static bool HasSecondFunction(El531thKey key) => key is not (
-        El531thKey.Digit2 or El531thKey.Digit3 or El531thKey.DecimalPoint or El531thKey.SquareRoot or El531thKey.Recall
-        or El531thKey.Home or El531thKey.SetUp or El531thKey.AngularUnit or El531thKey.Reset or El531thKey.SecondFunction
-        or El531thKey.Left or El531thKey.Right or El531thKey.Down);
-
     private void PressSecondFunction(El531thKey key)
     {
-        if (IsEquationShown && KeyMeaning.FindSymbol(KeyPrefix.SecondFunction, key) is { } symbol)
+        if (IsEquationShown && KeyMeaning.FindSymbol(_base, KeyPrefix.SecondFunction, key) is { } symbol)
         {
             EnterSymbol(new(symbol));
+            return;
+        }
+
+        if (IsEquationShown && KeyMeaning.FindBaseConversion(key) is { } conversion)
+        {
+            ConvertBase(conversion);
             return;
         }
 
@@ -366,22 +378,28 @@ public sealed class El531thCalculator
 
     private void PressInEquation(El531thKey key)
     {
-        if (KeyMeaning.FindSymbol(KeyPrefix.None, key) is { } symbol)
+        if (KeyMeaning.FindSymbol(_base, KeyPrefix.None, key) is { } symbol)
         {
             EnterSymbol(new(symbol));
             return;
         }
 
+        if (KeyMeaning.FindDigit(_base, key) is { } digit)
+        {
+            EnterNumberPart(entry => entry.AppendDigit(digit), new(SymbolKind.Digit, digit));
+            return;
+        }
+
         switch (key)
         {
-            case <= El531thKey.Digit9:
-                EnterNumberPart(entry => entry.AppendDigit((int)key), new(SymbolKind.Digit, (int)key));
-                break;
             case El531thKey.DecimalPoint:
                 EnterNumberPart(entry => entry.AppendPoint(), new(SymbolKind.Point), splitsFraction: true);
                 break;
             case El531thKey.Exponent:
                 EnterNumberPart(entry => entry.StartExponent(), new(SymbolKind.Exponent), splitsFraction: true);
+                break;
+            case El531thKey.ChangeSign when _base is not null: // NEG
+                Negate(_base);
                 break;
             case El531thKey.ChangeSign:
                 EnterNumberPart(entry => entry.ChangeSign(), new(SymbolKind.Sign));
@@ -470,6 +488,20 @@ public sealed class El531thCalculator
         }
 
         CheckLength(equation, entry);
+    }
+
+    /// <summary>NEG changes the sign of the number in the lower line at once. Without one, it goes into the equation.</summary>
+    private void Negate(NumberBase numberBase)
+    {
+        if (_entry is { } entry)
+        {
+            _entry = entry with { Mantissa = numberBase.Negate(entry.Mantissa) };
+            CheckLength(_equation, entry);
+        }
+        else
+        {
+            EnterSymbol(new(SymbolKind.Negate));
+        }
     }
 
     /// <summary>
@@ -616,10 +648,16 @@ public sealed class El531thCalculator
             _playback.Clear();
         }
 
-        var evaluation = Evaluator.Evaluate(_equation.Symbols, ending, _memories, _unit);
+        var evaluation = Evaluator.Evaluate(_equation.Symbols, ending, _memories, _unit, _base);
         if ((evaluation.Error ?? Store(ending, evaluation)) is { } error)
         {
             ShowError(error);
+            return;
+        }
+
+        if (ending.Kind == EndingKind.ConvertBase)
+        {
+            ShowConversion(_equation.Text, evaluation.Value, ending);
             return;
         }
 
@@ -634,6 +672,57 @@ public sealed class El531thCalculator
         {
             ExchangeTime();
         }
+    }
+
+    /// <summary>
+    /// ▶BIN and the others convert the value in the display, or calculate the equation first. With a cleared display they
+    /// only change the base.
+    /// </summary>
+    private void ConvertBase(Ending conversion)
+    {
+        _playback.Clear();
+        if (IsCleared)
+        {
+            _base = conversion.Base;
+        }
+        else if (_state == State.Entry)
+        {
+            Calculate(conversion);
+        }
+        else
+        {
+            ShowConversion(_base?.Format(_shown.Value.Number) ?? _format.Format(_shown.Value).EquationText, _shown.Value, conversion);
+        }
+    }
+
+    /// <summary>Changes the base, if the value fits into the new one. The equation consists only of the new number then.</summary>
+    /// <param name="text">What stands before ▶.</param>
+    private void ShowConversion(string text, El531thValue value, Ending conversion)
+    {
+        // A value of a base is whole already, and the notation has no influence on it.
+        var number = (_base is null ? _format.Modify(value) : value).Number;
+        NumberEntry entry;
+        try
+        {
+            if (conversion.Base is { } newBase)
+            {
+                number = newBase.Convert(number);
+                entry = new(Mantissa: newBase.Format(number));
+            }
+            else
+            {
+                entry = number.Exponent < NumberBase.MaxDigits ? NumberEntry.FromNumber(number) : throw new OverflowException();
+            }
+        }
+        catch (OverflowException)
+        {
+            ShowError(new(2, _equation.Symbols.Count));
+            return;
+        }
+
+        _base = conversion.Base;
+        _equation = Equation.Empty.Append(entry.Symbols);
+        ShowResult(new(_equation, conversion, new(number), Converted: text));
     }
 
     /// <summary>What an ending does with the result, except for ANS. The memory M can overflow; then nothing changes.</summary>
@@ -719,8 +808,22 @@ public sealed class El531thCalculator
         }
 
         Edit(Equation.Empty.Append([symbol]));
+        var value = _memories[memory];
+        if (_base is not null)
+        {
+            try
+            {
+                value = new(_base.Convert(value.Number));
+            }
+            catch (OverflowException)
+            {
+                ShowError(new(2, _equation.Symbols.Count));
+                return;
+            }
+        }
+
         _state = State.Memory;
-        _shown = new(_equation, new(EndingKind.Equals), _memories[memory]);
+        _shown = new(_equation, new(EndingKind.Equals), value);
     }
 
     /// <summary>The number goes into Y, but not into ANS.</summary>
@@ -778,12 +881,13 @@ public sealed class El531thCalculator
         _constant = null;
     }
 
-    /// <summary>CA, MODE 0, HOME, OFF, and M-CLR 0: everything but the settings and M, which only M-CLR clears.</summary>
+    /// <summary>CA, MODE 0, HOME, OFF, and M-CLR 0: everything but the settings and M, which only M-CLR clears. The base is not a setting.</summary>
     private void ClearAll()
     {
         _menu = null;
         ClearEquation();
         _memories.ClearAllButM();
+        _base = null;
         _playback.Clear();
     }
 
@@ -802,7 +906,9 @@ public sealed class El531thCalculator
     {
         var column = _equation.CursorColumn;
         var start = Math.Max(column + _equation.CursorWidth - El531thDisplay.EquationPlaces, 0);
-        var number = _entry?.Text ?? new NumberEntry().Text;
+        var number = _base is null
+            ? (_entry ?? new NumberEntry()).Text
+            : new(NumberBase.ToLowerLine(_entry?.Mantissa ?? "0"), "");
         return new(
             CutLine(_equation.Text, start, ref signs), IsCleared ? null : column - start,
             _isOverwriting ? CursorForm.Overwrite : CursorForm.Insert, number.Number, number.Exponent, signs);
@@ -810,7 +916,9 @@ public sealed class El531thCalculator
 
     private El531thDisplay ShowAnswer(DisplaySigns signs)
     {
-        var number = _format.Format(_shown.Value);
+        var number = _base is null
+            ? _format.Format(_shown.Value)
+            : new(NumberBase.ToLowerLine(_base.Format(_shown.Value.Number)), "");
         return new(
             CutLine(_state == State.Random ? _random.Name : _shown.Text, 0, ref signs), null, CursorForm.Insert, number.Number, number.Exponent, signs);
     }

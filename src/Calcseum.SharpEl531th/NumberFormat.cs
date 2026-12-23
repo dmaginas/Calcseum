@@ -14,7 +14,18 @@ internal enum Notation
 }
 
 /// <summary>The lower line: up to 10 digits with a sign, a decimal point, and high strokes, and an exponent or "".</summary>
-internal readonly record struct NumberText(string Number, string Exponent);
+internal readonly record struct NumberText(string Number, string Exponent)
+{
+    /// <summary>The same number as the upper line writes it: 1.5E05, 2r1r2, or 2°30°0°.</summary>
+    public string EquationText
+    {
+        get
+        {
+            var number = Number.Replace("'", "", StringComparison.Ordinal).Replace('′', '°').Replace('"', '°').TrimEnd('.');
+            return Exponent.Length > 0 ? $"{number}E{Exponent}" : number;
+        }
+    }
+}
 
 /// <summary>Shows a number in a notation (el531th-behaviour.md, Digits of the result).</summary>
 /// <param name="Tab">The places after the decimal point with FIX, SCI, and ENG.</param>

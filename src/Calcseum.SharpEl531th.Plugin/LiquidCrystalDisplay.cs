@@ -6,7 +6,7 @@ namespace Calcseum.SharpEl531th.Plugin;
 
 /// <summary>
 /// The LCD: signs at the top, the equation in 12 places of dots, and the number in 11 places of segments with a small
-/// exponent. Unlit parts are invisible.
+/// exponent or the sign of a number base. Unlit parts are invisible.
 /// </summary>
 public sealed class LiquidCrystalDisplay : Control
 {
@@ -39,6 +39,7 @@ public sealed class LiquidCrystalDisplay : Control
     private const double ExponentDistance = 22;
     private const double ExponentMiddle = NumberMiddle - HalfHeight + (HalfHeight * ExponentScale);
     private const int ExponentPlaces = 3;
+    private const double BaseSignMiddle = NumberMiddle + HalfHeight - (HalfHeight * ExponentScale);
 
     private static readonly IBrush PaneBrush = Paint.Solid("#B9C2AE");
     private static readonly IBrush DarkBrush = Paint.Solid("#1C211D");
@@ -64,6 +65,15 @@ public sealed class LiquidCrystalDisplay : Control
         (DisplaySigns.Grad, "GRAD", 554),
         (DisplaySigns.Memory, "M", 612),
         (DisplaySigns.MoreRight, "→", 660),
+    ];
+
+    /// <summary>They stand at the right of the number, because a base needs no exponent.</summary>
+    private static readonly (DisplaySigns Sign, char Character)[] BaseSigns =
+    [
+        (DisplaySigns.Binary, 'b'),
+        (DisplaySigns.Pental, 'P'),
+        (DisplaySigns.Octal, 'o'),
+        (DisplaySigns.Hexadecimal, 'H'),
     ];
 
     /// <summary>The segments a to f clockwise from the top, and g in the middle. Their ends leave small gaps.</summary>
@@ -128,6 +138,11 @@ public sealed class LiquidCrystalDisplay : Control
         if (content.Exponent.Length > 0)
         {
             DrawExponent(context, content.Exponent);
+        }
+
+        foreach (var (_, character) in BaseSigns.Where(sign => content.Signs.HasFlag(sign.Sign)))
+        {
+            DrawDigit(context, character, new Point(ExponentLeft + ExponentDistance, BaseSignMiddle), ExponentScale);
         }
     }
 
@@ -238,6 +253,15 @@ public sealed class LiquidCrystalDisplay : Control
         '7' => "abc",
         '8' => "abcdefg",
         '9' => "abcdfg",
+        'A' => "abcefg",
+        'b' => "cdefg",
+        'C' => "adef",
+        'd' => "bcdeg",
+        'E' => "adefg",
+        'F' => "aefg",
+        'H' => "bcefg",
+        'P' => "abefg",
+        'o' => "cdeg",
         '-' => "g",
         'r' => "eg",
         ' ' => "",
