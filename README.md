@@ -175,7 +175,7 @@ MELODY, the blue key, plays "When the Saints Go Marching In" again and again, an
 | System | Sound output | State |
 |---|---|---|
 | Windows | `winmm`, part of Windows | measured |
-| Linux | ALSA, the library `libasound.so.2`; most desktops have it, on Debian and Ubuntu it is in the package `libasound2` or `libasound2t64` | measured in a container, without a real sound card |
+| Linux | ALSA, the library `libasound.so.2`; most desktops have it, on Debian and Ubuntu it is in the package `libasound2` or `libasound2t64` | measured in a container, and heard on Ubuntu 26.04 LTS in a virtual machine |
 | macOS | AudioToolbox, part of macOS | not tested, because no Mac was available |
 
 There is a package only for Windows; on the other systems, start the app from the source. Without the library, the MG-880 works silently. After 30 seconds of silence, the app closes the sound output. The next tone then comes a moment later. If you let its key go before that, you hear the note only briefly.

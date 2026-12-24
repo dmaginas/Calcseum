@@ -74,6 +74,8 @@ dotnet publish src/Calcseum.App -c Release -r linux-x64 --self-contained true -o
 
 If you published on Windows, run `chmod +x Calcseum.App` in that folder on Linux. Then `sh add-to-menu.sh` adds Calcseum with its icon to the application menu. Run it again after you moved the folder.
 
+Tried on 2026-12-24 with Ubuntu 26.04 LTS in a virtual machine, published on Windows: all four models run, a calculator can be moved and changed in size, the MG-880 plays its sound, and the entry in the application menu works.
+
 **macOS**
 
 ```sh
