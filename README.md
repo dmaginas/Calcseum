@@ -18,6 +18,7 @@ The HP-35 from 1972 is a simulator. It behaves like the original (stack, keys, d
 | [src/Calcseum.CasioMg880](src/Calcseum.CasioMg880) | The engine of the MG-880, calculator, game, and melody mode, without a user interface; it reports its tones |
 | [src/Calcseum.SharpEl531th.Plugin](src/Calcseum.SharpEl531th.Plugin) | The EL-531TH as a plugin: drawing, keys, and computer keyboard |
 | [src/Calcseum.SharpEl531th](src/Calcseum.SharpEl531th) | The engine of the EL-531TH without a user interface |
+| [BUILD.md](BUILD.md) | How to build, test, and package the app |
 | [docs/plugin-guide.md](docs/plugin-guide.md) | How to write a calculator of your own, outside of this repository |
 | [tests](tests) | Tests of all parts; each behaviour names its source. `Calcseum.Test.Plugin` is a model only for the tests |
 | [_bmad-output/forge-calculator-models](_bmad-output/forge-calculator-models/forge-calculator-models.md) | What is decided, what was rejected, and what is still open |
@@ -33,9 +34,7 @@ dotnet test Calcseum.slnx
 dotnet run --project src/Calcseum.App
 ```
 
-Some tests of the HP-35 need the original program. They read it from `roms/hp-35-v2.rom` in the repository, in the form that the section [ROM file](#rom-file) describes, and are skipped without it. Git ignores the folder `roms`; never commit a ROM.
-
-The build puts each project `src/*.Plugin` into its own subfolder of `plugins` beside the app, for example `plugins/hp-35`. A new model needs no change to the app. Its project names the subfolder in the property `PluginFolder`: the name of the model in lower case. Without this property the build stops.
+[BUILD.md](BUILD.md) says more: the tests of single models, the package, Linux and macOS, and what helps if something fails.
 
 You can also write a model outside of this repository, only with the package. The [plugin guide](docs/plugin-guide.md) shows how, with a complete example.
 
@@ -243,11 +242,7 @@ After an error, ◀ or ▶ puts the cursor on its place, and ON/C clears the equ
 
 ## Package for Windows
 
-```sh
-powershell -ExecutionPolicy Bypass -File scripts/package.ps1
-```
-
-This creates `artifacts/Calcseum-win-x64.zip` with `Calcseum.exe`, the folder `plugins` with one subfolder for each model, the folder `plugin-interface` for authors of plugins, the licences of the parts inside, and `NOTICE.txt` with the last two paragraphs of this README. If a file `*.rom` or a folder `rom` is among the files to be packed, the script stops and creates no zip file. `plugin-interface` holds `Calcseum.Plugins.dll` with its documentation and the [plugin guide](docs/plugin-guide.md) as Markdown and PDF; the app does not need it. The script makes the PDF file with Microsoft Edge, which is part of Windows, and stops without it. The app runs on Windows x64 without an installed .NET. Keep `plugins` beside `Calcseum.exe`: the app looks for its models only there. `Calcseum.exe` is not signed, so Windows can show a warning at the first start.
+The package is the zip file `Calcseum-win-x64.zip`; [BUILD.md](BUILD.md#package-for-windows) shows how to create it. It contains `Calcseum.exe`, the folder `plugins` with one subfolder for each model, the folder `plugin-interface` for authors of plugins, the licences of the parts inside, and `NOTICE.txt` with the last two paragraphs of this README. `plugin-interface` holds `Calcseum.Plugins.dll` with its documentation and the [plugin guide](docs/plugin-guide.md) as Markdown and PDF; the app does not need it. The app runs on Windows x64 without an installed .NET. Keep `plugins` beside `Calcseum.exe`: the app looks for its models only there. `Calcseum.exe` is not signed, so Windows can show a warning at the first start.
 
 All files of a model are in its subfolder: `plugins/hp-35`, `plugins/ti-datamath`, `plugins/casio-mg-880`, or `plugins/sharp-el-531th`. To remove a model, close the app and delete its subfolder. To add one, put its subfolder into `plugins`. You can rename a subfolder; the name in the menu comes from the plugin. The app ignores libraries that are directly in `plugins` or deeper than one subfolder.
 
@@ -255,12 +250,9 @@ Plugins are programs that run with the same rights as the app. Put only plugins 
 
 ## Icon
 
-The icon is our own drawing: a pocket calculator whose keys are the arches of an amphitheatre. `uv run --no-project --with pillow scripts/draw-icon.py` draws it again in all sizes.
+The icon is our own drawing: a pocket calculator whose keys are the arches of an amphitheatre.
 
-`Calcseum.exe` contains the icon, and the windows show it in the taskbar. On Linux and macOS, an executable cannot contain an icon, so `dotnet publish` adds what these systems need. There are no finished packages for them yet.
-
-- Linux: `dotnet publish src/Calcseum.App -c Release -r linux-x64 --self-contained true -o <folder>`. Then `sh add-to-menu.sh` in that folder adds Calcseum with its icon to the application menu. Run it again after you moved the folder. If you published on Windows, run `chmod +x Calcseum.App` first.
-- macOS: the same command with `-r osx-arm64` or `-r osx-x64` creates `bundle/Calcseum.app` with the icon. It is not signed and not tested, because no Mac was available. If you published on Windows, run `chmod +x bundle/Calcseum.app/Contents/MacOS/Calcseum.App` first.
+`Calcseum.exe` contains the icon, and the windows show it in the taskbar. On Linux and macOS, an executable cannot contain an icon, so `dotnet publish` adds what these systems need. There are no finished packages for them yet; [BUILD.md](BUILD.md#linux-and-macos) shows how to build the app for them.
 
 ## Contributing
 
