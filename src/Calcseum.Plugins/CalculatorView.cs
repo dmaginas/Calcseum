@@ -18,6 +18,7 @@ public abstract class CalculatorView : Canvas
     /// <summary>A computer key goes down. The system repeats this while the key is held.</summary>
     public abstract void PressComputerKey(KeyEventArgs e);
 
+    /// <summary>A computer key goes up. It does not arrive if another window has the keyboard by then.</summary>
     public abstract void ReleaseComputerKey(KeyEventArgs e);
 
     /// <summary>The window cannot hear any more when the held keys go up.</summary>

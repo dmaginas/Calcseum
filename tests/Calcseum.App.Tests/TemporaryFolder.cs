@@ -18,7 +18,7 @@ internal sealed class TemporaryFolder : IDisposable
         var folder = new TemporaryFolder();
         foreach (var file in Directory.GetFiles(System.IO.Path.Combine(PluginFolder.DefaultPath, "hp-35")))
         {
-            folder.Copy(file, subfolder);
+            folder.AddFile(file, subfolder);
         }
 
         return folder;
@@ -33,7 +33,7 @@ internal sealed class TemporaryFolder : IDisposable
     }
 
     public void AddTestPlugin(string subfolder = "test-model") =>
-        Copy(System.IO.Path.Combine(AppContext.BaseDirectory, "Calcseum.Test.Plugin.dll"), subfolder);
+        AddFile(System.IO.Path.Combine(AppContext.BaseDirectory, "Calcseum.Test.Plugin.dll"), subfolder);
 
     /// <summary>A library of its own whose model has the same name as the test model.</summary>
     public void AddDerivedTestPlugin(string subfolder, string library)
@@ -42,6 +42,25 @@ internal sealed class TemporaryFolder : IDisposable
         assembly.DefineDynamicModule(library)
             .DefineType("DerivedModel", TypeAttributes.Public | TypeAttributes.Class, typeof(TestModel))
             .CreateType();
+        assembly.Save(System.IO.Path.Combine(AddFolder(subfolder), library + ".dll"));
+    }
+
+    /// <summary>A plugin whose model derives from a class in another library, which is not beside it.</summary>
+    public void AddPluginWithoutItsLibrary(string subfolder, string library)
+    {
+        var engine = new PersistedAssemblyBuilder(new AssemblyName(library + ".Engine"), typeof(object).Assembly);
+        var baseModel = engine.DefineDynamicModule("Engine")
+            .DefineType("BaseModel", TypeAttributes.Public | TypeAttributes.Class, typeof(TestModel));
+        var constructor = baseModel.DefineDefaultConstructor(MethodAttributes.Public);
+        var assembly = new PersistedAssemblyBuilder(new AssemblyName(library), typeof(object).Assembly);
+        var model = assembly.DefineDynamicModule(library)
+            .DefineType("IncompleteModel", TypeAttributes.Public | TypeAttributes.Class, baseModel);
+        var code = model.DefineConstructor(MethodAttributes.Public, CallingConventions.Standard, []).GetILGenerator();
+        code.Emit(OpCodes.Ldarg_0);
+        code.Emit(OpCodes.Call, constructor);
+        code.Emit(OpCodes.Ret);
+        baseModel.CreateType();
+        model.CreateType();
         assembly.Save(System.IO.Path.Combine(AddFolder(subfolder), library + ".dll"));
     }
 
@@ -63,8 +82,9 @@ internal sealed class TemporaryFolder : IDisposable
     public void Write(string subfolder, string name, string text) =>
         File.WriteAllText(System.IO.Path.Combine(AddFolder(subfolder), name), text);
 
-    private void Copy(string file, string subfolder) =>
-        File.Copy(file, System.IO.Path.Combine(AddFolder(subfolder), System.IO.Path.GetFileName(file)));
+    /// <summary>"" stands for the folder plugins itself.</summary>
+    public void AddFile(string file, string subfolder, string? name = null) =>
+        File.Copy(file, System.IO.Path.Combine(AddFolder(subfolder), name ?? System.IO.Path.GetFileName(file)));
 
     public void Dispose()
     {
