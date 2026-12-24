@@ -77,7 +77,7 @@ context: ['_bmad-output/epic-sharp-el531th/el531th-look.md', '_bmad-output/epic-
 - `tests/Calcseum.SharpEl531th.Plugin.Tests/` -- `KeysAreAtTheirPlaces` and `SignsDoNotOverlap` describe the old drawing; all other expectations stay
 - `tests/Calcseum.SharpEl531th.Tests/Keys.cs:215` -- names of the signs in engine tests
 - `scripts/package.ps1` -- already takes each plugin and all `Assets/Fonts/*.txt`
-- Scratchpad `C:/Users/dimos/AppData/Local/Temp/claude/s/896697362665/scratchpad/`, never copied into the repository except the fonts: `fonts/` (three TTF, two OFL texts), `work/ph.png` (photo, 373 × 750), `work/ph_*.png` (details), `work/keys1.png`, `keys2.png` (labels of G), `work/lcd.png` (D). Rendered images go into `look/`
+- Scratchpad of the session, never copied into the repository except the fonts: `fonts/` (three TTF, two OFL texts), `work/ph.png` (photo, 373 × 750), `work/ph_*.png` (details), `work/keys1.png`, `keys2.png` (labels of G), `work/lcd.png` (D). Rendered images go into `look/`
 
 ## Tasks & Acceptance
 

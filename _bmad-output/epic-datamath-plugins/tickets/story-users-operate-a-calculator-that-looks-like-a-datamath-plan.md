@@ -69,7 +69,7 @@ context: ['_bmad-output/epic-datamath-plugins/datamath-behaviour.md', '_bmad-out
 - `tests/Calcseum.Datamath.Plugin.Tests/` -- `WindowDriver`, `DatamathWindowTests` (has the place of the old display pane); keep the tests
 - `tests/Calcseum.Hp35.Plugin.Tests/{LookTests,OperationTests}.cs` -- pattern for tests of pixels, switch, and keyboard
 - `scripts/package.ps1` -- takes all plugins; do not change
-- Photos for the comparison: `C:/Users/dimos/AppData/Local/Temp/claude/s/349661384505/scratchpad/model2/research/render/` (`dmfront.png` = S, `front.png` = H, `lit.png` = L); never copy them into the repository. Rendered images go into the folder `look2/` of the scratchpad
+- Photos for the comparison: `model2/research/render/` of the scratchpad (`dmfront.png` = S, `front.png` = H, `lit.png` = L); never copy them into the repository. Rendered images go into the folder `look2/` of the scratchpad
 
 ## Tasks & Acceptance
 

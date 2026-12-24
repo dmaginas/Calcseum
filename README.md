@@ -262,11 +262,17 @@ The icon is our own drawing: a pocket calculator whose keys are the arches of an
 - Linux: `dotnet publish src/Calcseum.App -c Release -r linux-x64 --self-contained true -o <folder>`. Then `sh add-to-menu.sh` in that folder adds Calcseum with its icon to the application menu. Run it again after you moved the folder. If you published on Windows, run `chmod +x Calcseum.App` first.
 - macOS: the same command with `-r osx-arm64` or `-r osx-x64` creates `bundle/Calcseum.app` with the icon. It is not signed and not tested, because no Mac was available. If you published on Windows, run `chmod +x bundle/Calcseum.app/Contents/MacOS/Calcseum.App` first.
 
+## Contributing
+
+Only the owner changes this repository: changes of others are refused, and pull requests are turned off. You may change a copy of your own, and reports of errors are welcome as [issues](https://github.com/dmaginas/Calcseum/issues). The [plugin guide](docs/plugin-guide.md) shows how to write a calculator outside of this repository. [CONTRIBUTING.md](CONTRIBUTING.md) says more.
+
 ## License
 
 [MIT](LICENSE) © 2026 Dimos Maginas.
 
 The fonts Arimo and Tinos (HP-35) are under the [SIL Open Font License](src/Calcseum.Hp35.Plugin/Assets/Fonts/Arimo-OFL.txt), and so are [Source Sans 3](src/Calcseum.SharpEl531th.Plugin/Assets/Fonts/SourceSans3-OFL.txt) and [Source Serif 4](src/Calcseum.SharpEl531th.Plugin/Assets/Fonts/SourceSerif4-OFL.txt) (EL-531TH). [licenses](licenses) contains the licences of the libraries that do not bring their own file.
+
+The folders `.agents/skills`, `.claude/skills`, and `_bmad` contain tools of the [BMAD method](https://github.com/bmad-code-org/BMAD-METHOD), © 2025 BMad Code, LLC, under their own [MIT licence](_bmad/LICENSE). The files that this licence links to are in the repository of the BMAD method. The tools are only for the development and are not in the package.
 
 The MIT licence does not cover the name "Calcseum" and the icon of the app. An unchanged copy may keep both. A changed copy must not use the name "Calcseum" as its own name, but it may say that it is based on Calcseum. A changed copy must not use the icon either; it needs an icon of its own.
 

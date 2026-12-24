@@ -104,3 +104,5 @@ The owner can make the repository public at any time, with each known legal risk
 - Decision: 2026-12-24, A changed copy must not use the name Calcseum as its own or the icon. It may say that it is based on Calcseum. An unchanged copy may keep both.
 - Decision: 2026-12-24, The owner does not search in the registers that refuse a program.
 - Decision: 2026-12-24, The guide is also made as a PDF file. The Markdown file stays the only source.
+- Decision: 2026-12-24, The owner turned off pull requests on GitHub, and found the apps with access to the account in order.
+- Decision: 2026-12-24, The history of Git stays as it is. The owner has decided each point of the check.

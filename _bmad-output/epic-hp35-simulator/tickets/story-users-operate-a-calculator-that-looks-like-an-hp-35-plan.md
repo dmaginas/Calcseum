@@ -75,7 +75,7 @@ context: ['_bmad-output/epic-hp35-simulator/hp35-behaviour.md', '_bmad-output/ep
 - `tests/Calcseum.App.Tests/MainWindowTests.cs` -- finds keys by `Name` = `Hp35Key` and reads `DisplayText.Text`; keep both ways to test. `KeysAreAtTheirPlaces` checks the rows by button content
 - `src/Calcseum.App/Calcseum.App.csproj` -- Avalonia 12.2.2; no publish settings yet
 - `.gitignore` -- has no entry for the package output
-- Photos R (`reddot.jpg`) and T (`thimet.jpg`) are for this build in `C:/Users/dimos/AppData/Local/Temp/claude/s/349661384505/scratchpad/photos/`; never copy them into the repository. Put rendered images for the comparison into the folder beside it, `look/`
+- Photos R (`reddot.jpg`) and T (`thimet.jpg`) are for this build in `photos/` of the scratchpad; never copy them into the repository. Put rendered images for the comparison into the folder beside it, `look/`
 - Fonts: Arimo and Tinos from <https://github.com/google/fonts/tree/main/ofl>, checked on 2026-12-23: Arimo has `OFL.txt`; for Tinos check the licence before use
 
 ## Tasks & Acceptance

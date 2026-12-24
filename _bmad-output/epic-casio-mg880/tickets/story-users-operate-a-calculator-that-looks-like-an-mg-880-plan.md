@@ -74,7 +74,7 @@ context: ['_bmad-output/epic-casio-mg880/mg880-look.md', '_bmad-output/epic-casi
 - `tests/Calcseum.CasioMg880.Plugin.Tests/` -- `WindowDriver`, `TestedModel`, `Mg880WindowTests`, `SoundWindowTests`; keep their expectations
 - `tests/Calcseum.Datamath.Plugin.Tests/{LookTests,OperationTests}.cs` -- patterns for tests of pixels and keyboard
 - `scripts/package.ps1` -- already takes and checks each plugin; do not change
-- Photos for the comparison: `C:/Users/dimos/AppData/Local/Temp/claude/s/467651609511/scratchpad/photos/` (`k002_r.png` = K, `w1_r.png` = W, both straightened to 1360 × 2280), `.../scratchpad/vid/b2.png` = B; never copy them into the repository. Rendered images go into `.../scratchpad/look/`
+- Photos for the comparison: `photos/` of the scratchpad (`k002_r.png` = K, `w1_r.png` = W, both straightened to 1360 × 2280), `.../scratchpad/vid/b2.png` = B; never copy them into the repository. Rendered images go into `.../scratchpad/look/`
 
 ## Tasks & Acceptance
 
