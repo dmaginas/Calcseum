@@ -36,5 +36,5 @@ covers = ["REQ-16", "REQ-17", "REQ-18", "REQ-19", "REQ-20", "REQ-21", "REQ-22"]
 invariants = ["INV-1", "INV-2"]
 after = [1, 2]
 hitl = true
-risk = "medium"
+risk = "high"
 refine = true
