@@ -17,7 +17,7 @@ The guide contains the whole source of a small calculator with the name "Example
 ## What you need
 
 - Windows x64. Calcseum has a package only for Windows; this guide was not tried with a package for Linux or macOS.
-- The zip file `Calcseum-win-x64.zip`.
+- The zip file `Calcseum-win-x64.zip` from the [latest release](https://github.com/dmaginas/Calcseum/releases/latest).
 - The [.NET 10 SDK](https://dotnet.microsoft.com/download).
 - Access to [nuget.org](https://www.nuget.org) for the first build. It downloads Avalonia, the library for the user interface.
 
