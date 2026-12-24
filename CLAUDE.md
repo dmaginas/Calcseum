@@ -10,8 +10,11 @@ Calcseum is an app that reproduces several real calculator models. Read [the for
 ## Way of working
 
 - AI agents write all of the code. The user reviews it before it is pushed: commit locally, then ask before each push.
-- Always work with the **BMAD method**: first an epic with stories in `_bmad-output` (`bmad-agent-po`), then build story by story (`bmad-build`) with a plan, tests, and an independent review.
+- Work with the **BMAD method** for new models and larger changes: first an epic with stories in `_bmad-output` (`bmad-agent-po`), then build story by story (`bmad-build`) with a plan, tests, and an independent review.
+- Take the short way for small changes with a low risk: change, test, commit, without an epic, a story, or a plan. If in doubt whether a change is small, ask.
 - Always write unit tests for new and changed code, wherever it can be tested without a person.
+- While building, run only the tests of the affected model or of the app. Run all tests (`dotnet test Calcseum.slnx`) once before the commit; a change of documents only needs none, unless a test reads the document.
+- One independent review for each story is enough. A second check is only for steps that cannot be undone, for example a publication.
 
 ## Scope
 
