@@ -59,6 +59,8 @@ The user opens a web page, on a computer or a phone, and calculates on the four 
 - **REQ-23 — EL-531TH equations and functions:** The web EL-531TH shall behave as REQ-02 to REQ-19 and REQ-23 of epic-sharp-el531th demand.
 - **REQ-24 — EL-531TH bases and statistics:** The web EL-531TH shall behave as REQ-20 to REQ-22 of epic-sharp-el531th demand.
 - **REQ-28 — Showcase:** The web app shall show the calculator in a drawn museum showcase as its background.
+- **REQ-30 — Label:** The showcase shall show a label with the name and the year or decade that the model supplies.
+- **REQ-31 — Largest size:** The web app shall draw a calculator at most as high as the desktop app does at its start.
 - **REQ-29 — Upload:** The build shall create a folder that works after a plain copy to any folder of a web server.
 - **REQ-27 — Licences:** The built site shall contain the licence of each font and library that it ships.
 - **REQ-25 — Documents:** BUILD.md and README.md shall describe how to build, test, upload, and use the web version.
@@ -67,12 +69,12 @@ The user opens a web page, on a computer or a phone, and calculates on the four 
 
 | Story | Chunky Vertical Slice | Requirements Covered | Binding Invariants | OKRs Moved |
 | --- | --- | --- | --- | --- |
-| **S1** | The Datamath runs complete in the browser, with the app around it | REQ-01, REQ-02, REQ-05, REQ-07, REQ-08, REQ-09, REQ-10, REQ-11, REQ-12, REQ-25, REQ-26, REQ-27, REQ-28, REQ-29 | INV-1 to INV-6 | none |
-| **S2** | The HP-35 as a simulator, and the choice between two models | REQ-02, REQ-03, REQ-04, REQ-06, REQ-07, REQ-08, REQ-09, REQ-10, REQ-11, REQ-13, REQ-17, REQ-26, REQ-27 | INV-1 to INV-6 | none |
+| **S1** | The Datamath runs complete in the browser, with the app around it | REQ-01, REQ-02, REQ-05, REQ-07, REQ-08, REQ-09, REQ-10, REQ-11, REQ-12, REQ-25, REQ-26, REQ-27, REQ-28, REQ-29, REQ-30, REQ-31 | INV-1 to INV-6 | none |
+| **S2** | The HP-35 as a simulator, and the choice between two models | REQ-02, REQ-03, REQ-04, REQ-06, REQ-07, REQ-08, REQ-09, REQ-10, REQ-11, REQ-13, REQ-17, REQ-26, REQ-27, REQ-30, REQ-31 | INV-1 to INV-6 | none |
 | **S3** | The HP-35 with the ROM file of the user | REQ-11, REQ-14, REQ-15, REQ-16, REQ-17, REQ-25 | INV-1 to INV-6 | none |
-| **S4** | The MG-880 with calculator and game | REQ-07, REQ-08, REQ-09, REQ-10, REQ-11, REQ-18, REQ-19, REQ-27 | INV-1 to INV-6 | none |
+| **S4** | The MG-880 with calculator and game | REQ-07, REQ-08, REQ-09, REQ-10, REQ-11, REQ-18, REQ-19, REQ-27, REQ-30, REQ-31 | INV-1 to INV-6 | none |
 | **S5** | The MG-880 with sound and melody mode | REQ-18, REQ-20, REQ-21, REQ-22 | INV-1 to INV-6 | none |
-| **S6** | The EL-531TH with equations, functions, fractions, and times | REQ-07, REQ-08, REQ-09, REQ-10, REQ-11, REQ-23, REQ-27 | INV-1 to INV-6 | none |
+| **S6** | The EL-531TH with equations, functions, fractions, and times | REQ-07, REQ-08, REQ-09, REQ-10, REQ-11, REQ-23, REQ-27, REQ-30, REQ-31 | INV-1 to INV-6 | none |
 | **S7** | The EL-531TH with number bases and statistics | REQ-10, REQ-11, REQ-24 | INV-1 to INV-6 | none |
 
 ## Done when
@@ -116,3 +118,6 @@ The user opens a web page, on a computer or a phone, and calculates on the four 
 - Decision: 2026-12-25, Tests that depend on time (game, melody, processor) are ported to TypeScript by hand with the same sources, not shared as data.
 - Decision: 2026-12-25, The ROM file is selected in the menu; the model supplies this entry, so the app stays neutral.
 - Decision: 2026-12-25, The browser forgets the ROM file when the page is closed, so the user selects it again.
+- Decision: 2026-12-25, The showcase is bright and modern: a light back wall, a white plinth, a soft shadow, and edges of glass.
+- Decision: 2026-12-25, A small museum label stands in the showcase, also on a phone, for example "TI-Datamath, 1974". The model supplies its text, so the app stays neutral.
+- Decision: 2026-12-25, A calculator grows only to the start size of the desktop app; in a larger window only the showcase grows.
