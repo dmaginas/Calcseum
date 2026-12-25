@@ -2,7 +2,7 @@
 type: epic
 title: "Users calculate on all four models in the browser"
 okrs: []
-invariants: ["INV-1", "INV-2", "INV-3", "INV-4", "INV-5", "INV-6"]
+invariants: ["INV-1", "INV-2", "INV-3", "INV-4", "INV-5", "INV-6", "INV-7"]
 sources: ["_bmad-output/forge-calculator-models/forge-calculator-models.md"]
 companions: ["_bmad-output/epic-datamath-plugins/datamath-behaviour.md", "_bmad-output/epic-datamath-plugins/datamath-look.md", "_bmad-output/epic-hp35-simulator/hp35-behaviour.md", "_bmad-output/epic-hp35-simulator/hp35-look.md", "_bmad-output/epic-hp35-emulator/hp35-processor.md", "_bmad-output/epic-casio-mg880/mg880-behaviour.md", "_bmad-output/epic-casio-mg880/mg880-look.md", "_bmad-output/epic-sharp-el531th/el531th-behaviour.md", "_bmad-output/epic-sharp-el531th/el531th-look.md"]
 after: []
@@ -27,7 +27,8 @@ The user opens a web page, on a computer or a phone, and calculates on the four 
 - **INV-3 — Engine without UI:** Each web engine shall be plain TypeScript without Svelte, without access to the page, and without global state.
 - **INV-4 — Neutral app:** The web app shall contain no code for a specific model, except the name of the start model.
 - **INV-5 — Same behaviour:** The web engine and the C# engine of a model shall pass the same shared test cases of REQ-11.
-- **INV-6 — Static site:** The built site shall consist of static files and send no user input to a server.
+- **INV-6 — Static site:** The built site shall consist of static files and send no user input to a server. Only for an external model, chosen by the user, shall it load content from another server.
+- **INV-7 — Isolated foreign code:** Code of an external model shall run only in a sandboxed frame of another origin, without access to the page and the data of Calcseum.
 
 ## Requirements
 
@@ -64,6 +65,13 @@ The user opens a web page, on a computer or a phone, and calculates on the four 
 - **REQ-29 — Upload:** The build shall create a folder that works after a plain copy to any folder of a web server.
 - **REQ-27 — Licences:** The built site shall contain the licence of each font and library that it ships.
 - **REQ-25 — Documents:** BUILD.md and README.md shall describe how to build, test, upload, and use the web version.
+- **REQ-32 — List of external models:** WHEN the site is opened, the web app shall read the external models from a file `models.json` beside the built site, so that a change of the list needs no new build.
+- **REQ-33 — Invalid entry:** IF the list is missing or an entry is invalid, has no HTTPS address, or points to the own origin, THEN the web app shall leave it out and offer all other models.
+- **REQ-34 — Marked as external:** The menu and the label shall mark an external model and name its author.
+- **REQ-35 — Notice before loading:** WHEN the user chooses an external model for the first time, the web app shall name the server that it comes from, and load nothing from there before the user agrees.
+- **REQ-36 — External model in the showcase:** WHEN the user has agreed, the web app shall show the external model in the showcase, with size, keyboard, release of held keys, line about the engine, and mute as for the own models.
+- **REQ-37 — External model does not answer:** IF an external model does not report within a set time that it is ready, THEN the web app shall act as REQ-03 demands.
+- **REQ-38 — Guide for authors:** The repository shall contain a guide with the messages between app and model, the demands on the server of the author, the rules for the admission, and a complete example.
 
 ## Story Coverage Matrix
 
@@ -76,6 +84,7 @@ The user opens a web page, on a computer or a phone, and calculates on the four 
 | **S5** | The MG-880 with sound and melody mode | REQ-18, REQ-20, REQ-21, REQ-22 | INV-1 to INV-6 | none |
 | **S6** | The EL-531TH with equations, functions, fractions, and times | REQ-07, REQ-08, REQ-09, REQ-10, REQ-11, REQ-23, REQ-27, REQ-30, REQ-31 | INV-1 to INV-6 | none |
 | **S7** | The EL-531TH with number bases and statistics | REQ-10, REQ-11, REQ-24 | INV-1 to INV-6 | none |
+| **S8** | Models of other authors, loaded from their own servers | REQ-25, REQ-32, REQ-33, REQ-34, REQ-35, REQ-36, REQ-37, REQ-38 | INV-1, INV-3, INV-4, INV-6, INV-7 | none |
 
 ## Done when
 
@@ -84,11 +93,13 @@ The user opens a web page, on a computer or a phone, and calculates on the four 
 - After the folder of one model is removed, the site builds without another change and offers the other three.
 - The user calculates on each model in a desktop browser and on a phone, and finds each drawing true to the desktop app.
 - With a ROM v2 chosen in the browser, `2.02 ln e^x` shows `2.`, and the network log of the browser shows no upload.
+- An example model on another origin appears after an entry in `models.json` alone, and disappears after its removal.
 
 ## Boundaries
 
 - Non-goal: a replacement for the desktop app, or C# code in the browser (WebAssembly).
-- Non-goal: models that are loaded from other addresses at run time; the build decides which models exist.
+- Non-goal: external models without an entry by the owner. Authors ask the owner, who enters each model by hand; there is no upload, no registration, and no address that a visitor can type.
+- Non-goal: a check or a guarantee of what an external model calculates or shows later; the owner can remove it from the list.
 - Non-goal: a server, user accounts, and synchronization between devices.
 - Non-goal: an automatic publication; the user copies the built site to emaginasion.com by hand.
 - Non-goal: a new model that the desktop app does not have.
@@ -121,3 +132,6 @@ The user opens a web page, on a computer or a phone, and calculates on the four 
 - Decision: 2026-12-25, The showcase is bright and modern: a light back wall, a white plinth, a soft shadow, and edges of glass.
 - Decision: 2026-12-25, A small museum label stands in the showcase, also on a phone, for example "TI-Datamath, 1974". The model supplies its text, so the app stays neutral.
 - Decision: 2026-12-25, A calculator grows only to the start size of the desktop app; in a larger window only the showcase grows.
+- Decision: 2026-12-25, Models of other authors come at the end, as story 8. Their code stays on the server of the author and runs in a sandboxed frame, because it can change after the approval. This replaces the earlier decision that the build alone decides which models exist; it still does for the own models.
+- Decision: 2026-12-25, The admission stays a manual process: the author asks, the owner enters the model in `models.json` and uploads this file.
+- Open: The privacy policy of the website needs an addition before the first external model is published, because the server of the author sees the IP address of the visitor. This is for the owner, outside of this repository.

@@ -23,7 +23,7 @@ status: hardened
 - The corrected ROM version v4 is the reference (2026-12-23). `2.02 LN e^x` shows 2.02 there, and 2 in v2.
 - "Modern mathematics" is confirmed for version 1 (2026-12-23), knowing that 9 to the power of 2 shows 80.99999994 with ROM v4 and 81 in Calcseum.
 - The stack is C#/.NET 10 with Avalonia (2026-12-23). A web version in TypeScript is not part of version 1.
-- The web version is built now (2026-12-25), with Svelte 5 and Vite, without SvelteKit. It offers the same four models, each as a module of its own that the build finds, drawn like the real device in a museum showcase. The user publishes it by hand on emaginasion.com. Details: [its epic](../epic-web-version/epic-web-version.md).
+- The web version is built now (2026-12-25), with Svelte 5 and Vite, without SvelteKit. It offers the same four models, each as a module of its own that the build finds, drawn like the real device in a museum showcase. The user publishes it by hand on emaginasion.com. Details: [its epic](../epic-web-version/epic-web-version.md). Models of other authors follow at the end (2026-12-25): they stay on the server of the author, run in a sandboxed frame, and appear only after the owner has entered them.
 - Every calculator model appears as only the calculator on the desktop: no title bar, no frame, and no background, cut to the outline of its case (2026-12-23). The HP-35 is the pattern: requirements REQ-19 and REQ-20 in [its epic](../epic-hp35-simulator/epic-hp35-simulator.md).
 - An AI agent writes all of the code. The user reviews, for example before a push.
 
