@@ -78,7 +78,7 @@ The user opens a web page, on a computer or a phone, and calculates on the four 
 | Story | Chunky Vertical Slice | Requirements Covered | Binding Invariants | OKRs Moved |
 | --- | --- | --- | --- | --- |
 | **S1** | The Datamath runs complete in the browser, with the app around it | REQ-01, REQ-02, REQ-05, REQ-07, REQ-08, REQ-09, REQ-10, REQ-11, REQ-12, REQ-25, REQ-26, REQ-27, REQ-28, REQ-29, REQ-30, REQ-31 | INV-1 to INV-6 | none |
-| **S2** | The HP-35 as a simulator, and the choice between two models | REQ-02, REQ-03, REQ-04, REQ-06, REQ-07, REQ-08, REQ-09, REQ-10, REQ-11, REQ-13, REQ-17, REQ-26, REQ-27, REQ-30, REQ-31 | INV-1 to INV-6 | none |
+| **S2** | The HP-35 as a simulator, and the choice between two models | REQ-02, REQ-03, REQ-04, REQ-06, REQ-07, REQ-08, REQ-09, REQ-10, REQ-11, REQ-13, REQ-17, REQ-25, REQ-26, REQ-27, REQ-30, REQ-31 | INV-1 to INV-6 | none |
 | **S3** | The HP-35 with the ROM file of the user | REQ-11, REQ-14, REQ-15, REQ-16, REQ-17, REQ-25 | INV-1 to INV-6 | none |
 | **S4** | The MG-880 with calculator and game | REQ-07, REQ-08, REQ-09, REQ-10, REQ-11, REQ-18, REQ-19, REQ-27, REQ-30, REQ-31 | INV-1 to INV-6 | none |
 | **S5** | The MG-880 with sound and melody mode | REQ-18, REQ-20, REQ-21, REQ-22 | INV-1 to INV-6 | none |
