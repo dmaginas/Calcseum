@@ -101,6 +101,23 @@ test.describe('after the menu, Enter belongs to the calculator', () => {
   }
 });
 
+/** REQ-17: the second model counts its calls, and the menu shows what it says at that moment. */
+test('the menu shows the line of the model about its engine each time it opens', async ({ page }) => {
+  await openSecondModel(page);
+  await menuButton(page).click(); // releases the keys: the first call
+  const line = page.locator('li', { hasText: 'Engine after' });
+  await expect(line).toHaveText(/^Engine after \d+ calls$/);
+  const before = await line.innerText();
+  await expect(line.locator('button, a')).toHaveCount(0);
+  await line.click();
+  await expect(line).toBeVisible();
+
+  await page.keyboard.press('Escape');
+  await page.keyboard.press('5');
+  await menuButton(page).click();
+  await expect(line).not.toHaveText(before);
+});
+
 test('the menu opens with the keyboard alone', async ({ page }) => {
   await openSecondModel(page);
   await menuButton(page).focus();
@@ -124,7 +141,9 @@ test('the menu leads to the licences', async ({ page }) => {
   const text = await (await page.request.get('/products/calcseum/licences.txt')).text();
   expect(text).toContain('Copyright (c) 2026 Dimos Maginas');
   expect(text).toContain('is not connected with any calculator manufacturer');
+  expect(text).toContain('The Arimo Project Authors');
+  expect(text).toContain('The Tinos Project Authors');
   expect(text).toMatch(/^svelte \d/m);
   expect(text).toMatch(/^vite \d/m);
-  expect(text.match(/Permission is hereby granted/g)).toHaveLength(3);
+  expect(text.match(/Permission is hereby granted/g)).toHaveLength(5);
 });

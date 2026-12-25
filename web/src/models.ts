@@ -23,7 +23,10 @@ export function createModels(
     .sort((left, right) => left.name.localeCompare(right.name, 'en'));
 }
 
-/** The model to start with, or the first one by name if it is missing. */
-export function chooseStartModel<T extends ModelInfo>(sorted: readonly T[], name: string): T | undefined {
-  return sorted.find((model) => model.name === name) ?? sorted[0];
+/** The first of the names that is the name of a model, or the first model by name if they are all missing. */
+export function chooseStartModel<T extends ModelInfo>(
+  sorted: readonly T[],
+  ...names: (string | undefined)[]
+): T | undefined {
+  return names.map((name) => sorted.find((model) => model.name === name)).find((model) => model) ?? sorted[0];
 }

@@ -10,7 +10,7 @@ Every operating system brings a calculator app, but it is always the same calcul
 
 The HP-35 from 1972 is a simulator. It behaves like the original (stack, keys, display format, errors) but calculates with modern mathematics, so the last digits can differ. If you supply [a ROM file](#rom-file), an emulator of the original processor runs the original program at its original speed instead. The Datamath II (TI-2500 II) from 1974 is a simulator too, with 8 digits that are cut and not rounded, constants, and percent. The MG-880 from 1980 is a simulator too, with 8 digits, constants, percent, a memory, the game Digital Invader, and a melody mode. Its tones are calculated; there is no recording. The EL-531TH, a scientific school calculator of the 2010s, is a simulator too. It calculates with 14 digits and shows 10. More models follow later. This repository contains no ROMs.
 
-A [web version](#web-version) for computers and phones is being built. It has the TI-Datamath so far.
+A [web version](#web-version) for computers and phones is being built. It has the HP-35 and the TI-Datamath so far.
 
 | Path | Content |
 |---|---|
@@ -251,10 +251,12 @@ After an error, ◀ or ▶ puts the cursor on its place, and ON/C clears the equ
 
 The web version shows a calculator in a museum showcase, in the current versions of Chrome, Edge, Firefox, and Safari, also on Android and iOS. There is no public address yet; [BUILD.md](BUILD.md#web-version) shows how to build it, try it on a phone, and upload it.
 
-So far it has the [TI-Datamath](#ti-datamath). Its keys, its switch, and the computer keyboard work as in the desktop app:
+So far it has the [HP-35](#hp-35) and the [TI-Datamath](#ti-datamath). Their keys, their switches, and the computer keyboard work as in the desktop app. The HP-35 is always the simulator there; the web version cannot read a ROM file yet.
 
-- Press the keys with the mouse or a finger. A key counts when it goes down.
-- `Menu` at the top left shows the models and marks the current one. `Licences` opens the licences of the parts inside.
+- Press the keys with the mouse or a finger. A key counts when it goes down. On the HP-35, a finger may also touch the gap beside a key: the nearer key counts.
+- `Menu` at the top left shows the models and marks the current one. Choose another one to switch to it; it is then switched on and has no earlier numbers. The grey line below the models names the engine that calculates. `Licences` opens the licences of the parts inside.
+- The site starts with the model chosen last, at the first visit with the HP-35. The browser stores only the name of this model. If it refuses to store data, the site always starts with the HP-35.
+- The browser loads a model when you choose it. If that fails, for example without a connection, a message appears in the showcase. Reload the page or choose another model.
 - The calculator fits itself into the window, but it gets no larger than the desktop app at its start.
 - Everything is calculated in the browser; what you enter is not sent anywhere. Closing or reloading the page switches the calculator off and on again, without earlier numbers.
 
@@ -280,7 +282,7 @@ Only the owner changes this repository: changes of others are refused, and pull 
 
 [MIT](LICENSE) © 2026 Dimos Maginas.
 
-The fonts Arimo and Tinos (HP-35) are under the [SIL Open Font License](src/Calcseum.Hp35.Plugin/Assets/Fonts/Arimo-OFL.txt), and so are [Source Sans 3](src/Calcseum.SharpEl531th.Plugin/Assets/Fonts/SourceSans3-OFL.txt) and [Source Serif 4](src/Calcseum.SharpEl531th.Plugin/Assets/Fonts/SourceSerif4-OFL.txt) (EL-531TH). [licenses](licenses) contains the licences of the libraries that do not bring their own file. The web version ships no font; the build writes the licences of its libraries into the file `licences.txt` of the site.
+The fonts Arimo and Tinos (HP-35) are under the [SIL Open Font License](src/Calcseum.Hp35.Plugin/Assets/Fonts/Arimo-OFL.txt), and so are [Source Sans 3](src/Calcseum.SharpEl531th.Plugin/Assets/Fonts/SourceSans3-OFL.txt) and [Source Serif 4](src/Calcseum.SharpEl531th.Plugin/Assets/Fonts/SourceSerif4-OFL.txt) (EL-531TH). [licenses](licenses) contains the licences of the libraries that do not bring their own file. The web version ships no font file, but the letters on its HP-35 are outlines of Arimo and Tinos. The build writes the licences of these fonts and of its libraries into the file `licences.txt` of the site.
 
 The folders `.agents/skills`, `.claude/skills`, and `_bmad` contain tools of the [BMAD method](https://github.com/bmad-code-org/BMAD-METHOD), © 2025 BMad Code, LLC, under their own [MIT licence](_bmad/LICENSE). The files that this licence links to are in the repository of the BMAD method. The tools are only for the development and are not in the package.
 

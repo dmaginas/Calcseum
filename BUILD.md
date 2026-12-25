@@ -9,7 +9,7 @@ How to get from the source code to a running app, and to a package that you can 
 | Build, test, run | The [.NET 10 SDK](https://dotnet.microsoft.com/download), and access to [nuget.org](https://www.nuget.org) for the first build |
 | Package for Windows | Also Windows with Microsoft Edge, which makes the PDF file of the plugin guide |
 | Web version | [Node.js](https://nodejs.org) 24 or newer, and access to [npmjs.com](https://www.npmjs.com) for the first build. The desktop app does not need it |
-| Draw the icon again | Also [uv](https://docs.astral.sh/uv/); only needed after a change of the drawing |
+| Draw the icon again, or extract the letters of the web version | Also [uv](https://docs.astral.sh/uv/); only needed after a change of the drawing |
 
 `dotnet --list-sdks` shows the installed SDKs; one line has to start with `10.`. Development and tests happen on Windows.
 
@@ -48,7 +48,13 @@ This takes a few minutes, because the tests of the plugins and of the app open w
 | Sharp EL-531TH | `dotnet test tests/Calcseum.SharpEl531th.Tests` | `dotnet test tests/Calcseum.SharpEl531th.Plugin.Tests` |
 | App and plugin guide | | `dotnet test tests/Calcseum.App.Tests` |
 
-The tests of the TI-Datamath read their keys and expected displays from `tests/cases/datamath.json`. The [web version](#web-version) reads the same file, so run the tests of both after a change.
+Some tests read their keys and expected displays from files in `tests/cases`. The [web version](#web-version) reads the same files, so run the tests of both after a change:
+
+| File | Content |
+|---|---|
+| `datamath.json` | TI-Datamath: keys with the expected displays in brackets |
+| `hp-35.json` | HP-35: keys, and the displays after the last of them. `*` means that the display blinks, and `\|` stands before the exponent |
+| `hp-35-functions.json` | HP-35: arguments and results of the functions, calculated with mpmath |
 
 Some tests of the HP-35 need the original program. They read it from `roms/hp-35-v2.rom` in the repository, in the form that the section [ROM file](README.md#rom-file) of the README describes. Without the file they are skipped, and that is no error. Git ignores the folder `roms`; never commit a ROM.
 
@@ -122,11 +128,19 @@ The command shows an address behind `Network`, for example `http://192.168.0.10:
 
 Copy the content of `web/dist` into a folder of the web server, for example `/products/calcseum/`. Nothing has to be configured, and the name of the folder does not matter, because all paths are relative. Delete the old content of the folder before you upload a new version: most files have a new name after a change. The server has to send files `*.js` as JavaScript, as all usual ones do.
 
-The build writes `licences.txt` into the site, with the licence of Calcseum and of each library whose code is in it. It stops if one is missing. It takes two paragraphs from the end of `README.md`, like the package for Windows.
+The build writes `licences.txt` into the site, with the licence of Calcseum, of each library whose code is in it, and of each font whose letters are in it. It stops if one is missing, and also if a font file gets into the site. It takes two paragraphs from the end of `README.md`, like the package for Windows.
 
 **Models**
 
-The build finds each folder below `web/models`; there is no list. A folder has a file `model.json` with the name and the year, and a file `index.ts` with the rest, see `web/src/model.ts`. The browser loads the second part only when the user chooses the model. To leave out a model, remove its folder and build again.
+The build finds each folder below `web/models`; there is no list. A folder has a file `model.json` with the name and the year, and a file `index.ts` with the rest, see `web/src/model.ts`. The browser loads the second part only when the user chooses the model. To leave out a model, remove its folder and build again. Without the HP-35, the site starts with the first model by name.
+
+**Letters of the HP-35**
+
+The labels of the HP-35 are paths, so that the browser loads no font. `scripts/extract-glyphs.py` takes the letters from the fonts of the desktop app and writes them with their licences into `web/models/hp-35`, as `*.glyphs.ts` and `*.glyphs.licence.txt`. Run it in the root folder of the repository, and only if a label needs a letter that is missing; add the letter in the script first:
+
+```sh
+uv run --no-project --with fonttools scripts/extract-glyphs.py
+```
 
 ## Icon
 

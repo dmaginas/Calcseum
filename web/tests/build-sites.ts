@@ -3,14 +3,16 @@ import { join } from 'node:path';
 import { build } from 'vite';
 
 /**
- * Builds a copy of the site twice: with a second model folder, and after its removal. Nothing else changes (REQ-01).
- * The copy is inside of `web`, so that it finds the installed libraries.
+ * Builds copies of the site: with a second model folder, and after its removal, where nothing else changes (REQ-01);
+ * with a model that shows only the display of the HP-35; and without the HP-35 (REQ-26).
+ * The copies are inside of `web`, so that they find the installed libraries.
  */
 export default async function buildSites(): Promise<void> {
   const web = join(import.meta.dirname, '..');
   const copy = join(web, '.test-sites');
   const site = join(copy, 'web');
-  const second = join(site, 'models/second');
+  const models = join(site, 'models');
+  const buildSite = (outDir: string) => build({ root: site, logLevel: 'warn', build: { outDir } });
 
   rmSync(copy, { recursive: true, force: true });
   for (const path of ['LICENSE', 'README.md', 'src/Calcseum.App/Assets/calcseum.png']) {
@@ -22,9 +24,13 @@ export default async function buildSites(): Promise<void> {
     cpSync(join(web, path), join(site, path), { recursive: true });
   }
 
-  cpSync(join(import.meta.dirname, 'second-model'), second, { recursive: true });
-  await build({ root: site, logLevel: 'warn', build: { outDir: 'with-second-model' } });
+  for (const [folder, outDir] of [['second-model', 'with-second-model'], ['hp-35-display', 'with-hp-35-display']] as const) {
+    cpSync(join(import.meta.dirname, folder), join(models, folder), { recursive: true });
+    await buildSite(outDir);
+    rmSync(join(models, folder), { recursive: true });
+  }
 
-  rmSync(second, { recursive: true });
-  await build({ root: site, logLevel: 'warn', build: { outDir: 'without-second-model' } });
+  await buildSite('without-second-model');
+  rmSync(join(models, 'hp-35'), { recursive: true });
+  await buildSite('without-hp-35');
 }

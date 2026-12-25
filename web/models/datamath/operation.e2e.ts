@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { DatamathCalculator } from './calculator';
 import { type DatamathKey, datamathKeys } from './key';
-import { click, drawing, expectDisplay, findKey, label, locate, type Modifiers, open, powerSwitch, sendKey } from './page';
+import { click, drawing, expectDisplay, findKey, label, locate, type Modifiers, open, powerSwitch, sendKey, startWithDatamath } from './page';
 
 /** What the engine shows after these keys; its own tests check it with the shared cases. */
 function calculate(...keys: DatamathKey[]): string {
@@ -16,7 +16,7 @@ test('the model appears switched on, with its label and marked in the menu', asy
   await expect(label(page)).toHaveText(/TI-Datamath\s*1974/);
 
   await page.getByRole('button', { name: 'Menu' }).click();
-  await expect(page.getByRole('listitem')).toHaveText(['TI-Datamath', 'Licences']);
+  await expect(page.getByRole('listitem')).toContainText(['TI-Datamath', 'Simulator', 'Licences']);
   await expect(page.getByRole('button', { name: 'TI-Datamath' })).toHaveAttribute('aria-current', 'true');
 });
 
@@ -28,6 +28,7 @@ test('the code of the model is a file of its own, requested after the app starte
     await released;
     await route.continue();
   });
+  await startWithDatamath(page);
   await page.goto('/');
   await expect(label(page)).toContainText('TI-Datamath'); // The app runs without the model.
   await expect(drawing(page)).toHaveCount(0);

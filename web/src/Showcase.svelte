@@ -6,20 +6,30 @@
   import type { Snippet } from 'svelte';
   import type { ModelCode } from './model';
 
+  /** Without a drawing size, the code of the model is still loading, and the showcase is empty. */
   interface Props extends Partial<Pick<ModelCode, 'drawingSize' | 'startHeight'>> {
     name: string | undefined;
     year: string | undefined;
+
+    /** The model could not be loaded: a message stands in the place of the calculator. */
+    hasFailed: boolean;
     menu: Snippet;
     children: Snippet;
   }
 
-  let { name, year, drawingSize = { width: 1, height: 2 }, startHeight = 700, menu, children }: Props = $props();
+  let {
+    name, year, hasFailed, drawingSize, startHeight = 700, menu, children,
+  }: Props = $props();
 </script>
 
-<main style:--start-height="{startHeight}px" style:--ratio={drawingSize.width / drawingSize.height}>
+<main style:--start-height="{startHeight}px" style:--ratio={drawingSize && drawingSize.width / drawingSize.height}>
   <header>{@render menu()}</header>
   <div class="wall">
-    <div class="calculator">{@render children()}</div>
+    {#if hasFailed}
+      <p role="alert">The {name} could not be loaded. Reload the page or choose another model.</p>
+    {:else if drawingSize}
+      <div class="calculator">{@render children()}</div>
+    {/if}
   </div>
   <footer>
     {#if name}
@@ -83,6 +93,14 @@
     aspect-ratio: var(--ratio);
   }
 
+  .wall p {
+    align-self: center;
+    max-width: 22em;
+    margin: 0;
+    padding: 0 16px;
+    text-align: center;
+  }
+
   /* The shadow on the back wall, and the darker one where the calculator stands. */
   .calculator::before,
   .calculator::after {
@@ -92,7 +110,7 @@
   }
 
   .calculator::before {
-    inset: 8% 9% 6%;
+    inset: 8% 11% 6%; /* Completely behind the case, also behind a narrow top. */
     border-radius: 24px;
     box-shadow: 14px 18px 48px 12px rgb(60 56 48 / 32%);
   }

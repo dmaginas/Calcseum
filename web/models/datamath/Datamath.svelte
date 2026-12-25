@@ -21,6 +21,10 @@
 
   const downKeys = $derived(new Set(held.values()));
 
+  export function getEngineLine(): string {
+    return 'Simulator';
+  }
+
   export function pressComputerKey(event: KeyboardEvent): void {
     const key = findCalculatorKey(event);
 

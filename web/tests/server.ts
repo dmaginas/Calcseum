@@ -6,8 +6,9 @@ import { extname, join, normalize, sep } from 'node:path';
 const web = join(import.meta.dirname, '..');
 const sites: [path: string, folder: string][] = [
   ['/products/calcseum/', join(web, 'dist')],
-  ['/with-second-model/', join(web, '.test-sites/web/with-second-model')],
-  ['/without-second-model/', join(web, '.test-sites/web/without-second-model')],
+  ...['with-second-model', 'without-second-model', 'with-hp-35-display', 'without-hp-35'].map(
+    (name): [string, string] => [`/${name}/`, join(web, '.test-sites/web', name)],
+  ),
   ['/', join(web, 'dist')],
 ];
 

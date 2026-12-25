@@ -4,8 +4,14 @@ import type { DatamathKey } from './key';
 /** Helpers for the browser tests of the Datamath. */
 
 export async function open(page: Page, path = '/'): Promise<void> {
+  await startWithDatamath(page);
   await page.goto(path);
   await expect(display(page)).toHaveAttribute('aria-label', '0.');
+}
+
+/** The app starts with the model chosen last, and this one is not the start model. */
+export async function startWithDatamath(page: Page): Promise<void> {
+  await page.addInitScript(() => localStorage.setItem('calcseum.last-model', 'TI-Datamath'));
 }
 
 export const display = (page: Page) => page.getByRole('img');

@@ -18,6 +18,9 @@ export interface CalculatorView {
 
   /** Called when the page will not hear that a key goes up. */
   releaseHeldKeys(): void;
+
+  /** What calculates at the moment, for a line in the menu. The app reads it when the menu opens. */
+  getEngineLine(): string;
 }
 
 /** The default export of `index.ts` in the folder of a model. It is loaded when the user chooses the model. */

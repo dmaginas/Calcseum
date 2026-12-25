@@ -1,16 +1,19 @@
-<!-- @component The menu button, and under it the models and the licences. -->
+<!-- @component The menu button, and under it the models, the line about the engine, and the licences. -->
 <script lang="ts">
   import type { Model } from './model';
 
   interface Props {
     models: Model[];
     current: Model | undefined;
+
+    /** Undefined while no calculator is shown. */
+    engineLine: string | undefined;
     isOpen: boolean;
     onopenchange: (isOpen: boolean) => void;
     onchoose: (model: Model) => void;
   }
 
-  let { models, current, isOpen, onopenchange, onchoose }: Props = $props();
+  let { models, current, engineLine, isOpen, onopenchange, onchoose }: Props = $props();
 
   let button: HTMLButtonElement;
 
@@ -42,6 +45,9 @@
           <button aria-current={model === current} onclick={() => choose(model)}>{model.name}</button>
         </li>
       {/each}
+      {#if engineLine}
+        <li class="engine">{engineLine}</li>
+      {/if}
       <li class="last">
         <a href="./licences.txt" target="_blank" rel="noopener" onclick={() => onopenchange(false)}>Licences</a>
       </li>
@@ -119,6 +125,12 @@
 
   li button[aria-current='true']::before {
     content: '✓';
+  }
+
+  .engine {
+    padding: 6px 16px 6px 40px;
+    color: #62656b;
+    font-size: 14px;
   }
 
   .last {
