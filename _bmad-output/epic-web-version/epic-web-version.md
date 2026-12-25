@@ -72,6 +72,7 @@ The user opens a web page, on a computer or a phone, and calculates on the four 
 - **REQ-36 — External model in the showcase:** WHEN the user has agreed, the web app shall show the external model in the showcase, with size, keyboard, release of held keys, line about the engine, and mute as for the own models.
 - **REQ-37 — External model does not answer:** IF an external model does not report within a set time that it is ready, THEN the web app shall act as REQ-03 demands.
 - **REQ-38 — Guide for authors:** The repository shall contain a guide with the messages between app and model, the demands on the server of the author, the rules for the admission, and a complete example.
+- **REQ-39 — Example with a PHP engine:** The repository shall contain a second example of an external model, a fictional calculator with the four basic operations, whose engine runs in PHP on the server of the author. WHILE the server answers late, the example shall lose no key press and keep their order.
 
 ## Story Coverage Matrix
 
@@ -84,7 +85,7 @@ The user opens a web page, on a computer or a phone, and calculates on the four 
 | **S5** | The MG-880 with sound and melody mode | REQ-18, REQ-20, REQ-21, REQ-22 | INV-1 to INV-6 | none |
 | **S6** | The EL-531TH with equations, functions, fractions, and times | REQ-07, REQ-08, REQ-09, REQ-10, REQ-11, REQ-23, REQ-27, REQ-30, REQ-31 | INV-1 to INV-6 | none |
 | **S7** | The EL-531TH with number bases and statistics | REQ-10, REQ-11, REQ-24 | INV-1 to INV-6 | none |
-| **S8** | Models of other authors, loaded from their own servers | REQ-25, REQ-32, REQ-33, REQ-34, REQ-35, REQ-36, REQ-37, REQ-38 | INV-1, INV-3, INV-4, INV-6, INV-7 | none |
+| **S8** | Models of other authors, loaded from their own servers | REQ-25, REQ-32, REQ-33, REQ-34, REQ-35, REQ-36, REQ-37, REQ-38, REQ-39 | INV-1, INV-3, INV-4, INV-6, INV-7 | none |
 
 ## Done when
 
@@ -134,4 +135,5 @@ The user opens a web page, on a computer or a phone, and calculates on the four 
 - Decision: 2026-12-25, A calculator grows only to the start size of the desktop app; in a larger window only the showcase grows.
 - Decision: 2026-12-25, Models of other authors come at the end, as story 8. Their code stays on the server of the author and runs in a sandboxed frame, because it can change after the approval. This replaces the earlier decision that the build alone decides which models exist; it still does for the own models.
 - Decision: 2026-12-25, The admission stays a manual process: the author asks, the owner enters the model in `models.json` and uploads this file.
+- Decision: 2026-12-25, Story 8 also proves that an author with a PHP stack can supply a model. The example uses plain PHP without a framework, so that the repository needs no Composer packages; the guide explains the differences for Laravel. The example proves the way, not Laravel itself.
 - Open: The privacy policy of the website needs an addition before the first external model is published, because the server of the author sees the IP address of the visitor. This is for the owner, outside of this repository.
