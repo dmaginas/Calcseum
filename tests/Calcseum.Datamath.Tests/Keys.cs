@@ -21,8 +21,11 @@ internal static partial class Keys
         ["C"] = DatamathKey.Clear,
     };
 
-    /// <summary>Presses the keys on a new calculator and checks each display in brackets.</summary>
-    public static void AssertDisplays(string source, string steps)
+    /// <summary>
+    /// Presses the keys on a new calculator and checks each display in brackets, and at the end the whole text of the
+    /// display if it is given.
+    /// </summary>
+    public static void AssertDisplays(string source, string steps, string? display)
     {
         var calculator = new DatamathCalculator();
         var end = 0;
@@ -41,6 +44,12 @@ internal static partial class Keys
             {
                 calculator.Press(Names.TryGetValue(step.Value, out var key) ? key : DatamathKey.Digit0 + (step.Value[0] - '0'));
             }
+        }
+
+        if (display is not null)
+        {
+            Assert.True(display == calculator.Display, $"{source}: {steps} shows '{calculator.Display}'");
+            checks++;
         }
 
         Assert.True(end == steps.Length && checks > 0, $"Unknown key or no display in {steps}");

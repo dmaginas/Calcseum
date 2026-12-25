@@ -8,6 +8,7 @@ How to get from the source code to a running app, and to a package that you can 
 |---|---|
 | Build, test, run | The [.NET 10 SDK](https://dotnet.microsoft.com/download), and access to [nuget.org](https://www.nuget.org) for the first build |
 | Package for Windows | Also Windows with Microsoft Edge, which makes the PDF file of the plugin guide |
+| Web version | [Node.js](https://nodejs.org) 24 or newer, and access to [npmjs.com](https://www.npmjs.com) for the first build. The desktop app does not need it |
 | Draw the icon again | Also [uv](https://docs.astral.sh/uv/); only needed after a change of the drawing |
 
 `dotnet --list-sdks` shows the installed SDKs; one line has to start with `10.`. Development and tests happen on Windows.
@@ -47,6 +48,8 @@ This takes a few minutes, because the tests of the plugins and of the app open w
 | Sharp EL-531TH | `dotnet test tests/Calcseum.SharpEl531th.Tests` | `dotnet test tests/Calcseum.SharpEl531th.Plugin.Tests` |
 | App and plugin guide | | `dotnet test tests/Calcseum.App.Tests` |
 
+The tests of the TI-Datamath read their keys and expected displays from `tests/cases/datamath.json`. The [web version](#web-version) reads the same file, so run the tests of both after a change.
+
 Some tests of the HP-35 need the original program. They read it from `roms/hp-35-v2.rom` in the repository, in the form that the section [ROM file](README.md#rom-file) of the README describes. Without the file they are skipped, and that is no error. Git ignores the folder `roms`; never commit a ROM.
 
 ## Package for Windows
@@ -84,6 +87,47 @@ dotnet publish src/Calcseum.App -c Release -r osx-arm64 --self-contained true -o
 
 For a Mac with an Intel processor, use `osx-x64`. The command creates `bundle/Calcseum.app` with the icon. It is not signed and not tested, because no Mac was available. If you published on Windows, run `chmod +x bundle/Calcseum.app/Contents/MacOS/Calcseum.App` first.
 
+## Web version
+
+The web version is in the folder `web`. These commands lead from a fresh clone to a tested site:
+
+```sh
+git clone https://github.com/dmaginas/Calcseum.git
+cd Calcseum/web
+npm ci
+npx playwright install chromium firefox webkit
+npm test
+```
+
+`npx playwright install` loads the browsers for the tests, a few hundred megabytes. On Linux, add `--with-deps`. `npm test` checks the types, tests the engines, builds the site into `web/dist`, and tests the built site in the three browsers; WebKit is close to Safari. It takes a few minutes. All further commands of this section run in the folder `web`:
+
+| Command | What it does |
+|---|---|
+| `npm run dev` | Shows the site while you work on it; a change appears at once. The licences and the icon are missing there |
+| `npm run check` | Checks the types |
+| `npm run test:unit` | Tests the engines, fast |
+| `npm run build` | Builds the site into `web/dist` |
+| `npm run test:browser` | Tests the built site; build it first |
+
+**Try it on a phone**
+
+```sh
+npm run build
+npm run preview -- --host
+```
+
+The command shows an address behind `Network`, for example `http://192.168.0.10:4173/`. Open it on a phone in the same network. If there are several, take the one of the network that the phone uses, for example `WLAN`. If Windows asks, allow the access for private networks. Ctrl+C ends the server.
+
+**Upload**
+
+Copy the content of `web/dist` into a folder of the web server, for example `/products/calcseum/`. Nothing has to be configured, and the name of the folder does not matter, because all paths are relative. Delete the old content of the folder before you upload a new version: most files have a new name after a change. The server has to send files `*.js` as JavaScript, as all usual ones do.
+
+The build writes `licences.txt` into the site, with the licence of Calcseum and of each library whose code is in it. It stops if one is missing. It takes two paragraphs from the end of `README.md`, like the package for Windows.
+
+**Models**
+
+The build finds each folder below `web/models`; there is no list. A folder has a file `model.json` with the name and the year, and a file `index.ts` with the rest, see `web/src/model.ts`. The browser loads the second part only when the user chooses the model. To leave out a model, remove its folder and build again.
+
 ## Icon
 
 `scripts/draw-icon.py` draws the icon in all sizes and writes the files into `src/Calcseum.App/Assets`:
@@ -104,4 +148,7 @@ The app has no reference to the types of a model. The build puts each project `s
 | The build cannot copy a file because another process uses it | Close a running Calcseum and build again |
 | `MSB4018` in `AvaloniaBuildTasks` | Another process used a file at that moment. Build again |
 | The project "sets no property PluginFolder" | Add `PluginFolder` to the project of the plugin |
+| `npm ci` or `npm test` complains about the engine or about unknown syntax | Install Node.js 24 or newer |
+| `Executable doesn't exist` in the browser tests | Run `npx playwright install chromium firefox webkit` in the folder `web`; an update of Playwright needs new browsers |
+| The site stays empty after a double click on `web/dist/index.html` | Browsers load the code only from a server. Use `npm run preview` |
 | `Microsoft Edge was not found` | Only the package needs it. Install Edge |

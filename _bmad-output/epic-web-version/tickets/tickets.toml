@@ -29,6 +29,7 @@ after = [1]
 hitl = true
 risk = "medium"
 refine = true
+notes = ["From story 1: the browser tests of the Datamath (web/models/datamath) open the site at / and expect the Datamath as the start model and as the only one in the menu. Change them when the HP-35 becomes the start model."]
 
 [[entry]]
 id = 3

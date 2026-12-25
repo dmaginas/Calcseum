@@ -1,0 +1,29 @@
+import type { Model, ModelCode, ModelInfo } from './model';
+
+/** The build puts all folders below `web/models` into these lists. */
+const infos = import.meta.glob<ModelInfo>('../models/*/model.json', { eager: true, import: 'default' });
+const loaders = import.meta.glob<ModelCode>('../models/*/index.ts', { import: 'default' });
+
+export const models = createModels(infos, loaders);
+
+/** Joins the two parts of each model and sorts the models by name. */
+export function createModels(
+  infos: Record<string, ModelInfo>,
+  loaders: Record<string, () => Promise<ModelCode>>,
+): Model[] {
+  return Object.entries(infos)
+    .map(([path, { name, year }]) => {
+      const load = loaders[path.replace(/model\.json$/, 'index.ts')];
+      if (!load) {
+        throw new Error(`The folder of ${path} has no index.ts.`);
+      }
+
+      return { name, year, load };
+    })
+    .sort((left, right) => left.name.localeCompare(right.name, 'en'));
+}
+
+/** The model to start with, or the first one by name if it is missing. */
+export function chooseStartModel<T extends ModelInfo>(sorted: readonly T[], name: string): T | undefined {
+  return sorted.find((model) => model.name === name) ?? sorted[0];
+}

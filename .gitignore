@@ -36,3 +36,10 @@ TestResults/
 
 # Notes that only the owner reads. They must never be in a commit.
 /private/
+
+# Web version
+node_modules/
+/web/dist/
+/web/.test-sites/
+/web/test-results/
+/web/playwright-report/
