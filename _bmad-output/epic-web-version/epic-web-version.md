@@ -1,0 +1,118 @@
+---
+type: epic
+title: "Users calculate on all four models in the browser"
+okrs: []
+invariants: ["INV-1", "INV-2", "INV-3", "INV-4", "INV-5", "INV-6"]
+sources: ["_bmad-output/forge-calculator-models/forge-calculator-models.md"]
+companions: ["_bmad-output/epic-datamath-plugins/datamath-behaviour.md", "_bmad-output/epic-datamath-plugins/datamath-look.md", "_bmad-output/epic-hp35-simulator/hp35-behaviour.md", "_bmad-output/epic-hp35-simulator/hp35-look.md", "_bmad-output/epic-hp35-emulator/hp35-processor.md", "_bmad-output/epic-casio-mg880/mg880-behaviour.md", "_bmad-output/epic-casio-mg880/mg880-look.md", "_bmad-output/epic-sharp-el531th/el531th-behaviour.md", "_bmad-output/epic-sharp-el531th/el531th-look.md"]
+after: []
+refined: true
+risk: medium
+---
+
+# Users calculate on all four models in the browser
+
+## Description
+
+Calcseum gets a web version in TypeScript, in the folder `web` of this repository. It offers the four models of the desktop app, each with its own drawing and engine. The desktop app stays and keeps its engines in C#.
+
+## Outcome
+
+The user opens a web page, on a computer or a phone, and calculates on the four models as in the desktop app, without an installation.
+
+## Invariants
+
+- **INV-1 — No foreign material:** The repository and the built site shall contain no ROM, scan, photo, manual, logo of a manufacturer, or foreign emulator code.
+- **INV-2 — Sourced tests:** Each test case for the behaviour of a model shall name its source, as the behaviour document of the model ranks it.
+- **INV-3 — Engine without UI:** Each web engine shall be plain TypeScript without Svelte, without access to the page, and without global state.
+- **INV-4 — Neutral app:** The web app shall contain no code for a specific model, except the name of the start model.
+- **INV-5 — Same behaviour:** The web engine and the C# engine of a model shall pass the same shared test cases of REQ-11.
+- **INV-6 — Static site:** The built site shall consist of static files and send no user input to a server.
+
+## Requirements
+
+<!-- The details of each model are in its behaviour and look documents, listed in companions. -->
+
+- **REQ-01 — Models found by the build:** WHEN the site is built, the build shall find each model in its own folder below `web/models`, without a list in the app.
+- **REQ-02 — Loaded on demand:** WHEN the user chooses a model, the web app shall load the code of this model only then.
+- **REQ-03 — Failed load:** IF a model cannot be loaded, THEN the web app shall show a message and keep offering the other models.
+- **REQ-04 — Choice of the model:** WHEN the user chooses another model in the menu, the web app shall show it, switched on and without earlier numbers.
+- **REQ-05 — Menu without a right-click:** The web app shall offer its menu through a visible button.
+- **REQ-06 — Last model:** WHEN the user opens the site again, the web app shall show the model shown last, or the HP-35 at the first visit.
+- **REQ-26 — Start model missing:** IF the model to start with is missing, THEN the web app shall show the first model by name.
+- **REQ-07 — Look:** The web app shall draw each model as SVG with the measures and colours of its look document.
+- **REQ-08 — Size:** The web app shall show the whole calculator, scaled in proportion, in windows from 360 × 640 CSS pixels.
+- **REQ-09 — Mouse and touch:** WHEN the user presses a key by mouse or touch, the calculator shall press the matching key.
+- **REQ-10 — Computer keyboard:** WHEN the user presses a computer key, the calculator shall press the same key as in the desktop app.
+- **REQ-11 — Shared test cases:** The C# and the TypeScript tests shall read the test cases made of keys and expected displays from the same data files.
+- **REQ-12 — Datamath:** The web Datamath shall behave as REQ-10 to REQ-18 and REQ-22 of epic-datamath-plugins demand.
+- **REQ-13 — HP-35:** The web HP-35 shall behave as REQ-01 to REQ-14 and REQ-17 of epic-hp35-simulator demand.
+- **REQ-14 — ROM file:** WHEN the user selects a valid ROM file in the menu, the web HP-35 shall run it as REQ-01 and REQ-07 to REQ-13 of epic-hp35-emulator demand.
+- **REQ-15 — ROM stays local:** The web app shall read the ROM file in the browser only.
+- **REQ-16 — Invalid ROM:** IF the selected ROM file is invalid, THEN the web HP-35 shall name the reason and run the simulator.
+- **REQ-17 — Engine shown:** WHEN the user opens the menu, the web app shall show the line that the model supplies about its engine.
+- **REQ-18 — MG-880 calculator and game:** The web MG-880 shall behave as REQ-02 to REQ-12 and REQ-19 of epic-casio-mg880 demand.
+- **REQ-19 — High score:** WHEN a game ends with a new high score, the web MG-880 shall keep it in the browser, also after the page is closed.
+- **REQ-20 — Sound:** The web MG-880 shall play the tones, notes, and song as REQ-14 to REQ-16 of epic-casio-mg880 demand.
+- **REQ-21 — Mute:** WHERE a model has sound, the web app shall offer a menu entry that turns the sound off and on, and keep the choice.
+- **REQ-22 — No sound:** IF the browser cannot play sound, THEN the web MG-880 shall work without sound and without a message.
+- **REQ-23 — EL-531TH equations and functions:** The web EL-531TH shall behave as REQ-02 to REQ-19 and REQ-23 of epic-sharp-el531th demand.
+- **REQ-24 — EL-531TH bases and statistics:** The web EL-531TH shall behave as REQ-20 to REQ-22 of epic-sharp-el531th demand.
+- **REQ-28 — Showcase:** The web app shall show the calculator in a drawn museum showcase as its background.
+- **REQ-29 — Upload:** The build shall create a folder that works after a plain copy to any folder of a web server.
+- **REQ-27 — Licences:** The built site shall contain the licence of each font and library that it ships.
+- **REQ-25 — Documents:** BUILD.md and README.md shall describe how to build, test, upload, and use the web version.
+
+## Story Coverage Matrix
+
+| Story | Chunky Vertical Slice | Requirements Covered | Binding Invariants | OKRs Moved |
+| --- | --- | --- | --- | --- |
+| **S1** | The Datamath runs complete in the browser, with the app around it | REQ-01, REQ-02, REQ-05, REQ-07, REQ-08, REQ-09, REQ-10, REQ-11, REQ-12, REQ-25, REQ-26, REQ-27, REQ-28, REQ-29 | INV-1 to INV-6 | none |
+| **S2** | The HP-35 as a simulator, and the choice between two models | REQ-02, REQ-03, REQ-04, REQ-06, REQ-07, REQ-08, REQ-09, REQ-10, REQ-11, REQ-13, REQ-17, REQ-26, REQ-27 | INV-1 to INV-6 | none |
+| **S3** | The HP-35 with the ROM file of the user | REQ-11, REQ-14, REQ-15, REQ-16, REQ-17, REQ-25 | INV-1 to INV-6 | none |
+| **S4** | The MG-880 with calculator and game | REQ-07, REQ-08, REQ-09, REQ-10, REQ-11, REQ-18, REQ-19, REQ-27 | INV-1 to INV-6 | none |
+| **S5** | The MG-880 with sound and melody mode | REQ-18, REQ-20, REQ-21, REQ-22 | INV-1 to INV-6 | none |
+| **S6** | The EL-531TH with equations, functions, fractions, and times | REQ-07, REQ-08, REQ-09, REQ-10, REQ-11, REQ-23, REQ-27 | INV-1 to INV-6 | none |
+| **S7** | The EL-531TH with number bases and statistics | REQ-10, REQ-11, REQ-24 | INV-1 to INV-6 | none |
+
+## Done when
+
+- The C# and the TypeScript tests read the same case files, and both pass for all four models.
+- All tests of the desktop app still pass.
+- After the folder of one model is removed, the site builds without another change and offers the other three.
+- The user calculates on each model in a desktop browser and on a phone, and finds each drawing true to the desktop app.
+- With a ROM v2 chosen in the browser, `2.02 ln e^x` shows `2.`, and the network log of the browser shows no upload.
+
+## Boundaries
+
+- Non-goal: a replacement for the desktop app, or C# code in the browser (WebAssembly).
+- Non-goal: models that are loaded from other addresses at run time; the build decides which models exist.
+- Non-goal: a server, user accounts, and synchronization between devices.
+- Non-goal: an automatic publication; the user copies the built site to emaginasion.com by hand.
+- Non-goal: a new model that the desktop app does not have.
+- Non-goal: digits of `sin`, `ln`, and the like that are equal beyond what the shared test cases check.
+
+## References
+
+- idea — _bmad-output/forge-calculator-models/forge-calculator-models.md, sections Locked and Weak points
+- first model — _bmad-output/epic-hp35-simulator/epic-hp35-simulator.md
+- emulator — _bmad-output/epic-hp35-emulator/epic-hp35-emulator.md
+- Datamath — _bmad-output/epic-datamath-plugins/epic-datamath-plugins.md
+- MG-880 — _bmad-output/epic-casio-mg880/epic-casio-mg880.md
+- EL-531TH — _bmad-output/epic-sharp-el531th/epic-sharp-el531th.md
+
+## Notes
+
+- Decision: 2026-12-25, The user wants the web version now, in TypeScript with Svelte 5 and Vite, without SvelteKit. The engines stay free of the framework, so it can be exchanged.
+- Decision: 2026-12-25, The models are modular as on the desktop. The build finds them, because a browser cannot search a folder; loading foreign models at run time can follow later.
+- Decision: 2026-12-25, Each model looks like the real device, without logos of the manufacturers.
+- Decision: 2026-12-25, The Datamath comes first, because its engine is the smallest and it proves the whole path: app, drawing, keys, and shared test cases.
+- Decision: 2026-12-25, Stories 4 and 5 and stories 6 and 7 follow each other, because each pair changes the same engine.
+- Decision: 2026-12-25, The background is a museum showcase, drawn as vector graphics like the models.
+- Decision: 2026-12-25, The user publishes the site by hand on emaginasion.com, when they choose. No story publishes it.
+- Decision: 2026-12-25, CLAUDE.md and the forged idea now allow the web version.
+- Decision: 2026-12-25, The texts of the web app are in English, as in the desktop app.
+- Decision: 2026-12-25, The four models are the scope of the epic; a web version with fewer models counts as unfinished.
+- Decision: 2026-12-25, Tests that depend on time (game, melody, processor) are ported to TypeScript by hand with the same sources, not shared as data.
+- Decision: 2026-12-25, The ROM file is selected in the menu; the model supplies this entry, so the app stays neutral.
+- Decision: 2026-12-25, The browser forgets the ROM file when the page is closed, so the user selects it again.

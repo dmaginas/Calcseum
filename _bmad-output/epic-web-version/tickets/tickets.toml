@@ -1,0 +1,106 @@
+# Table order is build order. `id` is permanent, never reused.
+
+[[entry]]
+id = 1
+type = "story"
+title = "Users calculate on a Datamath in the browser"
+description = "The web app shows the complete Datamath in a museum showcase, with its drawing, switch, keys, and computer keyboard. Its engine in TypeScript passes the same test cases as the one in C#."
+verify = "In a desktop browser and on a phone, the examples of manual pages 7 to 18 show the listed values; the C# and the TypeScript tests read the same case file; the built folder also works from a subfolder of a web server."
+covers = ["REQ-01", "REQ-02", "REQ-05", "REQ-07", "REQ-08", "REQ-09", "REQ-10", "REQ-11", "REQ-12", "REQ-25", "REQ-26", "REQ-27", "REQ-28", "REQ-29"]
+invariants = ["INV-1", "INV-2", "INV-3", "INV-4", "INV-5", "INV-6"]
+context = ["_bmad-output/epic-datamath-plugins/datamath-behaviour.md", "_bmad-output/epic-datamath-plugins/datamath-look.md"]
+references = ["behaviour — _bmad-output/epic-datamath-plugins/datamath-behaviour.md", "look — _bmad-output/epic-datamath-plugins/datamath-look.md"]
+after = []
+hitl = true
+risk = "medium"
+refine = true
+
+[[entry]]
+id = 2
+type = "story"
+title = "Users switch to an HP-35 in the browser"
+description = "The HP-35 runs as a simulator and is the second model, so the menu now switches between two. The site remembers the model shown last."
+verify = "The menu switches between both models, and the network log shows that the code of a model loads only when it is chosen; after a reload the last one is back; the examples of hp35-behaviour.md show the listed displays."
+covers = ["REQ-02", "REQ-03", "REQ-04", "REQ-06", "REQ-07", "REQ-08", "REQ-09", "REQ-10", "REQ-11", "REQ-13", "REQ-17", "REQ-26", "REQ-27"]
+invariants = ["INV-1", "INV-2", "INV-3", "INV-4", "INV-5", "INV-6"]
+context = ["_bmad-output/epic-hp35-simulator/hp35-behaviour.md", "_bmad-output/epic-hp35-simulator/hp35-look.md"]
+references = ["behaviour — _bmad-output/epic-hp35-simulator/hp35-behaviour.md", "look — _bmad-output/epic-hp35-simulator/hp35-look.md"]
+after = [1]
+hitl = true
+risk = "medium"
+refine = true
+
+[[entry]]
+id = 3
+type = "story"
+title = "Users run the original program of the HP-35 in the browser"
+description = "The user selects a ROM file, and the HP-35 runs the original program at its original speed. The file never leaves the browser."
+verify = "With a ROM v2, 2.02 ln e^x shows 2. and the network log shows no upload; an invalid file leads to the simulator and a reason."
+covers = ["REQ-11", "REQ-14", "REQ-15", "REQ-16", "REQ-17", "REQ-25"]
+invariants = ["INV-1", "INV-2", "INV-3", "INV-4", "INV-5", "INV-6"]
+context = ["_bmad-output/epic-hp35-emulator/hp35-processor.md"]
+references = ["processor — _bmad-output/epic-hp35-emulator/hp35-processor.md"]
+after = [2]
+hitl = true
+risk = "medium"
+refine = true
+
+[[entry]]
+id = 4
+type = "story"
+title = "Users calculate and play on an MG-880 in the browser"
+description = "The MG-880 calculates and runs the game Digital Invader, with the switch positions OFF and CAL and still without sound. The browser keeps the high score."
+verify = "The examples of mg880-behaviour.md show the listed displays; a game runs to its end, and its high score is there after a reload."
+covers = ["REQ-07", "REQ-08", "REQ-09", "REQ-10", "REQ-11", "REQ-18", "REQ-19", "REQ-27"]
+invariants = ["INV-1", "INV-2", "INV-3", "INV-4", "INV-5", "INV-6"]
+context = ["_bmad-output/epic-casio-mg880/mg880-behaviour.md", "_bmad-output/epic-casio-mg880/mg880-look.md"]
+references = ["behaviour — _bmad-output/epic-casio-mg880/mg880-behaviour.md", "look — _bmad-output/epic-casio-mg880/mg880-look.md"]
+after = [2]
+hitl = true
+risk = "medium"
+refine = true
+
+[[entry]]
+id = 5
+type = "story"
+title = "Users hear an MG-880 in the browser"
+description = "The switch gets its melody position, the game, the notes, and the built-in song have their tones, and the menu turns the sound off and on."
+verify = "A person hears the game, the note keys, and the song on a computer and a phone; muted, the choice stays after a reload."
+covers = ["REQ-18", "REQ-20", "REQ-21", "REQ-22"]
+invariants = ["INV-1", "INV-2", "INV-3", "INV-4", "INV-5", "INV-6"]
+context = ["_bmad-output/epic-casio-mg880/mg880-behaviour.md"]
+references = ["behaviour — _bmad-output/epic-casio-mg880/mg880-behaviour.md"]
+after = [3, 4]
+hitl = true
+risk = "medium"
+refine = true
+
+[[entry]]
+id = 6
+type = "story"
+title = "Users calculate with equations on an EL-531TH in the browser"
+description = "The EL-531TH takes whole equations with functions, memories, fractions, and times, in its complete drawing. Number bases and statistics follow in the next story."
+verify = "The examples [1] to [8] and [10] to [12] of the manual show the listed displays, and a person hits its small keys on a phone."
+covers = ["REQ-07", "REQ-08", "REQ-09", "REQ-10", "REQ-11", "REQ-23", "REQ-27"]
+invariants = ["INV-1", "INV-2", "INV-3", "INV-4", "INV-5", "INV-6"]
+context = ["_bmad-output/epic-sharp-el531th/el531th-behaviour.md", "_bmad-output/epic-sharp-el531th/el531th-look.md"]
+references = ["behaviour — _bmad-output/epic-sharp-el531th/el531th-behaviour.md", "look — _bmad-output/epic-sharp-el531th/el531th-look.md"]
+after = [2]
+hitl = true
+risk = "high"
+refine = true
+
+[[entry]]
+id = 7
+type = "story"
+title = "Users calculate with number bases and statistics on an EL-531TH in the browser"
+description = "The EL-531TH also calculates in the bases 2, 5, 8, and 16 and evaluates data, so that it does everything that the desktop app does."
+verify = "The examples [9], [13], and [14] of the manual show the listed displays."
+covers = ["REQ-10", "REQ-11", "REQ-24"]
+invariants = ["INV-1", "INV-2", "INV-3", "INV-4", "INV-5", "INV-6"]
+context = ["_bmad-output/epic-sharp-el531th/el531th-behaviour.md"]
+references = ["behaviour — _bmad-output/epic-sharp-el531th/el531th-behaviour.md"]
+after = [6]
+hitl = false
+risk = "medium"
+refine = true

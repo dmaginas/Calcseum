@@ -22,7 +22,8 @@ status: hardened
   - The emulator in use is AshleyF/HP35 <https://ashleyf.github.io/HP35/?v=4>, tried on 2026-12-23: it runs in the browser with the original ROM. The repository has no license, so no code from it enters the project. The simulator after Laporte is a Java applet that current browsers do not run, and Nonpareil has no Windows release.
 - The corrected ROM version v4 is the reference (2026-12-23). `2.02 LN e^x` shows 2.02 there, and 2 in v2.
 - "Modern mathematics" is confirmed for version 1 (2026-12-23), knowing that 9 to the power of 2 shows 80.99999994 with ROM v4 and 81 in Calcseum.
-- The stack is C#/.NET 10 with Avalonia (2026-12-23). A web version in TypeScript follows later and is not part of version 1.
+- The stack is C#/.NET 10 with Avalonia (2026-12-23). A web version in TypeScript is not part of version 1.
+- The web version is built now (2026-12-25), with Svelte 5 and Vite, without SvelteKit. It offers the same four models, each as a module of its own that the build finds, drawn like the real device in a museum showcase. The user publishes it by hand on emaginasion.com. Details: [its epic](../epic-web-version/epic-web-version.md).
 - Every calculator model appears as only the calculator on the desktop: no title bar, no frame, and no background, cut to the outline of its case (2026-12-23). The HP-35 is the pattern: requirements REQ-19 and REQ-20 in [its epic](../epic-hp35-simulator/epic-hp35-simulator.md).
 - An AI agent writes all of the code. The user reviews, for example before a push.
 
@@ -40,6 +41,6 @@ status: hardened
 - Collectors notice wrong last digits. For them, "modern mathematics" has to be decided again.
 - An emulator runs with a clock. The interface needs key down, key up, and a step forward in time (idea from the concept paper: `session.advance`).
 - "True to the original" is only as good as the manual and the emulator, because there is no real device.
-- The later web version in TypeScript means a second implementation of the calculation, unless it reuses the C# core. Shared test cases as data would keep both comparable. Not decided.
+- The web version in TypeScript is a second implementation of the calculation. Decided on 2026-12-25: test cases made of keys and expected displays are shared as data files that both read; tests that depend on time are ported by hand.
 - Decided on 2026-12-24: the name Calcseum, the names of the four models, and their drawings stay, without logos of the manufacturers. ROMs never belong into the repository.
 - Proposed, not confirmed: several instances at once not in version 1, but no global state in the code.

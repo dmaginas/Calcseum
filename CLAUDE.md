@@ -22,7 +22,7 @@ Calcseum is an app that reproduces several real calculator models. Read [the for
 - Each model is a plugin: a .NET library in its own subfolder of `plugins` beside the app, for example `plugins/hp-35`, loaded in the same process. The app contains no code for a specific model. Do not build a protocol or worker processes.
 - Each model has one engine. The HP-35 is the exception: an emulator runs the original program if the user supplies a ROM file, otherwise the simulator runs.
 - `docs/vision` is the long-term vision. Where it contradicts the forged idea, the forged idea applies.
-- The stack is C#/.NET 10 with Avalonia. A web version in TypeScript comes later; do not build or prepare it now.
+- The stack is C#/.NET 10 with Avalonia. The web version is built now, in the folder `web`, with TypeScript, Svelte 5, and Vite, without SvelteKit; its engines are plain TypeScript without Svelte. [Its epic](_bmad-output/epic-web-version/epic-web-version.md) holds the decisions. The desktop app stays. Only the user publishes the site, by hand.
 - Each test case for the behaviour of a model names its source: the manual, an emulator that runs the original ROM, or a further source that the behaviour document of the model names and ranks. Do not invent expected values.
 
 ## Legal
