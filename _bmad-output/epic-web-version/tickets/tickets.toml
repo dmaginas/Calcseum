@@ -77,20 +77,36 @@ risk = "medium"
 refine = true
 
 [[entry]]
+id = 11
+type = "story"
+title = "Users give a file to a model in the browser"
+description = "An external model can offer a menu entry for a file. The web app opens the file selection, passes the file to this model only, and passes it again when the user returns to the model."
+verify = "A test model on another origin shows the content of a chosen file, also after a change to the Datamath and back; the network log shows no upload."
+covers = ["REQ-15", "REQ-25", "REQ-38", "REQ-48", "REQ-49"]
+invariants = ["INV-1", "INV-4", "INV-6", "INV-7"]
+context = ["_bmad-output/epic-web-version/epic-web-version.md"]
+references = ["messages and list — https://github.com/dmaginas/calcseum-models/blob/main/docs/guide.md"]
+after = [8, 10]
+hitl = false
+risk = "medium"
+refine = true
+notes = ["The app is in Calcseum; the guide and shared/calcseum.js are in calcseum-models."]
+
+[[entry]]
 id = 3
 type = "story"
 title = "Users run the original program of the HP-35 in the browser"
 description = "The user selects a ROM file, and the HP-35 runs the original program at its original speed. The file never leaves the browser."
 verify = "With a ROM v2, 2.02 ln e^x shows 2. and the network log shows no upload; an invalid file leads to the simulator and a reason."
-covers = ["REQ-11", "REQ-14", "REQ-15", "REQ-16", "REQ-17", "REQ-25"]
+covers = ["REQ-11", "REQ-14", "REQ-15", "REQ-16", "REQ-17", "REQ-25", "REQ-44", "REQ-49", "REQ-50"]
 invariants = ["INV-1", "INV-2", "INV-3", "INV-4", "INV-5", "INV-6", "INV-7"]
-context = ["_bmad-output/epic-hp35-emulator/hp35-processor.md"]
-references = ["processor — _bmad-output/epic-hp35-emulator/hp35-processor.md"]
-after = [9]
+context = ["_bmad-output/epic-hp35-emulator/hp35-processor.md", "_bmad-output/epic-hp35-simulator/hp35-behaviour.md"]
+references = ["processor — _bmad-output/epic-hp35-emulator/hp35-processor.md", "behaviour — _bmad-output/epic-hp35-simulator/hp35-behaviour.md"]
+after = [9, 11]
 hitl = true
 risk = "medium"
 refine = true
-notes = ["Built in the repository calcseum-models, as an external model.", "From story 8: a choice in the menu is no user action inside of the frame, so a model cannot open a file dialog then. The app has to open it and pass the content on with a further message."]
+notes = ["Built in the repository calcseum-models, as an external model.", "From story 8: a choice in the menu is no user action inside of the frame, so a model cannot open a file dialog then. The app opens it and passes the file on (story 11)."]
 
 [[entry]]
 id = 4
