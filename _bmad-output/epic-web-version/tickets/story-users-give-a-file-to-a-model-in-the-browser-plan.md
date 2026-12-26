@@ -3,7 +3,7 @@ title: 'Users give a file to a model in the browser'
 type: feature
 ticket: '11'
 created: '2026-12-26'
-status: built
+status: done
 baseline_revision: '31d79ebaba85460d449af8058be67b9197bfc67c' # calcseum-models: 6280eec6be3723b3ae1851989ac9fe156717d870
 route: 'full'
 route_source: 'auto'
