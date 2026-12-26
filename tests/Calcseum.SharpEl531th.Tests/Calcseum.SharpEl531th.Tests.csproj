@@ -12,6 +12,11 @@
     <PackageReference Include="xunit.runner.visualstudio" Version="3.1.5" />
   </ItemGroup>
   <ItemGroup>
+    <None Include="..\cases\el-531th.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\cases\el-531th-bases.json" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\cases\el-531th-statistics.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="..\..\src\Calcseum.SharpEl531th\Calcseum.SharpEl531th.csproj" />
   </ItemGroup>
 </Project>

@@ -136,20 +136,23 @@ internal static class Keys
     public static El531thCalculator Create() => new(_ => 0);
 
     /// <summary>Presses the keys on a new calculator, checks the displays, and returns the calculator.</summary>
-    public static El531thCalculator Check(string source, string steps)
+    public static El531thCalculator Check(string name, string steps)
     {
         var calculator = Create();
-        Check(calculator, source, steps);
+        Check(calculator, name, steps);
         return calculator;
     }
 
-    public static void Check(El531thCalculator calculator, string source, string steps)
+    /// <summary>Presses the keys on this calculator and checks the displays.</summary>
+    /// <param name="name">Names the case in the message of a failure, together with the whole steps: the source, or the
+    /// group and the source of a <see cref="SharedCase"/>.</param>
+    public static void Check(El531thCalculator calculator, string name, string steps)
     {
         var end = 0;
         var checks = 0;
         foreach (Match step in Step.Matches(steps))
         {
-            Assert.True(string.IsNullOrWhiteSpace(steps[end..step.Index]), $"Unknown key in {steps}");
+            Assert.True(string.IsNullOrWhiteSpace(steps[end..step.Index]), $"{name}: {steps} has an unknown key");
             end = step.Index + step.Length;
             var expected = step.Value.Trim('[', ']', '{', '}');
             var actual = step.Value[0] switch
@@ -161,7 +164,7 @@ internal static class Keys
             };
             if (actual is not null)
             {
-                Assert.True(expected == actual, $"{source}: {steps[..end]} shows {actual}");
+                Assert.True(expected == actual, $"{name}: {steps} shows {actual} after {steps[..end]}");
                 checks++;
                 continue;
             }
@@ -169,7 +172,8 @@ internal static class Keys
             PressStep(calculator, step.Value);
         }
 
-        Assert.True(string.IsNullOrWhiteSpace(steps[end..]) && checks > 0, $"Unknown key or no display in {steps}");
+        Assert.True(string.IsNullOrWhiteSpace(steps[end..]), $"{name}: {steps} has an unknown key at the end");
+        Assert.True(checks > 0, $"{name}: {steps} has no display");
     }
 
     /// <summary>Presses keys without a display between them.</summary>
