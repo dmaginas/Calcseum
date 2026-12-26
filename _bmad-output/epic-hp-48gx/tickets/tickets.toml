@@ -1,0 +1,137 @@
+# Table order is build order. `id` is permanent, never reused.
+
+[[entry]]
+id = 1
+type = "story"
+title = "Users calculate with the original program of the HP 48GX"
+description = "The desktop app offers the HP 48GX in a plain drawing, and its original program starts from the ROM file of the user and calculates. Without the file, the display says that it is missing."
+verify = "With ROM revision K, examples of the User's Guide show the printed results; own small programs test each instruction without a ROM; without the file the notice appears."
+covers = ["REQ-01", "REQ-02", "REQ-03", "REQ-04", "REQ-05", "REQ-06", "REQ-08", "REQ-09", "REQ-29"]
+invariants = ["INV-1", "INV-2", "INV-3", "INV-4", "INV-5", "INV-6"]
+after = []
+hitl = true
+risk = "high"
+refine = true
+notes = ["The hardware document is written and its sources are compared while this story is refined."]
+
+[[entry]]
+id = 2
+type = "story"
+title = "Users find their programs again in the HP 48GX"
+description = "The HP 48GX runs at its original speed, shows the time, goes off and on, and keeps its memory after the app is closed."
+verify = "A program and a variable are there after a restart of the app; the clock shows the time of the computer; an alarm comes in time; damaged memory leads to an empty one."
+covers = ["REQ-10", "REQ-11", "REQ-12", "REQ-13", "REQ-14"]
+invariants = ["INV-1", "INV-2", "INV-3", "INV-4", "INV-5", "INV-6"]
+after = [1]
+hitl = true
+risk = "high"
+refine = true
+
+[[entry]]
+id = 3
+type = "story"
+title = "Users see an HP 48GX true to the device"
+description = "The drawing has the measures, colours, and labels of the original, the computer keyboard works, and the package contains the plugin."
+verify = "A person compares the drawing with photos, types with the computer keyboard, and starts the packed app."
+covers = ["REQ-15", "REQ-16", "REQ-17", "REQ-30"]
+invariants = ["INV-1", "INV-4", "INV-5"]
+after = [1]
+hitl = true
+risk = "medium"
+refine = true
+
+[[entry]]
+id = 4
+type = "story"
+title = "Users load and save programs of the HP 48GX as files"
+description = "Menu entries of the plugin load an HP 48 object from a file to the stack and save the one on level 1. The desktop app gets the interface for such entries."
+verify = "A saved program is loaded again and runs; a text file is refused with a reason; the menu of the other plugins is unchanged."
+covers = ["REQ-18", "REQ-19", "REQ-20", "REQ-26"]
+invariants = ["INV-1", "INV-2", "INV-3", "INV-4", "INV-5", "INV-6"]
+after = [2]
+hitl = false
+risk = "medium"
+refine = true
+
+[[entry]]
+id = 5
+type = "story"
+title = "Users hear the HP 48GX"
+description = "The tones of the original program are heard on the desktop, and the menu turns them off and on."
+verify = "A person hears 440 1 BEEP as one second of the note A; muted or without a sound output, everything else works."
+covers = ["REQ-21", "REQ-22"]
+invariants = ["INV-1", "INV-2", "INV-3", "INV-4"]
+after = [2]
+hitl = true
+risk = "medium"
+refine = true
+
+[[entry]]
+id = 6
+type = "story"
+title = "Users insert memory cards into the HP 48GX"
+description = "The menu inserts and removes RAM cards and cards from a file in both slots, and their content is kept."
+verify = "A variable on a card in each slot is there after a restart; a card from a file shows its libraries; a file of the wrong size is refused."
+covers = ["REQ-23", "REQ-24", "REQ-25"]
+invariants = ["INV-1", "INV-2", "INV-3", "INV-4", "INV-5", "INV-6"]
+after = [4]
+hitl = false
+risk = "medium"
+refine = true
+
+[[entry]]
+id = 7
+type = "story"
+title = "Users run the original program of the HP 48GX in the browser"
+description = "The engine and the drawing are ported to calcseum-models, and the program starts from the ROM file that the user chooses in the menu."
+verify = "The shared cases pass in TypeScript; a person plots a function on a computer and a phone; the network log shows no upload."
+covers = ["REQ-02", "REQ-03", "REQ-04", "REQ-05", "REQ-07", "REQ-08", "REQ-09", "REQ-10", "REQ-11", "REQ-12", "REQ-15", "REQ-16", "REQ-29", "REQ-30"]
+invariants = ["INV-1", "INV-2", "INV-3", "INV-4", "INV-5", "INV-6"]
+after = [2, 3]
+hitl = true
+risk = "high"
+refine = true
+notes = ["Built in the repository calcseum-models, as an external model."]
+
+[[entry]]
+id = 8
+type = "story"
+title = "Users find their programs again in the browser, and hear them"
+description = "The browser keeps the memory of the HP 48GX, and its tones are heard and can be turned off."
+verify = "After a reload and a new choice of the ROM file, a program is there and runs; a person hears a tone on a computer and a phone."
+covers = ["REQ-13", "REQ-14", "REQ-21", "REQ-22"]
+invariants = ["INV-1", "INV-2", "INV-3", "INV-4", "INV-5", "INV-6"]
+after = [5, 7]
+hitl = true
+risk = "medium"
+refine = true
+notes = ["Built in the repository calcseum-models. Waits also on story 5 of epic-web-version, which brings sound and the entry to turn it off to a web model."]
+
+[[entry]]
+id = 9
+type = "story"
+title = "Users give several files to a web model and save one from it"
+description = "The web app keeps the last file of each menu entry, and a model can supply a file that the user saves."
+verify = "A test model on another origin gets two files again after a change of the model, and a file from it is saved; the HP-35 works as before."
+covers = ["REQ-27", "REQ-28"]
+invariants = ["INV-1", "INV-4", "INV-6"]
+context = ["_bmad-output/epic-web-version/epic-web-version.md"]
+after = []
+hitl = false
+risk = "medium"
+refine = true
+notes = ["The app is in Calcseum; the guide and shared/calcseum.js are in calcseum-models."]
+
+[[entry]]
+id = 10
+type = "story"
+title = "Users load programs and memory cards in the browser"
+description = "The web HP 48GX loads and saves objects as files and takes memory cards, as on the desktop."
+verify = "A program saved on the desktop runs in the browser and the other way round; a card with a variable is there after a reload."
+covers = ["REQ-18", "REQ-19", "REQ-20", "REQ-23", "REQ-24", "REQ-25"]
+invariants = ["INV-1", "INV-2", "INV-3", "INV-4", "INV-5", "INV-6"]
+after = [4, 6, 8, 9]
+hitl = false
+risk = "medium"
+refine = true
+notes = ["Built in the repository calcseum-models."]
