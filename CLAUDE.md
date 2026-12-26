@@ -13,7 +13,8 @@ Calcseum is an app that reproduces several real calculator models. Read [the for
 - Work with the **BMAD method** for new models and larger changes: first an epic with stories in `_bmad-output` (`bmad-agent-po`), then build story by story (`bmad-build`) with a plan, tests, and an independent review.
 - Take the short way for small changes with a low risk: change, test, commit, without an epic, a story, or a plan. If in doubt whether a change is small, ask.
 - Always write unit tests for new and changed code, wherever it can be tested without a person.
-- While building, run only the tests of the affected model or of the app. Run all tests (`dotnet test Calcseum.slnx`) once before the commit; a change of documents only needs none, unless a test reads the document.
+- Do not run the tests again and again while building. Finish all changes first, then run them once at the end. If some fail, fix the cause and repeat only the failed tests. This also applies to subagents.
+- If a test is needed while building, run only the tests of the affected model or of the app. Run all tests (`dotnet test Calcseum.slnx`) once before the commit; a change of documents only needs none, unless a test reads the document. A commit that changes only `web` and documents that no C# test reads needs only `npm test`.
 - Before each commit that changes the web version or `tests/cases`, also run `npm test` in the folder `web`. While building, `npm run check` and `npm run test:unit` there are enough. If, outside of `web`, such a commit changes only `tests/cases`, the C# engine tests of the affected models, and documents that no test reads, then these engine tests replace the run of all tests, for example `dotnet test tests/Calcseum.Datamath.Tests`.
 - One independent review for each story is enough. A second check is only for steps that cannot be undone, for example a publication.
 
