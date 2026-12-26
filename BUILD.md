@@ -48,7 +48,7 @@ This takes a few minutes, because the tests of the plugins and of the app open w
 | Sharp EL-531TH | `dotnet test tests/Calcseum.SharpEl531th.Tests` | `dotnet test tests/Calcseum.SharpEl531th.Plugin.Tests` |
 | App and plugin guide | | `dotnet test tests/Calcseum.App.Tests` |
 
-Some tests read their keys and expected displays from files in `tests/cases`. The [web version](#web-version) reads `datamath.json` too, so run the tests of both after a change. The web HP-35 and the web MG-880 are in the repository [calcseum-models](https://github.com/dmaginas/calcseum-models) and have copies of their files: `hp-35*.json` in `models/hp-35/cases`, and `mg-880.json` in `models/mg-880/cases`. The originals are here: after a change, copy them there. The tests of that repository fail while the files differ.
+Some tests read their keys and expected displays from files in `tests/cases`. The [web version](#web-version) reads `datamath.json` too, so run the tests of both after a change. The web HP-35, the web MG-880, and the web EL-531TH are in the repository [calcseum-models](https://github.com/dmaginas/calcseum-models) and have copies of their files: `hp-35*.json` in `models/hp-35/cases`, `mg-880.json` in `models/mg-880/cases`, and `el-531th*.json` in `models/el-531th/cases`. The originals are here: after a change, copy them there. The tests of that repository fail while the files differ.
 
 | File | Content |
 |---|---|
@@ -129,9 +129,9 @@ npm run preview -- --host
 
 The command shows an address behind `Network`, for example `http://192.168.0.10:4173/`. Open it on a phone in the same network. If there are several, take the one of the network that the phone uses, for example `WLAN`. If Windows asks, allow the access for private networks. Ctrl+C ends the server.
 
-**The HP-35 and the MG-880 on your own computer**
+**The models of calcseum-models on your own computer**
 
-The HP-35 and the MG-880 come from `calcseum-models.emaginasion.com`, and this server allows only the real site to show them. So `npm run dev` and `npm run preview` show a message in their place after 10 seconds; the Datamath works. To see them too, clone [calcseum-models](https://github.com/dmaginas/calcseum-models) into the folder beside this repository, and run `npm ci` and `npm run dev` there. Then replace `https://calcseum-models.emaginasion.com` in `web/public/models.json` with `http://localhost:5180`, in `ownServers` too, and run `npm run dev` here. Do not commit this change. It works only on the same computer, not on a phone.
+The HP-35, the MG-880, and the EL-531TH come from `calcseum-models.emaginasion.com`, and this server allows only the real site to show them. So `npm run dev` and `npm run preview` show a message in their place after 10 seconds; the Datamath works. To see them too, clone [calcseum-models](https://github.com/dmaginas/calcseum-models) into the folder beside this repository, and run `npm ci` and `npm run dev` there. Then replace `https://calcseum-models.emaginasion.com` in `web/public/models.json` with `http://localhost:5180`, in `ownServers` too, and run `npm run dev` here. Do not commit this change. It works only on the same computer, not on a phone.
 
 **Upload**
 
@@ -149,7 +149,7 @@ The build finds each folder below `web/models`; there is no list. A folder has a
 
 **External models**
 
-The file `web/public/models.json` lists the models that come from other servers. The build copies it into the site, and the site reads it at each visit. So a change of `models.json` on the web server works at once, without a new build. The shipped list has the HP-35, with which the site starts at the first visit, and the MG-880. Without the entry of the HP-35, the site starts with the first model by name. Make each change in the repository too.
+The file `web/public/models.json` lists the models that come from other servers. The build copies it into the site, and the site reads it at each visit. So a change of `models.json` on the web server works at once, without a new build. The shipped list has the HP-35, with which the site starts at the first visit, the MG-880, and the EL-531TH. Without the entry of the HP-35, the site starts with the first model by name. Make each change in the repository too.
 
 ```json
 {

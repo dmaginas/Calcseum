@@ -10,7 +10,7 @@ Every operating system brings a calculator app, but it is always the same calcul
 
 The HP-35 from 1972 is a simulator. It behaves like the original (stack, keys, display format, errors) but calculates with modern mathematics, so the last digits can differ. If you supply [a ROM file](#rom-file), an emulator of the original processor runs the original program at its original speed instead. The Datamath II (TI-2500 II) from 1974 is a simulator too, with 8 digits that are cut and not rounded, constants, and percent. The MG-880 from 1980 is a simulator too, with 8 digits, constants, percent, a memory, the game Digital Invader, and a melody mode. Its tones are calculated; there is no recording. The EL-531TH, a scientific school calculator of the 2010s, is a simulator too. It calculates with 14 digits and shows 10. More models follow later. This repository contains no ROMs.
 
-A [web version](#web-version) for computers and phones is being built. It has the HP-35, the TI-Datamath, and the MG-880 so far.
+A [web version](#web-version) for computers and phones is being built. It has all four models so far; the EL-531TH there still lacks the number bases and the statistics.
 
 | Path | Content |
 |---|---|
@@ -24,7 +24,7 @@ A [web version](#web-version) for computers and phones is being built. It has th
 | [src/Calcseum.CasioMg880](src/Calcseum.CasioMg880) | The engine of the MG-880, calculator, game, and melody mode, without a user interface; it reports its tones |
 | [src/Calcseum.SharpEl531th.Plugin](src/Calcseum.SharpEl531th.Plugin) | The EL-531TH as a plugin: drawing, keys, and computer keyboard |
 | [src/Calcseum.SharpEl531th](src/Calcseum.SharpEl531th) | The engine of the EL-531TH without a user interface |
-| [web](web) | The web version: the app in `src`, and the built-in TI-Datamath with its engine and its drawing in `models`. All other web models, also the HP-35 and the MG-880, are in the repository [calcseum-models](https://github.com/dmaginas/calcseum-models) |
+| [web](web) | The web version: the app in `src`, and the built-in TI-Datamath with its engine and its drawing in `models`. All other web models, also the HP-35, the MG-880, and the EL-531TH, are in the repository [calcseum-models](https://github.com/dmaginas/calcseum-models) |
 | [BUILD.md](BUILD.md) | How to build, test, and package the app, and how to build and upload the web version |
 | [docs/plugin-guide.md](docs/plugin-guide.md) | How to write a calculator of your own, outside of this repository |
 | [tests](tests) | Tests of all parts; each behaviour names its source. `Calcseum.Test.Plugin` is a model only for the tests. `cases` has the test cases that the web version uses too |
@@ -201,7 +201,7 @@ The mouse presses all keys and the small RESET switch beside DEL. "Calcseum" sta
 | Backspace | DEL |
 | Delete | ON/C |
 | Home | HOME |
-| Tab | 2ndF |
+| Tab | 2ndF; in the web version Z, see below |
 | Space | ALPHA |
 | A, B, C, D, F | yˣ, √, x², x³, ln: the keys with these green letters |
 | E | Exp; in HEX and while ALPHA is lit, log, the key with the green E |
@@ -251,9 +251,11 @@ After an error, ◀ or ▶ puts the cursor on its place, and ON/C clears the equ
 
 The web version shows a calculator in a museum showcase, in the current versions of Chrome, Edge, Firefox, and Safari, also on Android and iOS. It is at [emaginasion.com/products/calcseum](https://emaginasion.com/products/calcseum/). [BUILD.md](BUILD.md#web-version) shows how to build it, try it on a phone, and upload it.
 
-So far it has the [HP-35](#hp-35), the [TI-Datamath](#ti-datamath), and the [Casio MG-880](#casio-mg-880). Their keys, their switches, and the computer keyboard work as in the desktop app. The Datamath is part of the site. The HP-35 and the MG-880 are in the repository [calcseum-models](https://github.com/dmaginas/calcseum-models) and come from a server of their own, see [External models](#external-models). The HP-35 is a simulator there too, until you choose [a ROM file](#rom-file-in-the-web-version).
+So far it has the [HP-35](#hp-35), the [TI-Datamath](#ti-datamath), the [Casio MG-880](#casio-mg-880), and the [Sharp EL-531TH](#sharp-el-531th). Their keys, their switches, and the computer keyboard work as in the desktop app, except that Z presses 2ndF of the EL-531TH in place of Tab, see below. The Datamath is part of the site. The HP-35, the MG-880, and the EL-531TH are in the repository [calcseum-models](https://github.com/dmaginas/calcseum-models) and come from a server of their own, see [External models](#external-models). The HP-35 is a simulator there too, until you choose [a ROM file](#rom-file-in-the-web-version).
 
 The web MG-880 has the calculator, the game, and the [melody mode](#melody-mode), with [sound](#sound-in-the-web-version). The browser keeps the high score; if it refuses to store data, the high score stays until you close the page. While the page is hidden, the MG-880 is silent, and the game and the song stand still. Then they go on from the same place.
+
+The web EL-531TH calculates with equations, functions, fractions, and times as in the desktop app, but has no number bases and no statistics yet: ▶BIN, ▶PEN, ▶OCT, ▶HEX, and ▶DEC change nothing, and STAT in the menu MODE keeps the menu. Z presses 2ndF in place of Tab, because Tab moves the focus in the browser, so that the menu stays reachable without a mouse. Its memories live only while the page is open.
 
 - Press the keys with the mouse or a finger. A key counts when it goes down. On the HP-35, a finger may also touch the gap beside a key: the nearer key counts.
 - `Menu` at the top left shows the models and marks the current one. Choose another one to switch to it; it is then switched on and has no earlier numbers. The grey line below the models names the engine that calculates. `Licences` opens the licences of the parts inside.
@@ -303,7 +305,7 @@ The web version can also show models that come from another server. The owner of
 - A model can ask for a file with an entry in the menu. The entry opens the file selection, and Calcseum passes the selected file to this model only, without a further question. Calcseum itself sends the file to no server and stores it nowhere. It keeps the file in the memory, so that the model gets it again when you return to it, and forgets it when the page is closed or loaded again. A model of another author can send the file on to a server, so select only files that you want to give to this author.
 - If a model does not answer within 10 seconds, the same message appears as after a failed load.
 
-The list has the HP-35 and the MG-880. They come from a server of the owner, so Calcseum does not ask before it loads them. The repository [calcseum-models](https://github.com/dmaginas/calcseum-models) has the external models of Calcseum, two examples, and a [guide](https://github.com/dmaginas/calcseum-models/blob/main/docs/guide.md) that shows how to write one. Other authors may open pull requests there.
+The list has the HP-35, the MG-880, and the EL-531TH. They come from a server of the owner, so Calcseum does not ask before it loads them. The repository [calcseum-models](https://github.com/dmaginas/calcseum-models) has the external models of Calcseum, two examples, and a [guide](https://github.com/dmaginas/calcseum-models/blob/main/docs/guide.md) that shows how to write one. Other authors may open pull requests there.
 
 ## Package for Windows
 
@@ -327,7 +329,7 @@ Only the owner changes this repository: changes of others are refused, and pull 
 
 [MIT](LICENSE) © 2026 Dimos Maginas.
 
-The fonts Arimo and Tinos (HP-35) are under the [SIL Open Font License](src/Calcseum.Hp35.Plugin/Assets/Fonts/Arimo-OFL.txt), and so are [Source Sans 3](src/Calcseum.SharpEl531th.Plugin/Assets/Fonts/SourceSans3-OFL.txt) and [Source Serif 4](src/Calcseum.SharpEl531th.Plugin/Assets/Fonts/SourceSerif4-OFL.txt) (EL-531TH). [licenses](licenses) contains the licences of the libraries that do not bring their own file. The web version ships no font file. The build writes the licences of its libraries into the file `licences.txt` of the site. The letters on the web HP-35 are outlines of Arimo and Tinos; their licences are in [calcseum-models](https://github.com/dmaginas/calcseum-models).
+The fonts Arimo and Tinos (HP-35) are under the [SIL Open Font License](src/Calcseum.Hp35.Plugin/Assets/Fonts/Arimo-OFL.txt), and so are [Source Sans 3](src/Calcseum.SharpEl531th.Plugin/Assets/Fonts/SourceSans3-OFL.txt) and [Source Serif 4](src/Calcseum.SharpEl531th.Plugin/Assets/Fonts/SourceSerif4-OFL.txt) (EL-531TH). [licenses](licenses) contains the licences of the libraries that do not bring their own file. The web version ships no font file. The build writes the licences of its libraries into the file `licences.txt` of the site. The letters on the web HP-35 are outlines of Arimo and Tinos, and those on the web EL-531TH outlines of Source Sans 3 and Source Serif 4; their licences are in [calcseum-models](https://github.com/dmaginas/calcseum-models).
 
 The folders `.agents/skills`, `.claude/skills`, and `_bmad` contain tools of the [BMAD method](https://github.com/bmad-code-org/BMAD-METHOD), © 2025 BMad Code, LLC, under their own [MIT licence](_bmad/LICENSE). The files that this licence links to are in the repository of the BMAD method. The tools are only for the development and are not in the package.
 
