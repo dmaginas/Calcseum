@@ -1,6 +1,6 @@
-<!-- @component The menu button, and under it the models, the line about the engine, and the licences. -->
+<!-- @component The menu button, and under it the models, the line about the engine, the entries of the model, and the licences. -->
 <script lang="ts">
-  import type { Model } from './model';
+  import type { MenuEntry, Model } from './model';
 
   interface Props {
     models: Model[];
@@ -8,12 +8,16 @@
 
     /** Undefined while no calculator is shown. */
     engineLine: string | undefined;
+
+    /** The entries that the current model adds. */
+    entries: MenuEntry[];
     isOpen: boolean;
     onopenchange: (isOpen: boolean) => void;
     onchoose: (model: Model) => void;
+    onchooseentry: (id: string) => void;
   }
 
-  let { models, current, engineLine, isOpen, onopenchange, onchoose }: Props = $props();
+  let { models, current, engineLine, entries, isOpen, onopenchange, onchoose, onchooseentry }: Props = $props();
 
   let button: HTMLButtonElement;
 
@@ -27,6 +31,11 @@
   function choose(model: Model): void {
     onopenchange(false);
     onchoose(model);
+  }
+
+  function chooseEntry(id: string): void {
+    onopenchange(false);
+    onchooseentry(id);
   }
 </script>
 
@@ -42,12 +51,19 @@
     <ul>
       {#each models as model (model.name)}
         <li>
-          <button aria-current={model === current} onclick={() => choose(model)}>{model.name}</button>
+          <button aria-current={model === current} onclick={() => choose(model)}>
+            <span>{model.name}{#if model.author}{' '}<small>by {model.author}</small>{/if}</span>
+          </button>
         </li>
       {/each}
       {#if engineLine}
         <li class="engine">{engineLine}</li>
       {/if}
+      {#each entries as { id, text, checked } (id)}
+        <li>
+          <button aria-pressed={checked} onclick={() => chooseEntry(id)}>{text}</button>
+        </li>
+      {/each}
       <li class="last">
         <a href="./licences.txt" target="_blank" rel="noopener" onclick={() => onopenchange(false)}>Licences</a>
       </li>
@@ -108,23 +124,39 @@
     position: absolute;
     top: 100%;
     left: 0;
+    box-sizing: border-box;
+    width: max-content;
     min-width: 200px;
+    max-width: calc(100vw - 24px);
+    max-height: calc(100dvh - 60px);
+    overflow-y: auto;
     margin: 0;
     padding: 6px 0;
     border-radius: 8px;
     background: #fff;
     box-shadow: 0 8px 32px rgb(40 44 52 / 28%);
     list-style: none;
-    white-space: nowrap;
+    overflow-wrap: anywhere;
+  }
+
+  li button {
+    text-align: left;
   }
 
   li button::before {
     content: '';
+    flex: none;
     width: 24px;
   }
 
-  li button[aria-current='true']::before {
+  li button[aria-current='true']::before,
+  li button[aria-pressed='true']::before {
     content: '✓';
+  }
+
+  small {
+    color: #62656b;
+    font-size: 14px;
   }
 
   .engine {

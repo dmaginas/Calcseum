@@ -128,11 +128,41 @@ The command shows an address behind `Network`, for example `http://192.168.0.10:
 
 Copy the content of `web/dist` into a folder of the web server, for example `/products/calcseum/`. Nothing has to be configured, and the name of the folder does not matter, because all paths are relative. Delete the old content of the folder before you upload a new version: most files have a new name after a change. The server has to send files `*.js` as JavaScript, as all usual ones do.
 
+If you changed `models.json` on the server, make the same change in `web/public/models.json` before you build, or the upload undoes it.
+
 The build writes `licences.txt` into the site, with the licence of Calcseum, of each library whose code is in it, and of each font whose letters are in it. It stops if one is missing, and also if a font file gets into the site. It takes two paragraphs from the end of `README.md`, like the package for Windows.
 
 **Models**
 
 The build finds each folder below `web/models`; there is no list. A folder has a file `model.json` with the name and the year, and a file `index.ts` with the rest, see `web/src/model.ts`. The browser loads the second part only when the user chooses the model. To leave out a model, remove its folder and build again. Without the HP-35, the site starts with the first model by name.
+
+**External models**
+
+The file `web/public/models.json` lists the models that come from other servers. The build copies it into the site, and the site reads it at each visit. So a change of `models.json` on the web server works at once, without a new build. Make each change in the repository too.
+
+```json
+{
+  "ownServers": ["https://calcseum-models.emaginasion.com"],
+  "models": [
+    {
+      "name": "Example",
+      "year": "2026",
+      "author": "Ada",
+      "url": "https://calcseum-models.emaginasion.com/example/",
+      "width": 300,
+      "height": 400,
+      "startHeight": 500
+    }
+  ]
+}
+```
+
+- `ownServers` are the servers of the owner. For all others, the site asks before it loads something.
+- `author` can be left out. `width` and `height` are the proportions, and `startHeight` is the largest height in CSS pixels. `year` is a text.
+- The address has to begin with `https` and must not be on the origin of the site itself. `http` works only for `localhost` and `127.0.0.1`, and only while the site runs there too, for example with `npm run dev`.
+- The site leaves out a faulty entry, and one whose name is taken, without a message. If the file is missing or no valid JSON, only the built-in models remain. So check the menu after a change.
+
+The repository [calcseum-models](https://github.com/dmaginas/calcseum-models) has the models themselves, its own build, and the [guide](https://github.com/dmaginas/calcseum-models/blob/main/docs/guide.md) with the messages between site and model. Its tests need this repository in the folder beside it. The messages are in `web/src/messages.ts`; other authors depend on them, so change them only in a way that old models still work.
 
 **Letters of the HP-35**
 
@@ -165,4 +195,5 @@ The app has no reference to the types of a model. The build puts each project `s
 | `npm ci` or `npm test` complains about the engine or about unknown syntax | Install Node.js 24 or newer |
 | `Executable doesn't exist` in the browser tests | Run `npx playwright install chromium firefox webkit` in the folder `web`; an update of Playwright needs new browsers |
 | The site stays empty after a double click on `web/dist/index.html` | Browsers load the code only from a server. Use `npm run preview` |
+| An external model is missing in the menu, or its place stays empty | See [When the model does not appear](https://github.com/dmaginas/calcseum-models/blob/main/docs/guide.md#when-the-model-does-not-appear) in the guide |
 | `Microsoft Edge was not found` | Only the package needs it. Install Edge |

@@ -1,0 +1,115 @@
+<!--
+  @component A model from another server, in a frame of its own. Its code is foreign: the browser keeps it away from the
+  page and the storage of Calcseum, and both sides only exchange messages.
+-->
+<script lang="ts">
+  import { onMount } from 'svelte';
+  import { describeKey, isCalculatorKey, type ModelContent, readMessage, version } from './messages';
+  import type { MenuEntry } from './model';
+
+  interface Props {
+    name: string;
+    url: string;
+
+    /** The model reported that it can be used. */
+    onready: () => void;
+
+    /** The model did not report in time. Has no meaning after `onready`. */
+    onfail: () => void;
+  }
+
+  let { name, url, onready, onfail }: Props = $props();
+
+  const longestWait = 10_000;
+  const pause = 500;
+  const origin = $derived(new URL(url).origin);
+
+  let frame: HTMLIFrameElement;
+
+  /** Undefined until the model is ready. */
+  let content: ModelContent | undefined = $state.raw();
+
+  /** The page in the frame has loaded, but it has not answered yet. */
+  let isAsking = false;
+
+  onMount(() => {
+    const timer = setTimeout(onfail, longestWait);
+
+    // A page can begin to listen after it has loaded, for example if it loads its engine first.
+    const repeater = setInterval(() => isAsking && post('start'), pause);
+    return () => {
+      clearTimeout(timer);
+      clearInterval(repeater);
+    };
+  });
+
+  function ask(): void {
+    isAsking = true;
+    post('start');
+  }
+
+  export function getEngineLine(): string | undefined {
+    return content?.engineLine;
+  }
+
+  export function getMenu(): MenuEntry[] {
+    return content?.menu ?? [];
+  }
+
+  export function chooseMenuEntry(id: string): void {
+    send('choose', { id });
+  }
+
+  export function pressComputerKey(event: KeyboardEvent): void {
+    send('keydown', describeKey(event));
+    if (content && isCalculatorKey(event)) {
+      event.preventDefault();
+    }
+  }
+
+  export function releaseComputerKey(event: KeyboardEvent): void {
+    send('keyup', describeKey(event));
+  }
+
+  export function releaseHeldKeys(): void {
+    send('release');
+  }
+
+  function send(type: string, more: object = {}): void {
+    if (content) {
+      post(type, more);
+    }
+  }
+
+  /** The browser delivers it only to the server of the list, even if the frame shows another page meanwhile. */
+  function post(type: string, more: object = {}): void {
+    frame.contentWindow?.postMessage({ calcseum: version, type, ...more }, origin);
+  }
+
+  function receive(event: MessageEvent): void {
+    if (event.source !== frame.contentWindow || event.origin !== origin) {
+      return;
+    }
+
+    const message = readMessage(event.data);
+    if (message && (content || message.type === 'ready')) {
+      isAsking &&= message.type !== 'ready';
+      content = message;
+      onready();
+    }
+  }
+</script>
+
+<svelte:window onmessage={receive} />
+
+<!-- "allow-same-origin" leaves the model its own storage. It is safe only because the list has no address of our origin. -->
+<iframe bind:this={frame} title={name} src={url} sandbox="allow-scripts allow-same-origin" onload={ask}></iframe>
+
+<style>
+  iframe {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: 0;
+  }
+</style>

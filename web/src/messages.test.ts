@@ -1,0 +1,62 @@
+import { expect, test } from 'vitest';
+import { describeKey, isCalculatorKey, readMessage } from './messages';
+
+const plain = { code: '', repeat: false, shiftKey: false, ctrlKey: false, altKey: false, metaKey: false };
+
+/** REQ-36 */
+test('the content of a message is read', () =>
+  expect(
+    readMessage({ calcseum: 1, type: 'ready', engineLine: 'Simulator', menu: [{ id: 'a', text: 'A', checked: true }] }),
+  ).toEqual({ type: 'ready', engineLine: 'Simulator', menu: [{ id: 'a', text: 'A', checked: true }] }));
+
+test('line and entries may be missing', () =>
+  expect(readMessage({ calcseum: 1, type: 'update' })).toEqual({ type: 'update', engineLine: undefined, menu: [] }));
+
+/** INV-7 */
+test.each([
+  undefined, null, 'ready', 1, [], {},
+  { type: 'ready' },
+  { calcseum: 2, type: 'ready' },
+  { calcseum: '1', type: 'ready' },
+  { calcseum: 1 },
+  { calcseum: 1, type: 'start' },
+  { calcseum: 1, type: ['ready'] },
+])('%j is no message of a model', (data) => expect(readMessage(data)).toBeUndefined());
+
+/** REQ-36: also two entries with the same id, which the menu could not tell apart. */
+test('faulty parts are left out', () =>
+  expect(
+    readMessage({
+      calcseum: 1,
+      type: 'ready',
+      engineLine: 5,
+      menu: [
+        null, 'a', { id: 'a' }, { text: 'A' }, { id: 1, text: 'A' }, { id: 'a', text: ' ' },
+        { id: 'b', text: 'B', checked: 'yes' }, { id: 'b', text: 'Again' }, { id: 'c', text: 'C', checked: false },
+      ],
+    }),
+  ).toEqual({
+    type: 'ready',
+    engineLine: undefined,
+    menu: [{ id: 'b', text: 'B', checked: undefined }, { id: 'c', text: 'C', checked: false }],
+  }));
+
+test('a menu that is no list is left out', () =>
+  expect(readMessage({ calcseum: 1, type: 'ready', menu: { length: 1 } })?.menu).toEqual([]));
+
+test('the description of a key has only the content of the message', () =>
+  expect(describeKey({ ...plain, key: '5', extra: 1 } as Parameters<typeof describeKey>[0])).toEqual({ ...plain, key: '5' }));
+
+test.each([
+  ['/', {}, true],
+  [' ', {}, true],
+  ['Enter', {}, true],
+  ['Backspace', {}, true],
+  ['Delete', {}, true],
+  ['Tab', {}, false],
+  ['F5', {}, false],
+  ['r', { ctrlKey: true }, false],
+  ['r', { metaKey: true }, false],
+  ['ArrowLeft', { altKey: true }, false],
+])('of %j with %j the browser is kept away: %s', (key, modifiers, expected) =>
+  expect(isCalculatorKey({ ...plain, key, ...modifiers })).toBe(expected));

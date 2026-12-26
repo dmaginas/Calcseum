@@ -11,16 +11,20 @@ export function createModels(
   infos: Record<string, ModelInfo>,
   loaders: Record<string, () => Promise<ModelCode>>,
 ): Model[] {
-  return Object.entries(infos)
-    .map(([path, { name, year }]) => {
+  return sortByName(
+    Object.entries(infos).map(([path, { name, year }]) => {
       const load = loaders[path.replace(/model\.json$/, 'index.ts')];
       if (!load) {
         throw new Error(`The folder of ${path} has no index.ts.`);
       }
 
       return { name, year, load };
-    })
-    .sort((left, right) => left.name.localeCompare(right.name, 'en'));
+    }),
+  );
+}
+
+export function sortByName<T extends ModelInfo>(models: T[]): T[] {
+  return models.toSorted((left, right) => left.name.localeCompare(right.name, 'en'));
 }
 
 /** The first of the names that is the name of a model, or the first model by name if they are all missing. */

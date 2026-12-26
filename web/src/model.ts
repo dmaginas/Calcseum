@@ -9,6 +9,16 @@ export interface ModelInfo {
   year: string;
 }
 
+/** An entry that a model adds to the menu. */
+export interface MenuEntry {
+  /** The app reports the choice with it. */
+  id: string;
+  text: string;
+
+  /** Only for an entry that is turned on and off. */
+  checked?: boolean | undefined;
+}
+
 /** What the component of a model offers to the app. The app passes on the computer keys of the whole window. */
 export interface CalculatorView {
   /** A key goes down, or the system repeats it. The model prevents the default of the keys that it uses. */
@@ -20,13 +30,27 @@ export interface CalculatorView {
   releaseHeldKeys(): void;
 
   /** What calculates at the moment, for a line in the menu. The app reads it when the menu opens. */
-  getEngineLine(): string;
+  getEngineLine(): string | undefined;
+
+  /** Further entries for the menu. */
+  getMenu?(): MenuEntry[];
+
+  chooseMenuEntry?(id: string): void;
 }
 
 /** The default export of `index.ts` in the folder of a model. It is loaded when the user chooses the model. */
 export interface ModelCode {
   /** Draws the calculator, switched on, into the whole area that it gets. */
-  component: Component<Record<string, never>, CalculatorView>;
+  component: Component<any, CalculatorView>;
+
+  /** What the component needs. Only an external model needs something. */
+  props?: Record<string, unknown>;
+
+  /**
+   * Only for a model that has to be in the page before it can be used: it is hidden until this is resolved. If this is
+   * rejected, the model could not be loaded.
+   */
+  ready?: Promise<void>;
 
   /** Only the proportions count for the app. */
   drawingSize: { width: number; height: number };
@@ -36,5 +60,11 @@ export interface ModelCode {
 }
 
 export interface Model extends ModelInfo {
+  /** Named in the menu and on the label. */
+  author?: string | undefined;
+
+  /** The origin of a server of another operator. The app loads nothing from it before the user agrees. */
+  foreignServer?: string | undefined;
+
   load(): Promise<ModelCode>;
 }

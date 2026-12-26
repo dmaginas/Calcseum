@@ -2,13 +2,20 @@ import { createReadStream, statSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { extname, join, normalize, sep } from 'node:path';
 
-/** Serves the built sites as they are, like a simple web server. The first folder that fits counts. */
+/**
+ * Serves the built sites as they are, like a simple web server. The first folder that fits counts. The second port is
+ * the server of another operator, with a model for the list `models.json`.
+ */
 const web = join(import.meta.dirname, '..');
-const sites: [path: string, folder: string][] = [
+const [port, externalPort] = process.argv.slice(2).map(Number);
+type Sites = [path: string, folder: string][];
+const sites: Sites = [
   ['/products/calcseum/', join(web, 'dist')],
   ...['with-second-model', 'without-second-model', 'with-hp-35-display', 'without-hp-35'].map(
     (name): [string, string] => [`/${name}/`, join(web, '.test-sites/web', name)],
   ),
+  // The tests create these copies themselves, one for each browser, and change their lists.
+  ...['chromium', 'firefox', 'webkit'].map((name): [string, string] => [`/list-${name}/`, join(web, `.test-sites/list-${name}`)]),
   ['/', join(web, 'dist')],
 ];
 
@@ -16,19 +23,24 @@ const types: Record<string, string> = {
   '.css': 'text/css',
   '.html': 'text/html',
   '.js': 'text/javascript',
+  '.json': 'application/json',
   '.png': 'image/png',
   '.txt': 'text/plain; charset=utf-8',
 };
 
-createServer((request, response) => {
-  const path = decodeURIComponent(new URL(request.url ?? '/', 'http://localhost').pathname);
-  const [start, folder] = sites.find(([start]) => path.startsWith(start))!;
-  const file = normalize(join(folder, path.slice(start.length) || 'index.html'));
-  if (!file.startsWith(folder + sep) || !statSync(file, { throwIfNoEntry: false })?.isFile()) {
-    response.writeHead(404).end();
-    return;
-  }
+const serve = (sites: Sites, port: number | undefined) =>
+  createServer((request, response) => {
+    const path = decodeURIComponent(new URL(request.url ?? '/', 'http://localhost').pathname);
+    const [start, folder] = sites.find(([start]) => path.startsWith(start))!;
+    const file = normalize(join(folder, path.slice(start.length) || 'index.html'));
+    if (!file.startsWith(folder + sep) || !statSync(file, { throwIfNoEntry: false })?.isFile()) {
+      response.writeHead(404).end();
+      return;
+    }
 
-  response.writeHead(200, { 'Content-Type': types[extname(file)] ?? 'application/octet-stream' });
-  createReadStream(file).pipe(response);
-}).listen(Number(process.argv[2]), '127.0.0.1');
+    response.writeHead(200, { 'Content-Type': types[extname(file)] ?? 'application/octet-stream' });
+    createReadStream(file).pipe(response);
+  }).listen(port, '127.0.0.1');
+
+serve([['/', join(import.meta.dirname, 'external-model')]], externalPort);
+serve(sites, port);

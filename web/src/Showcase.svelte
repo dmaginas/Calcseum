@@ -11,6 +11,11 @@
     name: string | undefined;
     year: string | undefined;
 
+    author: string | undefined;
+
+    /** The calculator has to be in the page to load, but nothing of it is visible yet. */
+    isWaiting: boolean;
+
     /** The model could not be loaded: a message stands in the place of the calculator. */
     hasFailed: boolean;
     menu: Snippet;
@@ -18,7 +23,7 @@
   }
 
   let {
-    name, year, hasFailed, drawingSize, startHeight = 700, menu, children,
+    name, year, author, isWaiting, hasFailed, drawingSize, startHeight = 700, menu, children,
   }: Props = $props();
 </script>
 
@@ -28,14 +33,14 @@
     {#if hasFailed}
       <p role="alert">The {name} could not be loaded. Reload the page or choose another model.</p>
     {:else if drawingSize}
-      <div class="calculator">{@render children()}</div>
+      <div class={['calculator', { waiting: isWaiting }]}>{@render children()}</div>
     {/if}
   </div>
   <footer>
     {#if name}
       <div class="label">
         <strong>{name}</strong>
-        <span>{year}</span>
+        <span>{year}{author ? `, by ${author}` : ''}</span>
       </div>
     {/if}
   </footer>
@@ -93,6 +98,10 @@
     aspect-ratio: var(--ratio);
   }
 
+  .waiting {
+    visibility: hidden;
+  }
+
   .wall p {
     align-self: center;
     max-width: 22em;
@@ -140,13 +149,22 @@
   }
 
   .label {
+    box-sizing: border-box;
     display: grid;
     gap: 2px;
+    max-width: calc(100% - 32px);
     padding: 8px 20px;
     border: 1px solid #dddbd6;
     background: #fff;
     box-shadow: 0 1px 4px rgb(40 44 52 / 18%);
     text-align: center;
+  }
+
+  /* Names of other authors can be long, and the plinth is low. */
+  .label > * {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   .label span {

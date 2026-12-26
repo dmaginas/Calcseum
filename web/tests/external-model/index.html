@@ -1,0 +1,77 @@
+<!doctype html>
+<!--
+  A model from another server, only for the tests: it lists the messages of the app and adds whole numbers.
+  With "?silent" it never reports, with "?late" it begins to listen long after it has loaded,
+  and with "?nested" it only sends a message to the topmost window.
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>External model</title>
+    <style>
+      body { margin: 0; height: 100vh; display: grid; background: #cde; font: 5vw sans-serif; }
+      button { font: inherit; touch-action: manipulation; }
+    </style>
+  </head>
+  <body>
+    <output id="display">0</output>
+    <output id="messages"></output>
+    <div></div>
+    <script>
+      const query = location.search;
+      let left = 0;
+      let entry = '';
+      let app;
+      let isMarked = false;
+      let isListening = query === '';
+      if (query === '?late') {
+        setTimeout(() => (isListening = true), 2_000);
+      }
+
+      const list = (text) => (document.getElementById('messages').textContent += ` ${text}`);
+
+      function press(key) {
+        if (/^\d$/.test(key)) {
+          entry += key;
+        } else if (key === '+' || key === '=') {
+          left += Number(entry);
+          entry = '';
+        }
+
+        document.getElementById('display').textContent = entry || left;
+      }
+
+      const send = (type, engineLine) =>
+        parent.postMessage({ calcseum: 1, type, engineLine, menu: [{ id: 'mark', text: 'Mark', checked: isMarked }, { id: 'no text' }] }, app);
+
+      const receive = {
+        start: () => send('ready', 'Test engine'),
+        keydown: ({ key }) => { list(`+${key}`); press(key); },
+        keyup: ({ key }) => list(`-${key}`),
+        release: () => list('release'),
+        choose: ({ id }) => { list(`choose:${id}`); isMarked = !isMarked; send('update', 'Changed engine'); },
+      };
+
+      addEventListener('message', ({ source, origin, data }) => {
+        if (source === parent && data.calcseum === 1 && isListening) {
+          app = origin;
+          receive[data.type]?.(data);
+        }
+      });
+      addEventListener('keydown', ({ key }) => { list(`own+${key}`); press(key); });
+      addEventListener('keyup', ({ key }) => list(`own-${key}`));
+      addEventListener('blur', () => list('own release'));
+
+      for (const key of ['1', '2', '3', '+', '=']) {
+        const button = document.createElement('button');
+        button.textContent = button.dataset.key = key;
+        button.addEventListener('pointerdown', () => press(key));
+        document.querySelector('div').append(button);
+      }
+
+      if (query === '?nested') {
+        top.postMessage({ calcseum: 1, type: 'ready', engineLine: 'Nested' }, '*');
+      }
+    </script>
+  </body>
+</html>

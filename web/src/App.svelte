@@ -1,10 +1,12 @@
 <!-- @component Shows one calculator in the showcase and switches between the models. -->
 <script lang="ts">
   import { untrack } from 'svelte';
+  import { needsAgreement, storeAgreement } from './agreements';
   import { readLastModel, storeLastModel } from './last-model';
   import Menu from './Menu.svelte';
   import type { CalculatorView, Model, ModelCode } from './model';
   import { chooseStartModel } from './models';
+  import Notice from './Notice.svelte';
   import Showcase from './Showcase.svelte';
 
   let { models }: { models: Model[] } = $props();
@@ -15,7 +17,11 @@
 
   /** Undefined while the code of the model is loaded, and if that failed. */
   let code: ModelCode | undefined = $state.raw();
+  let isWaiting = $state(false);
   let hasFailed = $state(false);
+
+  /** The chosen model while the user is asked whether to load it. The model before stays as it is. */
+  let asked: Model | undefined = $state.raw();
 
   /** Counts the loads, because only the last one matters. */
   let lastLoad = 0;
@@ -26,11 +32,28 @@
   /** Read anew each time the menu opens, because it can change while the model runs. */
   const engineLine = $derived(isMenuOpen ? view?.getEngineLine() : undefined);
 
-  untrack(() => show(chooseStartModel(models, readLastModel(), startModel)));
+  const entries = $derived((isMenuOpen && view?.getMenu?.()) || []);
+
+  // At the start, nobody is asked.
+  untrack(() => show(chooseStartModel(models.filter((model) => !needsAgreement(model)), readLastModel(), startModel)));
 
   function choose(model: Model): void {
+    if (needsAgreement(model)) {
+      asked = model;
+      return;
+    }
+
     storeLastModel(model.name); // Also if the load fails, so that a reload tries it again.
     show(model);
+  }
+
+  function answer(isAgreed: boolean): void {
+    const model = asked;
+    asked = undefined;
+    if (isAgreed && model?.foreignServer) {
+      storeAgreement(model.foreignServer);
+      choose(model);
+    }
   }
 
   async function show(model: Model | undefined): Promise<void> {
@@ -41,17 +64,29 @@
     const load = ++lastLoad;
     current = model;
     code = undefined;
+    isWaiting = false;
     hasFailed = false;
-    let loaded: ModelCode | undefined;
     try {
-      loaded = await model.load();
+      const loaded = await model.load();
+      if (load !== lastLoad) {
+        return; // The user chose again meanwhile.
+      }
+
+      code = loaded;
+      if (loaded.ready) {
+        isWaiting = true;
+        await loaded.ready;
+      }
     } catch {
-      // The connection is lost, or a new version of the site has other files.
+      // The connection is lost, a new version of the site has other files, or an external model does not answer.
+      if (load === lastLoad) {
+        code = undefined;
+        hasFailed = true;
+      }
     }
 
     if (load === lastLoad) {
-      code = loaded; // Else the user chose again meanwhile.
-      hasFailed = !loaded;
+      isWaiting = false;
     }
   }
 
@@ -59,10 +94,36 @@
     isMenuOpen = isOpen;
     if (isOpen) {
       view?.releaseHeldKeys();
+      findFocusedFrame()?.blur(); // Else it would still get the keys.
+    }
+  }
+
+  function findFocusedFrame(): HTMLIFrameElement | undefined {
+    return document.activeElement instanceof HTMLIFrameElement ? document.activeElement : undefined;
+  }
+
+  /** If the focus goes into the frame of an external model, the model itself hears the keys from now on. */
+  function leaveWindow(): void {
+    // Firefox names the frame only after this event.
+    setTimeout(() => {
+      if (!findFocusedFrame()) {
+        view?.releaseHeldKeys();
+      }
+    });
+  }
+
+  /** While the menu or the notice is open, the keys belong to it. The held ones were released before. */
+  function releaseComputerKey(event: KeyboardEvent): void {
+    if (!asked && !isMenuOpen) {
+      view?.releaseComputerKey(event);
     }
   }
 
   function pressComputerKey(event: KeyboardEvent): void {
+    if (asked) {
+      return; // The keys belong to the notice.
+    }
+
     if (isMenuOpen) {
       if (event.key === 'Escape') {
         setMenuOpen(false);
@@ -81,17 +142,37 @@
 
 <svelte:window
   onkeydown={pressComputerKey}
-  onkeyup={(event) => view?.releaseComputerKey(event)}
-  onblur={() => view?.releaseHeldKeys()}
+  onkeyup={releaseComputerKey}
+  onblur={leaveWindow}
 />
 
-<Showcase name={current?.name} year={current?.year} drawingSize={code?.drawingSize} startHeight={code?.startHeight} {hasFailed}>
+<Showcase
+  name={current?.name}
+  year={current?.year}
+  author={current?.author}
+  drawingSize={code?.drawingSize}
+  startHeight={code?.startHeight}
+  {isWaiting}
+  {hasFailed}
+>
   {#snippet menu()}
-    <Menu {models} {current} {engineLine} isOpen={isMenuOpen} onopenchange={setMenuOpen} onchoose={choose} />
+    <Menu
+      {models}
+      {current}
+      {engineLine}
+      {entries}
+      isOpen={isMenuOpen}
+      onopenchange={setMenuOpen}
+      onchoose={choose}
+      onchooseentry={(id) => view?.chooseMenuEntry?.(id)}
+    />
   {/snippet}
   {#key code}
     {#if code}
-      <code.component bind:this={view} />
+      <code.component {...code.props} bind:this={view} />
     {/if}
   {/key}
 </Showcase>
+{#if asked?.foreignServer}
+  <Notice name={asked.name} host={new URL(asked.foreignServer).host} onanswer={answer} />
+{/if}
