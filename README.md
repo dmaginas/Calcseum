@@ -249,7 +249,7 @@ After an error, ◀ or ▶ puts the cursor on its place, and ON/C clears the equ
 
 ## Web version
 
-The web version shows a calculator in a museum showcase, in the current versions of Chrome, Edge, Firefox, and Safari, also on Android and iOS. There is no public address yet; [BUILD.md](BUILD.md#web-version) shows how to build it, try it on a phone, and upload it.
+The web version shows a calculator in a museum showcase, in the current versions of Chrome, Edge, Firefox, and Safari, also on Android and iOS. It is at [emaginasion.com/products/calcseum](https://emaginasion.com/products/calcseum/). [BUILD.md](BUILD.md#web-version) shows how to build it, try it on a phone, and upload it.
 
 So far it has the [HP-35](#hp-35), the [TI-Datamath](#ti-datamath), and the [Casio MG-880](#casio-mg-880). Their keys, their switches, and the computer keyboard work as in the desktop app. The Datamath is part of the site. The HP-35 and the MG-880 are in the repository [calcseum-models](https://github.com/dmaginas/calcseum-models) and come from a server of their own, see [External models](#external-models). The HP-35 is a simulator there too, until you choose [a ROM file](#rom-file-in-the-web-version).
 
