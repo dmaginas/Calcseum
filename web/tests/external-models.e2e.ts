@@ -69,17 +69,19 @@ test('an entry in the list of the built site adds a model, and its removal takes
   rmSync(site, { recursive: true, force: true });
   cpSync(join(web, 'dist'), site, { recursive: true });
   const before = JSON.parse(readFileSync(list, 'utf8'));
-  const expectModels = async (...names: string[]) => {
+  const shipped: string[] = before.models.map(({ name }: { name: string }) => name);
+  const expectModels = async (...added: string[]) => {
     await page.goto(`/list-${project.name}/`);
     await menuButton(page).click();
-    await expect(models(page)).toHaveText(names);
+    await expect(models(page)).toHaveText([...shipped, datamath, ...added].sort());
   };
 
-  await expectModels('HP-35', datamath);
+  expect(shipped).toContain('HP-35');
+  await expectModels();
   writeFileSync(list, JSON.stringify({ ...before, models: [...before.models, external] }));
-  await expectModels('External', 'HP-35', datamath);
+  await expectModels(external.name);
   writeFileSync(list, JSON.stringify(before));
-  await expectModels('HP-35', datamath);
+  await expectModels();
 });
 
 /** REQ-33 */

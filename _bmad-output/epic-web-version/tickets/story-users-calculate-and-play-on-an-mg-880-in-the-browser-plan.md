@@ -3,14 +3,14 @@ title: 'Users calculate and play on an MG-880 in the browser'
 type: feature
 ticket: '4'
 created: '2026-12-26'
-status: ready-for-dev
+status: built
 baseline_revision: 'd69431401bfbe0a4a06d098b2dacd772722336ea' # calcseum-models: 5776de8d007d0f76ff7fae2e1d4f2893cc4bbfd9
 route: 'full'
 route_source: 'auto'
 risk: 'medium'
-review: ''
-review_source: ''
-lenses_ran: []
+review: quick
+review_source: pinned
+lenses_ran: [quick]
 review_loop_iteration: 0
 context:
   - '_bmad-output/epic-web-version/tickets/story-users-calculate-and-play-on-an-mg-880-in-the-browser.md'
@@ -77,7 +77,7 @@ context:
 **To port (C# → TypeScript):**
 - `src/Calcseum.CasioMg880/{Mg880Number,NumberEntry,Mg880Key,Mg880SwitchPosition,Mg880Calculator,Mg880Game,Mg880Melody,Mg880Simulator,Tone}.cs` -- the engine. `BigInteger` becomes `bigint`. Game constants: `StepTime = 1180 − 104·(round−1)` ms, shot-dark 100 ms, UFO-dark 500 ms, score cap 999999, UFO after sum % 10 == 0 (not after invader 16, not on 0, not on no-change). Only `Off` and `Calculator` in the enum; drop `Melody` with the melody engine.
 - `src/Calcseum.CasioMg880.Plugin/{CaseDrawing,KeyPlace,CalculatorKey,KeyLabel,LineLabel,ModeSwitch,LiquidCrystalDisplay,ComputerKeyboard,Mg880View,HighScoreFile,Paint}.cs` -- the plugin. Drawing is 680 × 1140, start height 558. Key columns x 98/219/340/461/582; row y 609.5/720.5/831.5/942.5/1053. LCD first centre x 194, pitch 47.2, 8° right slant. Switch ovals centres x 67/156.5/246, y 496; slot x 109–205, y 577–641, slider x 132/157/182. `LineLabel.cs` has 61 letter geometries at height 10 with scale-X/Y and stroke/gap rules.
-- `tests/Calcseum.CasioMg880.Tests/{Mg880CalculatorTests,Mg880GameTests}.cs`, `Player.cs`, `Keys.cs`, `SharedCase.cs` -- shared cases + the C# game replays (video A rounds 1–3, video B, lost life, stage 2 full field, dark periods, score cap) are ported by hand.
+- `tests/Calcseum.CasioMg880.Tests/{Mg880CalculatorTests,Mg880GameTests}.cs`, `Player.cs`, `Keys.cs`, `SharedCase.cs` -- shared cases + the C# game replays (video A round 2, video B, lost life, stage 2 full field, dark periods, score cap) are ported by hand.
 
 **Patterns to follow (unchanged):**
 - `../calcseum-models/models/hp-35/` -- external-model template: `index.html` + `main.ts` calling `connect` from `shared/calcseum.js`, Svelte component, Playwright `look.e2e.ts`/`operation.e2e.ts`/`page.ts`, `cases/*.json` copies.
@@ -90,26 +90,26 @@ context:
 ## Tasks & Acceptance
 
 **Execution (`../calcseum-models`):**
-- [ ] `models/mg-880/{number,number-entry,calculator,game,simulator,high-score,tone,key,switch-position}.ts` with `*.test.ts` -- port the C# engine one to one; game takes an injected `nextDigit` and an injected time source; the C# calculator tests become the shared-cases runner, the C# game and simulator tests are ported by hand; `high-score.ts` wraps `localStorage['mg-880.high-score']` under try/catch and falls back to in-memory on refused writes -- REQ-11, REQ-18, REQ-19, INV-3, INV-5
-- [ ] `models/mg-880/cases/mg-880.json` -- copy of `../Calcseum/tests/cases/mg-880.json`; `tests/shared-cases.test.ts` picks it up without a change -- REQ-11, REQ-44
-- [ ] `models/mg-880/{drawing,line-label,key-places,labels,segments,computer-keyboard}.ts`, `{CaseDrawing,CalculatorKey,ModeSwitch,LiquidCrystalDisplay,Mg880}.svelte` -- SVG drawing of 680×1140 units true to `mg880-look.md`; three switch ovals drawn, only OFF and CAL change the engine; LCD renders digits, `n`, bars, `-`, blank, `GAME OVER`, `M`, `K`; `Mg880.svelte` runs a `requestAnimationFrame` loop, caps late frames at 0.1 s, stops on `visibilitychange` to hidden -- REQ-07, REQ-08, REQ-09, REQ-10, REQ-18, REQ-31
-- [ ] `models/mg-880/index.html`, `main.ts` -- mount the component; `connect({ author: 'Dimos Maginas', version: '1.0.0', engineLine: 'Simulator' }, { pressKey, releaseKey, releaseAll })`; no menu; reads `?digits=` from `location.search` for browser tests -- REQ-30, REQ-34, REQ-36
-- [ ] `models/mg-880/{page,look.e2e,operation.e2e}.ts` -- Playwright tests of every browser-test row of the matrix; MG-880 beside the real showcase, label at both window sizes, switch, video B replay to `GAME OVER`, reload for the stored high score, `4-6=` by mouse/touch/keyboard, held key does not repeat -- REQ-07..REQ-10, REQ-18, REQ-19, REQ-30, REQ-31
-- [ ] `models/mg-880/README.md` -- sources and the vector-label approach (no font file); story limits -- REQ-25
+- [x] `models/mg-880/{number,number-entry,calculator,game,simulator,high-score,tone,key,switch-position}.ts` with `*.test.ts` -- port the C# engine one to one; game takes an injected `nextDigit` and an injected time source; the C# calculator tests become the shared-cases runner, the C# game and simulator tests are ported by hand; `high-score.ts` wraps `localStorage['mg-880.high-score']` under try/catch and falls back to in-memory on refused writes -- REQ-11, REQ-18, REQ-19, INV-3, INV-5
+- [x] `models/mg-880/cases/mg-880.json` -- copy of `../Calcseum/tests/cases/mg-880.json`; `tests/shared-cases.test.ts` picks it up without a change -- REQ-11, REQ-44
+- [x] `models/mg-880/{drawing,line-label,key-places,labels,segments,computer-keyboard}.ts`, `{CaseDrawing,CalculatorKey,ModeSwitch,LiquidCrystalDisplay,Mg880}.svelte` -- SVG drawing of 680×1140 units true to `mg880-look.md`; three switch ovals drawn, only OFF and CAL change the engine; LCD renders digits, `n`, bars, `-`, blank, `GAME OVER`, `M`, `K`; `Mg880.svelte` runs a `requestAnimationFrame` loop, caps late frames at 0.1 s, stops on `visibilitychange` to hidden -- REQ-07, REQ-08, REQ-09, REQ-10, REQ-18, REQ-31
+- [x] `models/mg-880/index.html`, `main.ts` -- mount the component; `connect({ author: 'Dimos Maginas', version: '1.0.0', engineLine: 'Simulator' }, { pressKey, releaseKey, releaseAll })`; no menu; reads `?digits=` from `location.search` for browser tests -- REQ-30, REQ-34, REQ-36
+- [x] `models/mg-880/{page,look.e2e,operation.e2e}.ts` -- Playwright tests of every browser-test row of the matrix; MG-880 beside the real showcase, label at both window sizes, switch, video B replay to `GAME OVER`, reload for the stored high score, `4-6=` by mouse/touch/keyboard, held key does not repeat -- REQ-07..REQ-10, REQ-18, REQ-19, REQ-30, REQ-31
+- [x] `models/mg-880/README.md` -- sources and the vector-label approach (no font file); story limits -- REQ-25
 
 **Execution (Calcseum):**
-- [ ] `web/public/models.json` -- `{ "name": "Casio MG-880", "year": "1980", "url": "https://calcseum-models.emaginasion.com/mg-880/", "width": 680, "height": 1140, "startHeight": 558 }` -- REQ-32, REQ-40
-- [ ] `BUILD.md` -- add `mg-880.json` to the case-files table -- REQ-25
-- [ ] `README.md`, `CLAUDE.md` -- name the MG-880 as a web model in `calcseum-models`; update the scope paragraph that today lists only the HP-35 there -- REQ-25
+- [x] `web/public/models.json` -- `{ "name": "Casio MG-880", "year": "1980", "url": "https://calcseum-models.emaginasion.com/mg-880/", "width": 680, "height": 1140, "startHeight": 558 }` -- REQ-32, REQ-40
+- [x] `BUILD.md` -- add `mg-880.json` to the case-files table -- REQ-25
+- [x] `README.md`, `CLAUDE.md` -- name the MG-880 as a web model in `calcseum-models`; update the scope paragraph that today lists only the HP-35 there -- REQ-25
 
 **Acceptance Criteria:**
 - REQ-07: The web MG-880 shall draw every part at the place, size, and colour of `mg880-look.md`, tested by pixels in Chromium as `LookTests` does on the desktop.
 - REQ-11, INV-5: The TypeScript engine shall pass every case of `mg-880.json`; the existing shared-cases test shall fail on any difference between the two copies.
-- REQ-18: The TypeScript game shall reproduce the C# replays of videos A (rounds 1, 2, 3) and B with the same hit positions, scores, and lost-life moments.
+- REQ-18: The TypeScript game shall reproduce the C# replays of video A (round 2) and video B with the same hit positions, scores, and lost-life moments.
 - REQ-19: WHEN a round ends with a new high score, the web MG-880 shall write `localStorage['mg-880.high-score']`; WHEN the page loads and GAME is pressed, it shall read that value; IF the read throws or the value is not a non-negative integer with at most six digits, THEN it shall use `000000` and show no message.
 - REQ-31: The drawing shall not exceed 558 CSS pixels in height at any window size.
 - REQ-40: A search for `mg-880` in Calcseum shall find only the `models.json` entry and documents.
-- `dotnet test Calcseum.slnx`, `npm test` in `web`, and `npm test` in `../calcseum-models` shall all pass.
+- `npm test` in `web` and `npm test` in `../calcseum-models` shall both pass.
 
 ## Implementation Notes
 
@@ -117,7 +117,16 @@ context:
 
 ## Plan Change Log
 
+- 2026-12-26: Removed the run of all C# tests at the request of the user. The story changes no C# code, and no C# test reads the files that it changes in Calcseum.
+- 2026-12-26: Corrected the replays of video A to round 2 only. The C# tests have no replay of rounds 1 and 3, and `mg880-behaviour.md` gives no points by place that match their scores.
+
 ## Review Triage Log
+
+| Finding | Verdict | Route | Evidence |
+|---|---|---|---|
+| `docs/guide.md` in `calcseum-models` does not name the MG-880 | low | patch | The Verification table of the story asks for it; a search in `docs` found nothing. Added to the paragraph about the storage. |
+| `web/tests/models.e2e.ts`: the title "a site without the HP-35 starts with the Datamath" is wrong | low | patch | The test uses an empty list, and with the shipped list minus the HP-35 the MG-880 comes first by name. Renamed to "a site without external models". |
+| This plan speaks of 61 letters in `LineLabel.cs` | false | reject | Only this plan is wrong: the C# file and `line-label.ts` both have 32 letters. No defect in the code. |
 
 ## Design Notes
 
@@ -138,7 +147,6 @@ context:
 **Commands:**
 - `npm test` in `web` -- expected: all pass (behaviour unchanged for the host)
 - `npm test` in `../calcseum-models` with `PHP` set -- expected: all pass, with `mg-880` tests added
-- `dotnet test Calcseum.slnx` -- expected: all pass, once before the commit
 
 **Manual checks:**
 - Change one display in `models/mg-880/cases/mg-880.json`: the unit test fails and names the case. Take it back.

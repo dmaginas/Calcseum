@@ -10,7 +10,7 @@ Every operating system brings a calculator app, but it is always the same calcul
 
 The HP-35 from 1972 is a simulator. It behaves like the original (stack, keys, display format, errors) but calculates with modern mathematics, so the last digits can differ. If you supply [a ROM file](#rom-file), an emulator of the original processor runs the original program at its original speed instead. The Datamath II (TI-2500 II) from 1974 is a simulator too, with 8 digits that are cut and not rounded, constants, and percent. The MG-880 from 1980 is a simulator too, with 8 digits, constants, percent, a memory, the game Digital Invader, and a melody mode. Its tones are calculated; there is no recording. The EL-531TH, a scientific school calculator of the 2010s, is a simulator too. It calculates with 14 digits and shows 10. More models follow later. This repository contains no ROMs.
 
-A [web version](#web-version) for computers and phones is being built. It has the HP-35 and the TI-Datamath so far.
+A [web version](#web-version) for computers and phones is being built. It has the HP-35, the TI-Datamath, and the MG-880 so far; the MG-880 still lacks its melody mode and its sound.
 
 | Path | Content |
 |---|---|
@@ -24,7 +24,7 @@ A [web version](#web-version) for computers and phones is being built. It has th
 | [src/Calcseum.CasioMg880](src/Calcseum.CasioMg880) | The engine of the MG-880, calculator, game, and melody mode, without a user interface; it reports its tones |
 | [src/Calcseum.SharpEl531th.Plugin](src/Calcseum.SharpEl531th.Plugin) | The EL-531TH as a plugin: drawing, keys, and computer keyboard |
 | [src/Calcseum.SharpEl531th](src/Calcseum.SharpEl531th) | The engine of the EL-531TH without a user interface |
-| [web](web) | The web version: the app in `src`, and the built-in TI-Datamath with its engine and its drawing in `models`. All other web models, also the HP-35, are in the repository [calcseum-models](https://github.com/dmaginas/calcseum-models) |
+| [web](web) | The web version: the app in `src`, and the built-in TI-Datamath with its engine and its drawing in `models`. All other web models, also the HP-35 and the MG-880, are in the repository [calcseum-models](https://github.com/dmaginas/calcseum-models) |
 | [BUILD.md](BUILD.md) | How to build, test, and package the app, and how to build and upload the web version |
 | [docs/plugin-guide.md](docs/plugin-guide.md) | How to write a calculator of your own, outside of this repository |
 | [tests](tests) | Tests of all parts; each behaviour names its source. `Calcseum.Test.Plugin` is a model only for the tests. `cases` has the test cases that the web version uses too |
@@ -251,11 +251,13 @@ After an error, ◀ or ▶ puts the cursor on its place, and ON/C clears the equ
 
 The web version shows a calculator in a museum showcase, in the current versions of Chrome, Edge, Firefox, and Safari, also on Android and iOS. There is no public address yet; [BUILD.md](BUILD.md#web-version) shows how to build it, try it on a phone, and upload it.
 
-So far it has the [HP-35](#hp-35) and the [TI-Datamath](#ti-datamath). Their keys, their switches, and the computer keyboard work as in the desktop app. The Datamath is part of the site. The HP-35 is in the repository [calcseum-models](https://github.com/dmaginas/calcseum-models) and comes from a server of its own, see [External models](#external-models). It is a simulator there too, until you choose [a ROM file](#rom-file-in-the-web-version).
+So far it has the [HP-35](#hp-35), the [TI-Datamath](#ti-datamath), and the [Casio MG-880](#casio-mg-880). Their keys, their switches, and the computer keyboard work as in the desktop app. The Datamath is part of the site. The HP-35 and the MG-880 are in the repository [calcseum-models](https://github.com/dmaginas/calcseum-models) and come from a server of their own, see [External models](#external-models). The HP-35 is a simulator there too, until you choose [a ROM file](#rom-file-in-the-web-version).
+
+The web MG-880 has the calculator and the game. The melody mode and the sound are still missing: its position of the switch is drawn, but a click on it does nothing. The browser keeps the high score; if it refuses to store data, the high score stays until you close the page. The game stands still while the page is hidden.
 
 - Press the keys with the mouse or a finger. A key counts when it goes down. On the HP-35, a finger may also touch the gap beside a key: the nearer key counts.
 - `Menu` at the top left shows the models and marks the current one. Choose another one to switch to it; it is then switched on and has no earlier numbers. The grey line below the models names the engine that calculates. `Licences` opens the licences of the parts inside.
-- The site starts with the model chosen last, at the first visit with the HP-35. The browser stores only the name of this model and the servers that you agreed to, see below. If it refuses to store data, the site always starts with the HP-35.
+- The site starts with the model chosen last, at the first visit with the HP-35. The browser stores only the name of this model, the servers that you agreed to, see below, and the high score of the MG-880. If it refuses to store data, the site always starts with the HP-35.
 - The browser loads a model when you choose it. If that fails, for example without a connection, a message appears in the showcase. Reload the page or choose another model.
 - The label below the calculator shows its name and its year or decade. Below them stand the author and the version of the model, which the model itself supplies, and the address from which it was loaded. For a model that is part of the site, this is the address of the site. Calcseum does not check whether author and version are true. In a small window the label takes some of the room of the calculator.
 - The calculator fits itself into the window, but it gets no larger than the desktop app at its start.
@@ -292,7 +294,7 @@ The web version can also show models that come from another server. The owner of
 - A model can ask for a file with an entry in the menu. The entry opens the file selection, and Calcseum passes the selected file to this model only, without a further question. Calcseum itself sends the file to no server and stores it nowhere. It keeps the file in the memory, so that the model gets it again when you return to it, and forgets it when the page is closed or loaded again. A model of another author can send the file on to a server, so select only files that you want to give to this author.
 - If a model does not answer within 10 seconds, the same message appears as after a failed load.
 
-The list has the HP-35. It comes from a server of the owner, so Calcseum does not ask before it loads it. The repository [calcseum-models](https://github.com/dmaginas/calcseum-models) has the external models of Calcseum, two examples, and a [guide](https://github.com/dmaginas/calcseum-models/blob/main/docs/guide.md) that shows how to write one. Other authors may open pull requests there.
+The list has the HP-35 and the MG-880. They come from a server of the owner, so Calcseum does not ask before it loads them. The repository [calcseum-models](https://github.com/dmaginas/calcseum-models) has the external models of Calcseum, two examples, and a [guide](https://github.com/dmaginas/calcseum-models/blob/main/docs/guide.md) that shows how to write one. Other authors may open pull requests there.
 
 ## Package for Windows
 

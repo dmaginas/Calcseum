@@ -1,4 +1,5 @@
 import { expect, type Page, test } from '@playwright/test';
+import list from '../public/models.json' with { type: 'json' };
 
 /**
  * The way between the models: the choice, the last model, and a failed load. The site has its shipped list. The test
@@ -261,7 +262,7 @@ for (const [name, refuse] of refusals) {
 }
 
 /** REQ-26 */
-test('a site without the HP-35 starts with the Datamath', async ({ page }) => {
+test('a site without external models starts with the Datamath', async ({ page }) => {
   await page.route('**/models.json', (route) => route.fulfill({ json: { ownServers: [], models: [] } }));
   await page.goto('/');
   await expectModel(page, datamath);
@@ -291,7 +292,8 @@ test('the menu shows the engine of the Datamath', async ({ page }) => {
   await expectModel(page, datamath);
   await page.getByRole('button', { name: 'Menu' }).click();
 
-  await expect(page.getByRole('listitem')).toHaveText([hp35, datamath, 'Simulator', 'Licences']);
+  const names = [...list.models.map(({ name }) => name), datamath].sort();
+  await expect(page.getByRole('listitem')).toHaveText([...names, 'Simulator', 'Licences']);
   await expect(page.getByRole('button', { name: 'Simulator' })).toHaveCount(0);
   await expect(page.getByText('Simulator')).toHaveCSS('color', 'rgb(98, 101, 107)');
 });
