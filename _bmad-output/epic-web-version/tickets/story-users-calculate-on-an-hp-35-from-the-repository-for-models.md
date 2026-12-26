@@ -6,7 +6,7 @@ parent: epic-web-version
 covers: [REQ-06, REQ-11, REQ-13, REQ-25, REQ-27, REQ-40, REQ-43, REQ-44]
 invariants: [INV-1, INV-2, INV-3, INV-4, INV-5, INV-6, INV-7]
 context: [_bmad-output/epic-hp35-simulator/hp35-behaviour.md, _bmad-output/epic-hp35-simulator/hp35-look.md]
-after: [8]
+after: [8, 10]
 refined: true
 hitl: true
 risk: medium

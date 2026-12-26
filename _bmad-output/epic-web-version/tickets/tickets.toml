@@ -47,6 +47,21 @@ risk = "high"
 refine = true
 
 [[entry]]
+id = 10
+type = "story"
+title = "Users see where a model comes from"
+description = "The label in the showcase names the author, the version, and the address of the model. Each model has to supply its author and its version; without them it does not appear."
+verify = "The label of the HP-35 and of an example names author, version, and address, on a computer and on a phone; a model without a version leads to the message."
+covers = ["REQ-25", "REQ-30", "REQ-34", "REQ-38", "REQ-46", "REQ-47"]
+invariants = ["INV-1", "INV-4", "INV-6", "INV-7"]
+context = ["_bmad-output/epic-web-version/epic-web-version.md"]
+references = ["messages and list — https://github.com/dmaginas/calcseum-models/blob/main/docs/guide.md"]
+after = [8]
+hitl = true
+risk = "low"
+refine = true
+
+[[entry]]
 id = 9
 type = "story"
 title = "Users calculate on an HP-35 from the repository for models"
@@ -56,7 +71,7 @@ covers = ["REQ-06", "REQ-11", "REQ-13", "REQ-25", "REQ-27", "REQ-40", "REQ-43", 
 invariants = ["INV-1", "INV-2", "INV-3", "INV-4", "INV-5", "INV-6", "INV-7"]
 context = ["_bmad-output/epic-hp35-simulator/hp35-behaviour.md", "_bmad-output/epic-hp35-simulator/hp35-look.md"]
 references = ["behaviour — _bmad-output/epic-hp35-simulator/hp35-behaviour.md", "look — _bmad-output/epic-hp35-simulator/hp35-look.md"]
-after = [8]
+after = [8, 10]
 hitl = true
 risk = "medium"
 refine = true

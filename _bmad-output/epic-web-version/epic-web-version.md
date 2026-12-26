@@ -79,6 +79,8 @@ The user opens a web page, on a computer or a phone, and calculates on the four 
 - **REQ-43 — HP-35 moved:** The HP-35 from `calcseum-models` shall look and behave in the showcase as the built-in HP-35 did before.
 - **REQ-44 — Same cases in both repositories:** IF a shared test case in `calcseum-models` differs from the one in Calcseum, THEN an automated check shall fail.
 - **REQ-45 — No notice for the owner's server:** WHEN the user chooses a model on the server of the owner, the web app shall load it without a notice.
+- **REQ-46 — Origin of a model:** WHEN a model is shown, the label shall show the author and the version that the model supplies, and the address from which it was loaded.
+- **REQ-47 — Origin missing:** IF a model supplies no author or no version, THEN the web app shall not show it.
 
 ## Story Coverage Matrix
 
@@ -93,8 +95,9 @@ The user opens a web page, on a computer or a phone, and calculates on the four 
 | **S7** | The EL-531TH with number bases and statistics | REQ-10, REQ-11, REQ-24, REQ-44 | INV-1 to INV-7 | none |
 | **S8** | External models in the showcase, and the repository `calcseum-models` with guide and examples | REQ-25, REQ-32, REQ-33, REQ-34, REQ-35, REQ-36, REQ-37, REQ-38, REQ-39, REQ-41, REQ-42, REQ-45 | INV-1, INV-3, INV-4, INV-6, INV-7 | none |
 | **S9** | The HP-35 moves to `calcseum-models` | REQ-06, REQ-11, REQ-13, REQ-25, REQ-27, REQ-40, REQ-43, REQ-44 | INV-1 to INV-7 | none |
+| **S10** | Author, version, and address of each model on the label | REQ-25, REQ-30, REQ-34, REQ-38, REQ-46, REQ-47 | INV-1, INV-4, INV-6, INV-7 | none |
 
-Build order: S1, S2, S8, S9, S3, S4, S5, S6, S7.
+Build order: S1, S2, S8, S10, S9, S3, S4, S5, S6, S7.
 
 ## Done when
 
@@ -153,4 +156,5 @@ Build order: S1, S2, S8, S9, S3, S4, S5, S6, S7.
 - Decision: 2026-12-26, A model on the server of the owner loads without a notice, because the HP-35 stays the model of the first visit.
 - Decision: 2026-12-26, Authors may still keep a model on their own server instead of a pull request; the PHP example needs this way.
 - Decision: 2026-12-26, Epics, stories, and behaviour documents stay in this repository, also for the models in `calcseum-models`.
+- Decision: 2026-12-26, Each web model supplies its author and its version, and the label shows both with the address of the model. Without them, a model is not shown. This is story 10, before story 9.
 - Open: The privacy policy of the website needs an addition before the first model on a server of another operator is published, because that server sees the IP address of the visitor. This is for the owner, outside of this repository.
