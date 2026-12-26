@@ -44,7 +44,7 @@ The user opens a web page, on a computer or a phone, and calculates on the four 
 - **REQ-07 — Look:** The web app shall draw each model as SVG with the measures and colours of its look document.
 - **REQ-08 — Size:** The web app shall show the whole calculator, scaled in proportion, in windows from 360 × 640 CSS pixels.
 - **REQ-09 — Mouse and touch:** WHEN the user presses a key by mouse or touch, the calculator shall press the matching key.
-- **REQ-10 — Computer keyboard:** WHEN the user presses a computer key, the calculator shall press the same key as in the desktop app.
+- **REQ-10 — Computer keyboard:** WHEN the user presses a computer key, the calculator shall press the same key as in the desktop app, except for 2ndF of the EL-531TH, which Z presses instead of Tab.
 - **REQ-11 — Shared test cases:** The C# and the TypeScript tests shall read the test cases made of keys and expected displays from the same data files.
 - **REQ-12 — Datamath:** The web Datamath shall behave as REQ-10 to REQ-18 and REQ-22 of epic-datamath-plugins demand.
 - **REQ-13 — HP-35:** The web HP-35 shall behave as REQ-01 to REQ-14 and REQ-17 of epic-hp35-simulator demand.
@@ -95,14 +95,15 @@ The user opens a web page, on a computer or a phone, and calculates on the four 
 | **S12** | The C# tests read the calculator cases of the MG-880 from a shared case file | REQ-11 | INV-2, INV-5 | none |
 | **S4** | The MG-880 with calculator and game | REQ-07, REQ-08, REQ-09, REQ-10, REQ-11, REQ-18, REQ-19, REQ-25, REQ-27, REQ-30, REQ-31, REQ-40, REQ-44 | INV-1 to INV-7 | none |
 | **S5** | The MG-880 with sound and melody mode | REQ-18, REQ-20, REQ-21, REQ-22, REQ-25, REQ-38 | INV-1 to INV-7 | none |
-| **S6** | The EL-531TH with equations, functions, fractions, and times | REQ-07, REQ-08, REQ-09, REQ-10, REQ-11, REQ-23, REQ-27, REQ-30, REQ-31, REQ-40, REQ-44 | INV-1 to INV-7 | none |
-| **S7** | The EL-531TH with number bases and statistics | REQ-10, REQ-11, REQ-24, REQ-44 | INV-1 to INV-7 | none |
+| **S13** | The C# tests read the cases of the EL-531TH from shared case files | REQ-11 | INV-2, INV-5 | none |
+| **S6** | The EL-531TH with equations, functions, fractions, and times | REQ-07, REQ-08, REQ-09, REQ-10, REQ-11, REQ-23, REQ-25, REQ-27, REQ-30, REQ-31, REQ-40, REQ-44 | INV-1 to INV-7 | none |
+| **S7** | The EL-531TH with number bases and statistics | REQ-10, REQ-11, REQ-24, REQ-25, REQ-44 | INV-1 to INV-7 | none |
 | **S8** | External models in the showcase, and the repository `calcseum-models` with guide and examples | REQ-25, REQ-32, REQ-33, REQ-34, REQ-35, REQ-36, REQ-37, REQ-38, REQ-39, REQ-41, REQ-42, REQ-45 | INV-1, INV-3, INV-4, INV-6, INV-7 | none |
 | **S9** | The HP-35 moves to `calcseum-models` | REQ-06, REQ-11, REQ-13, REQ-25, REQ-27, REQ-40, REQ-43, REQ-44 | INV-1 to INV-7 | none |
 | **S10** | Author, version, and address of each model on the label | REQ-25, REQ-30, REQ-34, REQ-38, REQ-46, REQ-47 | INV-1, INV-4, INV-6, INV-7 | none |
 | **S11** | A menu entry of an external model that opens the file selection | REQ-15, REQ-25, REQ-38, REQ-48, REQ-49 | INV-1, INV-4, INV-6, INV-7 | none |
 
-Build order: S1, S2, S8, S10, S9, S11, S3, S12, S4, S5, S6, S7.
+Build order: S1, S2, S8, S10, S9, S11, S3, S12, S4, S5, S13, S6, S7.
 
 ## Done when
 
@@ -168,4 +169,6 @@ Build order: S1, S2, S8, S10, S9, S11, S3, S12, S4, S5, S6, S7.
 - Decision: 2026-12-26, A menu entry removes the ROM file and brings the simulator back.
 - Decision: 2026-12-26, Story 4 is split. The shared case file of the MG-880 calculator becomes story 12 and is built first, because it is in Calcseum and works on its own.
 - Decision: 2026-12-26, In story 4 the melody position of the switch is drawn, but a click on it changes nothing. Story 5 makes it work.
+- Decision: 2026-12-26, Story 6 is split. The shared case files of the EL-531TH become story 13 and are built first, because they are in Calcseum and work on their own. Story 13 also has the cases for story 7.
+- Decision: 2026-12-26, In the browser, Tab keeps moving the focus, so that the menu stays reachable without a mouse. Z presses 2ndF of the web EL-531TH instead. The desktop app keeps Tab.
 - Open: The privacy policy of the website needs an addition before the first model on a server of another operator is published, because that server sees the IP address of the visitor. This is for the owner, outside of this repository.

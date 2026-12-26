@@ -157,16 +157,32 @@ refine = true
 notes = ["Built in the repository calcseum-models, as an external model."]
 
 [[entry]]
+id = 13
+type = "story"
+title = "The tests share the cases of the EL-531TH"
+description = "The cases of the EL-531TH that consist only of keys and displays move from the C# test code into case files in tests/cases, and the C# tests read them from there, so that the web EL-531TH can test with the same files."
+verify = "dotnet test tests/Calcseum.SharpEl531th.Tests passes with the same number of cases as before, read from the case files."
+covers = ["REQ-11"]
+invariants = ["INV-2", "INV-5"]
+context = ["_bmad-output/epic-sharp-el531th/el531th-behaviour.md"]
+references = ["behaviour — _bmad-output/epic-sharp-el531th/el531th-behaviour.md"]
+after = []
+hitl = false
+risk = "low"
+refine = true
+notes = ["Split from story 6 on 2026-12-26, because it is in Calcseum and works on its own. It also has the cases for story 7."]
+
+[[entry]]
 id = 6
 type = "story"
 title = "Users calculate with equations on an EL-531TH in the browser"
 description = "The EL-531TH takes whole equations with functions, memories, fractions, and times, in its complete drawing. Number bases and statistics follow in the next story."
 verify = "The examples [1] to [8] and [10] to [12] of the manual show the listed displays, and a person hits its small keys on a phone."
-covers = ["REQ-07", "REQ-08", "REQ-09", "REQ-10", "REQ-11", "REQ-23", "REQ-27", "REQ-30", "REQ-31", "REQ-40", "REQ-44"]
+covers = ["REQ-07", "REQ-08", "REQ-09", "REQ-10", "REQ-11", "REQ-23", "REQ-25", "REQ-27", "REQ-30", "REQ-31", "REQ-40", "REQ-44"]
 invariants = ["INV-1", "INV-2", "INV-3", "INV-4", "INV-5", "INV-6", "INV-7"]
 context = ["_bmad-output/epic-sharp-el531th/el531th-behaviour.md", "_bmad-output/epic-sharp-el531th/el531th-look.md"]
 references = ["behaviour — _bmad-output/epic-sharp-el531th/el531th-behaviour.md", "look — _bmad-output/epic-sharp-el531th/el531th-look.md"]
-after = [9]
+after = [9, 13]
 hitl = true
 risk = "high"
 refine = true
@@ -178,7 +194,7 @@ type = "story"
 title = "Users calculate with number bases and statistics on an EL-531TH in the browser"
 description = "The EL-531TH also calculates in the bases 2, 5, 8, and 16 and evaluates data, so that it does everything that the desktop app does."
 verify = "The examples [9], [13], and [14] of the manual show the listed displays."
-covers = ["REQ-10", "REQ-11", "REQ-24", "REQ-44"]
+covers = ["REQ-10", "REQ-11", "REQ-24", "REQ-25", "REQ-44"]
 invariants = ["INV-1", "INV-2", "INV-3", "INV-4", "INV-5", "INV-6", "INV-7"]
 context = ["_bmad-output/epic-sharp-el531th/el531th-behaviour.md"]
 references = ["behaviour — _bmad-output/epic-sharp-el531th/el531th-behaviour.md"]

@@ -63,6 +63,8 @@ Our own choice, close to that of the other models; tests name this section. A le
 
 A key that is held down counts once. Upper and lower case are the same. MODE, SET UP, DRG, ab/c, D°M'S, and RESET need the mouse.
 
+In the web version, Z presses 2ndF, and Tab presses no key: there it moves the focus, for example to the menu (decision of the user on 2026-12-26).
+
 ## Digits of the result
 
 - The EL-531TH calculates with 14 digits of mantissa (manual, Specifications).
