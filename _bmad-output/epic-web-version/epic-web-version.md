@@ -14,7 +14,7 @@ risk: medium
 
 ## Description
 
-Calcseum gets a web version in TypeScript, in the folder `web` of this repository. It offers the four models of the desktop app, each with its own drawing and engine. The desktop app stays and keeps its engines in C#.
+Calcseum gets a web version in TypeScript, in the folder `web` of this repository. It offers the four models of the desktop app, each with its own drawing and engine. The Datamath is built in; the other three come from the public repository `calcseum-models` and run as external models. The desktop app stays and keeps its engines in C#.
 
 ## Outcome
 
@@ -22,19 +22,19 @@ The user opens a web page, on a computer or a phone, and calculates on the four 
 
 ## Invariants
 
-- **INV-1 — No foreign material:** The repository and the built site shall contain no ROM, scan, photo, manual, logo of a manufacturer, or foreign emulator code.
+- **INV-1 — No foreign material:** Both repositories and their built sites shall contain no ROM, scan, photo, manual, logo of a manufacturer, or foreign emulator code.
 - **INV-2 — Sourced tests:** Each test case for the behaviour of a model shall name its source, as the behaviour document of the model ranks it.
 - **INV-3 — Engine without UI:** Each web engine shall be plain TypeScript without Svelte, without access to the page, and without global state.
 - **INV-4 — Neutral app:** The web app shall contain no code for a specific model, except the name of the start model.
 - **INV-5 — Same behaviour:** The web engine and the C# engine of a model shall pass the same shared test cases of REQ-11.
-- **INV-6 — Static site:** The built site shall consist of static files and send no user input to a server. Only for an external model, chosen by the user, shall it load content from another server.
+- **INV-6 — Static site:** The built site shall consist of static files and send no user input to a server. Only for an external model of its list shall it load content from another server.
 - **INV-7 — Isolated foreign code:** Code of an external model shall run only in a sandboxed frame of another origin, without access to the page and the data of Calcseum.
 
 ## Requirements
 
 <!-- The details of each model are in its behaviour and look documents, listed in companions. -->
 
-- **REQ-01 — Models found by the build:** WHEN the site is built, the build shall find each model in its own folder below `web/models`, without a list in the app.
+- **REQ-01 — Models found by the build:** WHEN the site is built, the build shall find each built-in model in its own folder below `web/models`, without a list in the app.
 - **REQ-02 — Loaded on demand:** WHEN the user chooses a model, the web app shall load the code of this model only then.
 - **REQ-03 — Failed load:** IF a model cannot be loaded, THEN the web app shall show a message and keep offering the other models.
 - **REQ-04 — Choice of the model:** WHEN the user chooses another model in the menu, the web app shall show it, switched on and without earlier numbers.
@@ -67,12 +67,18 @@ The user opens a web page, on a computer or a phone, and calculates on the four 
 - **REQ-25 — Documents:** BUILD.md and README.md shall describe how to build, test, upload, and use the web version.
 - **REQ-32 — List of external models:** WHEN the site is opened, the web app shall read the external models from a file `models.json` beside the built site, so that a change of the list needs no new build.
 - **REQ-33 — Invalid entry:** IF the list is missing or an entry is invalid, has no HTTPS address, or points to the own origin, THEN the web app shall leave it out and offer all other models.
-- **REQ-34 — Marked as external:** The menu and the label shall mark an external model and name its author.
-- **REQ-35 — Notice before loading:** WHEN the user chooses an external model for the first time, the web app shall name the server that it comes from, and load nothing from there before the user agrees.
-- **REQ-36 — External model in the showcase:** WHEN the user has agreed, the web app shall show the external model in the showcase, with size, keyboard, release of held keys, line about the engine, and mute as for the own models.
+- **REQ-34 — Author named:** WHERE an external model comes from another author, the menu and the label shall name this author.
+- **REQ-35 — Notice before loading:** WHEN the user chooses a model on a server of another operator for the first time, the web app shall name this server, and load nothing from there before the user agrees.
+- **REQ-36 — External model in the showcase:** WHEN an external model is shown, the web app shall give it size, keyboard, release of held keys, line about the engine, and menu entries as for a built-in model.
 - **REQ-37 — External model does not answer:** IF an external model does not report within a set time that it is ready, THEN the web app shall act as REQ-03 demands.
-- **REQ-38 — Guide for authors:** The repository shall contain a guide with the messages between app and model, the demands on the server of the author, the rules for the admission, and a complete example.
-- **REQ-39 — Example with a PHP engine:** The repository shall contain a second example of an external model, a fictional calculator with the four basic operations, whose engine runs in PHP on the server of the author. WHILE the server answers late, the example shall lose no key press and keep their order.
+- **REQ-38 — Guide for authors:** The repository `calcseum-models` shall contain a guide with the messages between app and model, the demands on the server of the author, the rules for the admission, and a complete example.
+- **REQ-39 — Example with a PHP engine:** The repository `calcseum-models` shall contain a second example of an external model, a fictional calculator with the four basic operations, whose engine runs in PHP on the server of the author. WHILE the server answers late, the example shall lose no key press and keep their order.
+- **REQ-40 — Repository for models:** The repository `calcseum-models` shall hold each external model of the owner with its engine, drawing, and tests in its own folder.
+- **REQ-41 — Upload of the models:** The build of `calcseum-models` shall create a folder that works after a plain copy to a server of another origin.
+- **REQ-42 — Contributions:** The repository `calcseum-models` shall accept pull requests of other authors and state the conditions for them.
+- **REQ-43 — HP-35 moved:** The HP-35 from `calcseum-models` shall look and behave in the showcase as the built-in HP-35 did before.
+- **REQ-44 — Same cases in both repositories:** IF a shared test case in `calcseum-models` differs from the one in Calcseum, THEN an automated check shall fail.
+- **REQ-45 — No notice for the owner's server:** WHEN the user chooses a model on the server of the owner, the web app shall load it without a notice.
 
 ## Story Coverage Matrix
 
@@ -80,18 +86,21 @@ The user opens a web page, on a computer or a phone, and calculates on the four 
 | --- | --- | --- | --- | --- |
 | **S1** | The Datamath runs complete in the browser, with the app around it | REQ-01, REQ-02, REQ-05, REQ-07, REQ-08, REQ-09, REQ-10, REQ-11, REQ-12, REQ-25, REQ-26, REQ-27, REQ-28, REQ-29, REQ-30, REQ-31 | INV-1 to INV-6 | none |
 | **S2** | The HP-35 as a simulator, and the choice between two models | REQ-02, REQ-03, REQ-04, REQ-06, REQ-07, REQ-08, REQ-09, REQ-10, REQ-11, REQ-13, REQ-17, REQ-25, REQ-26, REQ-27, REQ-30, REQ-31 | INV-1 to INV-6 | none |
-| **S3** | The HP-35 with the ROM file of the user | REQ-11, REQ-14, REQ-15, REQ-16, REQ-17, REQ-25 | INV-1 to INV-6 | none |
-| **S4** | The MG-880 with calculator and game | REQ-07, REQ-08, REQ-09, REQ-10, REQ-11, REQ-18, REQ-19, REQ-27, REQ-30, REQ-31 | INV-1 to INV-6 | none |
-| **S5** | The MG-880 with sound and melody mode | REQ-18, REQ-20, REQ-21, REQ-22 | INV-1 to INV-6 | none |
-| **S6** | The EL-531TH with equations, functions, fractions, and times | REQ-07, REQ-08, REQ-09, REQ-10, REQ-11, REQ-23, REQ-27, REQ-30, REQ-31 | INV-1 to INV-6 | none |
-| **S7** | The EL-531TH with number bases and statistics | REQ-10, REQ-11, REQ-24 | INV-1 to INV-6 | none |
-| **S8** | Models of other authors, loaded from their own servers | REQ-25, REQ-32, REQ-33, REQ-34, REQ-35, REQ-36, REQ-37, REQ-38, REQ-39 | INV-1, INV-3, INV-4, INV-6, INV-7 | none |
+| **S3** | The HP-35 with the ROM file of the user | REQ-11, REQ-14, REQ-15, REQ-16, REQ-17, REQ-25 | INV-1 to INV-7 | none |
+| **S4** | The MG-880 with calculator and game | REQ-07, REQ-08, REQ-09, REQ-10, REQ-11, REQ-18, REQ-19, REQ-27, REQ-30, REQ-31, REQ-40, REQ-44 | INV-1 to INV-7 | none |
+| **S5** | The MG-880 with sound and melody mode | REQ-18, REQ-20, REQ-21, REQ-22 | INV-1 to INV-7 | none |
+| **S6** | The EL-531TH with equations, functions, fractions, and times | REQ-07, REQ-08, REQ-09, REQ-10, REQ-11, REQ-23, REQ-27, REQ-30, REQ-31, REQ-40, REQ-44 | INV-1 to INV-7 | none |
+| **S7** | The EL-531TH with number bases and statistics | REQ-10, REQ-11, REQ-24, REQ-44 | INV-1 to INV-7 | none |
+| **S8** | External models in the showcase, and the repository `calcseum-models` with guide and examples | REQ-25, REQ-32, REQ-33, REQ-34, REQ-35, REQ-36, REQ-37, REQ-38, REQ-39, REQ-41, REQ-42, REQ-45 | INV-1, INV-3, INV-4, INV-6, INV-7 | none |
+| **S9** | The HP-35 moves to `calcseum-models` | REQ-06, REQ-11, REQ-13, REQ-25, REQ-27, REQ-40, REQ-43, REQ-44 | INV-1 to INV-7 | none |
+
+Build order: S1, S2, S8, S9, S3, S4, S5, S6, S7.
 
 ## Done when
 
 - The C# and the TypeScript tests read the same case files, and both pass for all four models.
 - All tests of the desktop app still pass.
-- After the folder of one model is removed, the site builds without another change and offers the other three.
+- After the entry of one external model is removed, the site offers the other three without a new build.
 - The user calculates on each model in a desktop browser and on a phone, and finds each drawing true to the desktop app.
 - With a ROM v2 chosen in the browser, `2.02 ln e^x` shows `2.`, and the network log of the browser shows no upload.
 - An example model on another origin appears after an entry in `models.json` alone, and disappears after its removal.
@@ -99,10 +108,10 @@ The user opens a web page, on a computer or a phone, and calculates on the four 
 ## Boundaries
 
 - Non-goal: a replacement for the desktop app, or C# code in the browser (WebAssembly).
-- Non-goal: external models without an entry by the owner. Authors ask the owner, who enters each model by hand; there is no upload, no registration, and no address that a visitor can type.
+- Non-goal: external models without an entry by the owner. Authors open a pull request in `calcseum-models` or ask the owner, who enters each model by hand; there is no upload, no registration, and no address that a visitor can type.
 - Non-goal: a check or a guarantee of what an external model calculates or shows later; the owner can remove it from the list.
 - Non-goal: a server, user accounts, and synchronization between devices.
-- Non-goal: an automatic publication; the user copies the built site to emaginasion.com by hand.
+- Non-goal: an automatic publication; the user copies both built sites to their servers by hand.
 - Non-goal: a new model that the desktop app does not have.
 - Non-goal: digits of `sin`, `ln`, and the like that are equal beyond what the shared test cases check.
 
@@ -136,4 +145,12 @@ The user opens a web page, on a computer or a phone, and calculates on the four 
 - Decision: 2026-12-25, Models of other authors come at the end, as story 8. Their code stays on the server of the author and runs in a sandboxed frame, because it can change after the approval. This replaces the earlier decision that the build alone decides which models exist; it still does for the own models.
 - Decision: 2026-12-25, The admission stays a manual process: the author asks, the owner enters the model in `models.json` and uploads this file.
 - Decision: 2026-12-25, Story 8 also proves that an author with a PHP stack can supply a model. The example uses plain PHP without a framework, so that the repository needs no Composer packages; the guide explains the differences for Laravel. The example proves the way, not Laravel itself.
-- Open: The privacy policy of the website needs an addition before the first external model is published, because the server of the author sees the IP address of the visitor. This is for the owner, outside of this repository.
+- Decision: 2026-12-26, External models get a public repository of their own, <https://github.com/dmaginas/calcseum-models>. Its built site is served from `calcseum-models.emaginasion.com`, because INV-7 demands another origin.
+- Decision: 2026-12-26, Story 8 comes next, then the new story 9, then stories 3 to 7. This replaces the earlier decision that story 8 comes at the end.
+- Decision: 2026-12-26, The web HP-35 moves to `calcseum-models` (story 9). The MG-880 and the EL-531TH are built there from the start. The Datamath stays built in. The desktop app, its engines, and its plugins stay in this repository.
+- Decision: 2026-12-26, Future calculators are kept in `calcseum-models`, as web models. A desktop plugin for one is built only if the user asks for it.
+- Decision: 2026-12-26, Other authors may open pull requests in `calcseum-models`. This replaces, for that repository only, the rule that their models never enter a repository of the owner.
+- Decision: 2026-12-26, A model on the server of the owner loads without a notice, because the HP-35 stays the model of the first visit.
+- Decision: 2026-12-26, Authors may still keep a model on their own server instead of a pull request; the PHP example needs this way.
+- Decision: 2026-12-26, Epics, stories, and behaviour documents stay in this repository, also for the models in `calcseum-models`.
+- Open: The privacy policy of the website needs an addition before the first model on a server of another operator is published, because that server sees the IP address of the visitor. This is for the owner, outside of this repository.

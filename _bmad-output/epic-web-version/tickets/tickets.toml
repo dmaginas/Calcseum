@@ -32,19 +32,50 @@ refine = true
 notes = ["From story 1: the browser tests of the Datamath (web/models/datamath) open the site at / and expect the Datamath as the start model and as the only one in the menu. Change them when the HP-35 becomes the start model."]
 
 [[entry]]
+id = 8
+type = "story"
+title = "Users calculate on external models in the browser"
+description = "The owner enters a model in the file models.json on the web server. The web app loads it from its own server and runs it in a sandboxed frame, inside the showcase. The repository calcseum-models gets a guide, conditions for pull requests, and two examples: one that runs in the browser, and one whose engine runs in PHP."
+verify = "Both examples on another origin appear after an entry in models.json without a new build, and work with mouse, touch, and computer keyboard; with an added delay of 200 ms the PHP example loses no key; with the server stopped, a message appears and the other models still work."
+covers = ["REQ-25", "REQ-32", "REQ-33", "REQ-34", "REQ-35", "REQ-36", "REQ-37", "REQ-38", "REQ-39", "REQ-41", "REQ-42", "REQ-45"]
+invariants = ["INV-1", "INV-3", "INV-4", "INV-6", "INV-7"]
+context = ["_bmad-output/epic-web-version/epic-web-version.md"]
+references = ["contract of the built-in models — web/src/model.ts", "guide for the desktop app, as a pattern — docs/plugin-guide.md"]
+after = [2]
+hitl = true
+risk = "high"
+refine = true
+
+[[entry]]
+id = 9
+type = "story"
+title = "Users calculate on an HP-35 from the repository for models"
+description = "The web HP-35 moves with engine, drawing, and tests to calcseum-models and runs as an external model. For the user nothing changes, and it stays the model of the first visit."
+verify = "At the first visit the HP-35 appears without a notice; the examples of hp35-behaviour.md show the listed displays; the build of Calcseum contains no code of the HP-35; the desktop app is unchanged."
+covers = ["REQ-06", "REQ-11", "REQ-13", "REQ-25", "REQ-27", "REQ-40", "REQ-43", "REQ-44"]
+invariants = ["INV-1", "INV-2", "INV-3", "INV-4", "INV-5", "INV-6", "INV-7"]
+context = ["_bmad-output/epic-hp35-simulator/hp35-behaviour.md", "_bmad-output/epic-hp35-simulator/hp35-look.md"]
+references = ["behaviour — _bmad-output/epic-hp35-simulator/hp35-behaviour.md", "look — _bmad-output/epic-hp35-simulator/hp35-look.md"]
+after = [8]
+hitl = true
+risk = "medium"
+refine = true
+
+[[entry]]
 id = 3
 type = "story"
 title = "Users run the original program of the HP-35 in the browser"
 description = "The user selects a ROM file, and the HP-35 runs the original program at its original speed. The file never leaves the browser."
 verify = "With a ROM v2, 2.02 ln e^x shows 2. and the network log shows no upload; an invalid file leads to the simulator and a reason."
 covers = ["REQ-11", "REQ-14", "REQ-15", "REQ-16", "REQ-17", "REQ-25"]
-invariants = ["INV-1", "INV-2", "INV-3", "INV-4", "INV-5", "INV-6"]
+invariants = ["INV-1", "INV-2", "INV-3", "INV-4", "INV-5", "INV-6", "INV-7"]
 context = ["_bmad-output/epic-hp35-emulator/hp35-processor.md"]
 references = ["processor — _bmad-output/epic-hp35-emulator/hp35-processor.md"]
-after = [2]
+after = [9]
 hitl = true
 risk = "medium"
 refine = true
+notes = ["Built in the repository calcseum-models, as an external model."]
 
 [[entry]]
 id = 4
@@ -52,14 +83,15 @@ type = "story"
 title = "Users calculate and play on an MG-880 in the browser"
 description = "The MG-880 calculates and runs the game Digital Invader, with the switch positions OFF and CAL and still without sound. The browser keeps the high score."
 verify = "The examples of mg880-behaviour.md show the listed displays; a game runs to its end, and its high score is there after a reload."
-covers = ["REQ-07", "REQ-08", "REQ-09", "REQ-10", "REQ-11", "REQ-18", "REQ-19", "REQ-27", "REQ-30", "REQ-31"]
-invariants = ["INV-1", "INV-2", "INV-3", "INV-4", "INV-5", "INV-6"]
+covers = ["REQ-07", "REQ-08", "REQ-09", "REQ-10", "REQ-11", "REQ-18", "REQ-19", "REQ-27", "REQ-30", "REQ-31", "REQ-40", "REQ-44"]
+invariants = ["INV-1", "INV-2", "INV-3", "INV-4", "INV-5", "INV-6", "INV-7"]
 context = ["_bmad-output/epic-casio-mg880/mg880-behaviour.md", "_bmad-output/epic-casio-mg880/mg880-look.md"]
 references = ["behaviour — _bmad-output/epic-casio-mg880/mg880-behaviour.md", "look — _bmad-output/epic-casio-mg880/mg880-look.md"]
-after = [2]
+after = [9]
 hitl = true
 risk = "medium"
 refine = true
+notes = ["Built in the repository calcseum-models, as an external model."]
 
 [[entry]]
 id = 5
@@ -68,13 +100,14 @@ title = "Users hear an MG-880 in the browser"
 description = "The switch gets its melody position, the game, the notes, and the built-in song have their tones, and the menu turns the sound off and on."
 verify = "A person hears the game, the note keys, and the song on a computer and a phone; muted, the choice stays after a reload."
 covers = ["REQ-18", "REQ-20", "REQ-21", "REQ-22"]
-invariants = ["INV-1", "INV-2", "INV-3", "INV-4", "INV-5", "INV-6"]
+invariants = ["INV-1", "INV-2", "INV-3", "INV-4", "INV-5", "INV-6", "INV-7"]
 context = ["_bmad-output/epic-casio-mg880/mg880-behaviour.md"]
 references = ["behaviour — _bmad-output/epic-casio-mg880/mg880-behaviour.md"]
 after = [3, 4]
 hitl = true
 risk = "medium"
 refine = true
+notes = ["Built in the repository calcseum-models, as an external model."]
 
 [[entry]]
 id = 6
@@ -82,14 +115,15 @@ type = "story"
 title = "Users calculate with equations on an EL-531TH in the browser"
 description = "The EL-531TH takes whole equations with functions, memories, fractions, and times, in its complete drawing. Number bases and statistics follow in the next story."
 verify = "The examples [1] to [8] and [10] to [12] of the manual show the listed displays, and a person hits its small keys on a phone."
-covers = ["REQ-07", "REQ-08", "REQ-09", "REQ-10", "REQ-11", "REQ-23", "REQ-27", "REQ-30", "REQ-31"]
-invariants = ["INV-1", "INV-2", "INV-3", "INV-4", "INV-5", "INV-6"]
+covers = ["REQ-07", "REQ-08", "REQ-09", "REQ-10", "REQ-11", "REQ-23", "REQ-27", "REQ-30", "REQ-31", "REQ-40", "REQ-44"]
+invariants = ["INV-1", "INV-2", "INV-3", "INV-4", "INV-5", "INV-6", "INV-7"]
 context = ["_bmad-output/epic-sharp-el531th/el531th-behaviour.md", "_bmad-output/epic-sharp-el531th/el531th-look.md"]
 references = ["behaviour — _bmad-output/epic-sharp-el531th/el531th-behaviour.md", "look — _bmad-output/epic-sharp-el531th/el531th-look.md"]
-after = [2]
+after = [9]
 hitl = true
 risk = "high"
 refine = true
+notes = ["Built in the repository calcseum-models, as an external model."]
 
 [[entry]]
 id = 7
@@ -97,35 +131,12 @@ type = "story"
 title = "Users calculate with number bases and statistics on an EL-531TH in the browser"
 description = "The EL-531TH also calculates in the bases 2, 5, 8, and 16 and evaluates data, so that it does everything that the desktop app does."
 verify = "The examples [9], [13], and [14] of the manual show the listed displays."
-covers = ["REQ-10", "REQ-11", "REQ-24"]
-invariants = ["INV-1", "INV-2", "INV-3", "INV-4", "INV-5", "INV-6"]
+covers = ["REQ-10", "REQ-11", "REQ-24", "REQ-44"]
+invariants = ["INV-1", "INV-2", "INV-3", "INV-4", "INV-5", "INV-6", "INV-7"]
 context = ["_bmad-output/epic-sharp-el531th/el531th-behaviour.md"]
 references = ["behaviour — _bmad-output/epic-sharp-el531th/el531th-behaviour.md"]
 after = [6]
 hitl = false
 risk = "medium"
 refine = true
-
-[[entry]]
-id = 8
-type = "story"
-title = "Users calculate on models of other authors in the browser"
-description = "The owner enters a model of another author in the file models.json on the web server. The web app loads the model from the server of its author and runs it in a sandboxed frame, inside the showcase. Authors get a guide and two examples: one that runs completely in the browser, and one whose engine runs in PHP on the server."
-verify = "An example model on another origin appears after an entry in models.json without a new build, and works with mouse, touch, and computer keyboard; nothing is loaded from its server before the user agrees; it cannot reach the page of Calcseum; with its server stopped, a message appears and the other models still work. The same holds for the example with the PHP engine; with an added delay of 200 ms for each answer, a quickly typed calculation loses no key and keeps the order."
-covers = ["REQ-25", "REQ-32", "REQ-33", "REQ-34", "REQ-35", "REQ-36", "REQ-37", "REQ-38", "REQ-39"]
-invariants = ["INV-1", "INV-3", "INV-4", "INV-6", "INV-7"]
-context = ["_bmad-output/epic-web-version/epic-web-version.md"]
-references = ["contract of the own models — web/src/model.ts", "guide for the desktop app, as a pattern — docs/plugin-guide.md"]
-notes = [
-  "Proposal: iframe with sandbox=\"allow-scripts allow-same-origin\"; the second one is safe only because the frame has another origin, so an address of the own origin is refused.",
-  "Proposal: postMessage with a version number, and the origin checked on both sides: ready, release held keys, line about the engine, sound on or off.",
-  "Proposal: an entry has name, year, author, url, width, height, and startHeight.",
-  "The server of the author must allow the embedding: no X-Frame-Options that forbids it.",
-  "Proposal: the PHP example has one endpoint without a session or cookie: state and key in, new state and display out. A thin JavaScript layer draws the calculator, sends the keys one after the other, and exchanges the messages with the app; authors can copy it.",
-  "Proposal: the PHP example runs locally with php -S; the guide has a section for Laravel: a route in routes/api.php, by default without session and CSRF check, and the headers for the embedding.",
-  "The PHP example is a fictional calculator, so it needs no source for the behaviour of a real device.",
-]
-after = [3, 5, 7]
-hitl = true
-risk = "high"
-refine = true
+notes = ["Built in the repository calcseum-models, as an external model."]
