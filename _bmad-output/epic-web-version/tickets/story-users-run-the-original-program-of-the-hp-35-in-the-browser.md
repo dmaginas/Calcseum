@@ -27,7 +27,7 @@ The user selects a ROM file in the menu, and the HP-35 in `calcseum-models` runs
 - **REQ-14 — Original digits and bugs:** WHERE a ROM v2 is chosen, the web HP-35 shall show the displays of REQ-12 and REQ-13 of epic-hp35-emulator.
 - **REQ-15 — ROM stays local:** The web HP-35 shall read the ROM file in the browser, send it nowhere, and store it nowhere.
 - **REQ-16 — Invalid ROM:** IF the selected file is no valid ROM file, THEN the web HP-35 shall start the simulator, switched on, and name the reason.
-- **REQ-16 — Invalid file forgotten:** IF the selected file is invalid, THEN the web HP-35 shall report that it no longer needs the file.
+- **REQ-16 — Invalid file kept:** WHEN the user returns from another model after an invalid file, the line shall name the reason again.
 - **REQ-16 — Reason stays:** WHILE no other file is chosen, the line shall keep the reason, also after OFF and ON.
 - **REQ-17 — Engine shown:** WHEN the user opens the menu, the line about the engine shall name the engine of the last start and its file.
 - **REQ-49 — File kept:** WHEN the user returns from another model while the page stays open, the web HP-35 shall run the chosen program again.
@@ -61,7 +61,7 @@ Tests with a ROM read `roms/hp-35-v2.rom` of Calcseum, which Git ignores. If the
 | REQ-15 | Network log and storage from the selection to the removal | No request with the file; no new entry | Automated test in a browser |
 | REQ-16 | 767 and 769 words, a word above 1777, a digit 8, a line without a colon, an address that does not ascend, an empty file, a picture | The simulator with `0.` and the matching line of the table below | Automated test |
 | REQ-16 | An invalid file while a ROM runs | The simulator runs, and the line names the reason | Automated test in a browser |
-| REQ-16 | After an invalid file: OFF and ON; then the Datamath and back | The reason stays; then the line is `Simulator` | Automated test in a browser |
+| REQ-16 | After an invalid file: OFF and ON; then the Datamath and back | The simulator runs, and the line keeps the reason both times | Automated test in a browser |
 | REQ-17, REQ-50 | The menu without a file, with a valid file at ON and OFF, and after its removal | Line and entries of the table below | Automated test in a browser |
 | REQ-49 | HP-35 with a program, Datamath, HP-35 | The program runs, switched on, without earlier numbers | Automated test in a browser |
 | REQ-50 | The entry to remove the file chosen, then another model and back | The simulator both times; the entry is gone | Automated test in a browser |
@@ -94,6 +94,7 @@ Verify: With a ROM v2, `2.02 ln e^x` shows `2.` and the network log shows no upl
 ## Notes
 
 - Decision: 2026-12-26, The user approved the texts in the menu.
+- Decision: 2026-12-26, An invalid file is not dropped from the web app, so the reason is there again after a change of the model. This replaces the earlier requirement to forget it.
 - Risk: medium, because an error in the processor shows wrong digits; the shared cases with a ROM find it only on a computer that has the file.
 - Proposal: the C# rows with a ROM move into a new file in `tests/cases`, and `calcseum-models` gets the copy. The tests of the processor and of the time are ported by hand (decision of the epic).
 - As on the desktop: keys pressed during a calculation wait, dark moments under 10 instructions are not shown, and after a standstill the emulator makes up at most 100 ms.

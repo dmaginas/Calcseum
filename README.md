@@ -251,7 +251,7 @@ After an error, ◀ or ▶ puts the cursor on its place, and ON/C clears the equ
 
 The web version shows a calculator in a museum showcase, in the current versions of Chrome, Edge, Firefox, and Safari, also on Android and iOS. There is no public address yet; [BUILD.md](BUILD.md#web-version) shows how to build it, try it on a phone, and upload it.
 
-So far it has the [HP-35](#hp-35) and the [TI-Datamath](#ti-datamath). Their keys, their switches, and the computer keyboard work as in the desktop app. The Datamath is part of the site. The HP-35 is in the repository [calcseum-models](https://github.com/dmaginas/calcseum-models) and comes from a server of its own, see [External models](#external-models). It is always the simulator there; the web version cannot read a ROM file yet.
+So far it has the [HP-35](#hp-35) and the [TI-Datamath](#ti-datamath). Their keys, their switches, and the computer keyboard work as in the desktop app. The Datamath is part of the site. The HP-35 is in the repository [calcseum-models](https://github.com/dmaginas/calcseum-models) and comes from a server of its own, see [External models](#external-models). It is a simulator there too, until you choose [a ROM file](#rom-file-in-the-web-version).
 
 - Press the keys with the mouse or a finger. A key counts when it goes down. On the HP-35, a finger may also touch the gap beside a key: the nearer key counts.
 - `Menu` at the top left shows the models and marks the current one. Choose another one to switch to it; it is then switched on and has no earlier numbers. The grey line below the models names the engine that calculates. `Licences` opens the licences of the parts inside.
@@ -260,6 +260,26 @@ So far it has the [HP-35](#hp-35) and the [TI-Datamath](#ti-datamath). Their key
 - The label below the calculator shows its name and its year or decade. Below them stand the author and the version of the model, which the model itself supplies, and the address from which it was loaded. For a model that is part of the site, this is the address of the site. Calcseum does not check whether author and version are true. In a small window the label takes some of the room of the calculator.
 - The calculator fits itself into the window, but it gets no larger than the desktop app at its start.
 - The models of Calcseum itself calculate in the browser; what you enter is not sent anywhere. Closing or reloading the page switches the calculator off and on again, without earlier numbers.
+
+### ROM file in the web version
+
+The HP-35 in the browser can run the original program too. Calcseum contains no ROM, and you need the right to use the one that you choose. The file has the form that the section [ROM file](#rom-file) describes; its name does not matter.
+
+- `Choose ROM file…` in the menu opens the file selection. The program of a valid file starts at once, switched on. With a file that is not valid, the simulator starts, and the menu names the reason.
+- `Remove ROM file` is in the menu while a valid file is chosen, also while the HP-35 is off. It forgets the file and starts the simulator, switched on.
+- Switching the HP-35 off and on starts the program anew, without a new selection. When you return from another model, it runs again too, without earlier numbers.
+- The browser reads the file on your device. It is sent nowhere and stored nowhere, so choose it again after you closed or reloaded the page.
+
+The menu shows which engine runs, here with a file named `hp-35-v2.rom`. While the HP-35 is off, it shows the one that ran last.
+
+| Line in the menu | Meaning |
+|---|---|
+| `Simulator` | No file is chosen |
+| `Emulator: hp-35-v2.rom` | The original program runs |
+| `Simulator: hp-35-v2.rom has 767 words instead of 768` | Words are missing, for example because the file was cut short |
+| `Simulator: hp-35-v2.rom has more than 768 words` | There are too many words |
+| `Simulator: hp-35-v2.rom, line 5 is not valid` | This line does not have the right form, its word is too large, or its address is not higher than the one before |
+| `Simulator: hp-35-v2.rom cannot be read` | The browser could not read the file, for example because you have no permission to read it |
 
 ### External models
 

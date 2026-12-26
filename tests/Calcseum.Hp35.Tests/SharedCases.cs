@@ -19,6 +19,25 @@ namespace Calcseum.Hp35.Tests;
 internal sealed record DisplayCase(string Group, string Source, string Keys, string? Displays = null, string? Display = null)
 {
     public static DisplayCase[] ReadAll() => CaseFile.Read<DisplayCase>("hp-35.json");
+
+    /// <summary>
+    /// The cases of <c>tests/cases/hp-35-rom.json</c> for the emulator with ROM v2, which the tests of the web version
+    /// read too. All have <see cref="Displays"/>. "M p." is a page of the HP-35 Operating Manual, "E v2" is the
+    /// emulator of the sources with ROM v2, observed on 2026-12-23. The groups:
+    /// <list type="bullet">
+    /// <item>ExamplesOfTheManual: REQ-12, hp35-behaviour.md, Examples.</item>
+    /// <item>LastDigitsAreThoseOfTheOriginal: REQ-12, hp35-behaviour.md, Known deviations, column Manual, and the steps
+    /// of the problems as E v2 shows them.</item>
+    /// <item>BugOfTheExponentialIsThere: REQ-13, hp35-processor.md, ROM file. ROM v4 shows 2.02.</item>
+    /// <item>EntryStackAndErrorsAreThoseOfTheManual: the manual prints no exponent directly after EEX, so
+    /// <c>15.6 EEX</c> shows <c>15.6</c>.</item>
+    /// <item>EntryDiffersFromVersion4: hp35-processor.md, ROM file. Here ROM v2 differs from the rows with source E,
+    /// which are from v4.</item>
+    /// <item>StackAndMemoryAreEmptyAtTheStart: REQ-11, hp35-processor.md, Time and start; own choice.</item>
+    /// </list>
+    /// The numbers of the requirements are those of epic-hp35-emulator.
+    /// </summary>
+    public static DisplayCase[] ReadAllWithRom() => CaseFile.Read<DisplayCase>("hp-35-rom.json");
 }
 
 /// <summary>

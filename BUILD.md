@@ -48,15 +48,16 @@ This takes a few minutes, because the tests of the plugins and of the app open w
 | Sharp EL-531TH | `dotnet test tests/Calcseum.SharpEl531th.Tests` | `dotnet test tests/Calcseum.SharpEl531th.Plugin.Tests` |
 | App and plugin guide | | `dotnet test tests/Calcseum.App.Tests` |
 
-Some tests read their keys and expected displays from files in `tests/cases`. The [web version](#web-version) reads `datamath.json` too, so run the tests of both after a change. The web HP-35 is in the repository [calcseum-models](https://github.com/dmaginas/calcseum-models) and has a copy of its two files. The originals are here: after a change, copy them into `models/hp-35/cases` there. The tests of that repository fail while the files differ.
+Some tests read their keys and expected displays from files in `tests/cases`. The [web version](#web-version) reads `datamath.json` too, so run the tests of both after a change. The web HP-35 is in the repository [calcseum-models](https://github.com/dmaginas/calcseum-models) and has a copy of its three files. The originals are here: after a change, copy them into `models/hp-35/cases` there. The tests of that repository fail while the files differ.
 
 | File | Content |
 |---|---|
 | `datamath.json` | TI-Datamath: keys with the expected displays in brackets |
 | `hp-35.json` | HP-35: keys, and the displays after the last of them. `*` means that the display blinks, and `\|` stands before the exponent |
 | `hp-35-functions.json` | HP-35: arguments and results of the functions, calculated with mpmath |
+| `hp-35-rom.json` | HP-35 with the original program, version 2: keys and displays in the form of `hp-35.json` |
 
-Some tests of the HP-35 need the original program. They read it from `roms/hp-35-v2.rom` in the repository, in the form that the section [ROM file](README.md#rom-file) of the README describes. Without the file they are skipped, and that is no error. Git ignores the folder `roms`; never commit a ROM.
+Some tests of the HP-35 need the original program. They read it from `roms/hp-35-v2.rom` in the repository, in the form that the section [ROM file](README.md#rom-file) of the README describes. You need the right to use this file. The tests of calcseum-models read the same file, if this repository is in the folder beside it. Without the file they are skipped, and that is no error. Git ignores the folder `roms`; never commit a ROM.
 
 ## Package for Windows
 
