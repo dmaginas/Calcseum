@@ -4,7 +4,7 @@
   import { needsAgreement, storeAgreement } from './agreements';
   import { readLastModel, storeLastModel } from './last-model';
   import Menu from './Menu.svelte';
-  import type { CalculatorView, Model, ModelCode } from './model';
+  import type { CalculatorView, Model, ModelCode, ModelOrigin } from './model';
   import { chooseStartModel } from './models';
   import Notice from './Notice.svelte';
   import Showcase from './Showcase.svelte';
@@ -13,10 +13,16 @@
 
   const startModel = 'HP-35';
 
+  /** The address of the site, without the name of a file, a query, or a hash. */
+  const siteAddress = new URL('.', document.baseURI).href;
+
   let current: Model | undefined = $state.raw();
 
   /** Undefined while the code of the model is loaded, and if that failed. */
   let code: ModelCode | undefined = $state.raw();
+
+  /** Undefined until an external model reports it. */
+  let origin: ModelOrigin | undefined = $state.raw();
   let isWaiting = $state(false);
   let hasFailed = $state(false);
 
@@ -64,6 +70,7 @@
     const load = ++lastLoad;
     current = model;
     code = undefined;
+    origin = model.origin;
     isWaiting = false;
     hasFailed = false;
     try {
@@ -75,7 +82,10 @@
       code = loaded;
       if (loaded.ready) {
         isWaiting = true;
-        await loaded.ready;
+        const supplied = await loaded.ready;
+        if (load === lastLoad) {
+          origin = supplied;
+        }
       }
     } catch {
       // The connection is lost, a new version of the site has other files, or an external model does not answer.
@@ -149,7 +159,8 @@
 <Showcase
   name={current?.name}
   year={current?.year}
-  author={current?.author}
+  {origin}
+  address={current?.address ?? siteAddress}
   drawingSize={code?.drawingSize}
   startHeight={code?.startHeight}
   {isWaiting}

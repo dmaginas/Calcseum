@@ -20,7 +20,7 @@ export default async function buildSites(): Promise<void> {
   }
 
   mkdirSync(site);
-  for (const path of ['index.html', 'licences.ts', 'package.json', 'svelte.config.js', 'tsconfig.json', 'vite.config.ts', 'public', 'src', 'models']) {
+  for (const path of ['index.html', 'licences.ts', 'origins.ts', 'package.json', 'svelte.config.js', 'tsconfig.json', 'vite.config.ts', 'public', 'src', 'models']) {
     cpSync(join(web, path), join(site, path), { recursive: true });
   }
 

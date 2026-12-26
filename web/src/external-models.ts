@@ -1,6 +1,6 @@
 import ExternalModel from './ExternalModel.svelte';
 import { isRecord, isText } from './messages';
-import type { Model, ModelCode } from './model';
+import type { Model, ModelCode, ModelOrigin } from './model';
 import { sortByName } from './models';
 
 /** Longer than this, the visitor does not wait for the list. */
@@ -60,6 +60,7 @@ function readEntry(entry: unknown, ownServers: (string | undefined)[], site: URL
     name: name.trim(),
     year,
     author: author.trim() || undefined,
+    address: url.href,
     foreignServer: ownServers.includes(url.origin) ? undefined : url.origin,
     load: () => Promise.resolve(createCode(name, url.href, { width, height }, startHeight)),
   };
@@ -67,10 +68,10 @@ function readEntry(entry: unknown, ownServers: (string | undefined)[], site: URL
 
 /** The frame has to be in the page before the model can report that it is ready. */
 function createCode(name: string, url: string, drawingSize: ModelCode['drawingSize'], startHeight: number): ModelCode {
-  const { promise, resolve, reject } = Promise.withResolvers<void>();
+  const { promise, resolve, reject } = Promise.withResolvers<ModelOrigin>();
   return {
     component: ExternalModel,
-    props: { name, url, onready: resolve, onfail: () => reject(new Error(`${name} does not answer.`)) },
+    props: { name, url, onready: resolve, onfail: () => reject(new Error(`${name} does not answer, or it names no author or no version.`)) },
     ready: promise,
     drawingSize,
     startHeight,

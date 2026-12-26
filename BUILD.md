@@ -134,7 +134,7 @@ The build writes `licences.txt` into the site, with the licence of Calcseum, of 
 
 **Models**
 
-The build finds each folder below `web/models`; there is no list. A folder has a file `model.json` with the name and the year, and a file `index.ts` with the rest, see `web/src/model.ts`. The browser loads the second part only when the user chooses the model. To leave out a model, remove its folder and build again. Without the HP-35, the site starts with the first model by name.
+The build finds each folder below `web/models`; there is no list. A folder has a file `model.json` with the name, the year, the author, and the version, and a file `index.ts` with the rest, see `web/src/model.ts`. The build stops if the author or the version is missing. Raise the version when you change the model. The browser loads the second part only when the user chooses the model. To leave out a model, remove its folder and build again. Without the HP-35, the site starts with the first model by name.
 
 **External models**
 
@@ -158,7 +158,7 @@ The file `web/public/models.json` lists the models that come from other servers.
 ```
 
 - `ownServers` are the servers of the owner. For all others, the site asks before it loads something.
-- `author` can be left out. `width` and `height` are the proportions, and `startHeight` is the largest height in CSS pixels. `year` is a text.
+- `author` is only for the menu and can be left out. The label shows the author and the version that the model itself reports, and the address of this list. `width` and `height` are the proportions, and `startHeight` is the largest height in CSS pixels. `year` is a text.
 - The address has to begin with `https` and must not be on the origin of the site itself. `http` works only for `localhost` and `127.0.0.1`, and only while the site runs there too, for example with `npm run dev`.
 - The site leaves out a faulty entry, and one whose name is taken, without a message. If the file is missing or no valid JSON, only the built-in models remain. So check the menu after a change.
 

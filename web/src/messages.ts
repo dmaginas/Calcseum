@@ -1,4 +1,4 @@
-import type { MenuEntry } from './model';
+import type { MenuEntry, ModelOrigin } from './model';
 
 /**
  * The messages between the app and an external model. The guide in the repository calcseum-models describes them, and
@@ -14,6 +14,9 @@ export interface ModelContent {
 
 export interface ModelMessage extends ModelContent {
   type: 'ready' | 'update';
+
+  /** Undefined if the author or the version is missing. Only `ready` needs it. */
+  origin: ModelOrigin | undefined;
 }
 
 export type KeyContent = Pick<
@@ -43,9 +46,14 @@ export function readMessage(data: unknown): ModelMessage | undefined {
 
   return {
     type: data.type,
+    origin: readOrigin(data),
     engineLine: isText(data.engineLine) ? data.engineLine : undefined,
     menu: Array.isArray(data.menu) ? readMenu(data.menu) : [],
   };
+}
+
+function readOrigin({ author, version }: Record<string, unknown>): ModelOrigin | undefined {
+  return isText(author) && isText(version) ? { author: author.trim(), version: version.trim() } : undefined;
 }
 
 function readMenu(items: unknown[]): MenuEntry[] {

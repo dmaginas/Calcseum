@@ -5,16 +5,16 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { describeKey, isCalculatorKey, type ModelContent, readMessage, version } from './messages';
-  import type { MenuEntry } from './model';
+  import type { MenuEntry, ModelOrigin } from './model';
 
   interface Props {
     name: string;
     url: string;
 
     /** The model reported that it can be used. */
-    onready: () => void;
+    onready: (origin: ModelOrigin) => void;
 
-    /** The model did not report in time. Has no meaning after `onready`. */
+    /** The model did not report in time, or without its author or its version. Has no meaning after `onready`. */
     onfail: () => void;
   }
 
@@ -92,11 +92,21 @@
     }
 
     const message = readMessage(event.data);
-    if (message && (content || message.type === 'ready')) {
-      isAsking &&= message.type !== 'ready';
-      content = message;
-      onready();
+    if (!message || (!content && message.type !== 'ready')) {
+      return;
     }
+
+    if (!content) {
+      if (!message.origin) {
+        onfail();
+        return;
+      }
+
+      onready(message.origin);
+    }
+
+    isAsking &&= message.type !== 'ready';
+    content = message;
   }
 </script>
 

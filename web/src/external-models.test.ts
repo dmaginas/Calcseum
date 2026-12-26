@@ -17,7 +17,7 @@ afterEach(() => vi.unstubAllGlobals());
 /** REQ-32 */
 test('a valid entry becomes a model', async () => {
   const [model] = read([{ ...valid, author: 'Ada' }]);
-  expect(model).toMatchObject({ name: 'A', year: '1980', author: 'Ada' });
+  expect(model).toMatchObject({ name: 'A', year: '1980', author: 'Ada', address: 'https://models.test/a/' });
   expect(await model!.load()).toMatchObject({
     props: { url: 'https://models.test/a/' },
     drawingSize: { width: 300, height: 400 },

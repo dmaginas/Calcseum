@@ -4,14 +4,18 @@
 -->
 <script lang="ts">
   import type { Snippet } from 'svelte';
-  import type { ModelCode } from './model';
+  import type { ModelCode, ModelOrigin } from './model';
 
   /** Without a drawing size, the code of the model is still loading, and the showcase is empty. */
   interface Props extends Partial<Pick<ModelCode, 'drawingSize' | 'startHeight'>> {
     name: string | undefined;
     year: string | undefined;
 
-    author: string | undefined;
+    /** Undefined as long as an external model has not reported it. */
+    origin: ModelOrigin | undefined;
+
+    /** From where the model comes. */
+    address: string;
 
     /** The calculator has to be in the page to load, but nothing of it is visible yet. */
     isWaiting: boolean;
@@ -23,7 +27,7 @@
   }
 
   let {
-    name, year, author, isWaiting, hasFailed, drawingSize, startHeight = 700, menu, children,
+    name, year, origin, address, isWaiting, hasFailed, drawingSize, startHeight = 700, menu, children,
   }: Props = $props();
 </script>
 
@@ -39,8 +43,11 @@
   <footer>
     {#if name}
       <div class="label">
-        <strong>{name}</strong>
-        <span>{year}{author ? `, by ${author}` : ''}</span>
+        <p><strong>{name}</strong> <span>{year}</span></p>
+        {#if origin}
+          <p class="origin"><span>Model by {origin.author}</span> <span>Version {origin.version}</span></p>
+        {/if}
+        <p class="address">{address}</p>
       </div>
     {/if}
   </footer>
@@ -65,13 +72,13 @@
   main {
     --menu-height: 52px;
 
-    /* The plinth grows only when the calculator has its largest size. */
+    /* The plinth grows when the calculator has its largest size, and with the label. */
     --plinth-height: clamp(76px, (100dvh - var(--menu-height) - var(--start-height)) * 0.6, 240px);
 
     position: relative;
     isolation: isolate;
     display: grid;
-    grid-template: var(--menu-height) minmax(0, 1fr) var(--plinth-height) / minmax(0, 1fr);
+    grid-template: var(--menu-height) minmax(0, 1fr) minmax(var(--plinth-height), auto) / minmax(0, 1fr);
     height: 100dvh;
 
     /* A faint reflection, behind the calculator so that its colours stay as they are, and the back wall. */
@@ -134,6 +141,9 @@
   footer {
     position: relative;
     display: grid;
+    grid-template-columns: minmax(0, auto);
+    justify-content: center;
+    padding: 4px 16px;
     place-items: center;
     background: linear-gradient(#fff, #efeeeb);
     box-shadow: 0 -1px 0 #d3d1cc;
@@ -151,25 +161,47 @@
   .label {
     box-sizing: border-box;
     display: grid;
-    gap: 2px;
-    max-width: calc(100% - 32px);
-    padding: 8px 20px;
+    grid-template-columns: minmax(0, auto);
+    gap: 1px;
+    max-width: 100%;
+    padding: 5px 16px;
+    line-height: 1.2; /* Three lines fit on the lowest plinth. */
     border: 1px solid #dddbd6;
     background: #fff;
     box-shadow: 0 1px 4px rgb(40 44 52 / 18%);
     text-align: center;
   }
 
-  /* Names of other authors can be long, and the plinth is low. */
-  .label > * {
+  .label p {
+    display: flex;
+    justify-content: center;
+    align-items: baseline;
+    gap: 10px;
+    margin: 0;
+  }
+
+  /* Texts of other authors can be long, and the plinth is low. The first one of a line gives way to the second one. */
+  .label p > * {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
 
-  .label span {
+  .label p > :last-child {
+    flex: none;
+    max-width: 40vw; /* Not in percent: they count from the width of the label, which depends on its texts. */
+  }
+
+  .label span,
+  .label .address {
     color: #62656b;
     font-size: 14px;
+  }
+
+  /* Never cut off: it says from where the code comes. */
+  .label .address {
+    display: block;
+    overflow-wrap: anywhere;
   }
 
   /* The edges of the glass: a light line between two darker ones. */

@@ -2,7 +2,8 @@
 <!--
   A model from another server, only for the tests: it lists the messages of the app and adds whole numbers.
   With "?silent" it never reports, with "?late" it begins to listen long after it has loaded,
-  and with "?nested" it only sends a message to the topmost window.
+  and with "?nested" it only sends a message to the topmost window. With "?no-author", "?no-version", and "?blank-version",
+  this part is faulty in its report. With "?beta" the version is longer than the author, with "?long" the author is very long.
 -->
 <html lang="en">
   <head>
@@ -23,7 +24,14 @@
       let entry = '';
       let app;
       let isMarked = false;
-      let isListening = query === '';
+      let isListening = !['?silent', '?late', '?nested'].includes(query);
+      const origin = {
+        author: { '?beta': 'Ada', '?long': 'A very long author '.repeat(6) }[query] ?? 'Grace',
+        version: { '?blank-version': ' ', '?beta': '1.0.0-beta.1', '?long': '1.0.0-beta.1' }[query] ?? '2.1',
+        address: 'https://wrong.test/',
+        url: 'https://wrong.test/',
+      };
+      delete origin[query.replace('?no-', '')];
       if (query === '?late') {
         setTimeout(() => (isListening = true), 2_000);
       }
@@ -42,7 +50,7 @@
       }
 
       const send = (type, engineLine) =>
-        parent.postMessage({ calcseum: 1, type, engineLine, menu: [{ id: 'mark', text: 'Mark', checked: isMarked }, { id: 'no text' }] }, app);
+        parent.postMessage({ calcseum: 1, type, ...origin, engineLine, menu: [{ id: 'mark', text: 'Mark', checked: isMarked }, { id: 'no text' }] }, app);
 
       const receive = {
         start: () => send('ready', 'Test engine'),
@@ -70,7 +78,7 @@
       }
 
       if (query === '?nested') {
-        top.postMessage({ calcseum: 1, type: 'ready', engineLine: 'Nested' }, '*');
+        top.postMessage({ calcseum: 1, type: 'ready', ...origin, engineLine: 'Nested' }, '*');
       }
     </script>
   </body>

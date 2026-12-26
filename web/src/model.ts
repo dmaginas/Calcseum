@@ -1,6 +1,6 @@
 import type { Component } from 'svelte';
 
-/** What the app needs before it loads a model: the content of `model.json` in the folder of the model. */
+/** What the app needs before it loads a model. */
 export interface ModelInfo {
   /** The name in the menu and on the label. */
   name: string;
@@ -8,6 +8,17 @@ export interface ModelInfo {
   /** The year or decade on the label. */
   year: string;
 }
+
+/** What each model says about where it comes from, for the label. */
+export interface ModelOrigin {
+  /** Who made the model, not the real calculator. */
+  author: string;
+
+  version: string;
+}
+
+/** The content of `model.json` in the folder of a built-in model. */
+export type BuiltInInfo = ModelInfo & ModelOrigin;
 
 /** An entry that a model adds to the menu. */
 export interface MenuEntry {
@@ -47,10 +58,10 @@ export interface ModelCode {
   props?: Record<string, unknown>;
 
   /**
-   * Only for a model that has to be in the page before it can be used: it is hidden until this is resolved. If this is
-   * rejected, the model could not be loaded.
+   * Only for a model that has to be in the page before it can be used: it is hidden until this is resolved with its
+   * origin. If this is rejected, the model could not be loaded.
    */
-  ready?: Promise<void>;
+  ready?: Promise<ModelOrigin>;
 
   /** Only the proportions count for the app. */
   drawingSize: { width: number; height: number };
@@ -60,8 +71,14 @@ export interface ModelCode {
 }
 
 export interface Model extends ModelInfo {
-  /** Named in the menu and on the label. */
+  /** The author that the list names, for the menu. */
   author?: string | undefined;
+
+  /** Only for a built-in model. An external one supplies it when it is ready. */
+  origin?: ModelOrigin | undefined;
+
+  /** The address of an external model. The other ones come from the site itself. */
+  address?: string | undefined;
 
   /** The origin of a server of another operator. The app loads nothing from it before the user agrees. */
   foreignServer?: string | undefined;

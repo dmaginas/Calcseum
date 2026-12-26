@@ -3,6 +3,7 @@ import { dirname, resolve } from 'node:path';
 import { svelte } from '@sveltejs/vite-plugin-svelte';
 import { defineConfig } from 'vitest/config';
 import { licences } from './licences.ts';
+import { origins } from './origins.ts';
 
 const repository = resolve(import.meta.dirname, '..');
 const modules = dirname(dirname(createRequire(import.meta.url).resolve('vite/package.json')));
@@ -10,7 +11,7 @@ const modules = dirname(dirname(createRequire(import.meta.url).resolve('vite/pac
 export default defineConfig({
   // Relative paths, so that the built folder works in any folder of a web server.
   base: './',
-  plugins: [svelte(), licences(repository, modules)],
+  plugins: [svelte(), licences(repository, modules), origins(resolve(import.meta.dirname, 'models'))],
   build: {
     rolldownOptions: {
       output: {

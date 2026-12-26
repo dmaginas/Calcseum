@@ -227,6 +227,17 @@ test('a site without the HP-35 starts with the Datamath', async ({ page }) => {
   await expectModel(page, datamath);
 });
 
+/** REQ-46 */
+for (const name of [hp35, datamath]) {
+  test(`the label of the ${name} names author, version, and the address of the site`, async ({ page, baseURL }) => {
+    await page.goto('/products/calcseum/index.html?query#hash');
+    await choose(page, name);
+    await expectModel(page, name);
+    await expect(page.locator('.label p').nth(1)).toHaveText('Model by Dimos Maginas Version 1.0.0');
+    await expect(page.locator('.label p').nth(2)).toHaveText(`${baseURL}products/calcseum/`);
+  });
+}
+
 /** REQ-17 */
 for (const name of [hp35, datamath]) {
   test(`the menu shows the engine of the ${name}`, async ({ page }) => {

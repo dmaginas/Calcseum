@@ -257,6 +257,7 @@ So far it has the [HP-35](#hp-35) and the [TI-Datamath](#ti-datamath). Their key
 - `Menu` at the top left shows the models and marks the current one. Choose another one to switch to it; it is then switched on and has no earlier numbers. The grey line below the models names the engine that calculates. `Licences` opens the licences of the parts inside.
 - The site starts with the model chosen last, at the first visit with the HP-35. The browser stores only the name of this model and the servers that you agreed to, see below. If it refuses to store data, the site always starts with the HP-35.
 - The browser loads a model when you choose it. If that fails, for example without a connection, a message appears in the showcase. Reload the page or choose another model.
+- The label below the calculator shows its name and its year or decade. Below them stand the author and the version of the model, which the model itself supplies, and the address from which it was loaded. For a model that is part of the site, this is the address of the site. Calcseum does not check whether author and version are true. In a small window the label takes some of the room of the calculator.
 - The calculator fits itself into the window, but it gets no larger than the desktop app at its start.
 - The models of Calcseum itself calculate in the browser; what you enter is not sent anywhere. Closing or reloading the page switches the calculator off and on again, without earlier numbers.
 
@@ -264,7 +265,8 @@ So far it has the [HP-35](#hp-35) and the [TI-Datamath](#ti-datamath). Their key
 
 The web version can also show models that come from another server. The owner of the site enters each of them by hand in a list. They work like the others: the same menu, the same size, the same computer keyboard. A model can add entries of its own to the menu.
 
-- If a model comes from another author, the menu and the label name them.
+- If the list names an author, the menu shows them. The label shows the author, the version, and the address that belong to the model, see above.
+- A model that names no author or no version is not shown; the message of a failed load appears instead.
 - Before the first model from the server of another operator is loaded, Calcseum names this server and asks. Until you agree, it gets no request. If you agree, it sees your IP address, and the browser remembers your choice for this server. If you refuse, the calculator before stays with its numbers.
 - An external model runs in a frame that the browser keeps away from the page and the storage of Calcseum. Where it calculates is up to its author: it can also send what you enter to its own server. Calcseum does not check its results.
 - If a model does not answer within 10 seconds, the same message appears as after a failed load.

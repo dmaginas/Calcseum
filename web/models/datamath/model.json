@@ -1,4 +1,6 @@
 {
   "name": "TI-Datamath",
-  "year": "1974"
+  "year": "1974",
+  "author": "Dimos Maginas",
+  "version": "1.0.0"
 }

@@ -9,6 +9,21 @@ test('the content of a message is read', () =>
     readMessage({ calcseum: 1, type: 'ready', engineLine: 'Simulator', menu: [{ id: 'a', text: 'A', checked: true }] }),
   ).toEqual({ type: 'ready', engineLine: 'Simulator', menu: [{ id: 'a', text: 'A', checked: true }] }));
 
+/** REQ-46: the address is not part of it, because the app knows the real one. */
+test('a message names author and version, but no address', () => {
+  const message = readMessage({ calcseum: 1, type: 'ready', author: ' Ada ', version: '1.0.0', address: 'x', url: 'x' });
+  expect(message?.origin).toEqual({ author: 'Ada', version: '1.0.0' });
+  expect(Object.keys(message!).sort()).toEqual(['engineLine', 'menu', 'origin', 'type']);
+});
+
+/** REQ-47 */
+test.each([
+  {}, { author: 'Ada' }, { version: '1.0.0' },
+  { author: '', version: '1.0.0' }, { author: 'Ada', version: ' ' },
+  { author: 'Ada', version: 1 }, { author: ['Ada'], version: '1.0.0' },
+])('%j is no complete origin', (content) =>
+  expect(readMessage({ calcseum: 1, type: 'ready', ...content })).toMatchObject({ type: 'ready', origin: undefined }));
+
 test('line and entries may be missing', () =>
   expect(readMessage({ calcseum: 1, type: 'update' })).toEqual({ type: 'update', engineLine: undefined, menu: [] }));
 

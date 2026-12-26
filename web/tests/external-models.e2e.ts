@@ -42,6 +42,11 @@ async function openExternal(page: Page): Promise<void> {
   await expect(display(page)).toBeVisible();
 }
 
+/** The texts on the label that end with "…". */
+const findCutTexts = (page: Page) =>
+  page.locator('.label p > *').evaluateAll((parts) =>
+    parts.filter((part) => part.scrollWidth > part.clientWidth).map((part) => part.textContent));
+
 /** The code of the external model itself: the frame in the page. */
 const findCode = (page: Page) => page.frames().find((frame) => frame.parentFrame() === page.mainFrame())!;
 
@@ -103,27 +108,67 @@ test('only the faulty entries are missing', async ({ page, baseURL }) => {
 });
 
 /** REQ-34 */
-test('the menu and the label name an author', async ({ page }) => {
+test('the menu names the author of the list, and the label the one of the model', async ({ page }) => {
   await open(page, [{ ...external, author: 'Ada' }, { ...external, name: 'Without' }]);
   await menuButton(page).click();
   await expect(models(page)).toHaveText(['External by Ada', ...builtIn, 'Without']);
   await entry(page, 'External').click();
-  await expect(page.locator('footer')).toHaveText(/External\s*1980s, by Ada/);
+  await expect(page.locator('footer')).toContainText('Model by Grace');
+  await expect(page.locator('footer')).not.toContainText('Ada');
   await choose(page, 'Without');
-  await expect(page.locator('footer')).toHaveText(/Without\s*1980s$/);
+  await expect(page.locator('footer')).toContainText('Model by Grace');
 });
+
+/** REQ-46: the page of the model also sends addresses of its own. */
+test('the label names author, version, and the address of the list', async ({ page }) => {
+  await openExternal(page);
+  await expect(page.locator('.label p')).toHaveText(['External 1980s', 'Model by Grace Version 2.1', `${server}/`]);
+
+  await choose(page, datamath);
+  await expect(page.locator('footer')).not.toContainText('Grace');
+  await expect(page.locator('footer')).not.toContainText(server);
+});
+
+/** REQ-47 */
+for (const query of ['?no-author', '?no-version', '?blank-version']) {
+  test(`a model that reports with ${query} is not shown`, async ({ page }) => {
+    await open(page, [external, { ...external, name: 'Faulty', url: `${server}/${query}` }]);
+    await choose(page, 'Faulty');
+
+    // At once, and not only after the 10 seconds for a model that does not answer.
+    await expect(alert(page)).toHaveText('The Faulty could not be loaded. Reload the page or choose another model.');
+    await expect(page.locator('iframe')).toHaveCount(0);
+    await expect(page.locator('.label p')).toHaveText(['Faulty 1980s', `${server}/${query}`]);
+
+    await choose(page, external.name);
+    await expect(display(page)).toBeVisible();
+    await expect(alert(page)).toHaveCount(0);
+  });
+}
 
 test('long texts of others stay in a small window', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 640 });
   const long = 'A very long name '.repeat(6).trim();
-  await open(page, [{ ...external, name: long, author: long }]);
+  await open(page, [{ ...external, name: long, author: long, url: `${server}/?long` }]);
   await menuButton(page).click();
   await expect(entry(page, long)).toBeInViewport({ ratio: 1 });
   await entry(page, long).click();
   await expect(display(page)).toBeVisible();
   await expect(page.locator('.label')).toBeInViewport({ ratio: 1 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(360);
+  expect(await findCutTexts(page)).toEqual([long, `Model by ${'A very long author '.repeat(6).trim()}`]);
 });
+
+/** REQ-46 */
+for (const [width, height] of [[360, 640], [1920, 1080]] as const) {
+  test(`a version that is longer than the author is whole at ${width} × ${height}`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await open(page, [{ ...external, url: `${server}/?beta` }]);
+    await choose(page, external.name);
+    await expect(page.locator('.origin')).toHaveText('Model by Ada Version 1.0.0-beta.1');
+    expect(await findCutTexts(page)).toEqual([]);
+  });
+}
 
 /** REQ-35 */
 test.describe('the server of another operator', () => {
@@ -233,6 +278,29 @@ for (const [width, height] of [[360, 640], [1920, 1080]] as const) {
     expect(box.width / box.height).toBeCloseTo(0.75, 2);
     expect(box.height).toBeLessThanOrEqual(500.5);
     expect(box.height).toBeGreaterThan(width === 360 ? 400 : 499);
+  });
+}
+
+/** REQ-30 */
+for (const [width, height] of [[360, 640], [1920, 1080]] as const) {
+  test(`a long address is readable at ${width} × ${height}`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    const url = `${server}/?`.padEnd(60, 'long-');
+    await open(page, [{ ...external, url }]);
+    await choose(page, external.name);
+    await expect(display(page)).toBeVisible();
+
+    const address = page.locator('.address');
+    await expect(address).toHaveText(url);
+    await expect(address).toBeInViewport({ ratio: 1 });
+    expect(await address.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBe(true);
+    const calculator = page.locator('iframe');
+    await expect(calculator).toBeInViewport({ ratio: 1 });
+    const box = (await calculator.boundingBox())!;
+    const label = (await page.locator('.label').boundingBox())!;
+    expect(box.width / box.height).toBeCloseTo(0.75, 2);
+    expect(box.y + box.height).toBeLessThanOrEqual(label.y);
+    expect(label.y + label.height).toBeLessThanOrEqual(height);
   });
 }
 
