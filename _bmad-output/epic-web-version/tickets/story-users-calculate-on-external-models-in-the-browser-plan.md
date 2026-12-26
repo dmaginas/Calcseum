@@ -3,7 +3,7 @@ title: 'Users calculate on external models in the browser'
 type: feature
 ticket: '8'
 created: '2026-12-26'
-status: built
+status: done
 baseline_revision: '995c8109651a633ffecd993cf9b727e93eee8082'
 route: 'full'
 route_source: 'auto'

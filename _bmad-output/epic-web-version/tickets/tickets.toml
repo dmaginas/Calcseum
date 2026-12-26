@@ -75,7 +75,7 @@ after = [9]
 hitl = true
 risk = "medium"
 refine = true
-notes = ["Built in the repository calcseum-models, as an external model."]
+notes = ["Built in the repository calcseum-models, as an external model.", "From story 8: a choice in the menu is no user action inside of the frame, so a model cannot open a file dialog then. The app has to open it and pass the content on with a further message."]
 
 [[entry]]
 id = 4
