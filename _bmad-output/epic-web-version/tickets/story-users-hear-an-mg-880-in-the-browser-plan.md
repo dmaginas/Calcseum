@@ -3,7 +3,7 @@ title: 'Users hear an MG-880 in the browser'
 type: feature
 ticket: '5'
 created: '2026-12-26'
-status: built
+status: done
 baseline_revision: '24a5904b46fd9d72d51c8358d6ce4ec2c12b9a72' # calcseum-models: 22d7e28087b42b7feef8f9f45cb2798d440daff4
 route: 'full'
 route_source: 'auto'
