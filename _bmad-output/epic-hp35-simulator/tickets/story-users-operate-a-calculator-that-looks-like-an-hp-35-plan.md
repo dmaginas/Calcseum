@@ -3,7 +3,7 @@ title: 'Users operate a calculator that looks like an HP-35'
 type: feature
 ticket: '3'
 created: '2026-12-23'
-status: built
+status: done
 baseline_revision: 'c2a319d6448952c6ccc50747ce4d80316471c333'
 route: 'full'
 route_source: 'auto'

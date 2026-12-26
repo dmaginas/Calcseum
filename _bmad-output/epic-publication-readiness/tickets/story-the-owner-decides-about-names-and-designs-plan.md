@@ -3,7 +3,7 @@ title: 'The owner decides about names and designs'
 type: chore
 ticket: '1'
 created: '2026-12-23'
-status: built
+status: done
 baseline_revision: '07f531577952d432442ab12c8b513e6a0231a1e7'
 route: 'full'
 route_source: 'auto'

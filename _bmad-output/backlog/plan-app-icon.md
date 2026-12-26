@@ -3,7 +3,7 @@ title: 'Give the app an icon on all platforms'
 type: feature
 ticket: ''
 created: '2026-12-23'
-status: built
+status: done
 baseline_revision: 'a2fd19b5f9cc6ec9f286d4a6d6bc3eb3a20d1b98'
 route: 'oneshot'
 route_source: 'auto'

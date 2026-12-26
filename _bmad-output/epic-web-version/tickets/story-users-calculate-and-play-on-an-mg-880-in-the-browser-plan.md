@@ -3,7 +3,7 @@ title: 'Users calculate and play on an MG-880 in the browser'
 type: feature
 ticket: '4'
 created: '2026-12-26'
-status: built
+status: done
 baseline_revision: 'd69431401bfbe0a4a06d098b2dacd772722336ea' # calcseum-models: 5776de8d007d0f76ff7fae2e1d4f2893cc4bbfd9
 route: 'full'
 route_source: 'auto'

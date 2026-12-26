@@ -3,7 +3,7 @@ title: 'Users calculate with the four basic operations'
 type: feature
 ticket: '1'
 created: '2026-12-23'
-status: built
+status: done
 baseline_revision: 'fabf69b2acefa4cab60eb1b05ace97e96c5b89fa'
 route: 'full'
 route_source: 'auto'

@@ -3,7 +3,7 @@ title: 'Only the owner changes the repository'
 type: chore
 ticket: '3'
 created: '2026-12-24'
-status: built
+status: done
 baseline_revision: '33134569184f4ffc4d1b0ae1cebad4fdf0c51d82'
 route: 'full'
 route_source: 'auto'

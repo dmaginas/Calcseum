@@ -3,7 +3,7 @@ title: 'Users calculate with functions and memory'
 type: feature
 ticket: '2'
 created: '2026-12-23'
-status: built
+status: done
 baseline_revision: '845ec2495a7c4b1e2a8a2a2049578bef1035929a'
 route: 'full'
 route_source: 'auto'

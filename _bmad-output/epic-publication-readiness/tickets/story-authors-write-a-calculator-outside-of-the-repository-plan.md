@@ -3,7 +3,7 @@ title: 'Authors write a calculator outside of the repository'
 type: feature
 ticket: '2'
 created: '2026-12-24'
-status: built
+status: done
 baseline_revision: 'aa802610c9ccdabbbd8511faf22beb0ecd8589b4'
 route: 'full'
 route_source: 'auto'
