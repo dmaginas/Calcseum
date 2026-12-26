@@ -3,7 +3,7 @@ title: 'The tests share the cases of the EL-531TH'
 type: refactor
 ticket: '13'
 created: '2026-12-26'
-status: built
+status: done
 baseline_revision: '53597ad9e8e8ef48ec61ede091d59abe20b659d8'
 route: 'full'
 route_source: 'auto'

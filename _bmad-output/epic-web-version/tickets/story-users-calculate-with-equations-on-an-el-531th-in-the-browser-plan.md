@@ -3,7 +3,7 @@ title: 'Users calculate with equations on an EL-531TH in the browser'
 type: feature
 ticket: '6'
 created: '2026-12-26'
-status: built
+status: done
 baseline_revision: 'Calcseum 5e779993f9d72d54750e7701c1baf1fcd15e6e6f; calcseum-models c390d3a6572f0bdab5bbca67100cfc1b539374ac'
 route: full
 route_source: auto
