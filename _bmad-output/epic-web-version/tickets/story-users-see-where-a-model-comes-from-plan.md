@@ -3,7 +3,7 @@ title: 'Users see where a model comes from'
 type: feature
 ticket: '10'
 created: '2026-12-26'
-status: built
+status: done
 baseline_revision: '1239a9a421366fb622fa8373d999d2a06005f731'
 route: 'full'
 route_source: 'auto'

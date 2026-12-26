@@ -3,7 +3,7 @@ title: 'Users calculate on an HP-35 from the repository for models'
 type: feature
 ticket: '9'
 created: '2026-12-26'
-status: built
+status: done
 baseline_revision: '16787772e50641f3bbd26d39c2ae58a8d765caf8' # calcseum-models: d9a3b253cde4237da521e310bbcf728b1b20a7e2
 route: 'full'
 route_source: 'auto'
