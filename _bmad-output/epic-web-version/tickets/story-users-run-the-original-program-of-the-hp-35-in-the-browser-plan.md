@@ -3,7 +3,7 @@ title: 'Users run the original program of the HP-35 in the browser'
 type: feature
 ticket: '3'
 created: '2026-12-26'
-status: built
+status: done
 baseline_revision: '0d3348bc7207648f85ece1ec52d96c4c91090ac8' # calcseum-models: f92888069f96c53cb4d6c624759fbf2a3f22a440
 route: 'full'
 route_source: 'auto'
@@ -101,7 +101,7 @@ Calcseum:
 - `hp-35-rom.json` has the names of the former C# tests as its groups. A comparison with the old rows shows no difference.
 - `models/hp-35/shared-cases.ts` holds the helpers of `calculator.test.ts` that two tests need now.
 - Tried once by hand: a changed copy of `hp-35-rom.json` fails `npm run test:unit` with its name (REQ-44), and an invented `own.rom` in `models/hp-35` stops the build (INV-1).
-- Open: the check by the user with ROM v2 on a computer and a phone.
+- The user uploaded both sites and checked them on 2026-12-26.
 
 ## Plan Change Log
 
