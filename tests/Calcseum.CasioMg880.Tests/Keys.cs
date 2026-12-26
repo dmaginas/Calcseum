@@ -27,19 +27,23 @@ internal static partial class Keys
     };
 
     /// <summary>Presses the keys on a new calculator and checks each display in brackets.</summary>
-    public static void AssertDisplays(string source, string steps)
+    /// <param name="name">Names the case in the message of a failure, together with the steps.</param>
+    public static void AssertDisplays(string name, string steps)
     {
         var simulator = new Mg880Simulator(() => 0);
         var end = 0;
         var checks = 0;
         foreach (Match step in Step().Matches(steps))
         {
-            Assert.True(string.IsNullOrWhiteSpace(steps[end..step.Index]), $"Unknown key in {steps}");
+            Assert.True(string.IsNullOrWhiteSpace(steps[end..step.Index]), $"{name}: {steps} has an unknown key");
             end = step.Index + step.Length;
             if (step.Groups["display"] is { Success: true } expected)
             {
+                Assert.True(
+                    simulator.Display.Count(character => character != '.') == 8,
+                    $"{name}: {steps} does not show 8 positions after {steps[..end]}");
                 var actual = ReadDisplay(simulator);
-                Assert.True(expected.Value == actual, $"{source}: {steps[..end]} shows {actual}");
+                Assert.True(expected.Value == actual, $"{name}: {steps} shows {actual} after {steps[..end]}");
                 checks++;
             }
             else
@@ -48,14 +52,14 @@ internal static partial class Keys
             }
         }
 
-        Assert.True(end == steps.Length && checks > 0, $"Unknown key or no display in {steps}");
+        Assert.True(end == steps.Length, $"{name}: {steps} has an unknown key at the end");
+        Assert.True(checks > 0, $"{name}: {steps} has no display");
     }
 
     /// <summary>The display without dark positions; one space stays after <c>E</c>.</summary>
     private static string ReadDisplay(Mg880Simulator simulator)
     {
         var display = simulator.Display;
-        Assert.Equal(8, display.Count(character => character != '.'));
         var signs = (simulator.HasMemory ? "M" : "") + (simulator.HasConstant ? "K" : "");
         return (display[0] == 'E' ? $"E {display[1..].Trim()}" : display.Trim()) + (signs.Length > 0 ? ":" + signs : "");
     }

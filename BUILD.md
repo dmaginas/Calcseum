@@ -56,6 +56,7 @@ Some tests read their keys and expected displays from files in `tests/cases`. Th
 | `hp-35.json` | HP-35: keys, and the displays after the last of them. `*` means that the display blinks, and `\|` stands before the exponent |
 | `hp-35-functions.json` | HP-35: arguments and results of the functions, calculated with mpmath |
 | `hp-35-rom.json` | HP-35 with the original program, version 2: keys and displays in the form of `hp-35.json` |
+| `mg-880.json` | Casio MG-880: keys with the expected displays in brackets, with the lit signs `K` and `M` after a colon |
 
 Some tests of the HP-35 need the original program. They read it from `roms/hp-35-v2.rom` in the repository, in the form that the section [ROM file](README.md#rom-file) of the README describes. You need the right to use this file. The tests of calcseum-models read the same file, if this repository is in the folder beside it. Without the file they are skipped, and that is no error. Git ignores the folder `roms`; never commit a ROM.
 
