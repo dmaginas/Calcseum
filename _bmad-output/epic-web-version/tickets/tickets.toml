@@ -109,16 +109,32 @@ refine = true
 notes = ["Built in the repository calcseum-models, as an external model.", "From story 8: a choice in the menu is no user action inside of the frame, so a model cannot open a file dialog then. The app opens it and passes the file on (story 11)."]
 
 [[entry]]
+id = 12
+type = "story"
+title = "The tests share the cases of the MG-880 calculator"
+description = "The calculator cases of the MG-880 move from the C# test code into the case file tests/cases/mg-880.json, and the C# tests read them from there, so that the web MG-880 can test with the same file."
+verify = "dotnet test tests/Calcseum.CasioMg880.Tests passes with the same number of calculator cases as before, read from the case file."
+covers = ["REQ-11"]
+invariants = ["INV-2", "INV-5"]
+context = ["_bmad-output/epic-casio-mg880/mg880-behaviour.md"]
+references = ["behaviour — _bmad-output/epic-casio-mg880/mg880-behaviour.md, section Calculator"]
+after = []
+hitl = false
+risk = "low"
+refine = true
+notes = ["Split from story 4 on 2026-12-26, because it is in Calcseum and works on its own."]
+
+[[entry]]
 id = 4
 type = "story"
 title = "Users calculate and play on an MG-880 in the browser"
 description = "The MG-880 calculates and runs the game Digital Invader, with the switch positions OFF and CAL and still without sound. The browser keeps the high score."
 verify = "The examples of mg880-behaviour.md show the listed displays; a game runs to its end, and its high score is there after a reload."
-covers = ["REQ-07", "REQ-08", "REQ-09", "REQ-10", "REQ-11", "REQ-18", "REQ-19", "REQ-27", "REQ-30", "REQ-31", "REQ-40", "REQ-44"]
+covers = ["REQ-07", "REQ-08", "REQ-09", "REQ-10", "REQ-11", "REQ-18", "REQ-19", "REQ-25", "REQ-27", "REQ-30", "REQ-31", "REQ-40", "REQ-44"]
 invariants = ["INV-1", "INV-2", "INV-3", "INV-4", "INV-5", "INV-6", "INV-7"]
 context = ["_bmad-output/epic-casio-mg880/mg880-behaviour.md", "_bmad-output/epic-casio-mg880/mg880-look.md"]
 references = ["behaviour — _bmad-output/epic-casio-mg880/mg880-behaviour.md", "look — _bmad-output/epic-casio-mg880/mg880-look.md"]
-after = [9]
+after = [9, 12]
 hitl = true
 risk = "medium"
 refine = true
