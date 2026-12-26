@@ -162,8 +162,13 @@
 
 <svelte:window onmessage={receive} />
 
-<!-- "allow-same-origin" leaves the model its own storage. It is safe only because the list has no address of our origin. -->
-<iframe bind:this={frame} title={name} src={url} sandbox="allow-scripts allow-same-origin" onload={ask}></iframe>
+<!--
+  "allow-same-origin" leaves the model its own storage. It is safe only because the list has no address of our origin.
+  "autoplay" lets a model with sound be heard after a key or a click in our page. Else it needs a click into the frame first.
+-->
+<iframe
+  bind:this={frame} title={name} src={url} sandbox="allow-scripts allow-same-origin" allow="autoplay" onload={ask}
+></iframe>
 <input bind:this={fileInput} type="file" hidden onchange={selectFile} />
 
 <style>

@@ -701,6 +701,13 @@ test.describe('a model that does not answer', () => {
   });
 });
 
+/** REQ-20, INV-7: the model may play sound, and gets no other right. */
+test('the frame allows sound, scripts, and its own storage', async ({ page }) => {
+  await openExternal(page);
+  await expect(page.locator('iframe')).toHaveAttribute('allow', 'autoplay');
+  await expect(page.locator('iframe')).toHaveAttribute('sandbox', 'allow-scripts allow-same-origin');
+});
+
 /** INV-7 */
 test('the browser keeps the code of the model away from Calcseum', async ({ page }) => {
   await openExternal(page);

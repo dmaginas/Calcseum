@@ -3,14 +3,14 @@ title: 'Users hear an MG-880 in the browser'
 type: feature
 ticket: '5'
 created: '2026-12-26'
-status: ready-for-dev
+status: built
 baseline_revision: '24a5904b46fd9d72d51c8358d6ce4ec2c12b9a72' # calcseum-models: 22d7e28087b42b7feef8f9f45cb2798d440daff4
 route: 'full'
 route_source: 'auto'
 risk: 'medium'
-review: ''
-review_source: ''
-lenses_ran: []
+review: quick
+review_source: pinned
+lenses_ran: [quick]
 review_loop_iteration: 0
 context:
   - '_bmad-output/epic-web-version/tickets/story-users-hear-an-mg-880-in-the-browser.md'
@@ -83,16 +83,16 @@ context:
 ## Tasks & Acceptance
 
 **Execution (`../calcseum-models`):**
-- [ ] `models/mg-880/{melody,tone,simulator,calculator,switch-position,player}.ts`, `melody.test.ts`, `simulator.test.ts` -- port the melody mode and its C# cases by hand, each with its source -- REQ-18, REQ-20, INV-2, INV-3, INV-5
-- [ ] `models/mg-880/sound-output.ts` with a unit test on a fake context -- `play(tone)`, `open()`, `unlock()` as in Design Notes -- REQ-20, REQ-22
-- [ ] `models/mg-880/sound-choice.ts` with a unit test -- the stored choice -- REQ-21
-- [ ] `models/mg-880/{Mg880,ModeSwitch}.svelte`, `main.ts` -- connect engine, output, switch, hidden page, and menu; version `1.1.0` -- REQ-18, REQ-20, REQ-21
-- [ ] `models/mg-880/sound.e2e.ts`, `operation.e2e.ts`, `look.e2e.ts`, `page.ts` -- the browser rows of the matrix; the slider in the middle -- REQ-18, REQ-20, REQ-21, REQ-22
-- [ ] `docs/guide.md`, `README.md`, `models/mg-880/README.md` -- sound, the common choice, the silent iPhone; remove "still missing" -- REQ-25, REQ-38
+- [x] `models/mg-880/{melody,tone,simulator,calculator,switch-position,player}.ts`, `melody.test.ts`, `simulator.test.ts` -- port the melody mode and its C# cases by hand, each with its source -- REQ-18, REQ-20, INV-2, INV-3, INV-5
+- [x] `models/mg-880/sound-output.ts` with a unit test on a fake context -- `play(tone)`, `open()`, `unlock()` as in Design Notes -- REQ-20, REQ-22
+- [x] `models/mg-880/sound-choice.ts` with a unit test -- the stored choice -- REQ-21
+- [x] `models/mg-880/{Mg880,ModeSwitch}.svelte`, `main.ts` -- connect engine, output, switch, hidden page, and menu; version `1.1.0` -- REQ-18, REQ-20, REQ-21
+- [x] `models/mg-880/sound.e2e.ts`, `operation.e2e.ts`, `look.e2e.ts`, `page.ts` -- the browser rows of the matrix; the slider in the middle -- REQ-18, REQ-20, REQ-21, REQ-22
+- [x] `docs/guide.md`, `README.md`, `models/mg-880/README.md` -- sound, the common choice, the silent iPhone; remove "still missing" -- REQ-25, REQ-38
 
 **Execution (Calcseum):**
-- [ ] `web/src/ExternalModel.svelte`, `web/tests/external-models.e2e.ts` -- `allow="autoplay"` with a comment, and a test of the attribute -- REQ-20, INV-4, INV-7
-- [ ] `README.md` -- melody mode, sound, `Sound`, the silent iPhone; remove "still missing" -- REQ-25
+- [x] `web/src/ExternalModel.svelte`, `web/tests/external-models.e2e.ts` -- `allow="autoplay"` with a comment, and a test of the attribute -- REQ-20, INV-4, INV-7
+- [x] `README.md` -- melody mode, sound, `Sound`, the silent iPhone; remove "still missing" -- REQ-25
 
 **Acceptance Criteria:**
 - REQ-20, INV-5: Each test of `Mg880MelodyTests` and `Mg880SoundTests` shall have its counterpart in TypeScript.
@@ -109,6 +109,15 @@ context:
 ## Plan Change Log
 
 ## Review Triage Log
+
+| # | Finding | Verdict | Route | Evidence |
+|---|---|---|---|---|
+| 1 | REQ-21: with a refused storage, the choice is lost when the user changes the model | low | patch, with 2 | Real: `App.svelte` removes the frame, and the choice is a variable in it. Keeping it longer needs a change of the app or the messages, which the boundaries exclude. So "the page" can only be the page of the model. |
+| 2 | REQ-25: the documents disagree about this case | low | patch, with 1 | Real: the README of Calcseum names the change of the model, the README of the MG-880 does not. |
+| 3 | REQ-21: the browser test does not show that the song resumes at its current beat | medium | patch | Real: the pattern 500, 632, or 672 also fits a song that starts again or stood still. The code is right. |
+| 4 | REQ-20, REQ-21: no test that a tone of the game or a held note stays away after "Sound on" or a hidden page | medium | patch | Real: `ToneOfTheGameStaysAwayAfterSoundOff` and `HeldNoteStaysAwayAfterSoundOff` have no counterpart. The code is right. |
+| 5 | REQ-18: the middle third is not tested by touch | low | patch | Real: the touch test taps only the oval. The matrix names both. |
+| 6 | REQ-20: the first touch with the real sound output is tested in Chromium only (own finding) | low | patch | Real: the skip covers the whole group, but the Design Notes allow it only where `AudioContext` is missing. |
 
 ## Design Notes
 
