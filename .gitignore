@@ -43,3 +43,6 @@ node_modules/
 /web/.test-sites/
 /web/test-results/
 /web/playwright-report/
+
+# Crash dumps of Git Bash
+bash.exe.stackdump
