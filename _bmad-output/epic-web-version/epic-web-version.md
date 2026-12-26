@@ -94,7 +94,7 @@ The user opens a web page, on a computer or a phone, and calculates on the four 
 | **S3** | The HP-35 with the ROM file of the user | REQ-11, REQ-14, REQ-15, REQ-16, REQ-17, REQ-25, REQ-44, REQ-49, REQ-50 | INV-1 to INV-7 | none |
 | **S12** | The C# tests read the calculator cases of the MG-880 from a shared case file | REQ-11 | INV-2, INV-5 | none |
 | **S4** | The MG-880 with calculator and game | REQ-07, REQ-08, REQ-09, REQ-10, REQ-11, REQ-18, REQ-19, REQ-25, REQ-27, REQ-30, REQ-31, REQ-40, REQ-44 | INV-1 to INV-7 | none |
-| **S5** | The MG-880 with sound and melody mode | REQ-18, REQ-20, REQ-21, REQ-22 | INV-1 to INV-7 | none |
+| **S5** | The MG-880 with sound and melody mode | REQ-18, REQ-20, REQ-21, REQ-22, REQ-25, REQ-38 | INV-1 to INV-7 | none |
 | **S6** | The EL-531TH with equations, functions, fractions, and times | REQ-07, REQ-08, REQ-09, REQ-10, REQ-11, REQ-23, REQ-27, REQ-30, REQ-31, REQ-40, REQ-44 | INV-1 to INV-7 | none |
 | **S7** | The EL-531TH with number bases and statistics | REQ-10, REQ-11, REQ-24, REQ-44 | INV-1 to INV-7 | none |
 | **S8** | External models in the showcase, and the repository `calcseum-models` with guide and examples | REQ-25, REQ-32, REQ-33, REQ-34, REQ-35, REQ-36, REQ-37, REQ-38, REQ-39, REQ-41, REQ-42, REQ-45 | INV-1, INV-3, INV-4, INV-6, INV-7 | none |
