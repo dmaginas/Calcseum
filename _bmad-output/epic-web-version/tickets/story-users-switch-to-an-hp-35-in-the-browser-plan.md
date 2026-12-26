@@ -3,7 +3,7 @@ title: 'Users switch to an HP-35 in the browser'
 type: feature
 ticket: '2'
 created: '2026-12-25'
-status: built
+status: done
 baseline_revision: '0794d4638f8034ccaf57a4be9a874cf9934acab2'
 route: 'full'
 route_source: 'auto'
