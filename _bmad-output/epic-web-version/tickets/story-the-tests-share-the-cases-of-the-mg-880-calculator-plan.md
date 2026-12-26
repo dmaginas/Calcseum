@@ -3,7 +3,7 @@ title: 'The tests share the cases of the MG-880 calculator'
 type: refactor
 ticket: '12'
 created: '2026-12-26'
-status: built
+status: done
 baseline_revision: '11a221758f5c8df1b9600eb7a75cf700a804aacb'
 route: 'full'
 route_source: 'auto'
