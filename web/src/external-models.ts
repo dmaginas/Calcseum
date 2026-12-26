@@ -1,4 +1,5 @@
 import ExternalModel from './ExternalModel.svelte';
+import type { FileHolder } from './kept-file';
 import { isRecord, isText } from './messages';
 import type { Model, ModelCode, ModelOrigin } from './model';
 import { sortByName } from './models';
@@ -56,22 +57,36 @@ function readEntry(entry: unknown, ownServers: (string | undefined)[], site: URL
     return undefined;
   }
 
+  // Outlives the frame, so that the model gets its file again when the user returns to it.
+  const holder: FileHolder = { kept: undefined };
   return {
     name: name.trim(),
     year,
     author: author.trim() || undefined,
     address: url.href,
     foreignServer: ownServers.includes(url.origin) ? undefined : url.origin,
-    load: () => Promise.resolve(createCode(name, url.href, { width, height }, startHeight)),
+    load: () => Promise.resolve(createCode(name, url.href, holder, { width, height }, startHeight)),
   };
 }
 
 /** The frame has to be in the page before the model can report that it is ready. */
-function createCode(name: string, url: string, drawingSize: ModelCode['drawingSize'], startHeight: number): ModelCode {
+function createCode(
+  name: string,
+  url: string,
+  holder: FileHolder,
+  drawingSize: ModelCode['drawingSize'],
+  startHeight: number,
+): ModelCode {
   const { promise, resolve, reject } = Promise.withResolvers<ModelOrigin>();
   return {
     component: ExternalModel,
-    props: { name, url, onready: resolve, onfail: () => reject(new Error(`${name} does not answer, or it names no author or no version.`)) },
+    props: {
+      name,
+      url,
+      holder,
+      onready: resolve,
+      onfail: () => reject(new Error(`${name} does not answer, or it names no author or no version.`)),
+    },
     ready: promise,
     drawingSize,
     startHeight,

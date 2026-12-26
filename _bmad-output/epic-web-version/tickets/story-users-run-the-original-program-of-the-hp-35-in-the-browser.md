@@ -100,3 +100,4 @@ Verify: With a ROM v2, `2.02 ln e^x` shows `2.` and the network log shows no upl
 - The model raises its version, because its behaviour changes.
 - Push Calcseum first, because of the shared cases. The order of the upload stays: first `calcseum-models`, then the site.
 - With a web app from before story 11, the entry for the ROM file does nothing. So upload both sites together.
+- From story 11: the message forget names no file and always drops the last one. So send it only when the user removes the ROM file, not because a file is invalid.

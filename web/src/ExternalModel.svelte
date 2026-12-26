@@ -4,12 +4,16 @@
 -->
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { describeKey, isCalculatorKey, type ModelContent, readMessage, version } from './messages';
+  import { type FileHolder, keepFile } from './kept-file';
+  import { describeKey, isCalculatorKey, isForgetMessage, type ModelContent, readMessage, version } from './messages';
   import type { MenuEntry, ModelOrigin } from './model';
 
   interface Props {
     name: string;
     url: string;
+
+    /** The place for the file of this model. It stays when this component is removed. */
+    holder: FileHolder;
 
     /** The model reported that it can be used. */
     onready: (origin: ModelOrigin) => void;
@@ -18,13 +22,18 @@
     onfail: () => void;
   }
 
-  let { name, url, onready, onfail }: Props = $props();
+  let { name, url, holder, onready, onfail }: Props = $props();
 
   const longestWait = 10_000;
   const pause = 500;
   const origin = $derived(new URL(url).origin);
 
-  let frame: HTMLIFrameElement;
+  /** Not there after this component was removed. */
+  let frame: HTMLIFrameElement | undefined;
+  let fileInput: HTMLInputElement;
+
+  /** The entry for which the file selection was opened. */
+  let fileEntry = '';
 
   /** Undefined until the model is ready. */
   let content: ModelContent | undefined = $state.raw();
@@ -57,7 +66,40 @@
   }
 
   export function chooseMenuEntry(id: string): void {
-    send('choose', { id });
+    if (getMenu().some((entry) => entry.id === id && entry.file)) {
+      openFileSelection(id);
+    } else {
+      send('choose', { id });
+    }
+  }
+
+  /** The browser allows it only directly after a click in this page, so the model cannot do it itself. */
+  function openFileSelection(id: string): void {
+    fileEntry = id;
+    fileInput.value = ''; // Else the browser does not report the same file again.
+    fileInput.click();
+  }
+
+  function selectFile(): void {
+    const file = fileInput.files?.[0];
+    if (file) {
+      keepFile(holder, fileEntry, file);
+      passFile();
+    }
+  }
+
+  async function passFile(): Promise<void> {
+    const { kept } = holder;
+    if (!kept) {
+      return;
+    }
+
+    const file = await kept.file;
+
+    // Meanwhile the user can have selected another file. A page that is asked gets the file after its answer.
+    if (kept === holder.kept && !isAsking) {
+      send('file', { id: kept.id, file });
+    }
   }
 
   export function pressComputerKey(event: KeyboardEvent): void {
@@ -83,11 +125,16 @@
 
   /** The browser delivers it only to the server of the list, even if the frame shows another page meanwhile. */
   function post(type: string, more: object = {}): void {
-    frame.contentWindow?.postMessage({ calcseum: version, type, ...more }, origin);
+    frame?.contentWindow?.postMessage({ calcseum: version, type, ...more }, origin);
   }
 
   function receive(event: MessageEvent): void {
-    if (event.source !== frame.contentWindow || event.origin !== origin) {
+    if (event.source !== frame?.contentWindow || event.origin !== origin) {
+      return;
+    }
+
+    if (content && isForgetMessage(event.data)) {
+      holder.kept = undefined;
       return;
     }
 
@@ -105,8 +152,11 @@
       onready(message.origin);
     }
 
-    isAsking &&= message.type !== 'ready';
     content = message;
+    if (isAsking && message.type === 'ready') {
+      isAsking = false;
+      passFile();
+    }
   }
 </script>
 
@@ -114,6 +164,7 @@
 
 <!-- "allow-same-origin" leaves the model its own storage. It is safe only because the list has no address of our origin. -->
 <iframe bind:this={frame} title={name} src={url} sandbox="allow-scripts allow-same-origin" onload={ask}></iframe>
+<input bind:this={fileInput} type="file" hidden onchange={selectFile} />
 
 <style>
   iframe {

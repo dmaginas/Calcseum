@@ -4,6 +4,7 @@
   With "?silent" it never reports, with "?late" it begins to listen long after it has loaded,
   and with "?nested" it only sends a message to the topmost window. With "?no-author", "?no-version", and "?blank-version",
   this part is faulty in its report. With "?beta" the version is longer than the author, with "?long" the author is very long.
+  With "?file" its menu has entries for a file, and it lists the content of each file that it gets.
 -->
 <html lang="en">
   <head>
@@ -49,15 +50,39 @@
         document.getElementById('display').textContent = entry || left;
       }
 
-      const send = (type, engineLine) =>
-        parent.postMessage({ calcseum: 1, type, ...origin, engineLine, menu: [{ id: 'mark', text: 'Mark', checked: isMarked }, { id: 'no text' }] }, app);
+      const fileEntries = [
+        { id: 'open', text: 'Open file', file: true },
+        { id: 'other', text: 'Other file', file: true },
+        { id: 'faulty', text: 'Wrong flag', file: 'yes' },
+        { id: 'drop', text: 'Drop file' },
+      ];
+
+      const send = (type, engineLine) => {
+        const menu = [{ id: 'mark', text: 'Mark', checked: isMarked }, { id: 'no text' }, ...(query.startsWith('?file') ? fileEntries : [])];
+        parent.postMessage({ calcseum: 1, type, ...origin, engineLine, menu }, app);
+      };
+
+      async function listFile(id, file) {
+        const content = await file.text().catch(() => 'unreadable');
+        list(`file:${id}:${file.name}:${content}`);
+      }
 
       const receive = {
         start: () => send('ready', 'Test engine'),
         keydown: ({ key }) => { list(`+${key}`); press(key); },
         keyup: ({ key }) => list(`-${key}`),
         release: () => list('release'),
-        choose: ({ id }) => { list(`choose:${id}`); isMarked = !isMarked; send('update', 'Changed engine'); },
+        choose: ({ id }) => {
+          list(`choose:${id}`);
+          if (id === 'drop') {
+            parent.postMessage({ calcseum: 1, type: 'forget' }, app);
+            return;
+          }
+
+          isMarked = !isMarked;
+          send('update', 'Changed engine');
+        },
+        file: ({ id, file }) => listFile(id, file),
       };
 
       addEventListener('message', ({ source, origin, data }) => {

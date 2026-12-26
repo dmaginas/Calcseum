@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { describeKey, isCalculatorKey, readMessage } from './messages';
+import { describeKey, isCalculatorKey, isForgetMessage, readMessage } from './messages';
 
 const plain = { code: '', repeat: false, shiftKey: false, ctrlKey: false, altKey: false, metaKey: false };
 
@@ -58,6 +58,29 @@ test('faulty parts are left out', () =>
 
 test('a menu that is no list is left out', () =>
   expect(readMessage({ calcseum: 1, type: 'ready', menu: { length: 1 } })?.menu).toEqual([]));
+
+/** REQ-48 */
+test.each([[true, true], [false, undefined], ['true', undefined], [1, undefined], [undefined, undefined]])(
+  'an entry with the mark %j is one for a file: %j',
+  (file, expected) =>
+    expect(readMessage({ calcseum: 1, type: 'ready', menu: [{ id: 'a', text: 'A', file }] })?.menu[0]?.file).toBe(expected),
+);
+
+/** REQ-49 */
+test.each([
+  [{ calcseum: 1, type: 'forget' }, true],
+  [{ calcseum: 2, type: 'forget' }, false],
+  [{ type: 'forget' }, false],
+  [{ calcseum: 1, type: 'update' }, false],
+  [{ calcseum: 1, type: ['forget'] }, false],
+  ['forget', false],
+  [null, false],
+])('%j makes the app forget the file: %j', (data, expected) => {
+  expect(isForgetMessage(data)).toBe(expected);
+  if (expected) {
+    expect(readMessage(data)).toBeUndefined(); // It must not empty the menu.
+  }
+});
 
 test('the description of a key has only the content of the message', () =>
   expect(describeKey({ ...plain, key: '5', extra: 1 } as Parameters<typeof describeKey>[0])).toEqual({ ...plain, key: '5' }));

@@ -28,6 +28,9 @@ export interface MenuEntry {
 
   /** Only for an entry that is turned on and off. */
   checked?: boolean | undefined;
+
+  /** Only for an external model: the choice opens the file selection, and the model gets the file instead of the choice. */
+  file?: true | undefined;
 }
 
 /** What the component of a model offers to the app. The app passes on the computer keys of the whole window. */

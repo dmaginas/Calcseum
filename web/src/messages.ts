@@ -40,7 +40,7 @@ export function isCalculatorKey({ key, ctrlKey, altKey, metaKey }: KeyContent): 
 
 /** Undefined if this is no message of a model. Foreign code sent it, so faulty parts of the content are left out. */
 export function readMessage(data: unknown): ModelMessage | undefined {
-  if (!isRecord(data) || data.calcseum !== version || (data.type !== 'ready' && data.type !== 'update')) {
+  if (!isOfVersion(data) || (data.type !== 'ready' && data.type !== 'update')) {
     return undefined;
   }
 
@@ -52,6 +52,15 @@ export function readMessage(data: unknown): ModelMessage | undefined {
   };
 }
 
+/** The model no longer needs its file. This message has no content. */
+export function isForgetMessage(data: unknown): boolean {
+  return isOfVersion(data) && data.type === 'forget';
+}
+
+function isOfVersion(data: unknown): data is Record<string, unknown> {
+  return isRecord(data) && data.calcseum === version;
+}
+
 function readOrigin({ author, version }: Record<string, unknown>): ModelOrigin | undefined {
   return isText(author) && isText(version) ? { author: author.trim(), version: version.trim() } : undefined;
 }
@@ -61,7 +70,8 @@ function readMenu(items: unknown[]): MenuEntry[] {
   for (const item of items) {
     if (isRecord(item) && isText(item.id) && isText(item.text) && !entries.has(item.id)) {
       const checked = typeof item.checked === 'boolean' ? item.checked : undefined;
-      entries.set(item.id, { id: item.id, text: item.text, checked });
+      const file = item.file === true ? true : undefined;
+      entries.set(item.id, { id: item.id, text: item.text, checked, file });
     }
   }
 

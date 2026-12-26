@@ -1,4 +1,4 @@
-import { cpSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, type Page, test } from '@playwright/test';
 
@@ -430,6 +430,232 @@ test('the menu shows the line and the entries of the model and reports the choic
   await entry(page, datamath).click();
   await menuButton(page).click();
   await expect(items).toHaveText(['External', datamath, 'Simulator', 'Licences']);
+});
+
+/** REQ-48, REQ-49, REQ-15 */
+test.describe('a file for a model', () => {
+  const reader = { ...external, name: 'Reader', url: `${server}/?file` };
+  const second = { ...external, name: 'Second', url: `${server}/?file-second` };
+
+  /** Creates or changes a file on the disk. */
+  function write(content: string, name = 'numbers.txt'): string {
+    const path = test.info().outputPath(name);
+    writeFileSync(path, content);
+    return path;
+  }
+
+  async function openReader(page: Page): Promise<void> {
+    await open(page, [reader, second]);
+    await choose(page, reader.name);
+    await expect(display(page)).toBeVisible();
+  }
+
+  /** Without a path, the file selection is closed without a file. */
+  async function select(page: Page, path?: string, name = 'Open file'): Promise<void> {
+    const opened = page.waitForEvent('filechooser');
+    await choose(page, name);
+    const chooser = await opened;
+    expect(chooser.isMultiple()).toBe(false);
+    await chooser.setFiles(path ?? []);
+  }
+
+  async function leaveAndReturn(page: Page): Promise<void> {
+    await choose(page, datamath);
+    await expect(page.getByRole('group', { name: datamath })).toBeVisible();
+    await choose(page, reader.name);
+    await expect(display(page)).toBeVisible();
+  }
+
+  /** What the model has heard of files and choices, after a pause in which a further message would arrive. */
+  async function findHeard(page: Page): Promise<string[]> {
+    await page.waitForTimeout(300);
+    return (await messages(page).innerText()).split(' ').filter((text) => /^(file|choose):/.test(text));
+  }
+
+  test('reaches it with the id of the entry, and without the message "choose"', async ({ page }) => {
+    await openReader(page);
+    await select(page, write('first'));
+    await expect(messages(page)).toContainText('file:open:numbers.txt:first');
+    await select(page, write('second', 'more.txt'), 'Other file');
+    await expect(messages(page)).toContainText('file:other:more.txt:second');
+    expect(await findHeard(page)).toEqual(['file:open:numbers.txt:first', 'file:other:more.txt:second']);
+
+    await leaveAndReturn(page);
+    await expect(messages(page)).toContainText('file:');
+    expect(await findHeard(page)).toEqual(['file:other:more.txt:second']); // Only the last one.
+  });
+
+  test('is not asked for by an entry without the mark', async ({ page }) => {
+    await openReader(page);
+    let selections = 0;
+    page.on('filechooser', () => selections++);
+    await choose(page, 'Mark');
+    await expect(messages(page)).toContainText('choose:mark');
+    await choose(page, 'Wrong flag');
+    await expect(messages(page)).toContainText('choose:faulty');
+    expect(await findHeard(page)).toEqual(['choose:mark', 'choose:faulty']);
+    expect(selections).toBe(0);
+  });
+
+  test('stays when the next selection is cancelled', async ({ page }) => {
+    await openReader(page);
+    await select(page);
+    expect(await findHeard(page)).toEqual([]);
+
+    await select(page, write('kept'));
+    await expect(messages(page)).toContainText('file:');
+    await select(page);
+    expect(await findHeard(page)).toEqual(['file:open:numbers.txt:kept']);
+    await leaveAndReturn(page);
+    await expect(messages(page)).toContainText('file:open:numbers.txt:kept');
+  });
+
+  test('comes with its new content when it is selected again', async ({ page }) => {
+    await openReader(page);
+    await select(page, write('old'));
+    await expect(messages(page)).toContainText('file:open:numbers.txt:old');
+    await select(page, write('changed'));
+    await expect(messages(page)).toContainText('file:open:numbers.txt:changed');
+  });
+
+  test('that cannot be copied is passed as it is', async ({ page }) => {
+    const path = write('gone');
+    await page.exposeFunction('deleteFile', () => rmSync(path));
+    await page.addInitScript(() => {
+      const read = File.prototype.arrayBuffer;
+      File.prototype.arrayBuffer = async function () {
+        await (window as unknown as { deleteFile(): Promise<void> }).deleteFile();
+        return read.call(this);
+      };
+    });
+    await openReader(page);
+    await select(page, path);
+    await expect(messages(page)).toContainText('file:open:numbers.txt:unreadable');
+    expect(existsSync(path)).toBe(false);
+    await expect(alert(page)).toHaveCount(0);
+  });
+
+  test.describe('whose copying takes long', () => {
+    /** The copy of the file `slow.txt` ends only after `finishCopy`. */
+    async function openWithSlowCopy(page: Page): Promise<void> {
+      await page.addInitScript(() => {
+        const read = File.prototype.arrayBuffer;
+        const finished = new Promise((resolve) => addEventListener('finish-copy', resolve));
+        File.prototype.arrayBuffer = async function () {
+          if (this.name === 'slow.txt') {
+            await finished;
+          }
+
+          return read.call(this);
+        };
+      });
+      await openReader(page);
+    }
+
+    const finishCopy = (page: Page) => page.evaluate(() => { dispatchEvent(new Event('finish-copy')); });
+
+    test('does not come after a file that was selected later', async ({ page }) => {
+      await openWithSlowCopy(page);
+      await select(page, write('first', 'slow.txt'));
+      await select(page, write('last'));
+      await expect(messages(page)).toContainText('file:open:numbers.txt:last');
+      await finishCopy(page);
+      expect(await findHeard(page)).toEqual(['file:open:numbers.txt:last']);
+    });
+
+    test('comes once if the user left the model and returned meanwhile', async ({ page }) => {
+      await openWithSlowCopy(page);
+      await select(page, write('late', 'slow.txt'));
+      await leaveAndReturn(page);
+      expect(await findHeard(page)).toEqual([]);
+      await finishCopy(page);
+      await expect(messages(page)).toContainText('file:open:slow.txt:late');
+      expect(await findHeard(page)).toEqual(['file:open:slow.txt:late']);
+    });
+  });
+
+  test('comes again after another model, with the content of the selection, and leaves no trace', async ({ page }) => {
+    const requests: string[] = [];
+    page.on('request', (request) => requests.push(`${request.method()} ${request.url()} ${request.postData() ?? ''}`));
+    const findStored = () =>
+      page.evaluate(async () => [
+        { ...localStorage }, { ...sessionStorage }, document.cookie, await indexedDB.databases(), await caches.keys(),
+      ]);
+    await openReader(page);
+    const stored = await findStored();
+
+    const path = write('secret');
+    await select(page, path);
+    await expect(messages(page)).toContainText('file:open:numbers.txt:secret');
+    rmSync(path);
+    await leaveAndReturn(page);
+    await expect(messages(page)).toContainText('file:open:numbers.txt:secret');
+    expect(await findHeard(page)).toEqual(['file:open:numbers.txt:secret']);
+
+    expect(await findStored()).toEqual(stored);
+    expect(requests.length).toBeGreaterThan(0);
+    expect(requests.filter((request) => !request.startsWith('GET ') || /secret|numbers/.test(request))).toEqual([]);
+  });
+
+  test('comes once more after the page in the frame has loaded again, but not after a second answer', async ({ page }) => {
+    await openReader(page);
+    await select(page, write('kept'));
+    await expect(messages(page)).toContainText('file:');
+    await findCode(page).evaluate(() => { location.reload(); });
+    await expect(messages(page)).toHaveText(/^\s*file:open:numbers\.txt:kept$/);
+    await findCode(page).evaluate(() =>
+      parent.postMessage({ calcseum: 1, type: 'ready', author: 'Grace', version: '2.1' }, '*'));
+    expect(await findHeard(page)).toEqual(['file:open:numbers.txt:kept']);
+  });
+
+  test('does not come again after the model dropped it', async ({ page }) => {
+    await openReader(page);
+    await select(page, write('dropped'));
+    await expect(messages(page)).toContainText('file:');
+    await choose(page, 'Drop file');
+    await expect(messages(page)).toContainText('choose:drop');
+    await leaveAndReturn(page);
+    expect(await findHeard(page)).toEqual([]);
+  });
+
+  test('does not reach a second model on the same server', async ({ page }) => {
+    await openReader(page);
+    await select(page, write('private'));
+    await expect(messages(page)).toContainText('file:');
+    await choose(page, second.name);
+    await expect(page.locator('footer strong')).toHaveText(second.name);
+    await expect(display(page)).toBeVisible();
+    await menuButton(page).click();
+    await expect(entry(page, 'Open file')).toBeVisible(); // It is ready.
+    await page.keyboard.press('Escape');
+    expect(await findHeard(page)).toEqual([]);
+  });
+
+  test('is forgotten when the page is loaded again', async ({ page }) => {
+    await openReader(page);
+    await select(page, write('forgotten'));
+    await expect(messages(page)).toContainText('file:');
+    await page.reload();
+    await expect(display(page)).toBeVisible();
+    expect(await findHeard(page)).toEqual([]);
+  });
+
+  /** INV-7 */
+  test('does not reach a page of another origin in the frame', async ({ page }) => {
+    await openReader(page);
+    const url = `${server.replace('127.0.0.1', 'localhost')}/?file`;
+    await findCode(page).evaluate((url) => { location.href = url; }, url);
+    await expect.poll(() => findCode(page).url()).toBe(url);
+    await expect(display(page)).toBeVisible();
+    await findCode(page).evaluate(() =>
+      addEventListener('message', ({ data }) => { document.getElementById('messages')!.textContent += ` file:${data.type}`; }));
+    await select(page, write('private'));
+    expect(await findHeard(page)).toEqual([]);
+
+    // The model itself still gets it when it is back.
+    await findCode(page).evaluate((url) => { location.href = url; }, reader.url);
+    await expect(messages(page)).toContainText('file:open:numbers.txt:private');
+  });
 });
 
 /** REQ-37 */
