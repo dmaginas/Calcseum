@@ -9,7 +9,7 @@ How to get from the source code to a running app, and to a package that you can 
 | Build, test, run | The [.NET 10 SDK](https://dotnet.microsoft.com/download), and access to [nuget.org](https://www.nuget.org) for the first build |
 | Package for Windows | Also Windows with Microsoft Edge, which makes the PDF file of the plugin guide |
 | Web version | [Node.js](https://nodejs.org) 24 or newer, and access to [npmjs.com](https://www.npmjs.com) for the first build. The desktop app does not need it |
-| Draw the icon again, or extract the letters of the web version | Also [uv](https://docs.astral.sh/uv/); only needed after a change of the drawing |
+| Draw the icon again | Also [uv](https://docs.astral.sh/uv/); only needed after a change of the drawing |
 
 `dotnet --list-sdks` shows the installed SDKs; one line has to start with `10.`. Development and tests happen on Windows.
 
@@ -48,7 +48,7 @@ This takes a few minutes, because the tests of the plugins and of the app open w
 | Sharp EL-531TH | `dotnet test tests/Calcseum.SharpEl531th.Tests` | `dotnet test tests/Calcseum.SharpEl531th.Plugin.Tests` |
 | App and plugin guide | | `dotnet test tests/Calcseum.App.Tests` |
 
-Some tests read their keys and expected displays from files in `tests/cases`. The [web version](#web-version) reads the same files, so run the tests of both after a change:
+Some tests read their keys and expected displays from files in `tests/cases`. The [web version](#web-version) reads `datamath.json` too, so run the tests of both after a change. The web HP-35 is in the repository [calcseum-models](https://github.com/dmaginas/calcseum-models) and has a copy of its two files. The originals are here: after a change, copy them into `models/hp-35/cases` there. The tests of that repository fail while the files differ.
 
 | File | Content |
 |---|---|
@@ -109,7 +109,7 @@ npm test
 
 | Command | What it does |
 |---|---|
-| `npm run dev` | Shows the site while you work on it; a change appears at once. The licences and the icon are missing there |
+| `npm run dev` | Shows the site while you work on it; a change appears at once. The licences and the icon are missing there, and the HP-35 too, see below |
 | `npm run check` | Checks the types |
 | `npm run test:unit` | Tests the engines, fast |
 | `npm run build` | Builds the site into `web/dist` |
@@ -124,7 +124,13 @@ npm run preview -- --host
 
 The command shows an address behind `Network`, for example `http://192.168.0.10:4173/`. Open it on a phone in the same network. If there are several, take the one of the network that the phone uses, for example `WLAN`. If Windows asks, allow the access for private networks. Ctrl+C ends the server.
 
+**The HP-35 on your own computer**
+
+The HP-35 comes from `calcseum-models.emaginasion.com`, and this server allows only the real site to show it. So `npm run dev` and `npm run preview` show a message in its place after 10 seconds; the Datamath works. To see the HP-35 too, clone [calcseum-models](https://github.com/dmaginas/calcseum-models) into the folder beside this repository, and run `npm ci` and `npm run dev` there. Then replace `https://calcseum-models.emaginasion.com` in `web/public/models.json` with `http://localhost:5180`, in `ownServers` too, and run `npm run dev` here. Do not commit this change. It works only on the same computer, not on a phone.
+
 **Upload**
+
+There are two sites. Upload `dist` of [calcseum-models](https://github.com/dmaginas/calcseum-models#upload) **first**, and then this site with its `models.json`. Otherwise the list names a model that is not there yet, and a visitor sees a message in the place of the HP-35.
 
 Copy the content of `web/dist` into a folder of the web server, for example `/products/calcseum/`. Nothing has to be configured, and the name of the folder does not matter, because all paths are relative. Delete the old content of the folder before you upload a new version: most files have a new name after a change. The server has to send files `*.js` as JavaScript, as all usual ones do.
 
@@ -134,11 +140,11 @@ The build writes `licences.txt` into the site, with the licence of Calcseum, of 
 
 **Models**
 
-The build finds each folder below `web/models`; there is no list. A folder has a file `model.json` with the name, the year, the author, and the version, and a file `index.ts` with the rest, see `web/src/model.ts`. The build stops if the author or the version is missing. Raise the version when you change the model. The browser loads the second part only when the user chooses the model. To leave out a model, remove its folder and build again. Without the HP-35, the site starts with the first model by name.
+The build finds each folder below `web/models`; there is no list. A folder has a file `model.json` with the name, the year, the author, and the version, and a file `index.ts` with the rest, see `web/src/model.ts`. The build stops if the author or the version is missing. Raise the version when you change the model. The browser loads the second part only when the user chooses the model. To leave out a built-in model, remove its folder and build again.
 
 **External models**
 
-The file `web/public/models.json` lists the models that come from other servers. The build copies it into the site, and the site reads it at each visit. So a change of `models.json` on the web server works at once, without a new build. Make each change in the repository too.
+The file `web/public/models.json` lists the models that come from other servers. The build copies it into the site, and the site reads it at each visit. So a change of `models.json` on the web server works at once, without a new build. The shipped list has the HP-35, with which the site starts at the first visit. Without its entry, the site starts with the first model by name. Make each change in the repository too.
 
 ```json
 {
@@ -162,15 +168,7 @@ The file `web/public/models.json` lists the models that come from other servers.
 - The address has to begin with `https` and must not be on the origin of the site itself. `http` works only for `localhost` and `127.0.0.1`, and only while the site runs there too, for example with `npm run dev`.
 - The site leaves out a faulty entry, and one whose name is taken, without a message. If the file is missing or no valid JSON, only the built-in models remain. So check the menu after a change.
 
-The repository [calcseum-models](https://github.com/dmaginas/calcseum-models) has the models themselves, its own build, and the [guide](https://github.com/dmaginas/calcseum-models/blob/main/docs/guide.md) with the messages between site and model. Its tests need this repository in the folder beside it. The messages are in `web/src/messages.ts`; other authors depend on them, so change them only in a way that old models still work.
-
-**Letters of the HP-35**
-
-The labels of the HP-35 are paths, so that the browser loads no font. `scripts/extract-glyphs.py` takes the letters from the fonts of the desktop app and writes them with their licences into `web/models/hp-35`, as `*.glyphs.ts` and `*.glyphs.licence.txt`. Run it in the root folder of the repository, and only if a label needs a letter that is missing; add the letter in the script first:
-
-```sh
-uv run --no-project --with fonttools scripts/extract-glyphs.py
-```
+The repository [calcseum-models](https://github.com/dmaginas/calcseum-models) has the models themselves, its own build, and the [guide](https://github.com/dmaginas/calcseum-models/blob/main/docs/guide.md) with the messages between site and model. Its tests need this repository in the folder beside it. On GitHub they use the branch `main` of this one, so push this repository first if both change. The messages are in `web/src/messages.ts`; other authors depend on them, so change them only in a way that old models still work.
 
 ## Icon
 

@@ -24,7 +24,7 @@ A [web version](#web-version) for computers and phones is being built. It has th
 | [src/Calcseum.CasioMg880](src/Calcseum.CasioMg880) | The engine of the MG-880, calculator, game, and melody mode, without a user interface; it reports its tones |
 | [src/Calcseum.SharpEl531th.Plugin](src/Calcseum.SharpEl531th.Plugin) | The EL-531TH as a plugin: drawing, keys, and computer keyboard |
 | [src/Calcseum.SharpEl531th](src/Calcseum.SharpEl531th) | The engine of the EL-531TH without a user interface |
-| [web](web) | The web version: the app in `src`, and each model with its engine and its drawing in a folder of `models` |
+| [web](web) | The web version: the app in `src`, and the built-in TI-Datamath with its engine and its drawing in `models`. All other web models, also the HP-35, are in the repository [calcseum-models](https://github.com/dmaginas/calcseum-models) |
 | [BUILD.md](BUILD.md) | How to build, test, and package the app, and how to build and upload the web version |
 | [docs/plugin-guide.md](docs/plugin-guide.md) | How to write a calculator of your own, outside of this repository |
 | [tests](tests) | Tests of all parts; each behaviour names its source. `Calcseum.Test.Plugin` is a model only for the tests. `cases` has the test cases that the web version uses too |
@@ -251,7 +251,7 @@ After an error, ◀ or ▶ puts the cursor on its place, and ON/C clears the equ
 
 The web version shows a calculator in a museum showcase, in the current versions of Chrome, Edge, Firefox, and Safari, also on Android and iOS. There is no public address yet; [BUILD.md](BUILD.md#web-version) shows how to build it, try it on a phone, and upload it.
 
-So far it has the [HP-35](#hp-35) and the [TI-Datamath](#ti-datamath). Their keys, their switches, and the computer keyboard work as in the desktop app. The HP-35 is always the simulator there; the web version cannot read a ROM file yet.
+So far it has the [HP-35](#hp-35) and the [TI-Datamath](#ti-datamath). Their keys, their switches, and the computer keyboard work as in the desktop app. The Datamath is part of the site. The HP-35 is in the repository [calcseum-models](https://github.com/dmaginas/calcseum-models) and comes from a server of its own, see [External models](#external-models). It is always the simulator there; the web version cannot read a ROM file yet.
 
 - Press the keys with the mouse or a finger. A key counts when it goes down. On the HP-35, a finger may also touch the gap beside a key: the nearer key counts.
 - `Menu` at the top left shows the models and marks the current one. Choose another one to switch to it; it is then switched on and has no earlier numbers. The grey line below the models names the engine that calculates. `Licences` opens the licences of the parts inside.
@@ -271,7 +271,7 @@ The web version can also show models that come from another server. The owner of
 - An external model runs in a frame that the browser keeps away from the page and the storage of Calcseum. Where it calculates is up to its author: it can also send what you enter to its own server. Calcseum does not check its results.
 - If a model does not answer within 10 seconds, the same message appears as after a failed load.
 
-The list is still empty. The repository [calcseum-models](https://github.com/dmaginas/calcseum-models) has the external models of Calcseum, two examples, and a [guide](https://github.com/dmaginas/calcseum-models/blob/main/docs/guide.md) that shows how to write one. Other authors may open pull requests there.
+The list has the HP-35. It comes from a server of the owner, so Calcseum does not ask before it loads it. The repository [calcseum-models](https://github.com/dmaginas/calcseum-models) has the external models of Calcseum, two examples, and a [guide](https://github.com/dmaginas/calcseum-models/blob/main/docs/guide.md) that shows how to write one. Other authors may open pull requests there.
 
 ## Package for Windows
 
@@ -295,7 +295,7 @@ Only the owner changes this repository: changes of others are refused, and pull 
 
 [MIT](LICENSE) © 2026 Dimos Maginas.
 
-The fonts Arimo and Tinos (HP-35) are under the [SIL Open Font License](src/Calcseum.Hp35.Plugin/Assets/Fonts/Arimo-OFL.txt), and so are [Source Sans 3](src/Calcseum.SharpEl531th.Plugin/Assets/Fonts/SourceSans3-OFL.txt) and [Source Serif 4](src/Calcseum.SharpEl531th.Plugin/Assets/Fonts/SourceSerif4-OFL.txt) (EL-531TH). [licenses](licenses) contains the licences of the libraries that do not bring their own file. The web version ships no font file, but the letters on its HP-35 are outlines of Arimo and Tinos. The build writes the licences of these fonts and of its libraries into the file `licences.txt` of the site.
+The fonts Arimo and Tinos (HP-35) are under the [SIL Open Font License](src/Calcseum.Hp35.Plugin/Assets/Fonts/Arimo-OFL.txt), and so are [Source Sans 3](src/Calcseum.SharpEl531th.Plugin/Assets/Fonts/SourceSans3-OFL.txt) and [Source Serif 4](src/Calcseum.SharpEl531th.Plugin/Assets/Fonts/SourceSerif4-OFL.txt) (EL-531TH). [licenses](licenses) contains the licences of the libraries that do not bring their own file. The web version ships no font file. The build writes the licences of its libraries into the file `licences.txt` of the site. The letters on the web HP-35 are outlines of Arimo and Tinos; their licences are in [calcseum-models](https://github.com/dmaginas/calcseum-models).
 
 The folders `.agents/skills`, `.claude/skills`, and `_bmad` contain tools of the [BMAD method](https://github.com/bmad-code-org/BMAD-METHOD), © 2025 BMad Code, LLC, under their own [MIT licence](_bmad/LICENSE). The files that this licence links to are in the repository of the BMAD method. The tools are only for the development and are not in the package.
 

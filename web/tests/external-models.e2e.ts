@@ -12,7 +12,6 @@ const external = { name: 'External', year: '1980s', url: `${server}/`, width: 30
 const silent = { ...external, name: 'Silent', url: `${server}/?silent` };
 const stopped = { ...external, name: 'Stopped', url: `${stoppedServer}/` };
 const datamath = 'TI-Datamath';
-const builtIn = ['HP-35', datamath];
 
 const menuButton = (page: Page) => page.getByRole('button', { name: 'Menu' });
 const entry = (page: Page, name: string) => page.getByRole('listitem').getByRole('button', { name });
@@ -24,8 +23,20 @@ const key = (page: Page, name: string) => frame(page).locator(`[data-key="${name
 const notice = (page: Page) => page.getByRole('dialog');
 const alert = (page: Page) => page.getByRole('alert');
 
-/** Opens the site with a list. The server of the test page counts as one of the owner unless a test says otherwise. */
+/**
+ * Opens the site with a list in the place of the shipped one, so the HP-35 is missing. The Datamath is the last model if
+ * the test stored no other one. The server of the test page counts as one of the owner unless a test says otherwise.
+ */
 async function open(page: Page, entries: unknown[], ownServers: string[] = [server, stoppedServer], path = '/'): Promise<void> {
+  await page.addInitScript((name) => {
+    try {
+      if (window === top && !localStorage.getItem('calcseum.last-model')) {
+        localStorage.setItem('calcseum.last-model', name);
+      }
+    } catch {
+      // The test refuses the storage.
+    }
+  }, datamath);
   await page.route('**/models.json', (route) => route.fulfill({ json: { ownServers, models: entries } }));
   await page.goto(path);
   await expect(page.locator('footer strong')).toBeVisible();
@@ -64,11 +75,11 @@ test('an entry in the list of the built site adds a model, and its removal takes
     await expect(models(page)).toHaveText(names);
   };
 
-  await expectModels(...builtIn);
-  writeFileSync(list, JSON.stringify({ ...before, models: [external] }));
-  await expectModels('External', ...builtIn);
+  await expectModels('HP-35', datamath);
+  writeFileSync(list, JSON.stringify({ ...before, models: [...before.models, external] }));
+  await expectModels('External', 'HP-35', datamath);
   writeFileSync(list, JSON.stringify(before));
-  await expectModels(...builtIn);
+  await expectModels('HP-35', datamath);
 });
 
 /** REQ-33 */
@@ -83,11 +94,11 @@ test.describe('without a list, the built-in models remain', () => {
     test(name, async ({ page }) => {
       await page.route('**/models.json', answer);
       await page.goto('/');
-      await expect(page.locator('footer strong')).toHaveText('HP-35', { timeout: 10_000 });
+      await expect(page.locator('footer strong')).toHaveText(datamath, { timeout: 10_000 });
       await expect(page.getByRole('group')).toBeVisible();
       await expect(alert(page)).toHaveCount(0);
       await menuButton(page).click();
-      await expect(models(page)).toHaveText(builtIn);
+      await expect(models(page)).toHaveText([datamath]);
     });
   }
 });
@@ -98,12 +109,12 @@ test('only the faulty entries are missing', async ({ page, baseURL }) => {
     { ...external, name: undefined },
     { ...external, name: 'Plain HTTP', url: 'http://models.test/' },
     { ...external, name: 'Own origin', url: `${baseURL}with-second-model/` },
-    { ...external, name: 'hp-35' },
+    { ...external, name: 'ti-datamath' },
     external,
     { ...external, name: 'EXTERNAL', year: '1990s' },
   ]);
   await menuButton(page).click();
-  await expect(models(page)).toHaveText(['External', ...builtIn]);
+  await expect(models(page)).toHaveText(['External', datamath]);
   await expect(alert(page)).toHaveCount(0);
 });
 
@@ -111,7 +122,7 @@ test('only the faulty entries are missing', async ({ page, baseURL }) => {
 test('the menu names the author of the list, and the label the one of the model', async ({ page }) => {
   await open(page, [{ ...external, author: 'Ada' }, { ...external, name: 'Without' }]);
   await menuButton(page).click();
-  await expect(models(page)).toHaveText(['External by Ada', ...builtIn, 'Without']);
+  await expect(models(page)).toHaveText(['External by Ada', datamath, 'Without']);
   await entry(page, 'External').click();
   await expect(page.locator('footer')).toContainText('Model by Grace');
   await expect(page.locator('footer')).not.toContainText('Ada');
@@ -232,7 +243,7 @@ test.describe('the server of another operator', () => {
     const requests = count(page);
     await page.addInitScript(() => localStorage.setItem('calcseum.last-model', 'External'));
     await open(page, [external], []);
-    await expect(page.locator('footer strong')).toHaveText('HP-35');
+    await expect(page.locator('footer strong')).toHaveText(datamath);
     await expect(page.getByRole('group')).toBeVisible();
     await expect(notice(page)).toHaveCount(0);
     expect(requests()).toBe(0);
@@ -405,7 +416,7 @@ test('the menu shows the line and the entries of the model and reports the choic
   await openExternal(page);
   await menuButton(page).click();
   const items = page.getByRole('listitem');
-  await expect(items).toHaveText(['External', ...builtIn, 'Test engine', 'Mark', 'Licences']);
+  await expect(items).toHaveText(['External', datamath, 'Test engine', 'Mark', 'Licences']);
   await expect(entry(page, 'Mark')).toHaveAttribute('aria-pressed', 'false');
 
   await entry(page, 'Mark').click();
@@ -413,12 +424,12 @@ test('the menu shows the line and the entries of the model and reports the choic
   await expect(messages(page)).toHaveText(/choose:mark$/);
 
   await menuButton(page).click();
-  await expect(items).toHaveText(['External', ...builtIn, 'Changed engine', 'Mark', 'Licences']);
+  await expect(items).toHaveText(['External', datamath, 'Changed engine', 'Mark', 'Licences']);
   await expect(entry(page, 'Mark')).toHaveAttribute('aria-pressed', 'true');
 
   await entry(page, datamath).click();
   await menuButton(page).click();
-  await expect(items).toHaveText(['External', ...builtIn, 'Simulator', 'Licences']);
+  await expect(items).toHaveText(['External', datamath, 'Simulator', 'Licences']);
 });
 
 /** REQ-37 */

@@ -1,4 +1,13 @@
 {
   "ownServers": ["https://calcseum-models.emaginasion.com"],
-  "models": []
+  "models": [
+    {
+      "name": "HP-35",
+      "year": "1972",
+      "url": "https://calcseum-models.emaginasion.com/hp-35/",
+      "width": 1490,
+      "height": 2470,
+      "startHeight": 760
+    }
+  ]
 }

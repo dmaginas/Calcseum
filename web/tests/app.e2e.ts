@@ -37,7 +37,8 @@ test('the code of a model is loaded when it is chosen', async ({ page }) => {
   });
   await page.goto('/with-second-model/');
   await expect(page.locator('footer strong')).toBeVisible();
-  await expect.poll(() => scripts.length).toBe(2); // The app and the model that it starts with
+  await expect(page.locator('iframe')).toBeVisible();
+  expect(scripts).toHaveLength(1); // Only the app: the start model comes from another server.
 
   await menuButton(page).click();
   const other = page.locator('li button:not([aria-current=true])').first();
@@ -45,8 +46,8 @@ test('the code of a model is loaded when it is chosen', async ({ page }) => {
   await other.click();
 
   await expect(page.locator('footer')).toContainText(name);
-  await expect.poll(() => scripts.length).toBe(3);
-  expect(new Set(scripts).size).toBe(3);
+  await expect.poll(() => scripts.length).toBe(2);
+  expect(new Set(scripts).size).toBe(2);
   await menuButton(page).click();
   await expect(page.locator('li button[aria-current=true]')).toHaveText(name);
 });
@@ -141,9 +142,7 @@ test('the menu leads to the licences', async ({ page }) => {
   const text = await (await page.request.get('/products/calcseum/licences.txt')).text();
   expect(text).toContain('Copyright (c) 2026 Dimos Maginas');
   expect(text).toContain('is not connected with any calculator manufacturer');
-  expect(text).toContain('The Arimo Project Authors');
-  expect(text).toContain('The Tinos Project Authors');
   expect(text).toMatch(/^svelte \d/m);
   expect(text).toMatch(/^vite \d/m);
-  expect(text.match(/Permission is hereby granted/g)).toHaveLength(5);
+  expect(text.match(/Permission is hereby granted/g)).toHaveLength(3);
 });

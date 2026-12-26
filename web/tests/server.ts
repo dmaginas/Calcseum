@@ -1,23 +1,26 @@
-import { createReadStream, statSync } from 'node:fs';
+import { createReadStream, readFileSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
-import { extname, join, normalize, sep } from 'node:path';
+import { basename, extname, join, normalize, sep } from 'node:path';
 
 /**
- * Serves the built sites as they are, like a simple web server. The first folder that fits counts. The second port is
- * the server of another operator, with a model for the list `models.json`.
+ * Serves the built sites like a simple web server. The first folder that fits counts. The second port is the server of
+ * another operator, with a model for the list `models.json`. It also answers in the place of the server of the owner, so
+ * that the tests use the shipped list and load nothing from the real server.
  */
 const web = join(import.meta.dirname, '..');
 const [port, externalPort] = process.argv.slice(2).map(Number);
 type Sites = [path: string, folder: string][];
 const sites: Sites = [
   ['/products/calcseum/', join(web, 'dist')],
-  ...['with-second-model', 'without-second-model', 'with-hp-35-display', 'without-hp-35'].map(
+  ...['with-second-model', 'without-second-model'].map(
     (name): [string, string] => [`/${name}/`, join(web, '.test-sites/web', name)],
   ),
   // The tests create these copies themselves, one for each browser, and change their lists.
   ...['chromium', 'firefox', 'webkit'].map((name): [string, string] => [`/list-${name}/`, join(web, `.test-sites/list-${name}`)]),
   ['/', join(web, 'dist')],
 ];
+
+const ownServer = 'https://calcseum-models.emaginasion.com';
 
 const types: Record<string, string> = {
   '.css': 'text/css',
@@ -39,8 +42,13 @@ const serve = (sites: Sites, port: number | undefined) =>
     }
 
     response.writeHead(200, { 'Content-Type': types[extname(file)] ?? 'application/octet-stream' });
-    createReadStream(file).pipe(response);
+    if (basename(file) === 'models.json') {
+      response.end(readFileSync(file, 'utf8').replaceAll(ownServer, `http://127.0.0.1:${externalPort}`));
+    } else {
+      createReadStream(file).pipe(response);
+    }
   }).listen(port, '127.0.0.1');
 
-serve([['/', join(import.meta.dirname, 'external-model')]], externalPort);
+const externalModel = join(import.meta.dirname, 'external-model');
+serve([['/hp-35/', externalModel], ['/', externalModel]], externalPort);
 serve(sites, port);
