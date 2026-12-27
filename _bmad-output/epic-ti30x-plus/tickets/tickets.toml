@@ -1,0 +1,108 @@
+# Table order is build order. `id` is permanent, never reused.
+
+[[entry]]
+id = 1
+type = "story"
+title = "Users calculate in MathPrint on a TI-30X Plus"
+description = "The TI-30X Plus is a desktop plugin in a plain drawing; the user types expressions in textbook form and gets the results of the basic and scientific functions."
+verify = "The examples of the guidebook in the sections Entry, Order of operations, Functions, and Errors of ti30x-behaviour.md show their printed results and displays."
+covers = ["REQ-01", "REQ-02", "REQ-03", "REQ-05", "REQ-06", "REQ-07", "REQ-08", "REQ-09", "REQ-10"]
+invariants = ["INV-1", "INV-2", "INV-3", "INV-4"]
+after = []
+hitl = false
+risk = "high"
+refine = true
+notes = ["The behaviour document ti30x-behaviour.md is written while this story is refined; later stories add their sections."]
+
+[[entry]]
+id = 2
+type = "story"
+title = "Users get exact results and choose modes on a TI-30X Plus"
+description = "Fractions, roots, and multiples of π come out exactly, the toggle key switches to decimal, the MODE menu works also for Classic, and variables keep values."
+verify = "The examples of the guidebook in the sections Exact results, Modes, and Variables show their printed results."
+covers = ["REQ-04", "REQ-11", "REQ-12", "REQ-13", "REQ-14"]
+invariants = ["INV-1", "INV-2", "INV-3"]
+after = [1]
+hitl = false
+risk = "high"
+refine = true
+
+[[entry]]
+id = 3
+type = "story"
+title = "Users calculate statistics on a TI-30X Plus"
+description = "The data editor keeps three lists, and statistics, regressions, and distributions give the values of the guidebook."
+verify = "The examples of the guidebook in the sections Statistics and Distributions show their printed results."
+covers = ["REQ-15", "REQ-16", "REQ-17"]
+invariants = ["INV-1", "INV-2", "INV-3"]
+after = [1]
+hitl = false
+risk = "medium"
+refine = true
+
+[[entry]]
+id = 4
+type = "story"
+title = "Users make tables and use constants on a TI-30X Plus"
+description = "The function table, the stored operation, the constants, and the conversions work as the guidebook describes."
+verify = "The examples of the guidebook in the sections Table, Stored operation, Constants, and Conversions show their printed results."
+covers = ["REQ-18", "REQ-19", "REQ-22"]
+invariants = ["INV-1", "INV-2", "INV-3"]
+after = [1]
+hitl = false
+risk = "medium"
+refine = true
+
+[[entry]]
+id = 5
+type = "story"
+title = "Users calculate in number bases and with complex numbers on a TI-30X Plus"
+description = "The number bases with their logic operators and the complex numbers in both formats work as the guidebook describes."
+verify = "The examples of the guidebook in the sections Number bases and Complex numbers show their printed results."
+covers = ["REQ-20", "REQ-21"]
+invariants = ["INV-1", "INV-2", "INV-3"]
+after = [2]
+hitl = false
+risk = "medium"
+refine = true
+
+[[entry]]
+id = 6
+type = "story"
+title = "Users find their values again on a TI-30X Plus"
+description = "The calculator switches itself off after the time of the guidebook, and its variables, lists, modes, and history stay after a restart of the app."
+verify = "A variable and a list are there after a restart of the app; a damaged state gives a reset calculator; idle for the time of the guidebook, it is off and ON shows the old screen."
+covers = ["REQ-23", "REQ-24", "REQ-25"]
+invariants = ["INV-1", "INV-2", "INV-3", "INV-4"]
+after = [3]
+hitl = false
+risk = "medium"
+refine = true
+
+[[entry]]
+id = 7
+type = "story"
+title = "Users see a TI-30X Plus true to the device"
+description = "The drawing has the measures, colours, and labels of the original, the computer keyboard works, and the documents and the package contain the plugin."
+verify = "A person compares the drawing with photos, types with the computer keyboard, and starts the packed app."
+covers = ["REQ-26", "REQ-27", "REQ-28", "REQ-29", "REQ-30"]
+invariants = ["INV-1", "INV-4"]
+after = [1]
+hitl = true
+risk = "medium"
+refine = true
+notes = ["The look document ti30x-look.md is written while this story is refined."]
+
+[[entry]]
+id = 8
+type = "story"
+title = "Users calculate on a TI-30X Plus in the browser"
+description = "The engine and the drawing are ported to calcseum-models, with the shared cases and the kept state in the browser."
+verify = "The shared cases pass in TypeScript; a person calculates a fraction and a regression on a computer and a phone, and finds a variable again after a reload."
+covers = ["REQ-31", "REQ-32"]
+invariants = ["INV-1", "INV-2", "INV-3", "INV-4"]
+after = [4, 5, 6, 7]
+hitl = true
+risk = "medium"
+refine = true
+notes = ["Built in the repository calcseum-models, as an external model."]
