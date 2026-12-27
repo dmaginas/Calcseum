@@ -3,14 +3,14 @@ title: 'Users find their ROM file again in the browser'
 type: feature
 ticket: '12'
 created: '2026-12-27'
-status: ready-for-dev
-baseline_revision: ''
+status: built
+baseline_revision: 'b45b3bf55d6ae620e44a0122e7681d012560c19c'
 route: 'full'
 route_source: 'auto'
 risk: 'medium'
-review: ''
-review_source: ''
-lenses_ran: []
+review: 'quick'
+review_source: 'pinned'
+lenses_ran: ['quick']
 review_loop_iteration: 0
 context: ['_bmad-output/epic-web-version/epic-web-version.md', '_bmad-output/epic-hp-48gx/tickets/story-users-find-their-rom-file-again-in-the-browser.md']
 ---
@@ -66,13 +66,13 @@ context: ['_bmad-output/epic-web-version/epic-web-version.md', '_bmad-output/epi
 ## Tasks & Acceptance
 
 **Execution:**
-- [ ] `web/src/kept-file.ts` -- add an optional storage key on `FileHolder` (the model URL, only for own servers); `keepFile` also stores `{ id, name, type, lastModified, blob }`; `restoreFile(holder)` once per page, with a time limit; `forgetFile(holder)` clears and deletes -- one module owns keeping
-- [ ] `web/src/external-models.ts` -- give own models the key; `load` awaits `restoreFile` before `createCode`
-- [ ] `web/src/ExternalModel.svelte` -- forget through `forgetFile`
-- [ ] `web/src/kept-file.test.ts` -- record and fallback tests
-- [ ] `web/tests/external-models.e2e.ts` -- the matrix rows as browser tests
-- [ ] `README.md` -- lines 355 and 398
-- [ ] calcseum-models `models/hp-35/rom.e2e.ts`, `models/hp-48gx/rom.e2e.ts` -- the storage check reads only the model's frame; the network check stays
+- [x] `web/src/kept-file.ts` -- add an optional storage key on `FileHolder` (the model URL, only for own servers); `keepFile` also stores `{ id, name, type, lastModified, blob }`; `restoreFile(holder)` once per page, with a time limit; `forgetFile(holder)` clears and deletes -- one module owns keeping
+- [x] `web/src/external-models.ts` -- give own models the key; `load` awaits `restoreFile` before `createCode`
+- [x] `web/src/ExternalModel.svelte` -- forget through `forgetFile`
+- [x] `web/src/kept-file.test.ts` -- record and fallback tests
+- [x] `web/tests/external-models.e2e.ts` -- the matrix rows as browser tests
+- [x] `README.md` -- lines 355 and 398
+- [x] calcseum-models `models/hp-35/rom.e2e.ts`, `models/hp-48gx/rom.e2e.ts` -- the storage check reads only the model's frame; the network check stays
 
 **Acceptance Criteria:**
 - REQ-31: WHEN the user chose the ROM file of the HP-35 and opens the site again after closing the browser, the emulator shall run without a new selection.
@@ -81,13 +81,28 @@ context: ['_bmad-output/epic-web-version/epic-web-version.md', '_bmad-output/epi
 
 ## Implementation Notes
 
+- `kept-file.ts`: `FileHolder` got `storageKey` (the model URL, set in `readEntry` only without `foreignServer`) and `restoring` (the one search of a page, shared by parallel loads). `keepFile` stores only a real copy, and only if it is still the kept file when the copy ends, so a slow earlier copy or a `forget` meanwhile stores nothing. One cached connection keeps the writes in order. `useStore` is the only way to IndexedDB: any error, a missing `indexedDB`, or 2 s without an answer give `undefined`.
+- `restoreFile` sets a file only while `holder.kept` is empty, and checks the form of the record.
+- README: besides lines 355 and 398, also the line of the HP-35 that said "stored nowhere" (section ROM file in the web version), and one sentence in the paragraph of the HP 48GX.
+- Browser tests: `is forgotten when the page is loaded again` became `is kept when the page is loaded again, and after it was closed` (reload and a new page of the same context); `leaves no trace` became the INV-6 test with a reload, which checks the copy in IndexedDB and the other storages unchanged; new tests for the last selection, each model its own, a foreign server (`ownServers: []`), a refused and a silent IndexedDB, and the forget with a reload.
+- Left for story 15: the READMEs of the HP-35 and the HP 48GX in calcseum-models still say that the file is "stored nowhere".
+
 ## Plan Change Log
+
+- 2026-12-27, while building: the record holds the content as `content: ArrayBuffer`, not as `blob`. WebKit refuses to store a `Blob` in IndexedDB in a Playwright context ("Error preparing Blob/File data to be stored in object store"), as Safari does in a private window; an `ArrayBuffer` works in all three browsers.
 
 ## Review Triage Log
 
+| # | Finding | Verdict | Route | Evidence |
+|---|---------|---------|-------|----------|
+| 1 | `keepFile`: a newer selection that cannot be copied or stored leaves the older stored copy, which comes back after a reload | medium | patch | `keepFile` writes only when `content` exists and never deletes; after A stored and B uncopyable, `restoreFile` gives A at the next visit, against "Last counts" |
+| 2 | INV-6 browser test no longer compares the IndexedDB databases of the Calcseum page; the comment in the calcseum-models tests says Calcseum checks this itself | low | patch | `findStored` dropped `indexedDB.databases()`, so a further database of the page would go unnoticed; adding the names back is a direct correction and makes the comment true |
+| 3 | A copy stays when its model leaves the list or its server leaves `ownServers` | low | reject | Only the owner changes the list, rarely; a cleanup adds new code paths; clearing the site data removes it, as the README says |
+| 4 | README: `Remove ROM file` deletes the copy, but it is not offered for an invalid file, which now comes back at each visit | low | reject | The intent puts `Remove ROM file` for an invalid file into story 15 (Never); a note for story 15 records the README line |
+
 ## Design Notes
 
-IndexedDB database `calcseum`, store `files`, key = model URL (`url.href`), value `{ id, name, type, lastModified, blob }`; restore builds a `File` from it. Every IndexedDB call goes through one helper that resolves `undefined` on any error or after 2 s, so a broken storage never blocks `load` or the 10 s limit of `ExternalModel`. Writes are fire-and-forget. A file that could not be copied is not stored.
+IndexedDB database `calcseum`, store `files`, key = model URL (`url.href`), value `{ id, name, type, lastModified, content }` with `content` an `ArrayBuffer` (see Plan Change Log); restore builds a `File` from it. Every IndexedDB call goes through one helper that resolves `undefined` on any error or after 2 s, so a broken storage never blocks `load` or the 10 s limit of `ExternalModel`. Writes are fire-and-forget. A file that could not be copied is not stored.
 
 ## Verification
 

@@ -57,3 +57,4 @@ Verify: Choose an invalid file for the HP-35, reload the page, choose `Remove RO
 - Decision: 2026-12-27, This story comes after story 12, because the checks after a reload and the documents need the kept file. The menu entry itself would work without it.
 - This replaces REQ-50 of epic-web-version, which demands the entry only for a valid file.
 - Built in the repository calcseum-models. Order of the upload: either site first.
+- From story 12: the READMEs of the HP-35 and the HP 48GX in calcseum-models still say the ROM file is stored nowhere, and README.md of Calcseum (ROM file in the web version) does not say that an invalid file is kept too and comes back at each visit; update them here.

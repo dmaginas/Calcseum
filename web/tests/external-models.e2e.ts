@@ -434,7 +434,7 @@ test('the menu shows the line and the entries of the model and reports the choic
   await expect(items).toHaveText(['External', datamath, 'Simulator', 'Licences']);
 });
 
-/** REQ-48, REQ-49, REQ-15 */
+/** REQ-48, REQ-49, REQ-15, and REQ-31, REQ-32 of epic-hp-48gx */
 test.describe('a file for a model', () => {
   const reader = { ...external, name: 'Reader', url: `${server}/?file` };
   const second = { ...external, name: 'Second', url: `${server}/?file-second` };
@@ -467,6 +467,34 @@ test.describe('a file for a model', () => {
     await choose(page, reader.name);
     await expect(display(page)).toBeVisible();
   }
+
+  /** The model has answered, so a kept file would be on its way. */
+  async function expectReady(page: Page): Promise<void> {
+    await expect(display(page)).toBeVisible();
+    await menuButton(page).click();
+    await expect(entry(page, 'Open file')).toBeVisible();
+    await page.keyboard.press('Escape');
+  }
+
+  /** The copies in the storage of the site, as "address id:name:content". */
+  const findKeptCopies = (page: Page) =>
+    page.evaluate(() =>
+      new Promise<string[]>((resolve, reject) => {
+        const request = indexedDB.open('calcseum');
+        request.onupgradeneeded = () => request.result.createObjectStore('files');
+        request.onerror = () => reject(request.error);
+        request.onsuccess = () => {
+          const database = request.result;
+          const transaction = database.transaction('files');
+          const keys = transaction.objectStore('files').getAllKeys();
+          const values = transaction.objectStore('files').getAll();
+          transaction.oncomplete = () => {
+            database.close();
+            resolve(values.result.map(({ id, name, content }, index) =>
+              `${String(keys.result[index])} ${id}:${name}:${new TextDecoder().decode(content)}`));
+          };
+        };
+      }));
 
   /** What the model has heard of files and choices, after a pause in which a further message would arrive. */
   async function findHeard(page: Page): Promise<string[]> {
@@ -576,12 +604,14 @@ test.describe('a file for a model', () => {
     });
   });
 
-  test('comes again after another model, with the content of the selection, and leaves no trace', async ({ page }) => {
+  /** REQ-31, INV-6 */
+  test('comes again after another model and after a reload, and is sent nowhere', async ({ page }) => {
     const requests: string[] = [];
     page.on('request', (request) => requests.push(`${request.method()} ${request.url()} ${request.postData() ?? ''}`));
     const findStored = () =>
       page.evaluate(async () => [
-        { ...localStorage }, { ...sessionStorage }, document.cookie, await indexedDB.databases(), await caches.keys(),
+        { ...localStorage }, { ...sessionStorage }, document.cookie,
+        (await indexedDB.databases()).map(({ name }) => name).sort(), await caches.keys(),
       ]);
     await openReader(page);
     const stored = await findStored();
@@ -594,7 +624,11 @@ test.describe('a file for a model', () => {
     await expect(messages(page)).toContainText('file:open:numbers.txt:secret');
     expect(await findHeard(page)).toEqual(['file:open:numbers.txt:secret']);
 
+    // Only the own storage of the site has the copy.
+    await expect.poll(() => findKeptCopies(page)).toEqual([`${reader.url} open:numbers.txt:secret`]);
     expect(await findStored()).toEqual(stored);
+    await page.reload();
+    await expect(messages(page)).toContainText('file:open:numbers.txt:secret');
     expect(requests.length).toBeGreaterThan(0);
     expect(requests.filter((request) => !request.startsWith('GET ') || /secret|numbers/.test(request))).toEqual([]);
   });
@@ -610,13 +644,20 @@ test.describe('a file for a model', () => {
     expect(await findHeard(page)).toEqual(['file:open:numbers.txt:kept']);
   });
 
-  test('does not come again after the model dropped it', async ({ page }) => {
+  /** REQ-32 */
+  test('does not come again after the model dropped it, also not after a reload', async ({ page }) => {
     await openReader(page);
     await select(page, write('dropped'));
     await expect(messages(page)).toContainText('file:');
+    await expect.poll(() => findKeptCopies(page)).toHaveLength(1);
     await choose(page, 'Drop file');
     await expect(messages(page)).toContainText('choose:drop');
     await leaveAndReturn(page);
+    expect(await findHeard(page)).toEqual([]);
+
+    await expect.poll(() => findKeptCopies(page)).toEqual([]);
+    await page.reload();
+    await expectReady(page);
     expect(await findHeard(page)).toEqual([]);
   });
 
@@ -633,13 +674,97 @@ test.describe('a file for a model', () => {
     expect(await findHeard(page)).toEqual([]);
   });
 
-  test('is forgotten when the page is loaded again', async ({ page }) => {
+  /** REQ-31 */
+  test('is kept when the page is loaded again, and after it was closed', async ({ page, context }) => {
     await openReader(page);
-    await select(page, write('forgotten'));
-    await expect(messages(page)).toContainText('file:');
+    const path = write('kept');
+    await select(page, path, 'Other file');
+    await expect(messages(page)).toContainText('file:other:numbers.txt:kept');
+    rmSync(path);
+    await expect.poll(() => findKeptCopies(page)).toHaveLength(1);
     await page.reload();
-    await expect(display(page)).toBeVisible();
+    await expect(messages(page)).toContainText('file:');
+    expect(await findHeard(page)).toEqual(['file:other:numbers.txt:kept']);
+
+    await page.close();
+    const next = await context.newPage();
+    await open(next, [reader, second]);
+    await expect(messages(next)).toContainText('file:');
+    expect(await findHeard(next)).toEqual(['file:other:numbers.txt:kept']);
+  });
+
+  /** REQ-31 */
+  test('is kept only as the last selection', async ({ page }) => {
+    await openReader(page);
+    await select(page, write('first'));
+    await expect(messages(page)).toContainText('file:open:numbers.txt:first');
+    await select(page, write('second', 'more.txt'), 'Other file');
+    await expect(messages(page)).toContainText('file:other:more.txt:second');
+    await expect.poll(() => findKeptCopies(page)).toEqual([`${reader.url} other:more.txt:second`]);
+    await page.reload();
+    await expect(messages(page)).toContainText('file:');
+    expect(await findHeard(page)).toEqual(['file:other:more.txt:second']);
+  });
+
+  /** REQ-31 */
+  test('is kept only for its own model', async ({ page }) => {
+    await openReader(page);
+    await select(page, write('private'));
+    await expect.poll(() => findKeptCopies(page)).toHaveLength(1);
+    await page.reload();
+    await expect(messages(page)).toContainText('file:open:numbers.txt:private');
+    await choose(page, second.name);
+    await expect(page.locator('footer strong')).toHaveText(second.name);
+    await expectReady(page);
     expect(await findHeard(page)).toEqual([]);
+  });
+
+  /** REQ-31 */
+  test('of a model on the server of another operator is forgotten when the page is loaded again', async ({ page }) => {
+    await open(page, [reader, second], []);
+    await choose(page, reader.name);
+    await notice(page).getByRole('button', { name: 'Load' }).click();
+    await expect(display(page)).toBeVisible();
+    await select(page, write('foreign'));
+    await expect(messages(page)).toContainText('file:open:numbers.txt:foreign');
+    await leaveAndReturn(page);
+    await expect(messages(page)).toContainText('file:open:numbers.txt:foreign');
+
+    await page.reload();
+    await expect(page.locator('footer strong')).toHaveText(reader.name); // The last model, agreed to before.
+    await expectReady(page);
+    expect(await findHeard(page)).toEqual([]);
+    expect(await findKeptCopies(page)).toEqual([]);
+  });
+
+  /** REQ-31 */
+  test.describe('without the storage of the browser', () => {
+    const storages: [string, () => void][] = [
+      ['refused', () => {
+        IDBFactory.prototype.open = () => {
+          throw new DOMException('refused', 'SecurityError');
+        };
+      }],
+      ['no answer', () => {
+        IDBFactory.prototype.open = () => ({}) as IDBOpenDBRequest;
+      }],
+    ];
+    for (const [name, refuse] of storages) {
+      test(`is kept until the page is closed, silently: ${name}`, async ({ page }) => {
+        await page.addInitScript(refuse);
+        await openReader(page);
+        await select(page, write('memory'));
+        await expect(messages(page)).toContainText('file:open:numbers.txt:memory');
+        await leaveAndReturn(page);
+        await expect(messages(page)).toContainText('file:open:numbers.txt:memory');
+        await expect(alert(page)).toHaveCount(0);
+
+        await page.reload();
+        await expectReady(page);
+        expect(await findHeard(page)).toEqual([]);
+        await expect(alert(page)).toHaveCount(0);
+      });
+    }
   });
 
   /** INV-7 */

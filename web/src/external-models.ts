@@ -1,5 +1,5 @@
 import ExternalModel from './ExternalModel.svelte';
-import type { FileHolder } from './kept-file';
+import { type FileHolder, restoreFile } from './kept-file';
 import { isRecord, isText } from './messages';
 import type { Model, ModelCode, ModelOrigin } from './model';
 import { sortByName } from './models';
@@ -57,15 +57,19 @@ function readEntry(entry: unknown, ownServers: (string | undefined)[], site: URL
     return undefined;
   }
 
-  // Outlives the frame, so that the model gets its file again when the user returns to it.
-  const holder: FileHolder = { kept: undefined };
+  const foreignServer = ownServers.includes(url.origin) ? undefined : url.origin;
+
+  // Outlives the frame, so that the model gets its file again when the user returns to it. Only the browser keeps the
+  // file of a model of the owner for later visits: a model of another operator gets it only after a new selection.
+  const holder: FileHolder = { kept: undefined, storageKey: foreignServer === undefined ? url.href : undefined };
   return {
     name: name.trim(),
     year,
     author: author.trim() || undefined,
     address: url.href,
-    foreignServer: ownServers.includes(url.origin) ? undefined : url.origin,
-    load: () => Promise.resolve(createCode(name, url.href, holder, { width, height }, startHeight)),
+    foreignServer,
+    // The file of an earlier visit must be there before the model asks for it.
+    load: () => restoreFile(holder).then(() => createCode(name, url.href, holder, { width, height }, startHeight)),
   };
 }
 

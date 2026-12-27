@@ -4,7 +4,7 @@
 -->
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { type FileHolder, keepFile } from './kept-file';
+  import { type FileHolder, forgetFile, keepFile } from './kept-file';
   import { describeKey, isCalculatorKey, isForgetMessage, type ModelContent, readMessage, version } from './messages';
   import type { MenuEntry, ModelOrigin } from './model';
 
@@ -134,7 +134,7 @@
     }
 
     if (content && isForgetMessage(event.data)) {
-      holder.kept = undefined;
+      forgetFile(holder);
       return;
     }
 
