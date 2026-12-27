@@ -3,14 +3,14 @@ title: 'Users run the original program of the HP 48GX in the browser'
 type: feature
 ticket: '7'
 created: '2026-12-27'
-status: ready-for-dev
-baseline_revision: ''
+status: built
+baseline_revision: 'b9137bc260231dd9302b66ad43d14bfa13cafa92'
 route: 'full'
 route_source: 'auto'
 risk: 'high'
-review: ''
-review_source: ''
-lenses_ran: []
+review: 'quick'
+review_source: 'pinned'
+lenses_ran: ['quick']
 review_loop_iteration: 0
 context: ['_bmad-output/epic-hp-48gx/hp48gx-hardware.md', '_bmad-output/epic-hp-48gx/hp48gx-behaviour.md', '_bmad-output/epic-web-version/epic-web-version.md']
 ---
@@ -78,12 +78,12 @@ calcseum-models:
 ## Tasks & Acceptance
 
 **Execution:**
-- [ ] `models/hp-48gx/` engine (`emulator.ts`, `machine.ts`, `memory-map.ts`, `controller.ts`, `registers.ts`, `timer.ts`, `clock-setting.ts`, `key-matrix.ts`, `key-queue.ts`, `key.ts`, `rom-file.ts`, `checksum.ts`, `picture.ts`, `picture-reader.ts`) and its tests without a ROM (`own-rom.ts`, `machines.ts`, `*.test.ts`) -- agent A
-- [ ] `models/hp-48gx/` page (`index.html`, `main.ts`, `Hp48gx.svelte`, display and key components, `key-places.ts`, `page.ts`, `*.e2e.ts`) -- agent B, from the interface of Design Notes
-- [ ] `models/hp-48gx/` tests with a ROM (`original-program.ts`, `display-reader.ts`, `shared-cases.ts`, `original-program.test.ts`, `cases/hp-48gx.json`) -- agent C
-- [ ] `models/hp-48gx/README.md`, `README.md`, `tests/guide.test.ts` of calcseum-models -- agent B
-- [ ] Calcseum: `web/public/models.json`, `README.md` -- agent B
-- [ ] Scratch comparison outside both repositories: the same key sequence of a few minutes from the start with gxrom-k, in C# and TypeScript with the same steps of `Advance`; RAM and processor registers compared afterwards -- review
+- [x] `models/hp-48gx/` engine (`emulator.ts`, `machine.ts`, `memory-map.ts`, `controller.ts`, `registers.ts`, `timer.ts`, `clock-setting.ts`, `key-matrix.ts`, `key-queue.ts`, `key.ts`, `rom-file.ts`, `checksum.ts`, `picture.ts`, `picture-reader.ts`) and its tests without a ROM (`own-rom.ts`, `machines.ts`, `*.test.ts`) -- agent A
+- [x] `models/hp-48gx/` page (`index.html`, `main.ts`, `Hp48gx.svelte`, display and key components, `key-places.ts`, `page.ts`, `*.e2e.ts`) -- agent B, from the interface of Design Notes
+- [x] `models/hp-48gx/` tests with a ROM (`original-program.ts`, `display-reader.ts`, `shared-cases.ts`, `original-program.test.ts`, `cases/hp-48gx.json`) -- agent C
+- [x] `models/hp-48gx/README.md`, `README.md`, `tests/guide.test.ts` of calcseum-models -- agent B
+- [x] Calcseum: `web/public/models.json`, `README.md` -- agent B
+- [x] Scratch comparison outside both repositories: the same key sequence of a few minutes from the start with gxrom-k, in C# and TypeScript with the same steps of `Advance`; RAM and processor registers compared afterwards -- review
 
 **Acceptance Criteria:**
 - REQ-07: WHEN the user chooses gxrom-k, presses NO, then `4.7 ENTER 2.1 yˣ`, the display shall show `25.7872779682`, in a desktop browser and on a phone.
@@ -93,9 +93,24 @@ calcseum-models:
 
 ## Implementation Notes
 
+- Baseline of calcseum-models: 054e498ea3dd9d1af92599ffde8db9f7cadbbedc
+- `parseRomFile` takes the file name as an optional second argument, so that its reasons name the file as in C#; the signature of the Design Notes still holds.
+- The emulator counts `advance` and the clock in ticks of 100 ns with BigInt, as the C# engine does with `Int128`, so both round alike.
+- The unit tests without a ROM got an own agent (D) beside A, B, and C: `own-rom.ts`, `machines.ts`, and the engine tests.
+- The page keeps its timing in `real-time.ts`, plain TypeScript with its own unit test.
+- Scratch comparison, 2026-12-27, in the scratchpad outside both repositories: gxrom-k, `Advance` of 16 ms for 120 s, with SetClock, NO, `4.7 ENTER 2.1 yˣ`, `30 SIN ENTER +`, RS(ON), a digit, ON, ON-D then C (ROM test), ON-C, `2 ENTER √x`, AddTime of 60 s, and `7 ÷`. Every 10 s the machine time, all processor registers, the return stack, the 64 hardware registers, and the SHA-256 of the RAM were identical in C# and TypeScript.
+
 ## Plan Change Log
 
 ## Review Triage Log
+
+| Finding | Verdict | Route | Evidence |
+|---|---|---|---|
+| Calcseum README, web paragraph: "the computer keyboard work as in the desktop app" now covers the HP 48GX, which has none | low | patch | `pressComputerKey` and `releaseComputerKey` in `Hp48gx.svelte` are empty; the README contradicts itself two paragraphs later |
+| Calcseum README, new HP 48GX web paragraph lacks the sentence that the user needs the right to use the file (INV-5) | medium | patch | The HP-35, desktop HP 48GX, and "ROM file in the web version" sections all say it; the new paragraph does not |
+| Model README, "Time": 40.7 million units and "five times" are of the bare Saturn, not of the model | low | patch | `shared/saturn/throughput` runs `SaturnProcessor` on a `RamBus`; the model adds the memory map, keys, and clock per step. The phone check of REQ-10 stays a manual check |
+| Model README, "ROM file": no warning that keys in the ~2 s after NO are lost | low | patch | Calcseum README line 296 warns of it; `original-program.ts` and `rom.e2e.ts` wait for it |
+| `memory-map.ts`: the bank latch of `ReadData` is cut without a note | low | patch | In C#, `Latch` feeds only the card banks (`MemoryMap.cs:178`) and the kept state; story 10 needs it back. Fix: a comment |
 
 ## Design Notes
 
