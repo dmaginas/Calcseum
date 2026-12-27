@@ -24,10 +24,18 @@ internal sealed class HardwareRegisters
 
     private int _crc;
 
-    /// <summary>The steps of the clock since the start, also while the timers stand still.</summary>
-    private long _clock;
-
     public HardwareRegisters() => _nibbles[LowPowerControl] = 1;
+
+    /// <summary>The steps of the clock since the start, also while the timers stand still.</summary>
+    public long Clock { get; private set; }
+
+    public bool IsTimer2Running => _timer2.IsBit0Set;
+
+    public uint Timer2
+    {
+        get => _timer2.Value;
+        set => _timer2.Value = value;
+    }
 
     /// <summary>A selected key is down, without ON.</summary>
     public bool IsKeyDown { get; set; }
@@ -53,7 +61,7 @@ internal sealed class HardwareRegisters
     {
         get
         {
-            var isVisible = (_nibbles[Annunciators + 1] & 8) != 0 && _timer2.IsBit0Set;
+            var isVisible = (_nibbles[Annunciators + 1] & 8) != 0 && IsTimer2Running;
             return isVisible ? (Hp48gxAnnunciators)(ReadStored(Annunciators, 2) & 0x3F) : Hp48gxAnnunciators.None;
         }
     }
@@ -129,8 +137,8 @@ internal sealed class HardwareRegisters
     /// <summary>Lets the clock go on by this number of steps.</summary>
     public void CountDown(long steps)
     {
-        _clock += steps;
-        if (!_timer2.IsBit0Set)
+        Clock += steps;
+        if (!IsTimer2Running)
         {
             return;
         }
@@ -155,8 +163,34 @@ internal sealed class HardwareRegisters
         _timer2.FinishTransfer();
     }
 
+    public void Save(BinaryWriter writer)
+    {
+        foreach (var nibble in _nibbles)
+        {
+            writer.Write((byte)nibble);
+        }
+
+        writer.Write(_crc);
+        writer.Write(Clock);
+        _timer1.Save(writer);
+        _timer2.Save(writer);
+    }
+
+    public void Load(BinaryReader reader)
+    {
+        for (var i = 0; i < _nibbles.Length; i++)
+        {
+            _nibbles[i] = reader.ReadByte();
+        }
+
+        _crc = reader.ReadInt32();
+        Clock = reader.ReadInt64();
+        _timer1.Load(reader);
+        _timer2.Load(reader);
+    }
+
     /// <summary>The row that is refreshed, counted down. A row takes two steps of the clock.</summary>
-    private int CurrentLine => 63 - (int)((_clock >> 1) & 63);
+    private int CurrentLine => 63 - (int)((Clock >> 1) & 63);
 
     private static bool IsInterrupting(HardwareTimer timer, bool isAsleep) =>
         timer.IsInterrupting && (!isAsleep || timer.IsWaking);

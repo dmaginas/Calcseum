@@ -58,12 +58,7 @@ public sealed record Hp48gxRomFile
         }
 
         var nibbles = new byte[Hp48gxRom.Size];
-        for (var i = 0; i < bytes.Length; i++)
-        {
-            nibbles[2 * i] = (byte)(bytes[i] & 0xF);
-            nibbles[(2 * i) + 1] = (byte)(bytes[i] >> 4);
-        }
-
+        Nibbles.Unpack(bytes, nibbles);
         if (FindRevision(nibbles) is not { } revision)
         {
             return Invalid($"{Name} is not a program of the HP 48GX");

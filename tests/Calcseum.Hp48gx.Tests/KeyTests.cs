@@ -163,6 +163,92 @@ public class KeyTests
         Assert.Equal([Hp48gxKey.On], ReadRecord(emulator));
     }
 
+    /// <summary>A program that sleeps with an interrupt in service gets no other one, so ON must not wait for it.</summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void OnWakesAndIsReleasedAlthoughNoInterruptCanCome(bool startsAsleep)
+    {
+        var machine = Machines.Create();
+        machine.Processor.IsInInterrupt = true;
+        machine.Processor.AreKeyInterruptsOn = false;
+        machine.Processor.IsAsleep = startsAsleep;
+        var queue = new KeyQueue(machine);
+        queue.Press(Hp48gxKey.On);
+        queue.Release(Hp48gxKey.On);
+        if (!startsAsleep)
+        {
+            // ON goes down too early, and then the program goes to sleep.
+            RunQueue(0.4);
+            Assert.Equal(0x8000, machine.ReadInput(0));
+            machine.Processor.IsAsleep = true;
+        }
+
+        RunQueue(0.025);
+        Assert.Equal(0x8000, machine.ReadInput(0));
+        Assert.False(machine.Processor.IsAsleep);
+        RunQueue(0.010);
+        Assert.Equal(0, machine.ReadInput(0));
+
+        void RunQueue(double seconds) => Run(machine, queue, seconds);
+    }
+
+    /// <summary>ON goes up for one step, and a timer wakes the program in this step. ON still goes down again, and no later key is lost.</summary>
+    [Fact]
+    public void OnGoesDownAgainAlthoughATimerWakesTheProgram()
+    {
+        const int allRows = 0x1FF;
+        var machine = Machines.Create();
+        machine.Processor.IsInInterrupt = true;
+        machine.Processor.AreKeyInterruptsOn = false;
+        var queue = new KeyQueue(machine);
+        queue.Press(Hp48gxKey.On);
+        queue.Release(Hp48gxKey.On);
+        queue.Press(Hp48gxKey.Digit5);
+        Run(machine, queue, 0.1);
+
+        // TIMER1 has expired, and WKE is set.
+        machine.WriteRegister(0x37, 8);
+        machine.WriteRegister(0x2E, 4);
+        machine.Processor.IsAsleep = true;
+        queue.Update();
+        Assert.Equal(0, machine.ReadInput(0));
+        machine.Step();
+        Assert.False(machine.Processor.IsAsleep);
+        queue.Update();
+        Assert.Equal(0x8000, machine.ReadInput(0));
+
+        // The program leaves its interrupt. ON gets its own one and goes up, and the next key follows.
+        machine.Processor.IsInInterrupt = false;
+        machine.Processor.Out = allRows;
+        Run(machine, queue, 0.05);
+        Assert.Equal(0, machine.ReadInput(allRows));
+        Run(machine, queue, 0.07);
+        Assert.NotEqual(0, machine.ReadInput(allRows));
+    }
+
+    /// <summary>
+    /// A program with an interrupt in service waits for the release of a key. ON goes up after 500 ms, but another key
+    /// waits for its interrupt, because a calculation can take longer.
+    /// </summary>
+    [Theory]
+    [InlineData(Hp48gxKey.On, false)]
+    [InlineData(Hp48gxKey.Digit5, true)]
+    public void OnlyOnGoesUpWithoutItsInterrupt(Hp48gxKey key, bool staysDown)
+    {
+        const int allRows = 0x1FF;
+        var machine = Machines.Create();
+        machine.Processor.IsInInterrupt = true;
+        var queue = new KeyQueue(machine);
+        queue.Press(key);
+        queue.Release(key);
+
+        Run(machine, queue, 0.49);
+        Assert.NotEqual(0, machine.ReadInput(allRows));
+        Run(machine, queue, 0.02);
+        Assert.Equal(staysDown, machine.ReadInput(allRows) != 0);
+    }
+
     [Fact]
     public void RepeatedPressAndUnknownReleaseAreIgnored()
     {
@@ -192,6 +278,16 @@ public class KeyTests
         }
 
         Assert.Equal([Hp48gxKey.Digit1, Hp48gxKey.Digit2], ReadRecord(emulator));
+    }
+
+    private static void Run(Hp48gxMachine machine, KeyQueue queue, double seconds)
+    {
+        var end = machine.Time + (long)(seconds * Hp48gxMachine.UnitsPerSecond);
+        while (machine.Time < end)
+        {
+            queue.Update();
+            machine.Step();
+        }
     }
 
     /// <summary>

@@ -17,9 +17,12 @@ internal sealed class OriginalProgram
 
     private static readonly Lazy<DisplayReader> SharedReader = new(() => DisplayReader.Learn(StartWithEmptyStack()));
 
-    private OriginalProgram(Hp48gxRom rom) => Emulator = new Hp48gxEmulator(rom);
+    private OriginalProgram(Hp48gxEmulator emulator) => Emulator = emulator;
 
     public Hp48gxEmulator Emulator { get; }
+
+    /// <summary>The time that this class let pass, without the time that a test gave to the emulator itself.</summary>
+    public TimeSpan Elapsed { get; private set; }
 
     public static DisplayReader Reader => SharedReader.Value;
 
@@ -31,21 +34,43 @@ internal sealed class OriginalProgram
     }
 
     /// <summary>The first start with an empty memory, up to the question.</summary>
-    public static OriginalProgram Start()
+    /// <param name="time">The clock is set to this time before the program starts.</param>
+    public static OriginalProgram Start(DateTime? time = null)
     {
-        var program = new OriginalProgram(ReadFile().Rom!);
-        program.Emulator.Advance(TimeSpan.FromSeconds(3));
+        var program = new OriginalProgram(new Hp48gxEmulator(ReadFile().Rom!));
+        if (time is { } localTime)
+        {
+            program.Emulator.SetClock(localTime);
+        }
+
+        program.Advance(TimeSpan.FromSeconds(3));
         program.WaitUntilIdle();
         return program;
     }
 
     /// <summary>Answers NO to the question of the first start and clears the message.</summary>
-    public static OriginalProgram StartWithEmptyStack()
+    public static OriginalProgram StartWithEmptyStack(DateTime? time = null)
     {
-        var program = Start();
+        var program = Start(time);
         program.AnswerNo();
         program.Press("ON");
         return program;
+    }
+
+    /// <summary>A new emulator that goes on in the state of this one, as after the app was closed and opened.</summary>
+    public OriginalProgram CloseAndOpen()
+    {
+        var emulator = Hp48gxEmulator.Restore(ReadFile().Rom!, Emulator.Save());
+        Assert.NotNull(emulator);
+        return new OriginalProgram(emulator);
+    }
+
+    public bool IsBusy => Emulator.ReadPicture().Annunciators.HasFlag(Hp48gxAnnunciators.Busy);
+
+    public void Advance(TimeSpan time)
+    {
+        Emulator.Advance(time);
+        Elapsed += time;
     }
 
     /// <summary>
@@ -55,7 +80,7 @@ internal sealed class OriginalProgram
     public void AnswerNo()
     {
         Press("F");
-        Emulator.Advance(TimeSpan.FromSeconds(5));
+        Advance(TimeSpan.FromSeconds(5));
         WaitUntilIdle();
     }
 
@@ -71,9 +96,9 @@ internal sealed class OriginalProgram
     public void Tap(Hp48gxKey key)
     {
         Emulator.Press(key);
-        Emulator.Advance(TimeSpan.FromMilliseconds(50));
+        Advance(TimeSpan.FromMilliseconds(50));
         Emulator.Release(key);
-        Emulator.Advance(TimeSpan.FromMilliseconds(50));
+        Advance(TimeSpan.FromMilliseconds(50));
         WaitUntilIdle();
     }
 
@@ -81,13 +106,13 @@ internal sealed class OriginalProgram
     public void TapWithOn(Hp48gxKey key)
     {
         Emulator.Press(Hp48gxKey.On);
-        Emulator.Advance(TimeSpan.FromMilliseconds(200));
+        Advance(TimeSpan.FromMilliseconds(200));
         Emulator.Press(key);
-        Emulator.Advance(TimeSpan.FromMilliseconds(200));
+        Advance(TimeSpan.FromMilliseconds(200));
         Emulator.Release(key);
-        Emulator.Advance(TimeSpan.FromMilliseconds(200));
+        Advance(TimeSpan.FromMilliseconds(200));
         Emulator.Release(Hp48gxKey.On);
-        Emulator.Advance(TimeSpan.FromSeconds(1));
+        Advance(TimeSpan.FromSeconds(1));
         WaitUntilIdle();
     }
 
@@ -98,8 +123,8 @@ internal sealed class OriginalProgram
         for (var time = TimeSpan.Zero; idle < 4; time += Step)
         {
             Assert.True(time < Longest, "The program is still busy.");
-            Emulator.Advance(Step);
-            idle = Emulator.ReadPicture().Annunciators.HasFlag(Hp48gxAnnunciators.Busy) ? 0 : idle + 1;
+            Advance(Step);
+            idle = IsBusy ? 0 : idle + 1;
         }
     }
 
@@ -110,7 +135,7 @@ internal sealed class OriginalProgram
         var pictures = new List<Hp48gxPicture>();
         for (var i = 0; i < 60; i++)
         {
-            Emulator.Advance(Step);
+            Advance(Step);
             pictures.Add(Emulator.ReadPicture());
         }
 

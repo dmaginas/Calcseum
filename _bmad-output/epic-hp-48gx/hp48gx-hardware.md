@@ -398,8 +398,9 @@ So the emulator can be up to about 7 % too fast. The device, its revision, and i
 - 80058, 13 nibbles: time of the next TIMER2 event, in 1/8192 s. 80065, 4 nibbles: its CRC (V p. 214, R).
 - Time now = [80058] − TIMER2, TIMER2 read as signed (K: advances 5.00 s in 5 s).
 - Zero is 1 January of the year **0**, Gregorian calendar backwards: 1970-01-01 is day 719528. K: with the year 1, as V p. 212 says, DATE is 366 days wrong.
-- To set the clock: only while the processor sleeps in SHUTDN and no interrupt is in service. Write now + TIMER2 to 80058 and the CRC (start value 0) to 80065. A wrong CRC makes the program restart ("system time corrupt", F 8.13).
+- To set the clock: only while the processor sleeps in SHUTDN and no interrupt is in service. While the calculator is off, an interrupt in service does not matter (12.3). Write now + TIMER2 to 80058 and the CRC (start value 0) to 80065. A wrong CRC makes the program restart ("system time corrupt", F 8.13).
 - 80069, 13 nibbles, is the time of the automatic switch-off in the same unit (V p. 214). After a jump of the clock it can be in the past, so that the calculator switches off. Alarms that have passed become due.
+- K, measured on 2026-12-27 with the clock set as below, but 80069 left as it was: a calculator that was on goes dark in less than 0.5 s after a jump of 1 hour or 2 days. After a jump back by one year it does not switch off after 10 minutes, until a key sets 80069 anew. If 80069 moves by the same amount as the clock, the calculator stays on, and the 10 minutes go on where they were (12.3).
 - K: at the first start the clock begins at 1991-01-01 00:00. A time that is set while the program asks "Try To Recover Memory?" stays after NO.
 - **Setting the clock is not enough for alarms.** The program looks at them only when TIMER2 fires, and it has set TIMER2 for the old time: up to 10 minutes ahead while the display is on, up to 72 hours while it is off. K: with an alarm 10 s after the new time, nothing happened in 40 s.
 - So also write a small value to TIMER2, and compute 80058 with this value. The program then sets TIMER2 anew. K, with 16 steps: an alarm 10 s ahead came after 10.0 s, one 120 s ahead after 120.0 s, and one that had passed at once, with the calculator on and off. Without an alarm, a calculator that is off switches its display on for about 0.1 s and off again.
@@ -556,6 +557,14 @@ A click is shorter than a press on a real key, and the program needs time to see
 
 A press while the processor sleeps and OUT does not select the key is dropped together with its release, because nothing would ever look at it, and it would block ON. If the program goes to sleep in this way after the press, the queue no longer waits for the interrupt. ON is never dropped. Limit: the buffer of the original program holds only some keys, so more can be lost while it calculates. As on the device, ON during a calculation stops it and clears this buffer. K: after NO at the first start, the program clears it too, so keys in the first 1.4 s are lost. The interrupts work normally then, so the queue is not the cause; later keys all arrive.
 
+ON needs three more rules, because an interrupt can be in service for a long time while the calculator is off. K: when TIMER2 fires then, for an alarm or because the clock was set (6.1), the program takes that interrupt with its own switch off (5.2), works for about 0.15 s or longer, and goes back to sleep without RTI. ON gets no interrupt of its own in this time. Without these rules it would stay down for ever, and the calculator dark or busy.
+
+- ON goes down during that sleep (OUT = 0, INTOFF, asleep, interrupt in service): it wakes the program, which reads the keys itself. So the queue waits only the 30 ms after the press.
+- ON went down before that sleep, and the program did not see it: ON wakes only when it goes down (5.3), so the queue lets it go up for one step and down again.
+- ON went down, and the program waits for its release with the interrupt in service, as K does after an alarm: the queue lets ON go up when the interrupt has been in service for 500 ms since the press.
+
+A press of ON is not held back until the interrupt ends, because a program that never leaves its interrupt would then never see it. Other keys still wait for their interrupt, so that a long calculation loses none.
+
 ### 12.2 Hardware
 
 | Point | Choice |
@@ -573,8 +582,42 @@ A press while the processor sleeps and OUT does not select the key is dropped to
 | 113–117 | read as 0 |
 | 11A | EIRU and EIRI are kept; IRI and IRE are 0 |
 | 11D | only bit 0 is kept |
-| Speed | 7,083,000 quarter cycles a second (hp48gx-processor.md, Cycles), also with the display off, until story 2 |
+| Speed | the two speeds of section 6. DON counts as it is before the instruction, so the instruction that writes DON still has the old speed |
+| Slow read of 00138 | 5 quarter cycles more (hp48gx-processor.md, Memory on the GX) for each data read that includes this nibble, also if it begins before it |
 | RUN = 0 and the keys | the keys still work, unlike 2.6, because 4.2 says that reading IN starts a poll itself. K sets RUN = 0 only in coma mode, with OUT = 0, where it makes no difference |
 | Asleep | the time goes on in steps of TIMER2, 1/8192 s |
+
+### 12.3 Setting the clock
+
+Section 6.1 describes how the clock is set. These points are our own:
+
+| Point | Choice |
+|---|---|
+| Moment | a new time or a difference only waits at first. It is written as soon as the processor sleeps, no interrupt is in service (or the calculator is off, see below), RUN of TIMER2 is 1, and the CRC at 80065 fits a time at 80058 that is not 0. So nothing is written before the program has set up its clock |
+| Interrupt in service while off | it does not hold the change back if OUT = 0 and INTOFF, the sleep of a calculator that is off (5.3). K: after an event of TIMER2, and so after each change of the clock, the program goes back to this sleep without RTI (12.1). Without this rule, only the first change after switching off would take effect, and an alarm would not come after the second one until ON. K: with it, both come right |
+| While it waits | the emulated time that passes counts. A new time replaces what waits, a difference is added to it |
+| Value of TIMER2 | 16 steps, as measured in 6.1 |
+| Automatic switch-off | 80069 moves by the same amount as the clock, if it is not 0. So the calculator stays on, and the 10 minutes go on where they were, also after sleep of the computer |
+| Below one step of TIMER2 | the rest of a difference is kept for the next one |
+| Limits | a time below 1 or above 13 nibbles becomes the nearest possible one |
+
+### 12.4 Kept state
+
+| Point | Choice |
+|---|---|
+| Form | a mark of 8 bytes, the version 1 in one byte, the SHA-256 of the ROM file, the content, and the SHA-256 of everything before it; about 131 KB. A state with a wrong hash, another version, or another ROM is not used |
+| Content | the processor, the registers and timers with the part of the next step, the controllers, the RAM, a change of the clock that waits, and the rest of the time that was let pass. No part of the ROM |
+| Keys | no held and no waiting key is kept. The first key after a return waits 70 ms, as after a release (12.1), because one could have been down when the state was taken |
+
+### 12.5 Time and file of the desktop plugin
+
+| Point | Choice |
+|---|---|
+| Elapsed time | the difference of the UTC time of day, because the other clock stands still on some systems while the computer sleeps |
+| Long step | at most 100 ms are emulated at once; the rest only moves the clock (12.3) |
+| Step back | less than 1 s is waited for; a larger one moves the clock |
+| Files | `hp-48gx-state.bin` has the state (12.4). It is written to `hp-48gx-state.tmp` first, which then replaces it |
+| When | each minute, and when the view goes away |
+| Unusable file | a file that is unusable or cannot be read becomes `hp-48gx-state.unusable-N.bin`, with the first free number N from 1, before a new one is written. If that fails, nothing is written |
 
 Apart from section 12, no rule in this document rests on memory alone, and section 12 marks each of its rules as a choice.

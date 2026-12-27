@@ -21,6 +21,6 @@ public interface ICalculatorModel
     /// <summary>The height of the window at the start.</summary>
     double StartHeight { get; }
 
-    /// <summary>Creates a calculator that is switched on and has no earlier numbers.</summary>
+    /// <summary>Creates a calculator. It is switched on and has no earlier numbers, or it goes on with a memory that the model keeps itself.</summary>
     CalculatorView CreateView();
 }

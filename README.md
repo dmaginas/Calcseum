@@ -24,7 +24,7 @@ A [web version](#web-version) for computers and phones has all four models too.
 | [src/Calcseum.CasioMg880](src/Calcseum.CasioMg880) | The engine of the MG-880, calculator, game, and melody mode, without a user interface; it reports its tones |
 | [src/Calcseum.SharpEl531th.Plugin](src/Calcseum.SharpEl531th.Plugin) | The EL-531TH as a plugin: drawing, keys, and computer keyboard |
 | [src/Calcseum.SharpEl531th](src/Calcseum.SharpEl531th) | The engine of the EL-531TH without a user interface |
-| [src/Calcseum.Hp48gx.Plugin](src/Calcseum.Hp48gx.Plugin) | The HP 48GX as a plugin, in work: a plain drawing and the keys |
+| [src/Calcseum.Hp48gx.Plugin](src/Calcseum.Hp48gx.Plugin) | The HP 48GX as a plugin, in work: a plain drawing, the keys, and the file with the memory |
 | [src/Calcseum.Hp48gx](src/Calcseum.Hp48gx) | The engine of the HP 48GX, an emulator without a ROM or a user interface: memory, hardware registers, timers, display, and keys around the Saturn processor. [Its document](_bmad-output/epic-hp-48gx/hp48gx-hardware.md) has the rules and their sources |
 | [src/Calcseum.Saturn](src/Calcseum.Saturn) | The Saturn processor of several HP calculators, without a memory, a ROM, or a user interface. The HP 48GX uses it. [Its document](_bmad-output/epic-hp-48gx/hp48gx-processor.md) has the instructions and their sources |
 | [web](web) | The web version: the app in `src`, and the built-in TI-Datamath with its engine and its drawing in `models`. All other web models, also the HP-35, the MG-880, and the EL-531TH, are in the repository [calcseum-models](https://github.com/dmaginas/calcseum-models) |
@@ -50,7 +50,7 @@ You can also write a model outside of this repository, only with the package. Th
 
 ## Use
 
-Right-click the calculator to choose a model; the menu marks the current one. The grey line below the models names the engine that calculates. A model that you choose is switched on and has no earlier numbers. The app starts with the model shown last, at the first start with the HP-35. `--model` on the command line chooses another one, in upper or lower case:
+Right-click the calculator to choose a model; the menu marks the current one. The grey line below the models names the engine that calculates. A model that you choose is switched on and has no earlier numbers; only the [HP 48GX](#hp-48gx) goes on where it was. The app starts with the model shown last, at the first start with the HP-35. `--model` on the command line chooses another one, in upper or lower case:
 
 ```sh
 Calcseum.exe --model HP-35
@@ -253,13 +253,20 @@ After an error, ◀ or ▶ puts the cursor on its place, and ON/C clears the equ
 
 ### HP 48GX
 
-This model is in work. It calculates with the original program, in a plain drawing. The computer keyboard, the sound, and the true look are still missing, and it forgets everything when you close it or choose another model.
+This model is in work. It calculates with the original program, in a plain drawing. The computer keyboard, the sound, and the true look are still missing.
 
 It is only an emulator. Without a ROM file, the display shows `ROM FILE MISSING`, and the keys do nothing. Calcseum contains no ROM, and you need the right to use the one that you supply.
 
 Put the file into a folder `rom` in the folder of the plugin, with the name `hp-48gx.rom`: `plugins/hp-48gx/rom/hp-48gx.rom`. It has 524288 bytes, with the lower half of each byte first. The app only reads the file, each time the HP 48GX appears. After you add or change it, choose another model in the menu and then the HP 48GX again.
 
-At each start, the program asks `Try To Recover Memory?`. Press the key below `NO`, the last one of the first row. Wait two seconds before you go on: the program is still clearing its memory and forgets the keys of this time.
+At the first start, the program asks `Try To Recover Memory?`. Press the key below `NO`, the last one of the first row. Wait two seconds before you go on: the program is still clearing its memory and forgets the keys of this time.
+
+The HP 48GX keeps its memory when you close it or choose another model: programs, variables, stack, and settings. If it was off, it stays off until you press ON. Each time it appears, its clock gets the date and time of the computer. A time that you set in the calculator counts until then.
+
+- **File:** the memory is in the file `%LOCALAPPDATA%\Calcseum\hp-48gx-state.bin`. It contains no part of the ROM. The app writes it when the HP 48GX leaves the window and once a minute while it is shown, so a crash loses at most the last minute.
+- **Clear the memory:** delete this file while the app is closed. The next start is a first start again.
+- **Unusable file:** if the file is damaged, belongs to another ROM, or cannot be read, the HP 48GX starts with an empty memory. The app does not delete the old file, but renames it to `hp-48gx-state.unusable-1.bin`, the next one to `-2`, and so on. A file that could not be read, for example because another program had locked it, can be intact. To use an old file again, for example after you go back to the earlier ROM, close the app, delete or move the new `hp-48gx-state.bin`, which the app writes when it closes, and then give the old file this name.
+- **Two windows:** the one that closes last decides which memory stays.
 
 | Line in the menu | Meaning |
 |---|---|

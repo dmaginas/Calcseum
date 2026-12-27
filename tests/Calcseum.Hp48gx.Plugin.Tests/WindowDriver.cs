@@ -3,6 +3,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Input;
+using Avalonia.Interactivity;
 using Avalonia.Media;
 using Avalonia.Platform;
 using Avalonia.Threading;
@@ -26,6 +27,13 @@ internal static class WindowDriver
         window.Show();
         Dispatcher.UIThread.RunJobs(); // The keys get their final places.
         return window;
+    }
+
+    /// <summary>Chooses a model in the menu.</summary>
+    public static void ChooseModel(MainWindow window, int index)
+    {
+        window.ContextMenu!.Items.OfType<MenuItem>().ElementAt(index).RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+        Dispatcher.UIThread.RunJobs();
     }
 
     public static CalculatorKey FindKey(Window window, Hp48gxKey key) =>

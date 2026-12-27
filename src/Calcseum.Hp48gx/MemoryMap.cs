@@ -33,6 +33,9 @@ internal sealed class MemoryMap
         _priorities = [_ramController, _port1Controller, _bankSwitcherController, _port2Controller];
     }
 
+    /// <summary>The nibbles of the RAM, wherever the program has put it.</summary>
+    public Span<byte> Ram => _ram;
+
     public bool IsRegister(int address) => _registerController.IsSelected(address);
 
     public int Read(int address)
@@ -94,6 +97,27 @@ internal sealed class MemoryMap
             controller.Unconfigure();
         }
 
+        SelectPages();
+    }
+
+    public void Save(BinaryWriter writer)
+    {
+        foreach (var controller in _chain)
+        {
+            controller.Save(writer);
+        }
+
+        writer.Write(Nibbles.Pack(_ram));
+    }
+
+    public void Load(BinaryReader reader)
+    {
+        foreach (var controller in _chain)
+        {
+            controller.Load(reader);
+        }
+
+        Nibbles.Unpack(reader.ReadBytes(RamSize / 2), _ram);
         SelectPages();
     }
 

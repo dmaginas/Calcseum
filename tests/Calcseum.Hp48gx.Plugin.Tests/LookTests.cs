@@ -20,7 +20,7 @@ public class LookTests
     [AvaloniaFact]
     public void All49KeysStandInTheirRowsWithoutOverlap()
     {
-        var window = Open(new Hp48gxModel());
+        var window = Open(CreateModel());
         var keys = window.GetVisualDescendants().OfType<CalculatorKey>()
             .Select(key => (key.Name, Area: new Rect(key.TranslatePoint(default, window)!.Value, key.Bounds.Size)))
             .OrderBy(key => key.Area.Y).ThenBy(key => key.Area.X)
@@ -40,7 +40,7 @@ public class LookTests
     [AvaloniaFact]
     public void PixelsOfThePictureAreDark()
     {
-        var window = Open(new Hp48gxModel());
+        var window = Open(CreateModel());
         Show(window, IsDark, Hp48gxAnnunciators.None);
 
         var color = Capture(window);
@@ -62,7 +62,7 @@ public class LookTests
     [AvaloniaFact]
     public void EachAnnunciatorHasASignOfItsOwn()
     {
-        var window = Open(new Hp48gxModel());
+        var window = Open(CreateModel());
         Hp48gxAnnunciators[] signs =
         [
             Hp48gxAnnunciators.LeftShift, Hp48gxAnnunciators.RightShift, Hp48gxAnnunciators.Alpha,
@@ -92,7 +92,7 @@ public class LookTests
     public void NoticeIsDrawnWithoutAProgram()
     {
         Assert.Equal(["ROM FILE MISSING", "rom/hp-48gx.rom"], LiquidCrystalDisplay.Notice);
-        var window = Open(new Hp48gxModel());
+        var window = Open(CreateModel());
         var (upper, lower) = (LiquidCrystalDisplay.Area.WithHeight(79), LiquidCrystalDisplay.Area.WithHeight(79).Translate(new Vector(0, 79)));
 
         var color = Capture(window);
@@ -125,6 +125,13 @@ public class LookTests
 
         display.Picture = null;
         Assert.Null(display.Picture);
+    }
+
+    /// <summary>A model without a ROM, so it neither runs nor writes a file.</summary>
+    private static TestedModel CreateModel()
+    {
+        var folder = Path.Combine(AppContext.BaseDirectory, "missing");
+        return new TestedModel(folder, folder, TimeProvider.System);
     }
 
     private static void Show(Window window, Func<int, int, bool> isDark, Hp48gxAnnunciators annunciators) =>

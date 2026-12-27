@@ -41,6 +41,20 @@ internal sealed class HardwareTimer(int bits)
     /// <summary>The processor wakes up now.</summary>
     public void MarkWake() => _isWakeServed = IsWaking;
 
+    public void Save(BinaryWriter writer)
+    {
+        writer.Write(Value);
+        writer.Write(_control);
+        writer.Write(_isWakeServed);
+    }
+
+    public void Load(BinaryReader reader)
+    {
+        Value = reader.ReadUInt32();
+        _control = reader.ReadInt32();
+        _isWakeServed = reader.ReadBoolean();
+    }
+
     /// <summary>The processor finished an instruction that moved data.</summary>
     public void FinishTransfer()
     {

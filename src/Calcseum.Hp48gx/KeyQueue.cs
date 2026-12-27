@@ -9,10 +9,13 @@ namespace Calcseum.Hp48gx;
 internal sealed class KeyQueue(Hp48gxMachine machine)
 {
     /// <summary>30 ms: the program needs five equal samples in 10 ms.</summary>
-    private const long PressTime = Hp48gxMachine.UnitsPerSecond * 30L / 1000;
+    private const long PressTime = Hp48gxMachine.UnitsPerSecond * 30 / 1000;
 
     /// <summary>70 ms: more than a step of TIMER1, by which the program follows a key that is held. Otherwise it can miss the release.</summary>
-    private const long ReleaseTime = Hp48gxMachine.UnitsPerSecond * 70L / 1000;
+    private const long ReleaseTime = Hp48gxMachine.UnitsPerSecond * 70 / 1000;
+
+    /// <summary>500 ms: longer than the program works on an event of TIMER2 while it is off.</summary>
+    private const long LongestOnTime = Hp48gxMachine.UnitsPerSecond * 500 / 1000;
 
     private readonly Queue<(Hp48gxKey Key, bool IsDown)> _changes = new();
 
@@ -24,6 +27,12 @@ internal sealed class KeyQueue(Hp48gxMachine machine)
 
     /// <summary>The key that went down last, until its interrupt is taken.</summary>
     private Hp48gxKey? _unservedKey;
+
+    /// <summary>ON is up for one step, so that it can go down again and wake the program.</summary>
+    private bool _isOnUpForAStep;
+
+    /// <summary>When ON no longer waits for its interrupt, because another one has been in service since it went down.</summary>
+    private long _endOfOnTime;
 
     private long _nextChangeTime;
 
@@ -46,13 +55,35 @@ internal sealed class KeyQueue(Hp48gxMachine machine)
     /// <summary>Moves the keys as far as the program is ready for it.</summary>
     public void Update()
     {
+        if (!machine.Processor.IsInInterrupt)
+        {
+            _endOfOnTime = machine.Time + LongestOnTime;
+        }
+
+        if (_isOnUpForAStep)
+        {
+            // In any case, because the step can also have woken the program.
+            _isOnUpForAStep = false;
+            _unservedKey = null;
+            Apply(Hp48gxKey.On, true);
+            return;
+        }
+
         if (_unservedKey is { } key)
         {
             if (machine.Processor.KeyInterruptState == KeyInterruptState.Served)
             {
                 _nextChangeTime = machine.Time + PressTime;
             }
-            else if (!IsIgnored(key))
+            else if (key == Hp48gxKey.On && IsOffWithoutInterrupts)
+            {
+                // ON went down while the program went back to sleep, so that it did not see it. ON wakes only when it goes
+                // down, so it is up for one step and then goes down again.
+                machine.Keys.Set(key, false);
+                _isOnUpForAStep = true;
+                return;
+            }
+            else if (!IsIgnored(key) && !(key == Hp48gxKey.On && machine.Time >= _endOfOnTime))
             {
                 return;
             }
@@ -66,6 +97,9 @@ internal sealed class KeyQueue(Hp48gxMachine machine)
         }
     }
 
+    /// <summary>The next key waits until the program has surely seen that no key is down.</summary>
+    public void WaitAfterRelease() => _nextChangeTime = machine.Time + ReleaseTime;
+
     private void Apply(Hp48gxKey key, bool isDown)
     {
         if (isDown && IsIgnored(key))
@@ -75,14 +109,26 @@ internal sealed class KeyQueue(Hp48gxMachine machine)
         else if (isDown)
         {
             machine.Keys.Set(key, true);
-            _unservedKey = key;
+            _endOfOnTime = machine.Time + LongestOnTime;
+            if (IsOffWithoutInterrupts)
+            {
+                // No interrupt can come. The key wakes the program, which then reads the keys itself.
+                _nextChangeTime = machine.Time + PressTime;
+            }
+            else
+            {
+                _unservedKey = key;
+            }
         }
         else if (!_droppedKeys.Remove(key))
         {
             machine.Keys.Set(key, false);
-            _nextChangeTime = machine.Time + ReleaseTime;
+            WaitAfterRelease();
         }
     }
+
+    /// <summary>The calculator is off, and an interrupt that is still in service keeps those of the keys away.</summary>
+    private bool IsOffWithoutInterrupts => machine is { IsSwitchedOff: true, Processor.IsInInterrupt: true };
 
     /// <summary>The program sleeps and does not look at this key, for example while the calculator is off.</summary>
     private bool IsIgnored(Hp48gxKey key) =>

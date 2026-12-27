@@ -360,12 +360,6 @@ public sealed class ProgramTests : IDisposable
         AssertNotice(window);
     }
 
-    private static void ChooseModel(MainWindow window, int index)
-    {
-        window.ContextMenu!.Items.OfType<MenuItem>().ElementAt(index).RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
-        Dispatcher.UIThread.RunJobs();
-    }
-
     private static async Task WaitUntil(Func<bool> isDone)
     {
         for (var i = 0; i < 1000 && !isDone(); i++)
@@ -397,7 +391,7 @@ public sealed class ProgramTests : IDisposable
         File.WriteAllBytes(RomPath, bytes);
     }
 
-    private TestedModel CreateModel(TimeProvider? clock = null) => new(RomFolder, clock ?? TimeProvider.System);
+    private TestedModel CreateModel(TimeProvider? clock = null) => new(RomFolder, _folder.FullName, clock ?? TimeProvider.System);
 
     private MainWindow Open(TimeProvider? clock = null) => WindowDriver.Open(CreateModel(clock));
 }

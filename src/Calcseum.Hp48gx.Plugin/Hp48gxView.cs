@@ -7,18 +7,25 @@ using Calcseum.Plugins;
 namespace Calcseum.Hp48gx.Plugin;
 
 /// <summary>
-/// The HP 48GX: passes the keys to the emulator and shows its picture. Without a valid ROM file, nothing runs, and the
-/// display says so.
+/// The HP 48GX: passes the keys to the emulator and shows its picture. It gives the emulator the time of the computer and
+/// keeps its state in a file. Without a valid ROM file, nothing runs, and the display says so.
 /// </summary>
 public sealed class Hp48gxView : CalculatorView
 {
     /// <summary>The emulator gets its time about 60 times per second.</summary>
     private static readonly TimeSpan TickTime = TimeSpan.FromSeconds(1.0 / 60);
 
-    /// <summary>If the app stood still, the emulator makes up only this much.</summary>
+    /// <summary>If the app stood still, the emulator makes up only this much. The rest only moves its clock.</summary>
     private static readonly TimeSpan LongestStep = TimeSpan.FromMilliseconds(100);
 
+    /// <summary>If the clock of the computer goes back by less than this, the emulator waits for it.</summary>
+    private static readonly TimeSpan LongestWait = TimeSpan.FromSeconds(1);
+
+    /// <summary>A crash of the app loses at most this much.</summary>
+    private static readonly TimeSpan TimeBetweenWrites = TimeSpan.FromMinutes(1);
+
     private readonly string _romPath;
+    private readonly StateFile _stateFile;
     private readonly TimeProvider _clock;
 
     private readonly LiquidCrystalDisplay _display = new() { Name = "Display" };
@@ -29,18 +36,23 @@ public sealed class Hp48gxView : CalculatorView
     private readonly DispatcherTimer _timer = new() { Interval = TickTime };
 
     private Hp48gxEmulator? _emulator;
-    private long _lastTick;
+
+    /// <summary>The time of the computer up to which the emulator has got its time.</summary>
+    private DateTimeOffset _lastTime;
+
+    private long _lastWrite;
     private string _engineLine = "";
 
     /// <summary>The ROM file is in the folder <c>rom</c> beside this library, because the user can rename the folder of the plugin.</summary>
     public Hp48gxView()
-        : this(Path.Combine(Path.GetDirectoryName(typeof(Hp48gxView).Assembly.Location) ?? "", "rom"), TimeProvider.System)
+        : this(Path.Combine(Path.GetDirectoryName(typeof(Hp48gxView).Assembly.Location) ?? "", "rom"), StateFile.DefaultFolder, TimeProvider.System)
     {
     }
 
-    public Hp48gxView(string romFolder, TimeProvider clock)
+    public Hp48gxView(string romFolder, string stateFolder, TimeProvider clock)
     {
         _romPath = Path.Combine(romFolder, "hp-48gx.rom");
+        _stateFile = new StateFile(stateFolder);
         _clock = clock;
         Children.Add(new CaseDrawing());
         Children.Add(_display);
@@ -54,7 +66,7 @@ public sealed class Hp48gxView : CalculatorView
 
     public override string EngineLine => _engineLine;
 
-    /// <summary>Reads the file only now, so that a file counts that was added while the app runs.</summary>
+    /// <summary>Reads the files only now, so that a ROM counts that was added while the app runs, and the state of the view before.</summary>
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e);
@@ -65,16 +77,20 @@ public sealed class Hp48gxView : CalculatorView
 
         if (_emulator is not null)
         {
-            _lastTick = _clock.GetTimestamp();
+            _emulator.SetClock(_clock.GetLocalNow().DateTime);
+            _lastTime = _clock.GetUtcNow();
+            _lastWrite = _clock.GetTimestamp();
             _timer.Start();
         }
     }
 
+    /// <summary>This also happens when the window closes.</summary>
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnDetachedFromVisualTree(e);
         _timer.Stop();
         ReleaseHeldKeys();
+        KeepState();
     }
 
     /// <summary>The computer keyboard does not work yet.</summary>
@@ -128,8 +144,33 @@ public sealed class Hp48gxView : CalculatorView
         }
 
         _engineLine = $"Emulator: {Hp48gxRomFile.Name}, revision {file.Rom.Revision}";
-        _emulator = new Hp48gxEmulator(file.Rom);
+        _emulator = ReadState(file.Rom) ?? new Hp48gxEmulator(file.Rom);
         _display.Picture = _emulator.ReadPicture();
+    }
+
+    private Hp48gxEmulator? ReadState(Hp48gxRom rom)
+    {
+        if (_stateFile.Read() is not { } state)
+        {
+            return null;
+        }
+
+        var emulator = Hp48gxEmulator.Restore(rom, state);
+        if (emulator is null)
+        {
+            _stateFile.MarkAsUnusable();
+        }
+
+        return emulator;
+    }
+
+    private void KeepState()
+    {
+        if (_emulator is not null)
+        {
+            _stateFile.Write(_emulator.Save());
+            _lastWrite = _clock.GetTimestamp();
+        }
     }
 
     private void Advance()
@@ -139,11 +180,35 @@ public sealed class Hp48gxView : CalculatorView
             return;
         }
 
-        var now = _clock.GetTimestamp();
-        var elapsed = _clock.GetElapsedTime(_lastTick, now);
-        _lastTick = now;
-        _emulator.Advance(elapsed < LongestStep ? elapsed : LongestStep);
+        PassTime(_emulator);
         _display.Picture = _emulator.ReadPicture();
+        if (_clock.GetElapsedTime(_lastWrite) >= TimeBetweenWrites)
+        {
+            KeepState();
+        }
+    }
+
+    /// <summary>
+    /// The time is a difference of the time of day, because the other clock stands still on some systems while the
+    /// computer sleeps. It is UTC, so a change to or from summer time makes no jump.
+    /// </summary>
+    private void PassTime(Hp48gxEmulator emulator)
+    {
+        var now = _clock.GetUtcNow();
+        var elapsed = now - _lastTime;
+        if (elapsed < TimeSpan.Zero && elapsed > -LongestWait)
+        {
+            return;
+        }
+
+        _lastTime = now;
+        var step = elapsed < TimeSpan.Zero ? TimeSpan.Zero : elapsed < LongestStep ? elapsed : LongestStep;
+        if (elapsed != step)
+        {
+            emulator.AddTime(elapsed - step);
+        }
+
+        emulator.Advance(step);
     }
 
     private void PressKey(Hp48gxKey key)

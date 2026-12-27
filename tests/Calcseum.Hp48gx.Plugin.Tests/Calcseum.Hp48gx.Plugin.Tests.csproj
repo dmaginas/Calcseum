@@ -13,7 +13,10 @@
     <PackageReference Include="xunit.runner.visualstudio" Version="3.1.5" />
   </ItemGroup>
   <ItemGroup>
+    <Compile Include="..\Calcseum.Hp48gx.Tests\DisplayReader.cs" Link="DisplayReader.cs" />
+    <Compile Include="..\Calcseum.Hp48gx.Tests\OriginalProgram.cs" Link="OriginalProgram.cs" />
     <Compile Include="..\Calcseum.Hp48gx.Tests\OwnRom.cs" Link="OwnRom.cs" />
+    <Compile Include="..\Calcseum.Hp48gx.Tests\SharedCases.cs" Link="SharedCases.cs" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\src\Calcseum.App\Calcseum.App.csproj" />

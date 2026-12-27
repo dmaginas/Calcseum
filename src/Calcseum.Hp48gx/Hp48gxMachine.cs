@@ -2,18 +2,30 @@ using Calcseum.Saturn;
 
 namespace Calcseum.Hp48gx;
 
-/// <summary>Everything around the processor: memory, registers, timers, and keys. The time is counted in quarter cycles.</summary>
+/// <summary>Everything around the processor: memory, registers, timers, and keys. The time is counted in units that fit both speeds.</summary>
 internal sealed class Hp48gxMachine : ISaturnBus
 {
-    /// <summary>The quarter cycles of a second while the display is on (hp48gx-processor.md, Cycles).</summary>
-    public const int UnitsPerSecond = 7_083_000;
+    /// <summary>
+    /// The processor makes 7,083,000 quarter cycles a second while the display is on, and 7,868,000 while it is off
+    /// (hp48gx-processor.md, Cycles). In this unit both take a whole number.
+    /// </summary>
+    public const long UnitsPerSecond = 7_083L * 7_868 * 1000;
+
+    private const int UnitsWithDisplay = 7_868;
+    private const int UnitsWithoutDisplay = 7_083;
+
+    /// <summary>A read of the first nibble of TIMER2 takes more quarter cycles (hp48gx-processor.md, Memory on the GX).</summary>
+    private const int SlowOffset = 0x38, SlowReadTime = 5;
 
     private readonly MemoryMap _memory;
 
-    /// <summary>The part of the next step of the timers that has passed, in 1/8192 of a quarter cycle.</summary>
+    /// <summary>The part of the next step of the timers that has passed, in 1/8192 of a unit.</summary>
     private long _partOfStep;
 
     private bool _hasMovedData;
+
+    /// <summary>The quarter cycles that the devices add to the instruction.</summary>
+    private int _extraTime;
 
     public Hp48gxMachine(Hp48gxRom rom)
     {
@@ -28,8 +40,14 @@ internal sealed class Hp48gxMachine : ISaturnBus
 
     public KeyMatrix Keys { get; } = new();
 
+    /// <summary>The nibbles of the RAM, wherever the program has put it.</summary>
+    public Span<byte> Ram => _memory.Ram;
+
     /// <summary>The time since the start, also while the processor sleeps.</summary>
     public long Time { get; private set; }
+
+    /// <summary>The program sleeps and looks at no key but ON (hp48gx-hardware.md, 5.3, off).</summary>
+    public bool IsSwitchedOff => Processor is { IsAsleep: true, Out: 0, AreKeyInterruptsOn: false };
 
     public SaturnLines Lines =>
         (Registers.IsNintActive ? SaturnLines.Nint : SaturnLines.None)
@@ -47,6 +65,8 @@ internal sealed class Hp48gxMachine : ISaturnBus
 
         Registers.IsKeyDown = (Keys.Read(Processor.Out) & KeyMatrix.KeyLines) != 0;
         _hasMovedData = false;
+        _extraTime = 0;
+        var unitsPerCycle = Registers.IsDisplayOn ? UnitsWithDisplay : UnitsWithoutDisplay;
         var before = Processor.Time;
         Processor.Step();
         if (_hasMovedData)
@@ -54,7 +74,7 @@ internal sealed class Hp48gxMachine : ISaturnBus
             Registers.FinishTransfer();
         }
 
-        Wait(wasAsleep && Processor.IsAsleep ? UnitsToNextStep : Processor.Time - before);
+        Wait(wasAsleep && Processor.IsAsleep ? UnitsToNextStep : (Processor.Time - before + _extraTime) * unitsPerCycle);
     }
 
     private long UnitsToNextStep
@@ -76,6 +96,10 @@ internal sealed class Hp48gxMachine : ISaturnBus
         if (!_memory.IsRegister(address))
         {
             Registers.AddToCrc(nibble);
+        }
+        else if ((address & 0x3F) == SlowOffset)
+        {
+            _extraTime += SlowReadTime;
         }
 
         return nibble;
@@ -106,6 +130,23 @@ internal sealed class Hp48gxMachine : ISaturnBus
     }
 
     public bool IsRegisterMemory(int address) => _memory.IsRegister(address);
+
+    /// <summary>Everything but the keys. The time starts at 0 again.</summary>
+    public void Save(BinaryWriter writer)
+    {
+        ProcessorState.Save(Processor, writer);
+        Registers.Save(writer);
+        _memory.Save(writer);
+        writer.Write(_partOfStep);
+    }
+
+    public void Load(BinaryReader reader)
+    {
+        ProcessorState.Load(Processor, reader);
+        Registers.Load(reader);
+        _memory.Load(reader);
+        _partOfStep = reader.ReadInt64();
+    }
 
     private void Wait(long units)
     {

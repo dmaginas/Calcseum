@@ -41,5 +41,21 @@ internal sealed class MemoryController(int sizeIdentity, int addressIdentity, in
         _hasSize = fixedMask is not null;
     }
 
+    public void Save(BinaryWriter writer)
+    {
+        writer.Write(_mask);
+        writer.Write(_base);
+        writer.Write(_hasSize);
+        writer.Write(IsConfigured);
+    }
+
+    public void Load(BinaryReader reader)
+    {
+        _mask = reader.ReadInt32();
+        _base = reader.ReadInt32();
+        _hasSize = reader.ReadBoolean();
+        IsConfigured = reader.ReadBoolean();
+    }
+
     public bool IsSelected(int address) => IsConfigured && (address & _mask) == _base;
 }

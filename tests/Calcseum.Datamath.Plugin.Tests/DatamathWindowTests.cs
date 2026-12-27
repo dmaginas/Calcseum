@@ -129,11 +129,11 @@ public class DatamathWindowTests
         Assert.Equal("3.", Text(window));
     }
 
-    /// <summary>The build puts both models beside the app, and <c>--model</c> finds this one (REQ-01, REQ-05).</summary>
+    /// <summary>The build puts all models beside the app, and <c>--model</c> finds this one (REQ-01, REQ-05).</summary>
     [AvaloniaFact]
     public void AppFindsAndStartsTheModel()
     {
-        Assert.Equal(["Casio MG-880", "HP-35", "Sharp EL-531TH", "TI-Datamath"], PluginFolder.LoadModels(PluginFolder.DefaultPath).Select(model => model.Name));
+        Assert.Equal(["Casio MG-880", "HP 48GX", "HP-35", "Sharp EL-531TH", "TI-Datamath"], PluginFolder.LoadModels(PluginFolder.DefaultPath).Select(model => model.Name));
 
         var profile = Path.Combine(AppContext.BaseDirectory, "profile");
         var window = Assert.IsType<MainWindow>(

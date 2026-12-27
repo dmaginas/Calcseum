@@ -417,7 +417,7 @@ The app creates one object of each model at each start, also of the models that 
 | `DrawingSize` | When it shows the model, and at each change of the size | The width and the height of the drawing, both larger than 0. The unit is your choice; the app scales the drawing to the window. It must not change |
 | `Outline` | When it shows the model, and at each change of the size, on each system | One closed figure in the units of `DrawingSize`. It must not be null. Only on Windows, the app cuts the window to it; clicks outside of it reach the program behind. It ignores further figures, so there are no holes |
 | `StartHeight` | When it shows the model, for `Reset size` in the menu, and as the limit for the smallest size, which is half of it | The height of the window at the start, larger than 0, in pixels at a Windows scaling of 100 %. The width follows from `DrawingSize`. The app makes the window smaller if the screen has no room for it |
-| `CreateView` | Each time when the user chooses another model than the one shown, and at the start for the first one | A new view of a calculator that is switched on and has no earlier numbers. Never return the same view twice |
+| `CreateView` | Each time when the user chooses another model than the one shown, and at the start for the first one | A new view of a calculator that is switched on and has no earlier numbers. A model that keeps its memory in a file of its own can go on from there instead, also switched off. Never return the same view twice |
 
 ### CalculatorView
 
