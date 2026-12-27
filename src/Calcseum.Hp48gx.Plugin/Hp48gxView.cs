@@ -8,9 +8,10 @@ namespace Calcseum.Hp48gx.Plugin;
 
 /// <summary>
 /// The HP 48GX: passes the keys to the emulator and shows its picture. It gives the emulator the time of the computer and
-/// keeps its state in a file. Without a valid ROM file, nothing runs, and the display says so.
+/// keeps its state in a file. Without a valid ROM file, nothing runs, and the display says so. Its menu entries load an
+/// object from a file onto the stack and save the object of level 1 into a file.
 /// </summary>
-public sealed class Hp48gxView : CalculatorView
+public sealed class Hp48gxView : CalculatorView, IMenuEntrySource
 {
     /// <summary>The emulator gets its time about 60 times per second.</summary>
     private static readonly TimeSpan TickTime = TimeSpan.FromSeconds(1.0 / 60);
@@ -23,6 +24,14 @@ public sealed class Hp48gxView : CalculatorView
 
     /// <summary>A crash of the app loses at most this much.</summary>
     private static readonly TimeSpan TimeBetweenWrites = TimeSpan.FromMinutes(1);
+
+    /// <summary>
+    /// When the view leaves the window, a started text parse runs on in these steps until the program waits for a key
+    /// again. The limit is only a safeguard against a parse that never ends: it then goes on when the view comes back.
+    /// </summary>
+    private static readonly TimeSpan CancelStep = TimeSpan.FromMilliseconds(10);
+
+    private static readonly TimeSpan LongestCancel = TimeSpan.FromSeconds(5);
 
     private readonly string _romPath;
     private readonly StateFile _stateFile;
@@ -48,6 +57,12 @@ public sealed class Hp48gxView : CalculatorView
     private long _lastWrite;
     private string _engineLine = "";
 
+    /// <summary>Why nothing runs, while there is no emulator.</summary>
+    private string _romProblem = "";
+
+    /// <summary>The load or save that waits for the program, and the entry that waits for its end.</summary>
+    private (Hp48gxTransfer Transfer, TaskCompletionSource<Hp48gxTransfer> End)? _transfer;
+
     /// <summary>The ROM file is in the folder <c>rom</c> beside this library, because the user can rename the folder of the plugin.</summary>
     public Hp48gxView()
         : this(Path.Combine(Path.GetDirectoryName(typeof(Hp48gxView).Assembly.Location) ?? "", "rom"), StateFile.DefaultFolder, TimeProvider.System)
@@ -67,9 +82,16 @@ public sealed class Hp48gxView : CalculatorView
         }
 
         _timer.Tick += (_, _) => Advance();
+        MenuEntries =
+        [
+            new FileMenuEntry("Load object…", FileMenuKind.Open, LoadObject),
+            new FileMenuEntry("Save object…", FileMenuKind.Save, SaveObject),
+        ];
     }
 
     public override string EngineLine => _engineLine;
+
+    public IReadOnlyList<FileMenuEntry> MenuEntries { get; }
 
     /// <summary>Reads the files only now, so that a ROM counts that was added while the app runs, and the state of the view before.</summary>
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
@@ -95,6 +117,8 @@ public sealed class Hp48gxView : CalculatorView
         base.OnDetachedFromVisualTree(e);
         _timer.Stop();
         ReleaseHeldKeys();
+
+        CancelTransfer();
         KeepState();
     }
 
@@ -177,6 +201,7 @@ public sealed class Hp48gxView : CalculatorView
         if (!file.IsValid)
         {
             _engineLine = $"No program: {file.Problem}";
+            _romProblem = file.Problem;
             return;
         }
 
@@ -218,6 +243,7 @@ public sealed class Hp48gxView : CalculatorView
         }
 
         PassTime(_emulator);
+        FinishTransfer();
         _display.Picture = _emulator.ReadPicture();
         if (_clock.GetElapsedTime(_lastWrite) >= TimeBetweenWrites)
         {
@@ -246,6 +272,79 @@ public sealed class Hp48gxView : CalculatorView
         }
 
         emulator.Advance(step);
+    }
+
+    /// <summary>Reads the file and puts its object on level 1 as soon as the program waits for a key.</summary>
+    private async Task<string?> LoadObject(string path)
+    {
+        if (_emulator is null)
+        {
+            return NoProgram();
+        }
+
+        var (bytes, problem) = ObjectFiles.Read(path);
+        if (bytes is null)
+        {
+            return problem;
+        }
+
+        return (await WaitFor(_emulator.LoadObject(bytes))).Reason;
+    }
+
+    /// <summary>Writes the object of level 1 as soon as the program waits for a key. A refusal writes no file.</summary>
+    private async Task<string?> SaveObject(string path)
+    {
+        if (_emulator is null)
+        {
+            return NoProgram();
+        }
+
+        var transfer = await WaitFor(_emulator.SaveObject());
+        return transfer.File is { } file ? ObjectFiles.Write(path, file) : transfer.Reason;
+    }
+
+    private string NoProgram() => $"The HP 48GX has no program, so it cannot load or save objects: {_romProblem}";
+
+    /// <summary>The emulator works on the transfer in its steps; <see cref="Advance"/> sees its end.</summary>
+    private Task<Hp48gxTransfer> WaitFor(Hp48gxTransfer transfer)
+    {
+        if (transfer.IsDone)
+        {
+            return Task.FromResult(transfer);
+        }
+
+        var end = new TaskCompletionSource<Hp48gxTransfer>(TaskCreationOptions.RunContinuationsAsynchronously);
+        _transfer = (transfer, end);
+        return end.Task;
+    }
+
+    /// <summary>
+    /// A transfer that has not changed the memory ends with a reason. A started text parse has already changed it, so the
+    /// emulator runs on until the parse is finished and the stack is as before; only then can the state be kept.
+    /// </summary>
+    private void CancelTransfer()
+    {
+        if (_emulator is null || _transfer is null)
+        {
+            return;
+        }
+
+        _emulator.CancelTransfer();
+        for (var time = TimeSpan.Zero; _transfer is { Transfer.IsDone: false } && time < LongestCancel; time += CancelStep)
+        {
+            _emulator.Advance(CancelStep);
+        }
+
+        FinishTransfer();
+    }
+
+    private void FinishTransfer()
+    {
+        if (_transfer is var (transfer, end) && transfer.IsDone)
+        {
+            _transfer = null;
+            end.SetResult(transfer);
+        }
     }
 
     private void PressKey(Hp48gxKey key)

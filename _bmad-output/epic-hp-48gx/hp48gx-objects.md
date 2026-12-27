@@ -232,6 +232,9 @@ M: in the character set of revision K, « is code 171 and » is code 187: string
 | 807ED | AVMEM | free memory without garbage collection; saved register D | R, A 64.2.2; M: see 3.4 |
 | 80669 | KEYBUFFER | key buffer, 34 nibbles, at most 15 keys | R, V |
 | 806D0, 806D5, 806DA | VDISP2, ADISP, VDISP | menu grob, stack grob, shown grob | R; M: 80CE6, 80E0A, 80E0A |
+| 8084F | — | system flag −51 (fraction mark) is bit 2 (value 4) of this nibble: set = comma, clear = dot | M (below) |
+
+**Flag −51 (M, 2026-12-27).** `-51 CF` and `-51 SF` were entered five times in turn on an empty stack, and the RAM was compared after each: only three nibbles followed the flag every time, 8084F (0 when clear, 4 when set), 805F7 (3 / D), and 805F9 (2 / 0). `-52 SF` after `-51 CF` changed 805F7 and 805F9 in the same way (to D and 0), so these two follow the command SF or CF, not the flag; 8084F is the flag. `-52 SF` then set bit 3 of the same nibble (0 → 8). So the system flags lie bit by bit from 80843 on, flag −n in nibble 80843 + ⌊(n − 1)/4⌋, bit (n − 1) mod 4 (I for flags other than −51 and −52). With −51 set, `1.5` showed as `1,5`.
 
 R and A agree on these GX values, and M confirms them for revision K (all pointers changed as expected while objects were typed, pushed, and collected).
 
@@ -405,6 +408,7 @@ All with the throwaway program of section 8, 2026-12-27:
 6. Keys after a push by RAM: none, LS LS, RS RS, ON (4).
 7. A full round trip of five objects by RAM, with operations and garbage collection (3.7).
 8. Text into objects with palparse and STR→ for 11 texts (2.4).
+9. The RAM place of system flag −51 (3.1), with `-51 CF`, `-51 SF`, and `-52 SF`, in the same way with the engine of the repository and a throwaway test, not kept.
 
 ## 8. The throwaway program
 
@@ -413,3 +417,18 @@ A test project outside the repository, written on 2026-12-27 and not kept. It us
 - reading and writing a nibble at an address of the processor;
 - reading whether the processor sleeps, is in an interrupt, its OUT register, and whether key interrupts are on, and writing B and D;
 - an action that runs at the next sleep at the key wait, as the setting of the clock already waits for it (hardware 12.3), followed by a key such as ON or EVAL.
+
+## 9. Own choices of story 4
+
+Choices of the story *Users load and save programs of the HP 48GX as files*, where no source decides (I, or the user's decision):
+
+- **Header letter:** any eighth byte after `HPHP48-` is accepted (gap 1); a file that starts with `HPHP49-` is refused. Only the calculator must have revision K (3.8).
+- **Bytes after the object** in a binary file are ignored, however many there are, so that files padded by other tools load (decision of the user, 2026-12-27, gap 2). **Pad nibble on save:** 0.
+- **Damaged objects:** an object whose size walk (1.3–1.5) reaches the end of the file, holds an unknown prologue, or nests deeper than 256 levels is refused. A pointer element of 80000 or higher inside a loaded composite is refused as damaged (P 2.5). A save does not check this.
+- **Text header:** it ends at its first `;`, or at the end of its first line if it has none. A missing T counts as 1, a missing F as the calculator's own mark (flag −51, 3.1); A is ignored. An unknown T or F is refused. T(2) translates only `\nnn` and trigraphs up to code 159, T(3) up to 255; code 216 is read as `\O/` and as `\0/` (gap 4).
+- **Fraction mark:** when F differs from flag −51, `.` and `,` are swapped outside of strings (between `"` and `"`) before the parse.
+- **Text load:** the engine first presses ON, so that no pending shift or alpha (which 3.8 counts as the stack) changes the next key, and waits for the key wait of the stack again. Then it pushes the text as a string and the helper `:: palparse ;` (2.4), with room for both entries, two stack levels, and the margin of 3.7, and presses EVAL; the keys of the user wait until it is done. TRUE: the object stays; `:: 2349C program ;` is replaced by a copy of the program (avoids gap 18); an empty secondary is refused as "no object". FALSE or anything else: the stack goes back to its old depth, and the text is refused; for FALSE with the line and the column in the file of the bad token (position on level 3 minus the length of the token on level 2). If the program is not at the key wait of the stack after EVAL, the engine presses ON and waits for it before it puts the stack back; if it still is not there, the stack stays as it is. Only the stack goes back: the string and the helper stay in the temporary area until the next garbage collection, and LAST ARG may hold the helper. Then ON.
+- **Text with only spaces and line ends** is refused before the parse.
+- **Files over 512 KB** are refused before they are read.
+- **Display:** after each load, also a refused text parse, the engine presses ON (4).
+- **A cancel** ends a transfer that waits; during a text parse, the parse is finished first and the stack goes back to its old depth.

@@ -8,7 +8,7 @@ Every operating system brings a calculator app, but it is always the same calcul
 
 > Status: version 1.0.0. All four models are complete, with all of their keys and switches: the HP-35, the Texas Instruments Datamath II, the Casio MG-880, and the Sharp EL-531TH.
 
-The HP-35 from 1972 is a simulator. It behaves like the original (stack, keys, display format, errors) but calculates with modern mathematics, so the last digits can differ. If you supply [a ROM file](#rom-file), an emulator of the original processor runs the original program at its original speed instead. The Datamath II (TI-2500 II) from 1974 is a simulator too, with 8 digits that are cut and not rounded, constants, and percent. The MG-880 from 1980 is a simulator too, with 8 digits, constants, percent, a memory, the game Digital Invader, and a melody mode. Its tones are calculated; there is no recording. The EL-531TH, a scientific school calculator of the 2010s, is a simulator too. It calculates with 14 digits and shows 10. The [HP 48GX](#hp-48gx) from 1993 is in work: it is an emulator that needs a ROM file of yours. It calculates, but sound, files, and memory cards are still missing. More models follow later. This repository contains no ROMs.
+The HP-35 from 1972 is a simulator. It behaves like the original (stack, keys, display format, errors) but calculates with modern mathematics, so the last digits can differ. If you supply [a ROM file](#rom-file), an emulator of the original processor runs the original program at its original speed instead. The Datamath II (TI-2500 II) from 1974 is a simulator too, with 8 digits that are cut and not rounded, constants, and percent. The MG-880 from 1980 is a simulator too, with 8 digits, constants, percent, a memory, the game Digital Invader, and a melody mode. Its tones are calculated; there is no recording. The EL-531TH, a scientific school calculator of the 2010s, is a simulator too. It calculates with 14 digits and shows 10. The [HP 48GX](#hp-48gx) from 1993 is in work: it is an emulator that needs a ROM file of yours. It calculates and loads and saves objects as files, but sound and memory cards are still missing. More models follow later. This repository contains no ROMs.
 
 A [web version](#web-version) for computers and phones has all four models too.
 
@@ -63,6 +63,8 @@ Calcseum.exe --model "HP 48GX"
 If there is no model with this name, a message lists the available ones.
 
 Only the calculator is visible, without a window around it. Drag its case to move it, turn the mouse wheel with Ctrl to change its size, and right-click it to reset the size, minimize, or close it.
+
+A model can have entries of its own in the menu, below the line that names its engine, such as Load object… and Save object… of the [HP 48GX](#objects-as-files). They show a file selection, and if the model refuses the file, a message says why.
 
 A model with sound has the entry `Sound` in the menu. It turns the sound off and on, and the choice counts for all models and also after a new start of the app. If the computer cannot play sound, everything else works.
 
@@ -253,7 +255,7 @@ After an error, ◀ or ▶ puts the cursor on its place, and ON/C clears the equ
 
 ### HP 48GX
 
-This model is in work. It calculates with the original program and has all 49 keys. Still missing are the sound, the exchange of files with the computer, and the memory cards.
+This model is in work. It calculates with the original program, has all 49 keys, and [loads and saves objects as files](#objects-as-files). Still missing are the sound and the memory cards.
 
 The mouse and the touch screen press all keys. A key stays down as long as you hold it, and you can hold several at the same time. "Calcseum" stands in the place of the logo.
 
@@ -300,6 +302,17 @@ The menu shows whether the original program runs.
 | `No program: rom/hp-48gx.rom is not a program of the HP 48GX` | The file has no text with the version of this model, for example because the halves of its bytes are exchanged |
 | `No program: rom/hp-48gx.rom is damaged, its checksum is wrong` | At least one byte was changed |
 | `No program: rom/hp-48gx.rom cannot be read` | Another program has locked the file, or you have no permission to read it |
+
+#### Objects as files
+
+The menu of the HP 48GX has two entries that exchange objects with the computer, for example programs of other authors.
+
+- **Load object…** puts the object of a file on level 1 of the stack. Two kinds of files work, as the calculator receives them by its serial port: binary files, which start with `HPHP48-` and a letter, and text files, which start with a header such as `%%HP: T(3)A(D)F(.);`. The program of the calculator itself reads a text file, with the translation mode and the fraction mark of its header, and evaluates nothing: a text with one program gives this program, a text with several objects gives them as one program-like object, and a name stays a name.
+- **Save object…** writes the object on level 1 into a binary file with the header `HPHP48-K`. The stack and the memory stay as they are. Saving as text is not possible.
+- **When:** while the calculator calculates, for example during `4 WAIT`, or while a key is still held, the entry waits until the calculator waits for a key at the stack again. At a halted program (HALT) both entries work as at the stack, and CONT goes on. They are refused with a reason while a command line is open, while the calculator is off, and in an input form, a choose box, the MatrixWriter, `0 WAIT`, or another environment. Press ON first. Only one load or save can wait at a time. If you choose another model or close the app meanwhile, the waiting entry ends with a reason and changes nothing.
+- **Refused:** a file without one of the two headers, a file of an HP 49 (`HPHP49-`), a damaged object, a text that the calculator cannot read (the reason names the line and the column), a text without an object, an object larger than the free memory, and a file larger than 512 KB. With a refused file, the stack stays as it was. After a text, the calculator may keep the text in its memory until it cleans up, and LAST ARG may change. Bytes after the object of a binary file are ignored, so files that other tools have padded load too. Saving refuses an empty stack and a command of the ROM itself.
+- **Files:** a file that cannot be read, or a place where no file can be written, gives a reason. A file that is replaced stays as it was if the writing fails.
+- **Revision K only:** the entries need to know where the program keeps its stack, and that is known only for revision K. With another revision, both are refused with a reason. A saved program can depend on the revision, so the header names it.
 
 #### Kept memory
 

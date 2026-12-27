@@ -27,6 +27,14 @@ public sealed class EmulatorTests : IDisposable
 
     public void Dispose() => _folder.Delete(recursive: true);
 
+    /// <summary>
+    /// REQ-26 of the story "Users load and save programs of the HP 48GX as files": this view offers no entries of its
+    /// own, so its menu stays as before.
+    /// </summary>
+    [AvaloniaFact]
+    public void ViewOffersNoMenuEntries() =>
+        Assert.IsNotAssignableFrom<Calcseum.Plugins.IMenuEntrySource>(new Hp35Model().CreateView());
+
     /// <summary>REQ-02, REQ-11.</summary>
     [AvaloniaFact]
     public async Task ValidRomRunsInTheEmulator()

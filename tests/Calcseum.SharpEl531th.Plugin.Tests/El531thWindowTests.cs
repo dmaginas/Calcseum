@@ -20,6 +20,14 @@ public class El531thWindowTests
 
     private static readonly El531thDisplay Dark = new("", null, CursorForm.Insert, "", "", DisplaySigns.None);
 
+    /// <summary>
+    /// REQ-26 of the story "Users load and save programs of the HP 48GX as files": this view offers no entries of its
+    /// own, so its menu stays as before.
+    /// </summary>
+    [AvaloniaFact]
+    public void ViewOffersNoMenuEntries() =>
+        Assert.IsNotAssignableFrom<Calcseum.Plugins.IMenuEntrySource>(new El531thModel().CreateView());
+
     /// <summary>REQ-01: the build puts the model beside the app, and <c>--model</c> finds it (G p. 3: 48 keys and RESET).</summary>
     [AvaloniaFact]
     public void AppFindsAndStartsTheModel()

@@ -25,7 +25,7 @@ internal static class WindowDriver
     /// <summary>The window shows the first model, and the menu offers all of them.</summary>
     public static MainWindow Open(params ICalculatorModel[] models)
     {
-        var window = new MainWindow(models, models[0], LastModel, Sound);
+        var window = new MainWindow(models, models[0], LastModel, Sound, new StorageFileChooser());
         window.Show();
         Dispatcher.UIThread.RunJobs(); // The keys get their final places.
         return window;

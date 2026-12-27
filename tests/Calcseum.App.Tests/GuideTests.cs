@@ -97,17 +97,40 @@ public class GuideTests(GuideExample example) : IClassFixture<GuideExample>
         Assert.Equal("55", ReadDisplay(window));
     }
 
-    /// <summary>REQ-12.</summary>
+    /// <summary>
+    /// REQ-12. A type that belongs to an interface, such as <see cref="FileMenuEntry"/>, has no section of its own: its
+    /// members are rows <c>`Type.Member`</c> in the table of the interface, and the values of an enum are named in the
+    /// guide. The members that the compiler makes for a record or an enum need no explanation.
+    /// </summary>
     [Fact]
     public void GuideExplainsEachMemberOfTheInterface()
     {
+        var rows = ReadAllFirstColumns();
         foreach (var type in typeof(ICalculatorModel).Assembly.GetExportedTypes())
         {
             var members = type.GetMembers(BindingFlags.Public | BindingFlags.Instance | BindingFlags.Static | BindingFlags.DeclaredOnly)
-                .Where(member => member is not ConstructorInfo and not MethodInfo { IsSpecialName: true })
-                .Select(member => $"`{member.Name}`");
+                .Where(member => member is not ConstructorInfo and not MethodInfo { IsSpecialName: true }
+                    and not FieldInfo { IsSpecialName: true }
+                    && !member.IsDefined(typeof(System.Runtime.CompilerServices.CompilerGeneratedAttribute)))
+                .Select(member => member.Name)
+                .ToList();
 
-            Assert.Equal(members.Order(), ReadFirstColumn("### " + type.Name).Order());
+            if (type.IsEnum)
+            {
+                Assert.All(members, member => Assert.Contains($"`{type.Name}.{member}`", GuideExample.Guide));
+            }
+            else if (GuideExample.Guide.Split('\n').Contains("### " + type.Name))
+            {
+                Assert.Equal(
+                    members.Select(member => $"`{member}`").Order(),
+                    ReadFirstColumn("### " + type.Name).Where(row => !row.Contains('.', StringComparison.Ordinal)).Order());
+            }
+            else
+            {
+                Assert.Equal(
+                    members.Select(member => $"`{type.Name}.{member}`").Order(),
+                    rows.Where(row => row.StartsWith($"`{type.Name}.", StringComparison.Ordinal)).Order());
+            }
         }
     }
 
@@ -282,6 +305,17 @@ public class GuideTests(GuideExample example) : IClassFixture<GuideExample>
         Assert.Equal(
             WindowOutline.CreatePolygon(Geometry.Parse("M 0,0 H 300 V 300 H 0 Z"), size, size, 1),
             WindowOutline.CreatePolygon(withHole, size, size, 1));
+    }
+
+    /// <summary>The first column of each table of the guide, without the heads.</summary>
+    private static List<string> ReadAllFirstColumns()
+    {
+        var lines = GuideExample.Guide.Split('\n');
+        return lines
+            .Where((line, index) => line.StartsWith('|') && index >= 2 && lines[index - 1].StartsWith('|')
+                && lines[index - 2].StartsWith('|'))
+            .Select(line => line.Split('|')[1].Trim())
+            .ToList();
     }
 
     /// <summary>The first column of the first table after a heading, without the head of the table.</summary>

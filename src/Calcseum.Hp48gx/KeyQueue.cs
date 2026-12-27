@@ -19,6 +19,9 @@ internal sealed class KeyQueue(Hp48gxMachine machine)
 
     private readonly Queue<(Hp48gxKey Key, bool IsDown)> _changes = new();
 
+    /// <summary>The presses and releases of the engine itself, for example ON after a load. They come before those of the user.</summary>
+    private readonly Queue<(Hp48gxKey Key, bool IsDown)> _ownChanges = new();
+
     /// <summary>The keys that the user holds.</summary>
     private readonly HashSet<Hp48gxKey> _heldKeys = [];
 
@@ -51,6 +54,27 @@ internal sealed class KeyQueue(Hp48gxMachine machine)
             _changes.Enqueue((key, false));
         }
     }
+
+    /// <summary>While this is true, the presses and releases of the user wait, and only those of the engine take effect.</summary>
+    public bool IsHoldingUserKeys { get; set; }
+
+    /// <summary>No key is held or waits, and the program has surely seen the last release.</summary>
+    public bool IsIdle =>
+        _heldKeys.Count == 0 && _changes.Count == 0 && _ownChanges.Count == 0 && _unservedKey is null && !_isOnUpForAStep
+        && machine.Time >= _nextChangeTime;
+
+    /// <summary>The engine presses and releases a key, before all keys of the user that wait.</summary>
+    public void Tap(Hp48gxKey key)
+    {
+        _ownChanges.Enqueue((key, true));
+        _ownChanges.Enqueue((key, false));
+    }
+
+    /// <summary>Whether a key of the engine still waits.</summary>
+    public bool HasOwnKeys => _ownChanges.Count > 0 || _unservedKey is not null || _isOnUpForAStep;
+
+    /// <summary>The keys of the engine are done, and the program has surely seen the last release. Keys of the user may wait.</summary>
+    public bool AreOwnKeysDone => !HasOwnKeys && machine.Time >= _nextChangeTime;
 
     /// <summary>Moves the keys as far as the program is ready for it.</summary>
     public void Update()
@@ -91,11 +115,14 @@ internal sealed class KeyQueue(Hp48gxMachine machine)
             _unservedKey = null;
         }
 
-        while (machine.Time >= _nextChangeTime && _unservedKey is null && _changes.TryDequeue(out var change))
+        while (machine.Time >= _nextChangeTime && _unservedKey is null && TryDequeue(out var change))
         {
             Apply(change.Key, change.IsDown);
         }
     }
+
+    private bool TryDequeue(out (Hp48gxKey Key, bool IsDown) change) =>
+        _ownChanges.TryDequeue(out change) || (!IsHoldingUserKeys && _changes.TryDequeue(out change));
 
     /// <summary>The next key waits until the program has surely seen that no key is down.</summary>
     public void WaitAfterRelease() => _nextChangeTime = machine.Time + ReleaseTime;

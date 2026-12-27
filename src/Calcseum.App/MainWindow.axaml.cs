@@ -2,6 +2,7 @@ using System.Diagnostics.CodeAnalysis;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Input;
+using Avalonia.Threading;
 using Calcseum.Plugins;
 
 namespace Calcseum.App;
@@ -14,10 +15,16 @@ public sealed partial class MainWindow : Window
 
     private readonly LastModelFile _lastModel;
     private readonly SoundFile _sound;
+    private readonly IFileChooser _fileChooser;
     private readonly Dictionary<ICalculatorModel, MenuItem> _modelItems = [];
+
+    /// <summary>The entries of the current view in the menu; a switch removes them.</summary>
+    private readonly List<MenuItem> _entryItems = [];
 
     private ICalculatorModel _model;
     private CalculatorView _view;
+
+    private bool _isClosed;
 
     /// <summary>The choice for all models. The file is no source for it, because it can be unwritable.</summary>
     private bool _isSoundOn;
@@ -29,11 +36,16 @@ public sealed partial class MainWindow : Window
     private double _scaleFactor = 1;
 
     public MainWindow(
-        IReadOnlyList<ICalculatorModel> models, ICalculatorModel start, LastModelFile lastModel, SoundFile sound)
+        IReadOnlyList<ICalculatorModel> models,
+        ICalculatorModel start,
+        LastModelFile lastModel,
+        SoundFile sound,
+        IFileChooser fileChooser)
     {
         InitializeComponent();
         _lastModel = lastModel;
         _sound = sound;
+        _fileChooser = fileChooser;
         _isSoundOn = sound.Read();
         AddModelItems(models);
         ShowModel(start);
@@ -49,6 +61,14 @@ public sealed partial class MainWindow : Window
         Resized += (_, _) => ApplyOutline();
         ScalingChanged += (_, _) => ApplyOutline();
         Deactivated += (_, _) => _view.ReleaseHeldKeys();
+        Closed += (_, _) => _isClosed = true;
+    }
+
+    /// <summary>From here on, no message opens on the window: <see cref="Window.Closed"/> can come after the view has left it.</summary>
+    protected override void OnClosing(WindowClosingEventArgs e)
+    {
+        base.OnClosing(e);
+        _isClosed |= !e.Cancel;
     }
 
     /// <summary>The keys and the switch handle their clicks, so only the case arrives here.</summary>
@@ -161,6 +181,63 @@ public sealed partial class MainWindow : Window
         }
     }
 
+    /// <summary>The entries of the view come directly before Sound, below the line about the engine.</summary>
+    private void ShowMenuEntries()
+    {
+        var items = ContextMenu!.Items;
+        foreach (var item in _entryItems)
+        {
+            items.Remove(item);
+        }
+
+        _entryItems.Clear();
+        if (_view is not IMenuEntrySource source)
+        {
+            return;
+        }
+
+        var index = items.IndexOf(SoundItem);
+        foreach (var entry in source.MenuEntries)
+        {
+            var item = new MenuItem { Header = entry.Header };
+            item.Click += async (_, _) => await RunEntry(entry);
+            items.Insert(index++, item);
+            _entryItems.Add(item);
+        }
+    }
+
+    /// <summary>The view gets a path only if the user chose one, and the user closes the message of a refusal.</summary>
+    private async Task RunEntry(FileMenuEntry entry)
+    {
+        _view.ReleaseHeldKeys();
+        var title = entry.Header.TrimEnd('…', '.');
+        var path = entry.Kind == FileMenuKind.Open
+            ? await _fileChooser.ChooseFileToOpen(this, title)
+            : await _fileChooser.ChooseFileToSave(this, title);
+        if (path is null)
+        {
+            return;
+        }
+
+        string? reason;
+        try
+        {
+            reason = await entry.Run(path);
+        }
+        catch (Exception exception) // A defective plugin must not end the app; the user sees what went wrong.
+        {
+            reason = exception.Message;
+        }
+
+        // A closed or closing window shows no dialog: an entry that waited ends with a reason when the window closes,
+        // perhaps inside the close. The close ends first.
+        await Dispatcher.UIThread.InvokeAsync(() => { }, DispatcherPriority.Background);
+        if (reason is not null && !_isClosed)
+        {
+            await new MessageWindow(reason).ShowDialog(this);
+        }
+    }
+
     /// <summary>Keeps the centre and the scale factor: an enlarged calculator is followed by an enlarged one.</summary>
     private void SwitchTo(ICalculatorModel model)
     {
@@ -182,6 +259,7 @@ public sealed partial class MainWindow : Window
         _view.Width = model.DrawingSize.Width;
         _view.Height = model.DrawingSize.Height;
         ApplySound();
+        ShowMenuEntries();
         Drawing.Child = _view;
         foreach (var (other, item) in _modelItems)
         {

@@ -23,7 +23,8 @@ internal static class WindowDriver
     public static MainWindow Open() => Open(new Hp35Model());
 
     /// <summary>The window shows the first model, and the menu offers all of them.</summary>
-    public static MainWindow Create(params ICalculatorModel[] models) => new(models, models[0], LastModel, Sound);
+    public static MainWindow Create(params ICalculatorModel[] models) =>
+        new(models, models[0], LastModel, Sound, new StorageFileChooser());
 
     public static MainWindow Open(params ICalculatorModel[] models)
     {

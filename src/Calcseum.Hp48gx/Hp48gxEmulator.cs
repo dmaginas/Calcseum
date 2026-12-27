@@ -7,6 +7,7 @@ public sealed class Hp48gxEmulator
     private readonly Hp48gxMachine _machine;
     private readonly KeyQueue _keys;
     private readonly ClockSetting _clock;
+    private readonly ObjectTransfer _transfer;
 
     /// <summary>The time that the caller let pass, in units of the machine.</summary>
     private long _targetTime;
@@ -21,6 +22,7 @@ public sealed class Hp48gxEmulator
         _machine = new Hp48gxMachine(rom);
         _keys = new KeyQueue(_machine);
         _clock = new ClockSetting(_machine);
+        _transfer = new ObjectTransfer(_machine, _keys, rom.Revision);
     }
 
     /// <summary>The key goes down. Presses and releases take effect in their order, as fast as the program can follow.</summary>
@@ -38,9 +40,23 @@ public sealed class Hp48gxEmulator
         {
             _keys.Update();
             _clock.Update();
+            _transfer.Update();
             _machine.Step();
         }
     }
+
+    /// <summary>
+    /// Puts the object of a binary or a text file on level 1 of the stack (hp48gx-objects.md, 3.7), as soon as the program
+    /// waits for a key at the stack, and presses ON so that the display shows it. Text is parsed by the ROM, not evaluated.
+    /// The transfer is done at once if it is refused. At most one transfer waits; it is not part of the kept state.
+    /// </summary>
+    public Hp48gxTransfer LoadObject(byte[] file) => _transfer.Load(file);
+
+    /// <summary>Gives the object on level 1 as a binary file, as soon as the program waits for a key at the stack.</summary>
+    public Hp48gxTransfer SaveObject() => _transfer.Save();
+
+    /// <summary>Ends a transfer that has not yet changed the memory, with a reason. A started text parse is finished first.</summary>
+    public void CancelTransfer() => _transfer.Cancel();
 
     public Hp48gxPicture ReadPicture() => PictureReader.Read(_machine);
 
@@ -76,6 +92,9 @@ public sealed class Hp48gxEmulator
 
     /// <summary>Adds time to the clock that the calculator missed. It can be negative.</summary>
     public void AddTime(TimeSpan missed) => _clock.Add(missed);
+
+    /// <summary>The machine, for the tests that read its memory.</summary>
+    internal Hp48gxMachine Machine => _machine;
 
     private void Load(BinaryReader reader)
     {

@@ -16,6 +16,14 @@ public class DatamathWindowTests
     /// <summary>The red window of the display (datamath-look.md, Drawing area).</summary>
     private static readonly Rect DisplayPane = new(120, 293, 590, 82);
 
+    /// <summary>
+    /// REQ-26 of the story "Users load and save programs of the HP 48GX as files": this view offers no entries of its
+    /// own, so its menu stays as before.
+    /// </summary>
+    [AvaloniaFact]
+    public void ViewOffersNoMenuEntries() =>
+        Assert.IsNotAssignableFrom<Calcseum.Plugins.IMenuEntrySource>(new DatamathModel().CreateView());
+
     [AvaloniaFact]
     public void WindowShowsEachKeyOnceAndAZero()
     {

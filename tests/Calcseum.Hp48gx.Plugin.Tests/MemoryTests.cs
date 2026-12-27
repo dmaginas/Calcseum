@@ -424,7 +424,7 @@ public sealed class MemoryTests : IDisposable
     }
 
     /// <summary>Clicks the keys one by one, and each only when the program has finished the one before.</summary>
-    private static async Task Press(Window window, SteadyClock clock, string keys)
+    internal static async Task Press(Window window, SteadyClock clock, string keys)
     {
         foreach (var (key, _) in KeyText.Parse(keys))
         {

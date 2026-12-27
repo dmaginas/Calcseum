@@ -25,7 +25,7 @@ internal static class WindowDriver
 
     public static MainWindow Open(SoundFile? sound, params ICalculatorModel[] models)
     {
-        var window = new MainWindow(models, models[0], LastModel, sound ?? SoundSetting);
+        var window = new MainWindow(models, models[0], LastModel, sound ?? SoundSetting, new StorageFileChooser());
         window.Show();
         Dispatcher.UIThread.RunJobs(); // The keys get their final places.
         return window;

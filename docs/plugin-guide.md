@@ -445,6 +445,17 @@ Only a view that makes sounds implements this interface, in addition to `Calcula
 |---|---|---|
 | `IsSoundOn` | The app sets it after `CreateView`, before it shows the view, and each time when the user chooses `Sound` | While it is false, nothing is heard, and everything else stays the same. Start with true |
 
+### IMenuEntrySource
+
+Only a view that offers entries of its own in the menu implements this interface, in addition to `CalculatorView`. The app shows them below the line about the engine, in their order. Each entry works with a file: the app shows a file selection, and passes the chosen file to the entry. If the user cancels, the app calls nothing.
+
+| Member | When the app uses it | What it expects |
+|---|---|---|
+| `MenuEntries` | Once, when it shows the view | A list of `FileMenuEntry`, which can be empty. It must not change |
+| `FileMenuEntry.Header` | In the menu | The text of the entry, for example `Load object…` |
+| `FileMenuEntry.Kind` | When the user chooses the entry | `FileMenuKind.Open` shows a selection of a file to open, `FileMenuKind.Save` one of a place to save, without a suggested name |
+| `FileMenuEntry.Run` | With the local path of the chosen file | A task that gives null if all went well, or a reason that the app shows in a message that the user closes. Read and write the file yourself |
+
 ## Libraries
 
 The app supplies these libraries. They must not be in your subfolder of `plugins`:

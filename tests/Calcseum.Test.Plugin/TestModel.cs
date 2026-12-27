@@ -19,10 +19,33 @@ public class TestModel : ICalculatorModel
     public CalculatorView CreateView() => new TestView(Outline);
 }
 
-public sealed class TestView : CalculatorView, ISoundSource
+/// <summary>
+/// The test view also offers three entries of the menu: one opens a file, one saves one, and one always refuses with
+/// <see cref="Refusal"/>. The first two record the paths that they get.
+/// </summary>
+public sealed class TestView : CalculatorView, ISoundSource, IMenuEntrySource
 {
-    public TestView(Geometry outline) =>
+    public const string Refusal = "The test view refuses this file.";
+
+    public TestView(Geometry outline)
+    {
         Children.Add(new Avalonia.Controls.Shapes.Path { Data = outline, Fill = Brushes.Green, IsHitTestVisible = false });
+        MenuEntries =
+        [
+            new FileMenuEntry("Open test file…", FileMenuKind.Open, path => Record(OpenedPaths, path)),
+            new FileMenuEntry("Save test file…", FileMenuKind.Save, path => Record(SavedPaths, path)),
+            new FileMenuEntry("Refuse test file…", FileMenuKind.Open, _ => PendingRefusal?.Task ?? Task.FromResult<string?>(Refusal)),
+        ];
+    }
+
+    public IReadOnlyList<FileMenuEntry> MenuEntries { get; }
+
+    public List<string> OpenedPaths { get; } = [];
+
+    /// <summary>If set, the refusing entry ends only when the test completes it.</summary>
+    public TaskCompletionSource<string?>? PendingRefusal { get; set; }
+
+    public List<string> SavedPaths { get; } = [];
 
     /// <summary>The app must show it as it is, also the underscore.</summary>
     public override string EngineLine => "Engine of the test_model";
@@ -42,6 +65,12 @@ public sealed class TestView : CalculatorView, ISoundSource
     public override void ReleaseComputerKey(KeyEventArgs e) => HeldKeys--;
 
     public override void ReleaseHeldKeys() => HeldKeys = 0;
+
+    private static Task<string?> Record(List<string> paths, string path)
+    {
+        paths.Add(path);
+        return Task.FromResult<string?>(null);
+    }
 }
 
 /// <summary>A defective model in the same file: the app must skip only this one.</summary>

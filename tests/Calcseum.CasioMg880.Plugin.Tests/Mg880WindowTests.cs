@@ -20,6 +20,14 @@ public sealed class Mg880WindowTests : IDisposable
 
     public void Dispose() => _model.Dispose();
 
+    /// <summary>
+    /// REQ-26 of the story "Users load and save programs of the HP 48GX as files": this view offers no entries of its
+    /// own, so its menu stays as before.
+    /// </summary>
+    [AvaloniaFact]
+    public void ViewOffersNoMenuEntries() =>
+        Assert.IsNotAssignableFrom<Calcseum.Plugins.IMenuEntrySource>(new Mg880Model().CreateView());
+
     /// <summary>The rows from top to bottom, each from left to right: photo.</summary>
     [AvaloniaFact]
     public void All23KeysAreAtTheirPlaces()

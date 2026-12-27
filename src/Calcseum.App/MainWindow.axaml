@@ -9,8 +9,8 @@
         TransparencyLevelHint="Transparent"
         Background="Transparent">
   <Window.ContextMenu>
-    <!-- The models come first; MainWindow adds them. The line about the engine is only for reading, and
-         Sound is there only for a model that has sound. -->
+    <!-- The models come first; MainWindow adds them. The line about the engine is only for reading. The entries
+         of a model with files come directly before Sound, which is there only for a model that has sound. -->
     <ContextMenu>
       <MenuItem Name="EngineItem" IsEnabled="False" />
       <Separator />
