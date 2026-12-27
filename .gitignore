@@ -26,6 +26,9 @@ CLAUDE.local.md
 /firmware/
 /roms/
 
+# Programs of other authors that a person uses for tests do not belong into the repository.
+/hp48-progs/
+
 # Build output
 bin/
 obj/
