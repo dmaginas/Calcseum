@@ -124,6 +124,35 @@ refine = true
 notes = ["Built in the repository calcseum-models, as an external model."]
 
 [[entry]]
+id = 12
+type = "story"
+title = "Users find their ROM file again in the browser"
+description = "The web app of Calcseum keeps the file that the user chose for a model in the browser, so that the original program runs at the next visit without a new selection, for the HP-35 and the HP 48GX."
+verify = "Choose the ROM file of the HP-35, close the browser, and open the site again: the emulator runs. After Remove ROM file, the simulator runs at the next visit."
+covers = ["REQ-31", "REQ-32"]
+invariants = ["INV-1", "INV-4", "INV-5", "INV-6"]
+after = []
+hitl = true
+risk = "low"
+refine = true
+notes = ["Split on 2026-12-27: story 15 brings Remove ROM file for an invalid file to the models."]
+
+[[entry]]
+id = 15
+type = "story"
+title = "Users remove an invalid ROM file in the browser"
+description = "The web HP-35 and the web HP 48GX offer Remove ROM file whenever a file is chosen, also an invalid one, so that a kept invalid file does not come back at each visit."
+verify = "With an invalid file, Remove ROM file shows the line without a file, also after a reload; the READMEs say where the file stays."
+covers = ["REQ-31", "REQ-32"]
+invariants = ["INV-1", "INV-4", "INV-5", "INV-6"]
+context = ["_bmad-output/epic-web-version/epic-web-version.md"]
+after = [12]
+hitl = false
+risk = "low"
+refine = true
+notes = ["Built in the repository calcseum-models. Split from story 12 on 2026-12-27."]
+
+[[entry]]
 id = 14
 type = "story"
 title = "Users see an HP 48GX true to the device in the browser"
@@ -136,19 +165,6 @@ hitl = true
 risk = "medium"
 refine = true
 notes = ["Built in the repository calcseum-models; the README of Calcseum changes too."]
-
-[[entry]]
-id = 12
-type = "story"
-title = "Users find their ROM file again in the browser"
-description = "The web app keeps the file that the user chose for a model in the browser, so that the original program runs at the next visit without a new selection. It works for the HP-35 at once and for the HP 48GX later."
-verify = "Choose the ROM file of the HP-35, close the browser, and open the site again: the emulator runs. After Remove ROM file, the simulator runs at the next visit."
-covers = ["REQ-31", "REQ-32"]
-invariants = ["INV-1", "INV-4", "INV-5", "INV-6"]
-after = []
-hitl = true
-risk = "low"
-refine = true
 
 [[entry]]
 id = 8

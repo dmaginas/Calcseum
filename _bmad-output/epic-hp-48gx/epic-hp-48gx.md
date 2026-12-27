@@ -76,9 +76,10 @@ The user supplies a ROM file and calculates, plots, and programs on the HP 48GX,
 | **S4** | Desktop: menu entries of a plugin, objects as files | REQ-18, REQ-19, REQ-20, REQ-26 | INV-1 to INV-6 | none |
 | **S5** | Desktop: sound | REQ-21, REQ-22 | INV-1, INV-2, INV-3, INV-4 | none |
 | **S6** | Desktop: memory cards | REQ-23, REQ-24, REQ-25, REQ-33 | INV-1 to INV-6 | none |
-| **S12** | Web app: the ROM file stays between two visits, also for the HP-35 | REQ-31, REQ-32 | INV-1, INV-4, INV-5, INV-6 | none |
 | **S13** | Web: the processor executes its instructions, without a picture | REQ-02 | INV-1, INV-2, INV-3 | none |
 | **S7** | Web: the original program calculates, in a plain drawing, with speed, clock, and off and on | REQ-03, REQ-04, REQ-05, REQ-07, REQ-08, REQ-09, REQ-10, REQ-11, REQ-12, REQ-29 | INV-1 to INV-6 | none |
+| **S12** | Web app: the ROM file stays between two visits, for the HP-35 and the HP 48GX | REQ-31, REQ-32 | INV-1, INV-4, INV-5, INV-6 | none |
+| **S15** | Web models: `Remove ROM file` also for an invalid file, HP-35 and HP 48GX | REQ-31, REQ-32 | INV-1, INV-4, INV-5, INV-6 | none |
 | **S14** | Web: look, computer keyboard, and documents | REQ-15, REQ-16, REQ-30 | INV-1, INV-4, INV-5 | none |
 | **S8** | Web: the kept memory and the sound | REQ-13, REQ-14, REQ-21, REQ-22 | INV-1 to INV-6 | none |
 | **S9** | Web app: several files of a model, and a file to save | REQ-27, REQ-28 | INV-1, INV-4, INV-6 | none |
@@ -137,3 +138,5 @@ The user supplies a ROM file and calculates, plots, and programs on the HP 48GX,
 - Open question: whether the browser also saves a card as a file (REQ-33 in story 10); settle when story 10 is refined.
 - Decision: 2026-12-27, Story 7 is split in three, as on the desktop: story 13 brings the processor to `shared/saturn` in `calcseum-models`, story 7 the original program in a plain drawing with speed, clock, and off and on, story 14 the look, the computer keyboard, and the documents. Declined: a split in two, which would leave thirteen requirements in story 7.
 - Decision: 2026-12-27, The user wants the stories 13, 7, and 14 built before story 12. This replaces the order of the decision that story 12 is built before story 7.
+- Decision: 2026-12-27, After story 7, the user wants story 12 built before story 14, so that the ROM file stays in the browser also after a restart. This replaces the order of the decision that story 14 comes before story 12.
+- Decision: 2026-12-27, Story 12 is split in two: story 12 keeps the ROM file in the web app of Calcseum, story 15 brings `Remove ROM file` for an invalid file to the web HP-35 and the web HP 48GX, in calcseum-models. The HP 48GX is included at the wish of the user. Story 15 comes after story 12, because its checks after a reload and its documents need the kept file. Order: 12, 15, 14.

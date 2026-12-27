@@ -16,7 +16,7 @@ risk: low
 
 ## Description
 
-The user chooses a ROM file once, and the original program runs at each later visit without a new selection. It works for the HP-35 at once and for the HP 48GX as soon as its web model exists. A person tries it with a real ROM file on a computer and a phone.
+The user chooses a ROM file once, and the original program runs at each later visit without a new selection. It works for the HP-35 and the HP 48GX. This story changes only the web app of Calcseum; story 15 brings `Remove ROM file` for an invalid file to both models. A person tries it with a real ROM file on a computer and a phone.
 
 ## Requirements
 
@@ -27,13 +27,12 @@ The user chooses a ROM file once, and the original program runs at each later vi
 - **REQ-31 — Other authors:** WHERE a model is on the server of another operator, the web app shall keep its file only until the page is closed.
 - **REQ-31 — No storage:** IF the browser refuses to store or to read the file, THEN the web app shall keep it until the page is closed, without a message.
 - **REQ-32 — File deleted:** WHEN the model reports that it no longer needs the file, the web app shall delete the kept copy.
-- **REQ-32 — Invalid file:** WHILE a file is chosen, valid or not, the web HP-35 shall offer the menu entry `Remove ROM file`.
-- **REQ-31 — Documents:** The documents of both repositories shall say that the file stays on the device, and how the user deletes it.
+- **REQ-31 — Documents:** The README of Calcseum shall say that the file stays on the device, and how the user deletes it.
 
 ## Invariants & Boundaries
 
 - Binding invariants: `INV-1` (No foreign material), `INV-4` (Neutral app), `INV-5` (No source of ROMs), `INV-6` (Files stay local)
-- Must not change: the messages between app and model, `shared/calcseum.js`, the desktop app, and the form of the ROM file.
+- Must not change: the messages between app and model, `shared/calcseum.js`, the desktop app, the form of the ROM file, and the models in calcseum-models (story 15).
 - Not in this story: several files of one model, which is story 9.
 
 ## Verification
@@ -46,7 +45,6 @@ The user chooses a ROM file once, and the original program runs at each later vi
 | REQ-31 | A model on the server of another operator, then reload | It gets no file; without a reload it still gets it | Browser test |
 | REQ-31 | The storage of the browser throws an error | The file works until the page is closed | Automated test |
 | REQ-32 | Remove the file, then reload | The model gets no file, and the storage is empty | Browser test |
-| REQ-32 | HP-35 with an invalid file, then `Remove ROM file` | The line shows `Simulator`, also after a reload | Browser test |
 | INV-6 | Select a file, reload | No request contains the file | Browser test |
 
 Verify: Choose the ROM file of the HP-35, close the browser, and open the site again: `2.02 ln e^x` shows `2.` without a new selection.
@@ -63,5 +61,6 @@ Verify: Choose the ROM file of the HP-35, close the browser, and open the site a
 - Limits, for the documents: each browser and each device has its own copy. A private window forgets it. The browser can delete it, for example when the user clears its data; then the user selects the file again.
 - Decision: 2026-12-27, The user wants this as a small story of its own, for the HP-35 and the HP 48GX.
 - Decision: 2026-12-27, Files for models of other authors are not kept, so that these get no file at a later visit without a new selection.
-- Decision: 2026-12-27, The web HP-35 offers `Remove ROM file` also for an invalid file. Otherwise this file would come back at each visit. This replaces REQ-50 of epic-web-version, which demands the entry only for a valid file.
+- Decision: 2026-12-27, The web HP-35 offers `Remove ROM file` also for an invalid file. Otherwise this file would come back at each visit. This replaces REQ-50 of epic-web-version, which demands the entry only for a valid file. Moved to story 15 on 2026-12-27.
 - Order of the upload: both sites; the order does not matter.
+- Decision: 2026-12-27, The user split this story in two: this one keeps the file in the web app of Calcseum; story 15 brings `Remove ROM file` for an invalid file to the web HP-35 and the web HP 48GX, with the documents of calcseum-models.
