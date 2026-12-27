@@ -69,19 +69,104 @@ public sealed class Hp48gxEmulator
     /// </summary>
     public IReadOnlyList<Hp48gxBeeperChange> TakeBeeperChanges() => _machine.Beeper.Take();
 
-    /// <summary>Goes on in a state that <see cref="Save"/> gave. The result is null if the state is damaged or belongs to another ROM.</summary>
+    /// <summary>
+    /// Goes on in a state that <see cref="Save"/> gave. The result is null if the state is damaged or belongs to another ROM.
+    /// A state of version 1, from before the cards, goes on with both slots empty.
+    /// </summary>
     public static Hp48gxEmulator? Restore(Hp48gxRom rom, ReadOnlySpan<byte> state)
     {
-        if (StateFrame.Unwrap(rom, state) is not { } content)
+        if (StateFrame.Unwrap(rom, state) is not var (version, content))
         {
             return null;
         }
 
         var emulator = new Hp48gxEmulator(rom);
         using var reader = new BinaryReader(new MemoryStream(content));
-        emulator.Load(reader);
-        return emulator;
+        try
+        {
+            emulator.Load(reader, hasCards: version >= 2);
+        }
+        catch (Exception exception) when (exception is EndOfStreamException or InvalidDataException)
+        {
+            return null;
+        }
+
+        return reader.BaseStream.Position == content.Length ? emulator : null;
     }
+
+    /// <summary>The sizes in bytes of the cards that the slot 1 or 2 takes, the smallest first (hp48gx-hardware.md, 1.1).</summary>
+    public static IReadOnlyList<int> CardSizes(int slot) => CardSlots.Sizes(slot);
+
+    /// <summary>
+    /// Null if a card of this size in bytes can go into slot 1 or 2 now, otherwise the reason, in the order of
+    /// <see cref="InsertCard"/>: the calculator is on, the slot holds a card, or the slot does not take the size, and then
+    /// the reason names the allowed sizes. A caller can check a file this way before it reads it.
+    /// </summary>
+    public string? CheckCardSize(int slot, long size)
+    {
+        var sizes = CardSlots.Sizes(slot);
+        if (!_machine.IsSwitchedOff)
+        {
+            return $"Switch the HP 48GX off before you insert a card into slot {slot}.";
+        }
+
+        if (_machine.Cards[slot] is not null)
+        {
+            return $"Slot {slot} already holds a card. Remove it first.";
+        }
+
+        return size <= int.MaxValue && sizes.Contains((int)size)
+            ? null
+            : $"Slot {slot} takes cards of {CardSlots.FormatSizes(sizes)}, not of {CardSlots.FormatSize(size)}.";
+    }
+
+    /// <summary>The program sleeps and looks at no key but ON: the calculator is off.</summary>
+    public bool IsSwitchedOff => _machine.IsSwitchedOff;
+
+    /// <summary>
+    /// Puts a card into slot 1 or 2. The content is bytes with the lower nibble first, as in a card file, or null for a new
+    /// card of zeros. The result is null, or the reason why nothing changed: the calculator is on, the slot holds a card,
+    /// or the size does not fit the slot. The program sees the card when it next looks (hp48gx-hardware.md, 2.4).
+    /// </summary>
+    /// <param name="size">The size of the card in bytes; if <paramref name="content"/> is given, its length.</param>
+    public string? InsertCard(int slot, byte[]? content, int size)
+    {
+        if (CheckCardSize(slot, size) is { } reason)
+        {
+            return reason;
+        }
+
+        if (content is not null && content.Length != size)
+        {
+            throw new ArgumentException("The content must have the given size.", nameof(content));
+        }
+
+        _machine.Cards.Insert(slot, content is null ? new byte[size] : (byte[])content.Clone());
+        _machine.UpdateCards();
+        return null;
+    }
+
+    /// <summary>Takes the card out of slot 1 or 2; its content is gone. The result is null, or the reason why nothing changed.</summary>
+    public string? RemoveCard(int slot)
+    {
+        _ = CardSlots.Sizes(slot);
+        if (!_machine.IsSwitchedOff)
+        {
+            return $"Switch the HP 48GX off before you remove the card from slot {slot}.";
+        }
+
+        if (_machine.Cards[slot] is null)
+        {
+            return $"Slot {slot} holds no card.";
+        }
+
+        _machine.Cards.Remove(slot);
+        _machine.UpdateCards();
+        return null;
+    }
+
+    /// <summary>A copy of the card in slot 1 or 2, as bytes with the lower nibble first, or null if the slot is empty.</summary>
+    public byte[]? ReadCard(int slot) => _machine.Cards[slot] is { } card ? (byte[])card.Clone() : null;
 
     /// <summary>The whole state as bytes, without the ROM and without held keys.</summary>
     public byte[] Save()
@@ -92,6 +177,7 @@ public sealed class Hp48gxEmulator
         _clock.Save(writer);
         writer.Write(_targetTime - _machine.Time);
         writer.Write(_remainder);
+        _machine.SaveCards(writer);
         writer.Flush();
         return StateFrame.Wrap(_rom, content.ToArray());
     }
@@ -105,12 +191,16 @@ public sealed class Hp48gxEmulator
     /// <summary>The machine, for the tests that read its memory.</summary>
     internal Hp48gxMachine Machine => _machine;
 
-    private void Load(BinaryReader reader)
+    private void Load(BinaryReader reader, bool hasCards)
     {
         _machine.Load(reader);
         _clock.Load(reader);
         _targetTime = reader.ReadInt64();
         _remainder = reader.ReadInt64();
+        if (hasCards)
+        {
+            _machine.LoadCards(reader);
+        }
 
         // If a key was down, the program has to see that it is not any more, before the next one goes down.
         _keys.WaitAfterRelease();

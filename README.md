@@ -8,7 +8,7 @@ Every operating system brings a calculator app, but it is always the same calcul
 
 > Status: version 1.0.0. All four models are complete, with all of their keys and switches: the HP-35, the Texas Instruments Datamath II, the Casio MG-880, and the Sharp EL-531TH.
 
-The HP-35 from 1972 is a simulator. It behaves like the original (stack, keys, display format, errors) but calculates with modern mathematics, so the last digits can differ. If you supply [a ROM file](#rom-file), an emulator of the original processor runs the original program at its original speed instead. The Datamath II (TI-2500 II) from 1974 is a simulator too, with 8 digits that are cut and not rounded, constants, and percent. The MG-880 from 1980 is a simulator too, with 8 digits, constants, percent, a memory, the game Digital Invader, and a melody mode. Its tones are calculated; there is no recording. The EL-531TH, a scientific school calculator of the 2010s, is a simulator too. It calculates with 14 digits and shows 10. The [HP 48GX](#hp-48gx) from 1993 is in work: it is an emulator that needs a ROM file of yours. It calculates, beeps, and loads and saves objects as files, but memory cards are still missing. More models follow later. This repository contains no ROMs.
+The HP-35 from 1972 is a simulator. It behaves like the original (stack, keys, display format, errors) but calculates with modern mathematics, so the last digits can differ. If you supply [a ROM file](#rom-file), an emulator of the original processor runs the original program at its original speed instead. The Datamath II (TI-2500 II) from 1974 is a simulator too, with 8 digits that are cut and not rounded, constants, and percent. The MG-880 from 1980 is a simulator too, with 8 digits, constants, percent, a memory, the game Digital Invader, and a melody mode. Its tones are calculated; there is no recording. The EL-531TH, a scientific school calculator of the 2010s, is a simulator too. It calculates with 14 digits and shows 10. The [HP 48GX](#hp-48gx) from 1993 is in work: it is an emulator that needs a ROM file of yours. It calculates, beeps, loads and saves objects as files, and takes memory cards. More models follow later. This repository contains no ROMs.
 
 A [web version](#web-version) for computers and phones has all four models too.
 
@@ -65,7 +65,7 @@ If there is no model with this name, a message lists the available ones.
 
 Only the calculator is visible, without a window around it. Drag its case to move it, turn the mouse wheel with Ctrl to change its size, and right-click it to reset the size, minimize, or close it.
 
-A model can have entries of its own in the menu, below the line that names its engine, such as Load object… and Save object… of the [HP 48GX](#objects-as-files). They show a file selection, and if the model refuses the file, a message says why.
+A model can have entries of its own in the menu, below the line that names its engine, such as Load object… and Save object… of the [HP 48GX](#objects-as-files), and submenus such as its slots for [memory cards](#memory-cards). An entry that works with a file shows a file selection first. If the model refuses, a message says why.
 
 A model with sound has the entry `Sound` in the menu. It turns the sound off and on, and the choice counts for all models and also after a new start of the app. If the computer cannot play sound, everything else works.
 
@@ -256,7 +256,7 @@ After an error, ◀ or ▶ puts the cursor on its place, and ON/C clears the equ
 
 ### HP 48GX
 
-This model is in work. It calculates with the original program, has all 49 keys, and [loads and saves objects as files](#objects-as-files). Still missing are the memory cards.
+This model is in work. It calculates with the original program, has all 49 keys, [loads and saves objects as files](#objects-as-files), and takes [memory cards](#memory-cards) in its two slots. Still missing is the web version.
 
 The beeper sounds as the program switches it: `BEEP`, the error beep, and the alarms. Its tones count in the time of the calculator, so `440 1 BEEP` is one second of the note A. Flag −56 set turns the error beep and `BEEP` off. `Sound` in the menu turns the tones off and on, as for the MG-880 ([sound on the operating systems](#sound-on-the-operating-systems)).
 
@@ -317,9 +317,21 @@ The menu of the HP 48GX has two entries that exchange objects with the computer,
 - **Files:** a file that cannot be read, or a place where no file can be written, gives a reason. A file that is replaced stays as it was if the writing fails.
 - **Revision K only:** the entries need to know where the program keeps its stack, and that is known only for revision K. With another revision, both are refused with a reason. A saved program can depend on the revision, so the header names it.
 
+#### Memory cards
+
+The HP 48GX has two slots for RAM cards. The menu has a submenu for each, `Slot 1` and `Slot 2`, after Save object….
+
+- **New RAM card:** puts an empty card into the slot. Slot 1 takes 32 KB or 128 KB, slot 2 also 512 KB, 1 MB, 2 MB, and 4 MB. Slot 1 is port 1. A card in slot 2 gives one port for each 128 KB, from port 2 on: a card of 512 KB gives the ports 2 to 5.
+- **Card from file…** puts a card with the content of a file into the slot, for example a card of your own with libraries. The file has the bytes of the card, with the lower half of each byte first, as the ROM file. Its size must be one that the slot takes; otherwise the message names them.
+- **Save card…** writes the content of the card into a file of this form. It works also while the calculator is on.
+- **Remove card** takes the card out; its content is gone unless you saved it. The app does not ask.
+- **Only while off:** a card goes in or out only while the calculator is off (RS(ON)), as on the original. The program sees the change at the next ON. A slot that holds a card takes no other one. Each card is writable; there is no write protection.
+- **Kept:** the cards and their content are part of the [kept memory](#kept-memory), so its file grows by their size, up to about 4.3 MB. A file of an earlier version of Calcseum opens with its memory and with both slots empty.
+- **Revision K:** this revision was never sold in an HP 48GX and has known errors with cards. With a card of 4 MB it offers the ports 2 to 32; port 33 gives an error. Whether this comes from revision K or from the emulator is not yet known.
+
 #### Kept memory
 
-The HP 48GX keeps its memory when you close it or choose another model: programs, variables, stack, and settings. If it was off, it stays off until you press ON. Each time it appears, its clock gets the date and time of the computer. A time that you set in the calculator counts until then.
+The HP 48GX keeps its memory when you close it or choose another model: programs, variables, stack, settings, and the memory cards. If it was off, it stays off until you press ON. Each time it appears, its clock gets the date and time of the computer. A time that you set in the calculator counts until then.
 
 - **File:** the memory is in the file `%LOCALAPPDATA%\Calcseum\hp-48gx-state.bin`. It contains no part of the ROM. The app writes it when the HP 48GX leaves the window and once a minute while it is shown, so a crash loses at most the last minute.
 - **Clear the memory:** delete this file while the app is closed. The next start is a first start again.

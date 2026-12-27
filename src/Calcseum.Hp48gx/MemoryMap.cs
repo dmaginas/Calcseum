@@ -1,15 +1,25 @@
 namespace Calcseum.Hp48gx;
 
-/// <summary>Which device answers at an address: ROM, RAM, hardware registers, or an empty port (hp48gx-hardware.md, section 1).</summary>
+/// <summary>
+/// Which device answers at an address: ROM, RAM, hardware registers, a card, or an empty port (hp48gx-hardware.md,
+/// section 1).
+/// </summary>
 internal sealed class MemoryMap
 {
     private const int RamSize = 1 << 18;
     private const int LowerRomHalf = 0x7FFFF;
     private const int PageBits = 12;
 
+    /// <summary>A bank of port 2 has 128 KB (hp48gx-hardware.md, 1.3).</summary>
+    private const int BankBits = 18;
+
+    /// <summary>Bit 6 of the address in the latch: port 2 is on.</summary>
+    private const int BankEnable = 0x20;
+
     private readonly byte[] _rom;
     private readonly byte[] _ram = new byte[RamSize];
     private readonly HardwareRegisters _registers;
+    private readonly CardSlots _cards;
 
     private readonly MemoryController _registerController = new(0x19, 0x19, 0xFFFC0);
     private readonly MemoryController _ramController = new(0x03, 0xF4);
@@ -25,10 +35,11 @@ internal sealed class MemoryMap
     /// <summary>The controller that is selected in each page of 1000 nibbles, null for the ROM.</summary>
     private readonly MemoryController?[] _pages = new MemoryController?[0x100000 >> PageBits];
 
-    public MemoryMap(byte[] rom, HardwareRegisters registers)
+    public MemoryMap(byte[] rom, HardwareRegisters registers, CardSlots cards)
     {
         _rom = rom;
         _registers = registers;
+        _cards = cards;
         _chain = [_registerController, _ramController, _bankSwitcherController, _port1Controller, _port2Controller];
         _priorities = [_ramController, _port1Controller, _bankSwitcherController, _port2Controller];
     }
@@ -36,7 +47,27 @@ internal sealed class MemoryMap
     /// <summary>The nibbles of the RAM, wherever the program has put it.</summary>
     public Span<byte> Ram => _ram;
 
+    /// <summary>
+    /// The latch of the bank switcher: bits 6 to 1 of the address of the last data read in its window, so bank 0 to 31
+    /// of port 2 and BEN (hp48gx-hardware.md, 1.3). It is 0 after the start.
+    /// </summary>
+    public int Latch { get; set; }
+
     public bool IsRegister(int address) => _registerController.IsSelected(address);
+
+    /// <summary>
+    /// A read of the program through a pointer. In the window of the bank switcher it moves the latch; a fetch of code or of
+    /// the display does not.
+    /// </summary>
+    public int ReadData(int address)
+    {
+        if (_pages[address >> PageBits] == _bankSwitcherController && !IsRegister(address))
+        {
+            Latch = (address >> 1) & 0x3F;
+        }
+
+        return Read(address);
+    }
 
     public int Read(int address)
     {
@@ -58,6 +89,11 @@ internal sealed class MemoryMap
             return _rom[isUpperRomVisible ? address : address & LowerRomHalf];
         }
 
+        if (FindCard(controller, address) is { } card)
+        {
+            return CardSlots.ReadNibble(card.Content, card.Nibble);
+        }
+
         // The bank switcher and the empty ports.
         return 0;
     }
@@ -67,10 +103,17 @@ internal sealed class MemoryMap
         if (IsRegister(address))
         {
             _registers.Write(address & 0x3F, nibble & 0xF);
+            return;
         }
-        else if (_pages[address >> PageBits] == _ramController)
+
+        var controller = _pages[address >> PageBits];
+        if (controller == _ramController)
         {
             _ram[address & (RamSize - 1)] = (byte)(nibble & 0xF);
+        }
+        else if (FindCard(controller, address) is { } card)
+        {
+            CardSlots.WriteNibble(card.Content, card.Nibble, nibble);
         }
     }
 
@@ -119,6 +162,26 @@ internal sealed class MemoryMap
 
         Nibbles.Unpack(reader.ReadBytes(RamSize / 2), _ram);
         SelectPages();
+    }
+
+    /// <summary>
+    /// The card that answers at the address, and the nibble of it. Port 1 shows its card again in a larger window; port 2
+    /// answers only with DA19 = 0 and BEN = 1, and then shows the bank of the latch (hp48gx-hardware.md, 1.3).
+    /// </summary>
+    private (byte[] Content, int Nibble)? FindCard(MemoryController? controller, int address)
+    {
+        if (controller == _port1Controller && _cards[1] is { } card1)
+        {
+            return (card1, address & (_cards.NibbleCount(1) - 1));
+        }
+
+        if (controller == _port2Controller && _cards[2] is { } card2 && !_registers.IsUpperRomVisible && (Latch & BankEnable) != 0)
+        {
+            var bank = Latch & 0x1F;
+            return (card2, ((bank << BankBits) + (address & ((1 << BankBits) - 1))) & (_cards.NibbleCount(2) - 1));
+        }
+
+        return null;
     }
 
     private MemoryController? FindUnconfigured() => Array.Find(_chain, controller => !controller.IsConfigured);

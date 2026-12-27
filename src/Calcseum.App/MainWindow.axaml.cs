@@ -199,11 +199,34 @@ public sealed partial class MainWindow : Window
         var index = items.IndexOf(SoundItem);
         foreach (var entry in source.MenuEntries)
         {
-            var item = new MenuItem { Header = entry.Header };
-            item.Click += async (_, _) => await RunEntry(entry);
+            var item = CreateEntryItem(entry);
             items.Insert(index++, item);
             _entryItems.Add(item);
         }
+    }
+
+    /// <summary>A submenu holds the items of its entries; the other entries run when the user chooses them.</summary>
+    private MenuItem CreateEntryItem(MenuEntry entry)
+    {
+        var item = new MenuItem { Header = entry.Header };
+        switch (entry)
+        {
+            case SubmenuEntry submenu:
+                foreach (var child in submenu.Entries)
+                {
+                    item.Items.Add(CreateEntryItem(child));
+                }
+
+                break;
+            case FileMenuEntry file:
+                item.Click += async (_, _) => await RunEntry(file);
+                break;
+            case CommandMenuEntry command:
+                item.Click += async (_, _) => await RunEntry(command);
+                break;
+        }
+
+        return item;
     }
 
     /// <summary>The view gets a path only if the user chose one, and the user closes the message of a refusal.</summary>
@@ -219,10 +242,22 @@ public sealed partial class MainWindow : Window
             return;
         }
 
+        await ShowReason(() => entry.Run(path));
+    }
+
+    /// <summary>A command runs without a file selection; the user closes the message of a refusal.</summary>
+    private async Task RunEntry(CommandMenuEntry entry)
+    {
+        _view.ReleaseHeldKeys();
+        await ShowReason(entry.Run);
+    }
+
+    private async Task ShowReason(Func<Task<string?>> run)
+    {
         string? reason;
         try
         {
-            reason = await entry.Run(path);
+            reason = await run();
         }
         catch (Exception exception) // A defective plugin must not end the app; the user sees what went wrong.
         {

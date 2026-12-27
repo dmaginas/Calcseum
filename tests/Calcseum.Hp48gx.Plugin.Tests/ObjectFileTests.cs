@@ -147,8 +147,9 @@ public sealed class ObjectFileTests : IDisposable
         MemoryTests.AssertLastLine("1: 30", window);
     }
 
+    /// <summary>The entries with a file at the top of the menu; the slots of the cards follow them.</summary>
     private static IReadOnlyList<FileMenuEntry> Entries(Window window) =>
-        Assert.IsAssignableFrom<IMenuEntrySource>(FindView(window)).MenuEntries;
+        [.. Assert.IsAssignableFrom<IMenuEntrySource>(FindView(window)).MenuEntries.TakeWhile(entry => entry is FileMenuEntry).Cast<FileMenuEntry>()];
 
     /// <summary>Runs an entry and lets the view work until it ends: the emulator waits for the program.</summary>
     private static async Task<string?> Run(Window window, FileMenuEntry entry, string path, SteadyClock clock)

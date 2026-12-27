@@ -20,12 +20,15 @@ public class TestModel : ICalculatorModel
 }
 
 /// <summary>
-/// The test view also offers three entries of the menu: one opens a file, one saves one, and one always refuses with
-/// <see cref="Refusal"/>. The first two record the paths that they get.
+/// The test view also offers entries of the menu: one opens a file, one saves one, one always refuses with
+/// <see cref="Refusal"/>, a command counts its runs, and a submenu holds a file entry and a command that refuses with
+/// <see cref="CommandRefusal"/>. The file entries record the paths that they get.
 /// </summary>
 public sealed class TestView : CalculatorView, ISoundSource, IMenuEntrySource
 {
     public const string Refusal = "The test view refuses this file.";
+
+    public const string CommandRefusal = "The test view refuses this command.";
 
     public TestView(Geometry outline)
     {
@@ -35,10 +38,23 @@ public sealed class TestView : CalculatorView, ISoundSource, IMenuEntrySource
             new FileMenuEntry("Open test file…", FileMenuKind.Open, path => Record(OpenedPaths, path)),
             new FileMenuEntry("Save test file…", FileMenuKind.Save, path => Record(SavedPaths, path)),
             new FileMenuEntry("Refuse test file…", FileMenuKind.Open, _ => PendingRefusal?.Task ?? Task.FromResult<string?>(Refusal)),
+            new CommandMenuEntry("Run test command", () => Count()),
+            new SubmenuEntry(
+                "Test submenu",
+                [
+                    new FileMenuEntry("Open inner file…", FileMenuKind.Open, path => Record(InnerPaths, path)),
+                    new CommandMenuEntry("Refuse inner command", () => Task.FromResult<string?>(CommandRefusal)),
+                ]),
         ];
     }
 
-    public IReadOnlyList<FileMenuEntry> MenuEntries { get; }
+    public IReadOnlyList<MenuEntry> MenuEntries { get; }
+
+    /// <summary>How often the test command ran.</summary>
+    public int CommandRuns { get; private set; }
+
+    /// <summary>The paths that the file entry of the submenu got.</summary>
+    public List<string> InnerPaths { get; } = [];
 
     public List<string> OpenedPaths { get; } = [];
 
@@ -65,6 +81,12 @@ public sealed class TestView : CalculatorView, ISoundSource, IMenuEntrySource
     public override void ReleaseComputerKey(KeyEventArgs e) => HeldKeys--;
 
     public override void ReleaseHeldKeys() => HeldKeys = 0;
+
+    private Task<string?> Count()
+    {
+        CommandRuns++;
+        return Task.FromResult<string?>(null);
+    }
 
     private static Task<string?> Record(List<string> paths, string path)
     {

@@ -57,6 +57,9 @@ internal sealed class OriginalProgram
         return program;
     }
 
+    /// <summary>Drives an emulator that a test restored itself.</summary>
+    public static OriginalProgram Continue(Hp48gxEmulator emulator) => new(emulator);
+
     /// <summary>A new emulator that goes on in the state of this one, as after the app was closed and opened.</summary>
     public OriginalProgram CloseAndOpen()
     {

@@ -447,14 +447,16 @@ Only a view that makes sounds implements this interface, in addition to `Calcula
 
 ### IMenuEntrySource
 
-Only a view that offers entries of its own in the menu implements this interface, in addition to `CalculatorView`. The app shows them below the line about the engine, in their order. Each entry works with a file: the app shows a file selection, and passes the chosen file to the entry. If the user cancels, the app calls nothing.
+Only a view that offers entries of its own in the menu implements this interface, in addition to `CalculatorView`. The app shows them below the line about the engine, in their order. Each entry is a `MenuEntry` of one of three kinds. A `FileMenuEntry` works with a file: the app shows a file selection, and passes the chosen file to the entry. If the user cancels, the app calls nothing. A `CommandMenuEntry` runs as soon as the user chooses it, without a file selection. A `SubmenuEntry` opens further entries of these kinds.
 
 | Member | When the app uses it | What it expects |
 |---|---|---|
-| `MenuEntries` | Once, when it shows the view | A list of `FileMenuEntry`, which can be empty. It must not change |
-| `FileMenuEntry.Header` | In the menu | The text of the entry, for example `Load object…` |
+| `MenuEntries` | Once, when it shows the view | A list of `MenuEntry`, which can be empty. It must not change |
+| `MenuEntry.Header` | In the menu | The text of the entry, for example `Load object…` |
 | `FileMenuEntry.Kind` | When the user chooses the entry | `FileMenuKind.Open` shows a selection of a file to open, `FileMenuKind.Save` one of a place to save, without a suggested name |
 | `FileMenuEntry.Run` | With the local path of the chosen file | A task that gives null if all went well, or a reason that the app shows in a message that the user closes. Read and write the file yourself |
+| `CommandMenuEntry.Run` | When the user chooses the entry | A task that gives null if all went well, or a reason that the app shows in a message that the user closes |
+| `SubmenuEntry.Entries` | Once, when it shows the view | The entries of the submenu in their order, which can be submenus too. It must not change |
 
 ## Libraries
 

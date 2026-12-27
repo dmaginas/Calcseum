@@ -318,7 +318,7 @@ public sealed class MemoryTests : IDisposable
     }
 
     /// <summary>Counts without an end: 16 nibbles at the start of the RAM, which is also the start of the picture.</summary>
-    private static OwnRom CreateCounter()
+    internal static OwnRom CreateCounter()
     {
         var rom = OwnRom.CreateWithDisplay().PointTo(OwnRom.Ram);
         // C=DAT0 W, C=C+1 W, DAT0=C W.
@@ -349,7 +349,7 @@ public sealed class MemoryTests : IDisposable
         return rom.Add(OwnRom.Sleep).Goto(sleep).At(OwnRom.Interrupt).Goto(OwnRom.Start);
     }
 
-    private static ulong ReadCounter(Window window) => ReadNibbles(window, 0, 0, 16);
+    internal static ulong ReadCounter(Window window) => ReadNibbles(window, 0, 0, 16);
 
     /// <summary>The time of the next event minus the steps until then is the time now (hp48gx-hardware.md, 6.1).</summary>
     private static void AssertTime(ManualClock clock, Window window, int tolerance)
@@ -391,7 +391,7 @@ public sealed class MemoryTests : IDisposable
     }
 
     /// <summary>Lets this time pass and waits until the view has seen it.</summary>
-    private static async Task PassTime(ManualClock clock, TimeSpan time)
+    internal static async Task PassTime(ManualClock clock, TimeSpan time)
     {
         clock.Advance(time);
         var before = clock.Looks;
@@ -403,7 +403,7 @@ public sealed class MemoryTests : IDisposable
         Assert.NotEqual(before, clock.Looks);
     }
 
-    private static async Task Count(Window window, ManualClock clock)
+    internal static async Task Count(Window window, ManualClock clock)
     {
         var target = ReadCounter(window) + 1000;
         for (var i = 0; i < 100 && ReadCounter(window) < target; i++)

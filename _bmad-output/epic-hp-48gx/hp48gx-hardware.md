@@ -68,6 +68,7 @@ K: with reversed polarity the program runs into invalid code; with the table it 
 - Read 7F040 + 2n to select bank n, 7F000 to switch port 2 off (A, V p. 205, M 4.4). The nibbles read are meaningless; 0 is accepted (K).
 - Port 2 answers only if NCE3 is configured and selected, DA19 = 0, and BEN = 1 (A, M 5.4).
 - One nibble too many is read on the real machine, so the *next* bank is latched, and bank 31 of a 4 MB card clears BEN (A 66.7.3, measured). See section 11.
+- K, measured on 2026-12-27 with a card of 512 KB: revision K reads the window only through D0 or D1, mostly two nibbles at 7F000 or 7F040 + 2n, sometimes four at 7F040. With the latch of the last nibble read, port 2 + n lies in bank n: the ports 2 to 5 each keep their variables, also after the state was kept, and the card holds them in the order of the ports. With 1 MB the program offers the ports 2 to 9, with 2 MB 2 to 17, with 4 MB 2 to 32; port 33 of a 4 MB card gives an error. With bank n the latch 3F reaches bank 31, so the latch itself does not explain it; whether it comes from revision K or from the latch rule is open. A new card of zeros gives no `Invalid Card Data`.
 - Writes to the window: A 66.7.3 describes a change of the latch that depends on the write protection of the card in **port 2**. The program uses only reads (V, A); treat writes as without effect.
 
 ### 1.4 Controllers
@@ -536,7 +537,7 @@ The files of the HP 48S/SX have 256 KB and revisions A–F and J; refuse them wi
 | CRC width | M: "8-bit", 104–105. C, V: 16 bits, 104–107 | 16 bits | HP's document, K |
 | CRC and registers | M: every read. C, V: not registers, not instructions | C | HP's document |
 | CRC and INTOFF | V p. 194: INTOFF is enough. C: timers still interrupt | no action | matters only for programs |
-| Bank that is latched | V, M: bank n. A: bank n + 1 | bank n | the program works the same (K, up to 1 MB and with an empty 4 MB card), and card files stay in the order of the ports. The price: a 4 MB card works, while the original shows "Invalid Card Data". Decide in story 6 |
+| Bank that is latched | V, M: bank n. A: bank n + 1 | bank n, decided in story 6 | K with 512 KB (1.3): each port reaches its own bank, in the order of the ports, so card files stay in that order. With a 4 MB card, K offers the ports 2 to 32 and port 33 gives an error, where A reports "Invalid Card Data" for the original; whether this comes from revision K or from the latch rule is open |
 | Line counter | A: always 3F to 0. C, V: starts with the written height | 63 − row | simple, and equal for 3F. Programs that wait for 0 at the end of the main picture would need C |
 | Zero of the clock | V: year 1. K: year 0 | year 0 | checked with DATE |
 | ON as interrupt | C: level. S: not stated | level | K works with both |
@@ -555,7 +556,7 @@ The files of the HP 48S/SX have 256 KB and revisions A–F and J; refuse them wi
 8. The document of R. Duchesne about the interrupts of the G series was found only by name, behind a download service, and was not read.
 9. Pages of hpmuseum.org refuse automated reading, so what comes from there is marked X.
 10. The text layer of C is damaged in places. The scan itself was read for the device IDs, priorities, register list, timers, card detection, service requests, and wake-up options (C pp. 49, 52–54, 79, 83–86, 89); the rest comes from the text layer.
-11. The bank switcher with real content in several banks, RAM cards merged with the memory, and the serial port were not tried in K.
+11. RAM cards merged with the memory, write-protected cards, and the serial port were not tried in K. The bank switcher with content in several banks was tried in story 6 (1.3).
 
 ## 12. Own choices of the emulator
 
@@ -582,8 +583,8 @@ A press of ON is not held back until the interrupt ends, because a program that 
 
 | Point | Choice |
 |---|---|
-| Window of port 2 without a card | DA19 = 1: the ROM answers there. DA19 = 0: reads give 0. UNCNFG finds the controller in both cases |
-| Bank switcher | Reads give 0. The latch is left out until there are cards, because nothing depends on it |
+| Window of port 2 without a card | DA19 = 1: the ROM answers there. DA19 = 0: reads give 0. UNCNFG finds the controller in both cases. The same holds with a card while BEN = 0 |
+| Bank switcher | Reads give 0. Each data read in its window, through D0, D1, A, or C, sets the latch to bits 6–1 of the address; a fetch of code or of the display does not. Writes do nothing |
 | UNCNFG and RESET | Both keep the last size and address for C=ID |
 | Half-configured controller and UNCNFG | UNCNFG does not find it; only RESET or the second CONFIG ends this state |
 | `SREQ?` | 0. K does not use it at the start, in a calculation, or when it switches off |
@@ -619,8 +620,9 @@ Section 6.1 describes how the clock is set. These points are our own:
 
 | Point | Choice |
 |---|---|
-| Form | a mark of 8 bytes, the version 1 in one byte, the SHA-256 of the ROM file, the content, and the SHA-256 of everything before it; about 131 KB. A state with a wrong hash, another version, or another ROM is not used |
-| Content | the processor, the registers and timers with the part of the next step, the controllers, the RAM, a change of the clock that waits, and the rest of the time that was let pass. No part of the ROM |
+| Form | a mark of 8 bytes, the version 2 in one byte, the SHA-256 of the ROM file, the content, and the SHA-256 of everything before it; about 131 KB without cards, up to 4.3 MB with both slots full. A state with a wrong hash, an unknown version, or another ROM is not used |
+| Content | the processor, the registers and timers with the part of the next step, the controllers, the RAM, a change of the clock that waits, and the rest of the time that was let pass. No part of the ROM. Then the card part: the latch of the bank switcher and the card bits that the detection saw last, one byte each, and for slot 1 and slot 2 the size in bytes (4 bytes, 0 = empty) and the bytes of the card |
+| Version 1 | the state before story 6: the same without the card part. It still opens, with both slots empty, and is written again as version 2. A state without cards differs from version 1 only in the version byte, the card part with empty slots, and the hash |
 | Keys | no held and no waiting key is kept. The first key after a return waits 70 ms, as after a release (12.1), because one could have been down when the state was taken |
 
 ### 12.5 Time and file of the desktop plugin
@@ -634,5 +636,17 @@ Section 6.1 describes how the clock is set. These points are our own:
 | Files | `hp-48gx-state.bin` has the state (12.4). It is written to `hp-48gx-state.tmp` first, which then replaces it |
 | When | each minute, and when the view goes away |
 | Unusable file | a file that is unusable or cannot be read becomes `hp-48gx-state.unusable-N.bin`, with the first free number N from 1, before a new one is written. If that fails, nothing is written |
+
+### 12.6 Cards
+
+| Point | Choice |
+|---|---|
+| Sizes | slot 1 (port 1, CE2) 32 KB or 128 KB; slot 2 (port 2, NCE3) also 512 KB, 1 MB, 2 MB, and 4 MB (1.1 and the story) |
+| Content | bytes with the lower nibble first, as the ROM file. A new card holds zeros; K needs nothing else (1.3) |
+| Port 1 | nibble = address AND (size − 1), so a small card repeats in a larger window |
+| Port 2 | only with DA19 = 0 and BEN = 1: nibble = (bank · 40000 + (address AND 3FFFF)) AND (size − 1), so a bank beyond the card repeats a lower one |
+| 10F | with ECDT set, the card bit and the write bit of each slot with a card (2.4, numbering of the GX); each card is writable. Without ECDT, 0. 108 stays 0 |
+| SMP | the detection runs at each step of the clock while ECDT and RUN of TIMER2 are set; if the card bits differ from those it saw last, it sets SMP once and keeps the new ones |
+| When | a card goes in or out only while the calculator is off (5.3); otherwise the engine refuses with a reason, as for a used slot, an empty slot, or a size that the slot does not take |
 
 Apart from section 12, no rule in this document rests on memory alone, and section 12 marks each of its rules as a choice.

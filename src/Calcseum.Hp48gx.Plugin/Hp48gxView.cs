@@ -10,7 +10,8 @@ namespace Calcseum.Hp48gx.Plugin;
 /// <summary>
 /// The HP 48GX: passes the keys to the emulator and shows its picture. It gives the emulator the time of the computer and
 /// keeps its state in a file, and plays the tones of its beeper. Without a valid ROM file, nothing runs, and the display
-/// says so. Its menu entries load an object from a file onto the stack and save the object of level 1 into a file.
+/// says so. Its menu entries load an object from a file onto the stack and save the object of level 1 into a file, and
+/// put cards into the two slots and take them out.
 /// </summary>
 public sealed class Hp48gxView : CalculatorView, IMenuEntrySource, ISoundSource
 {
@@ -93,12 +94,14 @@ public sealed class Hp48gxView : CalculatorView, IMenuEntrySource, ISoundSource
         [
             new FileMenuEntry("Load object…", FileMenuKind.Open, LoadObject),
             new FileMenuEntry("Save object…", FileMenuKind.Save, SaveObject),
+            CreateSlotMenu(1),
+            CreateSlotMenu(2),
         ];
     }
 
     public override string EngineLine => _engineLine;
 
-    public IReadOnlyList<FileMenuEntry> MenuEntries { get; }
+    public IReadOnlyList<MenuEntry> MenuEntries { get; }
 
     /// <summary>Off, the beeper is silent, and the program runs the same: the changes are taken and dropped.</summary>
     public bool IsSoundOn
@@ -343,6 +346,49 @@ public sealed class Hp48gxView : CalculatorView, IMenuEntrySource, ISoundSource
     }
 
     private string NoProgram() => $"The HP 48GX has no program, so it cannot load or save objects: {_romProblem}";
+
+    private string NoProgramForCards() => $"The HP 48GX has no program, so it takes no cards: {_romProblem}";
+
+    /// <summary>The entries of a slot: a new card of each size, a card from a file, saving the card, and removing it.</summary>
+    private SubmenuEntry CreateSlotMenu(int slot) => new(
+        $"Slot {slot}",
+        [
+            .. Hp48gxEmulator.CardSizes(slot).Select(size =>
+                new CommandMenuEntry($"New RAM card {CardFiles.FormatSize(size)}", () => Task.FromResult(InsertNewCard(slot, size)))),
+            new FileMenuEntry("Card from file…", FileMenuKind.Open, path => Task.FromResult(InsertCardFile(slot, path))),
+            new FileMenuEntry("Save card…", FileMenuKind.Save, path => Task.FromResult(SaveCard(slot, path))),
+            new CommandMenuEntry("Remove card", () => Task.FromResult(RemoveCard(slot))),
+        ]);
+
+    /// <summary>The emulator refuses while the calculator is on, and if the slot holds a card.</summary>
+    private string? InsertNewCard(int slot, int size) =>
+        _emulator is null ? NoProgramForCards() : _emulator.InsertCard(slot, null, size);
+
+    private string? InsertCardFile(int slot, string path)
+    {
+        if (_emulator is null)
+        {
+            return NoProgramForCards();
+        }
+
+        var (bytes, problem) = CardFiles.Read(path, _emulator, slot);
+        return bytes is null ? problem : _emulator.InsertCard(slot, bytes, bytes.Length);
+    }
+
+    /// <summary>The card as bytes with the lower nibble first. An empty slot writes no file.</summary>
+    private string? SaveCard(int slot, string path)
+    {
+        if (_emulator is null)
+        {
+            return NoProgramForCards();
+        }
+
+        return _emulator.ReadCard(slot) is { } card
+            ? ObjectFiles.Write(path, card)
+            : $"Slot {slot} holds no card, so there is nothing to save.";
+    }
+
+    private string? RemoveCard(int slot) => _emulator is null ? NoProgramForCards() : _emulator.RemoveCard(slot);
 
     /// <summary>The emulator works on the transfer in its steps; <see cref="Advance"/> sees its end.</summary>
     private Task<Hp48gxTransfer> WaitFor(Hp48gxTransfer transfer)

@@ -29,7 +29,7 @@ internal sealed class Hp48gxMachine : ISaturnBus
 
     public Hp48gxMachine(Hp48gxRom rom)
     {
-        _memory = new MemoryMap(rom.Nibbles, Registers);
+        _memory = new MemoryMap(rom.Nibbles, Registers, Cards);
         Processor = new SaturnProcessor(this);
         Processor.Reset();
         Beeper.Start(Processor.Out);
@@ -42,6 +42,12 @@ internal sealed class Hp48gxMachine : ISaturnBus
     public KeyMatrix Keys { get; } = new();
 
     public Beeper Beeper { get; } = new();
+
+    /// <summary>The two slots. After a change, <see cref="UpdateCards"/> tells the card detection.</summary>
+    public CardSlots Cards { get; } = new();
+
+    /// <summary>The latch of the bank switcher, bits 6 to 1 of the address (hp48gx-hardware.md, 1.3).</summary>
+    public int BankLatch => _memory.Latch;
 
     /// <summary>The nibbles of the RAM, wherever the program has put it.</summary>
     public Span<byte> Ram => _memory.Ram;
@@ -95,7 +101,7 @@ internal sealed class Hp48gxMachine : ISaturnBus
     public int Read(int address)
     {
         _hasMovedData = true;
-        var nibble = _memory.Read(address);
+        var nibble = _memory.ReadData(address);
         if (!_memory.IsRegister(address))
         {
             Registers.AddToCrc(nibble);
@@ -151,6 +157,25 @@ internal sealed class Hp48gxMachine : ISaturnBus
         _memory.Load(reader);
         _partOfStep = reader.ReadInt64();
         Beeper.Start(Processor.Out);
+    }
+
+    /// <summary>The slots changed: the card detection sees it when it next runs.</summary>
+    public void UpdateCards() => Registers.Cards = Cards.Status;
+
+    /// <summary>The part of the state that came with the cards (hp48gx-hardware.md, 12.4): the latch, the seen card bits, and the slots.</summary>
+    public void SaveCards(BinaryWriter writer)
+    {
+        writer.Write((byte)_memory.Latch);
+        writer.Write((byte)Registers.SeenCards);
+        Cards.Save(writer);
+    }
+
+    public void LoadCards(BinaryReader reader)
+    {
+        _memory.Latch = reader.ReadByte() & 0x3F;
+        Registers.SeenCards = reader.ReadByte() & 0xF;
+        Cards.Load(reader);
+        UpdateCards();
     }
 
     private void Wait(long units)

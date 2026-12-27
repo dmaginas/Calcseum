@@ -1,8 +1,8 @@
 namespace Calcseum.Hp48gx;
 
 /// <summary>
-/// The 64 nibbles of the hardware registers (hp48gx-hardware.md, section 2), without batteries, cards, and partners of the
-/// serial port and of the infrared light. The offsets are those from the base, so 0x28 is the address 00128.
+/// The 64 nibbles of the hardware registers (hp48gx-hardware.md, section 2), without batteries and partners of the serial
+/// port and of the infrared light. The offsets are those from the base, so 0x28 is the address 00128.
 /// </summary>
 internal sealed class HardwareRegisters
 {
@@ -16,6 +16,7 @@ internal sealed class HardwareRegisters
         Timer1Value = 0x37, Timer2Value = 0x38;
 
     private const int SerialOn = 8;
+    private const int CardDetectOn = 8, CardMoved = 2;
     private const int EmptyBufferInterrupt = 4;
 
     private readonly int[] _nibbles = new int[0x40];
@@ -36,6 +37,12 @@ internal sealed class HardwareRegisters
         get => _timer2.Value;
         set => _timer2.Value = value;
     }
+
+    /// <summary>The card bits of 10F as the slots are now, with the numbering of the GX (hp48gx-hardware.md, 2.4).</summary>
+    public int Cards { get; set; }
+
+    /// <summary>The card bits that the card detection saw last. A difference sets SMP.</summary>
+    public int SeenCards { get; set; }
 
     /// <summary>A selected key is down, without ON.</summary>
     public bool IsKeyDown { get; set; }
@@ -72,6 +79,8 @@ internal sealed class HardwareRegisters
     /// <summary>A timer wakes the processor.</summary>
     public bool IsWakeActive => _timer1.IsWaking || _timer2.IsWaking;
 
+    private bool IsCardDetectionOn => (_nibbles[CardDetect] & CardDetectOn) != 0;
+
     private bool IsSerialRequesting => (_nibbles[SerialControl] & EmptyBufferInterrupt) != 0;
 
     private bool IsLedRequesting => (_nibbles[LedControl] & EmptyBufferInterrupt) != 0;
@@ -83,7 +92,8 @@ internal sealed class HardwareRegisters
     public int Read(int offset) => offset switch
     {
         >= Crc and < Crc + 4 => (_crc >> (4 * (offset - Crc))) & 0xF,
-        LowPower or ChipMode or CardStatus => 0,
+        LowPower or ChipMode => 0,
+        CardStatus => IsCardDetectionOn ? Cards : 0,
         SerialReceive => 8,
         >= SerialBuffers and < ServiceRequest => 0,
         ServiceRequest => (_timer1.IsRequesting || _timer2.IsRequesting ? 4 : 0) | (IsSerialRequesting ? 2 : 0),
@@ -141,6 +151,13 @@ internal sealed class HardwareRegisters
         if (!IsTimer2Running)
         {
             return;
+        }
+
+        // The card detection runs with TIMER2 and sets SMP once for each change (hp48gx-hardware.md, 2.4).
+        if (IsCardDetectionOn && Cards != SeenCards)
+        {
+            SeenCards = Cards;
+            _nibbles[CardDetect] |= CardMoved;
         }
 
         // TIMER1 makes a step each time the lower 9 bits of TIMER2 pass 0.

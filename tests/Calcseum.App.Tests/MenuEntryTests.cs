@@ -10,8 +10,9 @@ using Calcseum.Test.Plugin;
 namespace Calcseum.App.Tests;
 
 /// <summary>
-/// The entries of the menu that a view offers with files: REQ-26 of the story "Users load and save programs of the HP
-/// 48GX as files". The test view offers three of them, and the HP-35 none. A fake replaces the file selections.
+/// The entries of the menu that a view offers: REQ-26 of the story "Users load and save programs of the HP 48GX as
+/// files" for files, and REQ-23 of the story "Users insert memory cards into the HP 48GX" for commands and submenus.
+/// The test view offers them, and the HP-35 none. A fake replaces the file selections.
 /// </summary>
 public sealed class MenuEntryTests : IDisposable
 {
@@ -20,6 +21,10 @@ public sealed class MenuEntryTests : IDisposable
     private const string Open = "Open test file…";
     private const string Save = "Save test file…";
     private const string Refuse = "Refuse test file…";
+    private const string Command = "Run test command";
+    private const string Submenu = "Test submenu";
+    private const string InnerOpen = "Open inner file…";
+    private const string InnerRefuse = "Refuse inner command";
 
     private readonly TemporaryFolder _plugins = TemporaryFolder.WithBothModels();
     private readonly TemporaryFolder _profile = new();
@@ -39,8 +44,8 @@ public sealed class MenuEntryTests : IDisposable
 
         Assert.Equal(
             [
-                Hp35, Test, "EngineItem", "-", Open, Save, Refuse, "SoundItem", "ResetSizeItem", "MinimizeItem", "-",
-                "CloseItem",
+                Hp35, Test, "EngineItem", "-", Open, Save, Refuse, Command, Submenu, "SoundItem", "ResetSizeItem",
+                "MinimizeItem", "-", "CloseItem",
             ],
             Describe(window));
     }
@@ -70,8 +75,8 @@ public sealed class MenuEntryTests : IDisposable
         SwitchTests.ChooseModel(window, Test);
         Assert.Equal(
             [
-                Hp35, Test, "EngineItem", "-", Open, Save, Refuse, "SoundItem", "ResetSizeItem", "MinimizeItem", "-",
-                "CloseItem",
+                Hp35, Test, "EngineItem", "-", Open, Save, Refuse, Command, Submenu, "SoundItem", "ResetSizeItem",
+                "MinimizeItem", "-", "CloseItem",
             ],
             Describe(window));
     }
@@ -188,6 +193,70 @@ public sealed class MenuEntryTests : IDisposable
         Assert.False(window.IsVisible);
     }
 
+    /// <summary>REQ-23: a command runs without a file selection, and its success shows nothing.</summary>
+    [AvaloniaFact]
+    public void CommandRunsWithoutASelection()
+    {
+        var window = Show(Test);
+        window.KeyPress(Key.A, RawInputModifiers.None, PhysicalKey.A, "a");
+
+        Choose(window, Command);
+
+        var view = View(window);
+        Assert.Equal(1, view.CommandRuns);
+        Assert.Equal(0, view.HeldKeys);
+        Assert.Empty(_chooser.Calls);
+        Assert.Empty(window.OwnedWindows);
+    }
+
+    /// <summary>REQ-23: a submenu holds its entries in their order, and runs nothing itself.</summary>
+    [AvaloniaFact]
+    public void SubmenuHoldsItsEntriesInTheirOrder()
+    {
+        var window = Show(Test);
+
+        var submenu = FindItem(window.ContextMenu!.Items, Submenu);
+        Assert.Equal([InnerOpen, InnerRefuse], submenu.Items.OfType<MenuItem>().Select(item => (string)item.Header!));
+        Assert.Equal(2, submenu.Items.Count);
+
+        Choose(window, Submenu);
+        Assert.Empty(_chooser.Calls);
+        Assert.Empty(window.OwnedWindows);
+    }
+
+    /// <summary>REQ-23: a file entry in a submenu works as one in the menu.</summary>
+    [AvaloniaFact]
+    public void FileEntryInTheSubmenuPassesTheChosenPath()
+    {
+        var window = Show(Test);
+        _chooser.Path = @"C:\cards\port1.bin";
+
+        Choose(window, Submenu, InnerOpen);
+
+        var view = View(window);
+        Assert.Equal([@"C:\cards\port1.bin"], view.InnerPaths);
+        Assert.Empty(view.OpenedPaths);
+        Assert.Equal([(FileMenuKind.Open, window, "Open inner file")], _chooser.Calls);
+    }
+
+    /// <summary>REQ-23: the reason of a refusing command is shown in a message window of the main window.</summary>
+    [AvaloniaFact]
+    public void RefusingCommandShowsItsReason()
+    {
+        var window = Show(Test);
+
+        Choose(window, Submenu, InnerRefuse);
+
+        var message = Assert.IsType<MessageWindow>(Assert.Single(window.OwnedWindows));
+        Assert.Same(window, message.Owner);
+        Assert.Equal(TestView.CommandRefusal, message.FindControl<TextBlock>("Message")!.Text);
+        Assert.Empty(_chooser.Calls);
+
+        message.FindControl<Button>("CloseButton")!.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        Dispatcher.UIThread.RunJobs();
+        Assert.Empty(window.OwnedWindows);
+    }
+
     private MainWindow Start(string model) => Assert.IsType<MainWindow>(StartWindow.Create(
         ["--model", model], _plugins.Path, new LastModelFile(_profile.Path), new SoundFile(_profile.Path), _chooser));
 
@@ -201,12 +270,21 @@ public sealed class MenuEntryTests : IDisposable
 
     private static TestView View(Window window) => Assert.IsType<TestView>(SwitchTests.FindView(window));
 
-    private static void Choose(Window window, string header)
+    /// <summary>Follows the headers through the submenus and clicks the last one.</summary>
+    private static void Choose(Window window, params string[] headers)
     {
-        window.ContextMenu!.Items.OfType<MenuItem>().Single(item => header.Equals(item.Header))
-            .RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+        var item = FindItem(window.ContextMenu!.Items, headers[0]);
+        foreach (var header in headers[1..])
+        {
+            item = FindItem(item.Items, header);
+        }
+
+        item.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
         Dispatcher.UIThread.RunJobs();
     }
+
+    private static MenuItem FindItem(ItemCollection items, string header) =>
+        items.OfType<MenuItem>().Single(item => header.Equals(item.Header));
 
     /// <summary>A named item by its name, another one by its header, and a separator as a dash.</summary>
     private static List<string> Describe(Window window) =>
