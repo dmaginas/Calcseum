@@ -63,6 +63,7 @@ The user supplies a ROM file and calculates, plots, and programs on the HP 48GX,
 - **REQ-30 — Documents and package:** The documents of both repositories shall describe the HP 48GX, and the package shall contain the plugin without a ROM.
 - **REQ-31 — File kept between visits:** WHEN the user opens the web app again, it shall pass the last file of a model on the server of the owner to this model.
 - **REQ-32 — File removed:** WHEN the user removes the file of a model, the web app shall delete it from the browser.
+- **REQ-33 — Save a card:** WHEN the user chooses to save the card of a slot, the HP 48GX shall write its content into a file that REQ-24 can read.
 
 ## Story Coverage Matrix
 
@@ -74,7 +75,7 @@ The user supplies a ROM file and calculates, plots, and programs on the HP 48GX,
 | **S3** | Desktop: look, computer keyboard, and package | REQ-15, REQ-16, REQ-17, REQ-30 | INV-1, INV-4, INV-5 | none |
 | **S4** | Desktop: menu entries of a plugin, objects as files | REQ-18, REQ-19, REQ-20, REQ-26 | INV-1 to INV-6 | none |
 | **S5** | Desktop: sound | REQ-21, REQ-22 | INV-1, INV-2, INV-3, INV-4 | none |
-| **S6** | Desktop: memory cards | REQ-23, REQ-24, REQ-25 | INV-1 to INV-6 | none |
+| **S6** | Desktop: memory cards | REQ-23, REQ-24, REQ-25, REQ-33 | INV-1 to INV-6 | none |
 | **S12** | Web app: the ROM file stays between two visits, also for the HP-35 | REQ-31, REQ-32 | INV-1, INV-4, INV-5, INV-6 | none |
 | **S7** | Web: the original program calculates, with its look | REQ-02, REQ-03, REQ-04, REQ-05, REQ-07, REQ-08, REQ-09, REQ-10, REQ-11, REQ-12, REQ-15, REQ-16, REQ-29, REQ-30 | INV-1 to INV-6 | none |
 | **S8** | Web: the kept memory and the sound | REQ-13, REQ-14, REQ-21, REQ-22 | INV-1 to INV-6 | none |
@@ -130,3 +131,5 @@ The user supplies a ROM file and calculates, plots, and programs on the HP 48GX,
 - Decision: 2026-12-27, The user wants the desktop finished first. Story 12 moves behind the stories 4, 5, and 6 and is built before story 7.
 - Decision: 2026-12-27, The HP 48GX loads objects from binary and text files and saves them as binary files (story 4). This replaces the plan that story 4 refuses text files.
 - Checked on 2026-12-27: files of the revisions L, M, P, and R pass the checksum of hardware 9.3 once the 64 nibbles behind the hardware registers count as zeros. Files read out of a calculator hold register values there.
+- Decision: 2026-12-27, Memory cards (story 6): slot 1 takes 32 KB and 128 KB, slot 2 also 512 KB, 1 MB, 2 MB, and 4 MB with the bank switcher. Cards have no write protection. Cards go in and out only while the calculator is off. A card can be saved as a file (REQ-33).
+- Open question: whether the browser also saves a card as a file (REQ-33 in story 10); settle when story 10 is refined.

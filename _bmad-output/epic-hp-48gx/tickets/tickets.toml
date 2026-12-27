@@ -86,13 +86,13 @@ refine = true
 id = 6
 type = "story"
 title = "Users insert memory cards into the HP 48GX"
-description = "The menu inserts and removes RAM cards and cards from a file in both slots, and their content is kept."
+description = "The menu inserts, saves, and removes RAM cards and cards from a file in both slots, and their content is kept."
 verify = "A variable on a card in each slot is there after a restart; a card from a file shows its libraries; a file of the wrong size is refused."
-covers = ["REQ-23", "REQ-24", "REQ-25"]
+covers = ["REQ-23", "REQ-24", "REQ-25", "REQ-33"]
 invariants = ["INV-1", "INV-2", "INV-3", "INV-4", "INV-5", "INV-6"]
 after = [4]
-hitl = false
-risk = "medium"
+hitl = true
+risk = "high"
 refine = true
 
 [[entry]]
