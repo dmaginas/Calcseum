@@ -6,3 +6,6 @@
 - source_plan: `_bmad-output/epic-hp-48gx/tickets/story-users-insert-memory-cards-into-the-hp-48gx-plan.md`
   summary: Find out why port 33 of a 4 MB card in slot 2 gives an error on revision K, although the latch rule "bank n" reaches bank 31.
   evidence: K offers the ports 2 to 32 with a 4 MB card (hardware 1.3); with the latch of the last nibble read, bank 31 is latch 3F. Settle it by tracing the reads of the window and the port check of the ROM for port 33, or with a ROM of revision L or later.
+- source_plan: `_bmad-output/epic-hp-48gx/tickets/story-users-see-an-hp-48gx-true-to-the-device-in-the-browser-plan.md`
+  summary: The licence text of Arimo in the HP 48GX plugin, and its copy in calcseum-models, says "Copyright 2026", while the font itself says "Copyright 2020 The Arimo Project Authors".
+  evidence: Name ID 0 of `src/Calcseum.Hp48gx.Plugin/Assets/Fonts/Arimo-Variable.ttf`; the text came in with commit 3da9df9; take the OFL.txt of googlefonts/arimo again and copy it to `models/hp-48gx/arimo.glyphs.licence.txt`.
