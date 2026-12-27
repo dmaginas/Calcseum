@@ -531,4 +531,38 @@ The files of the HP 48S/SX have 256 KB and revisions A–F and J; refuse them wi
 10. The text layer of C is damaged in places. The scan itself was read for the device IDs, priorities, register list, timers, card detection, service requests, and wake-up options (C pp. 49, 52–54, 79, 83–86, 89); the rest comes from the text layer.
 11. The bank switcher with real content in several banks, RAM cards merged with the memory, and the serial port were not tried in K.
 
-No rule in this document rests on memory alone.
+## 12. Own choices of the emulator
+
+No source describes these points. The emulator needs a rule for them, so we chose one. The tests of the engine check it.
+
+### 12.1 Key queue
+
+A click is shorter than a press on a real key, and the program needs time to see a key (4.3). So presses and releases wait in a queue and take effect in their order. The next one waits
+
+- after a press: until the interrupt of this key was taken, or another key is already served (5.2, state C), and then 30 ms;
+- after a release: 70 ms. The program follows a held key with TIMER1, one step in 62.5 ms, so it can miss a shorter release and lose the second press of the same key. Measured with ten equal digits from 16 start moments: with 40 ms, 6 runs were complete; with 45 to 80 ms, all.
+
+A press while the processor sleeps and OUT does not select the key is dropped together with its release, because nothing would ever look at it, and it would block ON. If the program goes to sleep in this way after the press, the queue no longer waits for the interrupt. ON is never dropped. Limit: the buffer of the original program holds only some keys, so more can be lost while it calculates. As on the device, ON during a calculation stops it and clears this buffer. K: after NO at the first start, the program clears it too, so keys in the first 1.4 s are lost. The interrupts work normally then, so the queue is not the cause; later keys all arrive.
+
+### 12.2 Hardware
+
+| Point | Choice |
+|---|---|
+| Window of port 2 without a card | DA19 = 1: the ROM answers there. DA19 = 0: reads give 0. UNCNFG finds the controller in both cases |
+| Bank switcher | Reads give 0. The latch is left out until there are cards, because nothing depends on it |
+| UNCNFG and RESET | Both keep the last size and address for C=ID |
+| Half-configured controller and UNCNFG | UNCNFG does not find it; only RESET or the second CONFIG ends this state |
+| `SREQ?` | 0. K does not use it at the start, in a calculation, or when it switches off |
+| Step of TIMER1 | when the lower 9 bits of TIMER2 pass from 0 to 1FF. A write to TIMER2 is no step |
+| WKE after a wake-up | cleared only in the timer that woke the processor, at the end of the first instruction that moves data. A write to the control nibble before that keeps its new value |
+| INT without WKE while asleep | no interrupt and no wake-up; it comes when something else wakes the processor |
+| ETBE, ELBE | request at once and as long as they are set, because the buffer is always empty. They show in USRQ and LSRQ |
+| 112 | BRK and LPB are kept while SON = 1; all else is 0 |
+| 113–117 | read as 0 |
+| 11A | EIRU and EIRI are kept; IRI and IRE are 0 |
+| 11D | only bit 0 is kept |
+| Speed | 7,083,000 quarter cycles a second (hp48gx-processor.md, Cycles), also with the display off, until story 2 |
+| RUN = 0 and the keys | the keys still work, unlike 2.6, because 4.2 says that reading IN starts a poll itself. K sets RUN = 0 only in coma mode, with OUT = 0, where it makes no difference |
+| Asleep | the time goes on in steps of TIMER2, 1/8192 s |
+
+Apart from section 12, no rule in this document rests on memory alone, and section 12 marks each of its rules as a choice.

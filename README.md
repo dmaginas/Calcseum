@@ -8,7 +8,7 @@ Every operating system brings a calculator app, but it is always the same calcul
 
 > Status: version 1.0.0. All four models are complete, with all of their keys and switches: the HP-35, the Texas Instruments Datamath II, the Casio MG-880, and the Sharp EL-531TH.
 
-The HP-35 from 1972 is a simulator. It behaves like the original (stack, keys, display format, errors) but calculates with modern mathematics, so the last digits can differ. If you supply [a ROM file](#rom-file), an emulator of the original processor runs the original program at its original speed instead. The Datamath II (TI-2500 II) from 1974 is a simulator too, with 8 digits that are cut and not rounded, constants, and percent. The MG-880 from 1980 is a simulator too, with 8 digits, constants, percent, a memory, the game Digital Invader, and a melody mode. Its tones are calculated; there is no recording. The EL-531TH, a scientific school calculator of the 2010s, is a simulator too. It calculates with 14 digits and shows 10. More models follow later. This repository contains no ROMs.
+The HP-35 from 1972 is a simulator. It behaves like the original (stack, keys, display format, errors) but calculates with modern mathematics, so the last digits can differ. If you supply [a ROM file](#rom-file), an emulator of the original processor runs the original program at its original speed instead. The Datamath II (TI-2500 II) from 1974 is a simulator too, with 8 digits that are cut and not rounded, constants, and percent. The MG-880 from 1980 is a simulator too, with 8 digits, constants, percent, a memory, the game Digital Invader, and a melody mode. Its tones are calculated; there is no recording. The EL-531TH, a scientific school calculator of the 2010s, is a simulator too. It calculates with 14 digits and shows 10. The [HP 48GX](#hp-48gx) from 1993 is in work: it is an emulator that needs a ROM file of yours. More models follow later. This repository contains no ROMs.
 
 A [web version](#web-version) for computers and phones has all four models too.
 
@@ -24,7 +24,9 @@ A [web version](#web-version) for computers and phones has all four models too.
 | [src/Calcseum.CasioMg880](src/Calcseum.CasioMg880) | The engine of the MG-880, calculator, game, and melody mode, without a user interface; it reports its tones |
 | [src/Calcseum.SharpEl531th.Plugin](src/Calcseum.SharpEl531th.Plugin) | The EL-531TH as a plugin: drawing, keys, and computer keyboard |
 | [src/Calcseum.SharpEl531th](src/Calcseum.SharpEl531th) | The engine of the EL-531TH without a user interface |
-| [src/Calcseum.Saturn](src/Calcseum.Saturn) | The Saturn processor of several HP calculators, without a memory, a ROM, or a user interface. No model uses it yet; the HP 48GX will be the first. [Its document](_bmad-output/epic-hp-48gx/hp48gx-processor.md) has the instructions and their sources |
+| [src/Calcseum.Hp48gx.Plugin](src/Calcseum.Hp48gx.Plugin) | The HP 48GX as a plugin, in work: a plain drawing and the keys |
+| [src/Calcseum.Hp48gx](src/Calcseum.Hp48gx) | The engine of the HP 48GX, an emulator without a ROM or a user interface: memory, hardware registers, timers, display, and keys around the Saturn processor. [Its document](_bmad-output/epic-hp-48gx/hp48gx-hardware.md) has the rules and their sources |
+| [src/Calcseum.Saturn](src/Calcseum.Saturn) | The Saturn processor of several HP calculators, without a memory, a ROM, or a user interface. The HP 48GX uses it. [Its document](_bmad-output/epic-hp-48gx/hp48gx-processor.md) has the instructions and their sources |
 | [web](web) | The web version: the app in `src`, and the built-in TI-Datamath with its engine and its drawing in `models`. All other web models, also the HP-35, the MG-880, and the EL-531TH, are in the repository [calcseum-models](https://github.com/dmaginas/calcseum-models) |
 | [BUILD.md](BUILD.md) | How to build, test, and package the app, and how to build and upload the web version |
 | [docs/plugin-guide.md](docs/plugin-guide.md) | How to write a calculator of your own, outside of this repository |
@@ -55,6 +57,7 @@ Calcseum.exe --model HP-35
 Calcseum.exe --model TI-Datamath
 Calcseum.exe --model "Casio MG-880"
 Calcseum.exe --model "Sharp EL-531TH"
+Calcseum.exe --model "HP 48GX"
 ```
 
 If there is no model with this name, a message lists the available ones.
@@ -247,6 +250,25 @@ Enter a whole equation and press =. The upper line shows the equation, the lower
 | `Error 4` | More than 142 characters |
 
 After an error, ◀ or ▶ puts the cursor on its place, and ON/C clears the equation.
+
+### HP 48GX
+
+This model is in work. It calculates with the original program, in a plain drawing. The computer keyboard, the sound, and the true look are still missing, and it forgets everything when you close it or choose another model.
+
+It is only an emulator. Without a ROM file, the display shows `ROM FILE MISSING`, and the keys do nothing. Calcseum contains no ROM, and you need the right to use the one that you supply.
+
+Put the file into a folder `rom` in the folder of the plugin, with the name `hp-48gx.rom`: `plugins/hp-48gx/rom/hp-48gx.rom`. It has 524288 bytes, with the lower half of each byte first. The app only reads the file, each time the HP 48GX appears. After you add or change it, choose another model in the menu and then the HP 48GX again.
+
+At each start, the program asks `Try To Recover Memory?`. Press the key below `NO`, the last one of the first row. Wait two seconds before you go on: the program is still clearing its memory and forgets the keys of this time.
+
+| Line in the menu | Meaning |
+|---|---|
+| `Emulator: rom/hp-48gx.rom, revision K` | The original program runs; the letter is its revision |
+| `No program: no file rom/hp-48gx.rom` | There is no file with this name at this place |
+| `No program: rom/hp-48gx.rom has 524287 bytes instead of 524288` | The file is too short or too long, or it has another form |
+| `No program: rom/hp-48gx.rom is not a program of the HP 48GX` | The file has no text with the version of this model, for example because the halves of its bytes are exchanged |
+| `No program: rom/hp-48gx.rom is damaged, its checksum is wrong` | At least one byte was changed |
+| `No program: rom/hp-48gx.rom cannot be read` | Another program has locked the file, or you have no permission to read it |
 
 ## Web version
 

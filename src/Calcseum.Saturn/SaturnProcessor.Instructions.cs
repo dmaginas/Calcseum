@@ -44,7 +44,7 @@ public sealed partial class SaturnProcessor
     /// <summary>Reads the next nibble of the code.</summary>
     private int Fetch()
     {
-        var nibble = bus.Read(PC) & 0xF;
+        var nibble = bus.Fetch(PC) & 0xF;
         PC++;
         return nibble;
     }

@@ -9,6 +9,9 @@ public interface ISaturnBus
     /// <summary>Reads one nibble. Memory without a device reads as 0.</summary>
     int Read(int address);
 
+    /// <summary>Reads one nibble of an instruction. A device that tells instructions from data needs it.</summary>
+    int Fetch(int address) => Read(address);
+
     /// <summary>Writes one nibble. A device that cannot be written ignores it.</summary>
     void Write(int address, int nibble);
 

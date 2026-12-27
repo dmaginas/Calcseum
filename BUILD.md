@@ -46,6 +46,7 @@ This takes a few minutes, because the tests of the plugins and of the app open w
 | TI-Datamath | `dotnet test tests/Calcseum.Datamath.Tests` | `dotnet test tests/Calcseum.Datamath.Plugin.Tests` |
 | Casio MG-880 | `dotnet test tests/Calcseum.CasioMg880.Tests` | `dotnet test tests/Calcseum.CasioMg880.Plugin.Tests` |
 | Sharp EL-531TH | `dotnet test tests/Calcseum.SharpEl531th.Tests` | `dotnet test tests/Calcseum.SharpEl531th.Plugin.Tests` |
+| HP 48GX | `dotnet test tests/Calcseum.Hp48gx.Tests` | `dotnet test tests/Calcseum.Hp48gx.Plugin.Tests` |
 | Saturn processor | `dotnet test tests/Calcseum.Saturn.Tests` | |
 | App and plugin guide | | `dotnet test tests/Calcseum.App.Tests` |
 
@@ -61,9 +62,10 @@ Some tests read their keys and expected displays from files in `tests/cases`. Th
 | `el-531th.json` | Sharp EL-531TH: keys with the expected displays in brackets, both lines as `[equation\|number]`, and the lit signs in braces |
 | `el-531th-bases.json` | Sharp EL-531TH: the cases in the form of `el-531th.json` that press ▶BIN, ▶PEN, ▶OCT, ▶HEX, or ▶DEC |
 | `el-531th-statistics.json` | Sharp EL-531TH: the cases in the form of `el-531th.json` that choose STAT in the menu MODE |
+| `hp-48gx.json` | HP 48GX with the original program: keys and the text of the display after them |
 | `saturn.json` | Saturn processor: the code of an instruction, the state before it, and everything that it changes, with its time |
 
-Some tests of the HP-35 need the original program. They read it from `roms/hp-35-v2.rom` in the repository, in the form that the section [ROM file](README.md#rom-file) of the README describes. You need the right to use this file. The tests of calcseum-models read the same file, if this repository is in the folder beside it. Without the file they are skipped, and that is no error. Git ignores the folder `roms`; never commit a ROM.
+Some tests of the HP-35 need the original program. They read it from `roms/hp-35-v2.rom` in the repository, in the form that the section [ROM file](README.md#rom-file) of the README describes. You need the right to use this file. The tests of calcseum-models read the same file, if this repository is in the folder beside it. Some tests of the HP 48GX read its original program, revision K, from `roms/gxrom-k`, in the form that the section [HP 48GX](README.md#hp-48gx) describes. Without these files the tests are skipped, and that is no error. Git ignores the folder `roms`; never commit a ROM.
 
 ## Package for Windows
 

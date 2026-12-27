@@ -1,0 +1,112 @@
+[
+  { "id": "C01", "source": "QSG 2-9, 2-6", "steps": [
+    { "keys": "", "shows": ["{ HOME }"], "lines": ["4:", "3:", "2:", "1:"], "menu": ["VECTR", "MATR", "LIST", "HYP", "REAL", "BASE"] } ] },
+  { "id": "C02", "source": "UG 2-2", "steps": [
+    { "keys": "123.4", "lines": ["123.4◆"] },
+    { "keys": "+/-", "lines": ["-123.4◆"] },
+    { "keys": "ON", "lines": ["4:", "3:", "2:", "1:"], "menu": ["VECTR", "MATR", "LIST", "HYP", "REAL", "BASE"] } ] },
+  { "id": "C03", "source": "UG 3-2", "steps": [
+    { "keys": "85 ENTER 31 −", "lines": ["1: 54"], "menu": ["VECTR", "MATR", "LIST", "HYP", "REAL", "BASE"] } ] },
+  { "id": "C04", "source": "UG 3-2", "steps": [
+    { "keys": "3.7 RS(1/x) 1/x", "lines": ["1: .764331510286"], "menu": ["VECTR", "MATR", "LIST", "HYP", "REAL", "BASE"] } ] },
+  { "id": "C05", "source": "UG 3-2", "steps": [
+    { "keys": "45 √x 12 ×", "lines": ["1: 80.49844719"], "menu": ["VECTR", "MATR", "LIST", "HYP", "REAL", "BASE"] } ] },
+  { "id": "C06", "source": "UG 3-2", "steps": [
+    { "keys": "4.7 ENTER 2.1 yˣ", "lines": ["1: 25.7872779682"], "menu": ["VECTR", "MATR", "LIST", "HYP", "REAL", "BASE"] } ] },
+  { "id": "C07", "source": "UG 3-2, 3-3", "steps": [
+    { "keys": "2401 SPC 4 RS(√x)", "lines": ["1: 7"], "menu": ["VECTR", "MATR", "LIST", "HYP", "REAL", "BASE"] } ] },
+  { "id": "C08", "source": "UG 3-3", "steps": [
+    { "keys": "12 ENTER 3 + 7 ENTER 9 +", "lines": ["2: 15", "1: 16"] },
+    { "keys": "×", "lines": ["1: 240"], "menu": ["VECTR", "MATR", "LIST", "HYP", "REAL", "BASE"] } ] },
+  { "id": "C09", "source": "UG 3-3", "steps": [
+    { "keys": "23 LS(√x) 13 ENTER 9 ×", "lines": ["2: 529", "1: 117"] },
+    { "keys": "− 5 ENTER 7 ÷", "lines": ["2: 412", "1: .714285714286"] },
+    { "keys": "+", "lines": ["1: 412.714285714"], "menu": ["VECTR", "MATR", "LIST", "HYP", "REAL", "BASE"] } ] },
+  { "id": "C10", "source": "UG 3-4", "steps": [
+    { "keys": "13 ENTER 8 + √x", "lines": ["1: 4.58257569496"] },
+    { "keys": "9 LS(▶)", "lines": ["2: 9", "1: 4.58257569496"] },
+    { "keys": "÷", "lines": ["1: 1.96396101212"], "menu": ["VECTR", "MATR", "LIST", "HYP", "REAL", "BASE"] } ] },
+  { "id": "C11", "source": "UG 3-4, 3-5", "steps": [
+    { "keys": "47.5 1/x ENTER", "lines": ["2: 2.10526315789E-2", "1: 2.10526315789E-2"] },
+    { "keys": "4 yˣ", "lines": ["1: 1.96438026103E-7"] },
+    { "keys": "+", "lines": ["1: 2.10528280169E-2"], "menu": ["VECTR", "MATR", "LIST", "HYP", "REAL", "BASE"] } ] },
+  { "id": "C12", "source": "UG 3-5, 3-6", "steps": [
+    { "keys": "2.3031 RS(1/x) RS(EEX)", "lines": ["2: .83425604152", "1: 2.3031"] },
+    { "keys": "+", "lines": ["1: 3.13735604152"], "menu": ["VECTR", "MATR", "LIST", "HYP", "REAL", "BASE"] } ] },
+  { "id": "C13", "source": "UG 2-9, 2-10", "steps": [
+    { "keys": "12 SPC 100 RS(α) RS(yˣ)", "lines": ["12 100 LOG ◆"] },
+    { "keys": "ENTER −", "lines": ["1: 10"], "menu": ["VECTR", "MATR", "LIST", "HYP", "REAL", "BASE"] } ] },
+  { "id": "C14", "source": "QSG 2-4, 2-6", "steps": [
+    { "keys": "39.3 ENTER LS(+) 1 SPC 2 SPC 4 SPC 8 ENTER LS(÷) 4 SPC 5 ENTER 7 ENTER .99479 ENTER", "lines": ["4: { 1 2 4 8 }", "3: (4,5)", "2: 7", "1: .99479"] },
+    { "keys": "←", "lines": ["4: 39.3", "3: { 1 2 4 8 }", "2: (4,5)", "1: 7"] },
+    { "keys": "DEL", "lines": ["4:", "3:", "2:", "1:"] },
+    { "keys": "RS(EVAL)", "lines": ["4: 39.3", "3: { 1 2 4 8 }", "2: (4,5)", "1: 7"], "menu": ["VECTR", "MATR", "LIST", "HYP", "REAL", "BASE"] } ] },
+  { "id": "C15", "source": "QSG 3-3", "steps": [
+    { "keys": "62.5 1/x", "lines": ["1: .016"], "menu": ["VECTR", "MATR", "LIST", "HYP", "REAL", "BASE"] } ] },
+  { "id": "C16", "source": "QSG 3-3", "steps": [
+    { "keys": "20 ENTER 2 +/- yˣ", "lines": ["1: .0025"], "menu": ["VECTR", "MATR", "LIST", "HYP", "REAL", "BASE"] } ] },
+  { "id": "C17", "source": "QSG 3-3", "steps": [
+    { "keys": "4 ENTER 2 ENTER 5 √x × LS(1/x) ×", "lines": ["1: 350.174049835"], "menu": ["VECTR", "MATR", "LIST", "HYP", "REAL", "BASE"] } ] },
+  { "id": "C18", "source": "QSG 3-7", "steps": [
+    { "keys": "145 ENTER 15 MTH", "lines": ["15◆"] },
+    { "keys": "[REAL] [%]", "lines": ["1: 21.75"], "menu": ["%", "%CH", "%T", "MIN", "MAX", "MOD"] } ] },
+  { "id": "C19", "source": "QSG 3-7", "steps": [
+    { "keys": "6 MTH NXT [PROB] [!]", "lines": ["1: 720"], "menu": ["COMB", "PERM", "!", "RAND", "RDZ", ""] } ] },
+  { "id": "C20", "source": "UG 12-8", "steps": [
+    { "keys": "1.79 ENTER LS(SPC) ×", "lines": ["1: '1.79*π'"] },
+    { "keys": "MTH [REAL] NXT NXT [R→D]", "lines": ["1: 'R→D(1.79*π)'"], "menu": ["RND", "TRNC", "FLOOR", "CEIL", "D→R", "R→D"] },
+    { "keys": "LS(EVAL)", "lines": ["1: 322.2"] } ] },
+  { "id": "C21", "source": "UG 12-8", "steps": [
+    { "keys": "25.2589 LS(4) NXT [→HMS]", "lines": ["1: 25.153204"], "menu": ["DATE+", "DDAYS", "→HMS", "HMS→", "HMS+", "HMS-"] } ] },
+  { "id": "C22", "source": "UG 20-16", "steps": [
+    { "keys": ".5 LS(SIN)", "lines": ["1: 30"] } ] },
+  { "id": "C23", "source": "UG 20-16, 4-4, 1-3; the guide rounds the result", "steps": [
+    { "keys": "LS(MTH) .5 LS(SIN)", "shows": ["RAD"], "lines": ["1: ≈0.524"] } ] },
+  { "id": "C25", "source": "QSG 5-9, 5-10", "steps": [
+    { "keys": "RS(CST) α F ▶ 2 ENTER [OK] RS(7) ▼ ▼ [OK] LS(×) 1 SPC 1 SPC 2 SPC 5 +/- SPC 3 SPC 6 +/- ENTER [SOLVE]", "shows": ["[ (.138588719273,.9"] },
+    { "keys": "ON", "lines": ["1: Roots:", "[ (0.14,1.00) (0.1…"] } ] },
+  { "id": "C26", "source": "UG 4-1", "steps": [
+    { "keys": "RS(CST)", "shows": ["CALCULATOR MODES", "Std", "Degrees", "Rectangular"], "menu": ["", "CHOOS", "", "FLAG", "CANCL", "OK"] } ] },
+  { "id": "C27", "source": "QSG 3-10", "steps": [
+    { "keys": "4 +/- √x", "lines": ["1: (0,2)"] } ] },
+  { "id": "C28", "source": "QSG 3-12", "steps": [
+    { "keys": "' SIN LS(÷) .6 LS(.) 2 EVAL", "lines": ["1: (2.12429548041,", "2.9933770649)"] } ] },
+  { "id": "C29", "source": "QSG 3-4", "steps": [
+    { "keys": "' 1 ÷ 62.5 ENTER", "lines": ["1: '1/62.5'"] },
+    { "keys": "EVAL", "lines": ["1: .016"], "menu": ["VECTR", "MATR", "LIST", "HYP", "REAL", "BASE"] } ] },
+  { "id": "C30", "source": "UG 16-6", "steps": [
+    { "keys": "7.896 LS(9) NXT [→Q]", "lines": ["1: '987/125'"], "menu": ["↑MAT", "↓MAT", "→Q", "→Qπ", "|", "APPLY"] } ] },
+  { "id": "C31", "source": "UG 20-18, 20-27", "steps": [
+    { "keys": "' LS(÷) α X + α Y ▶ yˣ 2 LS(9) [EXPA]", "lines": ["1: 'X^2+2*X*Y+Y^2'"], "menu": ["COLCT", "EXPA", "ISOL", "QUAD", "SHOW", "TAYLR"] } ] },
+  { "id": "C32", "source": "UG 20-16, 20-27", "steps": [
+    { "keys": "LS(MTH) ' α Y LS(0) SIN α X yˣ 2 ENTER ' α X LS(9) [ISOL]", "text": "1: 'X=s1*√(ASIN(Y)*(-1)^n1+π*n1)'", "menu": ["COLCT", "EXPA", "ISOL", "QUAD", "SHOW", "TAYLR"] } ] },
+  { "id": "C33", "source": "UG 10-8", "steps": [
+    { "keys": "RS(6) [LENG] 4 [FT] 39 [IN] −", "lines": ["1: 9_in"], "menu": ["M", "CM", "MM", "YD", "FT", "IN"] } ] },
+  { "id": "C34", "source": "QSG 3-14", "steps": [
+    { "keys": "RS(6) NXT [PRESS] 10 [ATM]", "lines": ["1: 10_atm"] },
+    { "keys": "LS [MMH]", "lines": ["1: 7600_mmHg"], "menu": ["PA", "ATM", "BAR", "PSI", "TORR", "MMH"] } ] },
+  { "id": "C35", "source": "UG 15-1, 15-4", "steps": [
+    { "keys": "MTH [BASE] [BIN] RS(÷) 1100 ENTER RS(÷) 1010 ENTER MTH [BASE] NXT [LOGIC] [AND]", "lines": ["1: # 1000b"] } ] },
+  { "id": "C36", "source": "UG 17-4", "steps": [
+    { "keys": "LS(+) 3 SPC 2 SPC 1 ENTER LS(+) 4 SPC 5 SPC 6 ENTER", "lines": ["2: { 3 2 1 }", "1: { 4 5 6 }"] },
+    { "keys": "+", "lines": ["1: { 3 2 1 4 5 6 }"], "menu": ["VECTR", "MATR", "LIST", "HYP", "REAL", "BASE"] } ] },
+  { "id": "C38", "source": "UG 13-4, 13-6", "steps": [
+    { "keys": "LS(×) 2 SPC 3 +/- SPC 4 ENTER LS(×) 1 +/- SPC 2 SPC 8 ENTER MTH [VECTR] [DOT]", "lines": ["1: 24"], "menu": ["ABS", "DOT", "CROSS", "V→", "→V2", "→V3"] } ] },
+  { "id": "C39", "source": "UG 5-12", "steps": [
+    { "keys": "6.05 ENTER ' α α O P T I O N α STO VAR", "lines": ["4:", "3:", "2:", "1:"], "menu": ["OPTIO", "", "", "", "", ""] },
+    { "keys": "[OPTIO]", "lines": ["1: 6.05"] },
+    { "keys": "' [OPTIO] ENTER", "lines": ["1: 'OPTION'"] },
+    { "keys": "6.15 LS [OPTIO] [OPTIO]", "lines": ["3: 6.05", "2: 'OPTION'", "1: 6.15"] } ] },
+  { "id": "C40", "source": "QSG 4-10", "steps": [
+    { "keys": "3 ENTER ' α L STO 5 ENTER ' α W STO VAR [L] [W]", "lines": ["2: 3", "1: 5"], "menu": ["W", "L"] },
+    { "keys": "×", "lines": ["1: 15"] } ] },
+  { "id": "C41", "source": "UG 29-7", "steps": [
+    { "keys": "LS(−) 3 yˣ LS(SPC) × 4 × 3 ÷ RS(.) LS(EVAL) ENTER", "lines": ["1: « 3 ^ π * 4 * 3 /", "→NUM »"] },
+    { "keys": "' α α V O L α STO 4 VAR [VOL]", "lines": ["1: 268.082573107"], "menu": ["VOL"] } ] },
+  { "id": "C42", "source": "UG A-3, B-9, QSG 9-1", "steps": [
+    { "keys": "1 ENTER +", "shows": ["Too Few Arguments"] } ] },
+  { "id": "C43", "source": "UG B-2, D-2", "steps": [
+    { "keys": "1 ENTER 0 ÷", "shows": ["Infinite Result"] } ] },
+  { "id": "C44", "source": "UG 10-9, B-2", "steps": [
+    { "keys": "' 4 + 5 RS(×) α LS(F) α LS(T) EVAL", "shows": ["+ Error:", "Inconsistent Units"] } ] }
+]

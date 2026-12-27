@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="..\Calcseum.Saturn\Calcseum.Saturn.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Calcseum.Hp48gx.Tests" />
+  </ItemGroup>
+</Project>
