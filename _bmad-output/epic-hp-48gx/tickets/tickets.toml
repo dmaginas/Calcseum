@@ -59,12 +59,13 @@ refine = true
 id = 4
 type = "story"
 title = "Users load and save programs of the HP 48GX as files"
-description = "Menu entries of the plugin load an HP 48 object from a file to the stack and save the one on level 1. The desktop app gets the interface for such entries."
-verify = "A saved program is loaded again and runs; a text file is refused with a reason; the menu of the other plugins is unchanged."
+description = "Menu entries of the plugin load an HP 48 object from a binary or a text file to the stack and save the one on level 1 as a binary file. The desktop app gets the interface for such entries."
+verify = "A saved program is loaded again and runs; a text file gives its object unevaluated; a file without a header is refused with a reason; the menu of the other plugins is unchanged."
 covers = ["REQ-18", "REQ-19", "REQ-20", "REQ-26"]
 invariants = ["INV-1", "INV-2", "INV-3", "INV-4", "INV-5", "INV-6"]
+context = ["_bmad-output/epic-hp-48gx/hp48gx-objects.md", "_bmad-output/epic-hp-48gx/hp48gx-hardware.md", "_bmad-output/epic-hp-48gx/hp48gx-behaviour.md"]
 after = [2]
-hitl = false
+hitl = true
 risk = "medium"
 refine = true
 
