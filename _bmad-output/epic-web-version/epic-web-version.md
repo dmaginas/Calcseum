@@ -1,5 +1,6 @@
 ---
 type: epic
+status: done
 title: "Users calculate on all four models in the browser"
 okrs: []
 invariants: ["INV-1", "INV-2", "INV-3", "INV-4", "INV-5", "INV-6", "INV-7"]

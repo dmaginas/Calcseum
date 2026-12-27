@@ -10,7 +10,7 @@ Every operating system brings a calculator app, but it is always the same calcul
 
 The HP-35 from 1972 is a simulator. It behaves like the original (stack, keys, display format, errors) but calculates with modern mathematics, so the last digits can differ. If you supply [a ROM file](#rom-file), an emulator of the original processor runs the original program at its original speed instead. The Datamath II (TI-2500 II) from 1974 is a simulator too, with 8 digits that are cut and not rounded, constants, and percent. The MG-880 from 1980 is a simulator too, with 8 digits, constants, percent, a memory, the game Digital Invader, and a melody mode. Its tones are calculated; there is no recording. The EL-531TH, a scientific school calculator of the 2010s, is a simulator too. It calculates with 14 digits and shows 10. More models follow later. This repository contains no ROMs.
 
-A [web version](#web-version) for computers and phones is being built. It has all four models so far.
+A [web version](#web-version) for computers and phones has all four models too.
 
 | Path | Content |
 |---|---|
