@@ -407,6 +407,7 @@ SB is only set, never cleared, by the right shifts: `rSR`, `rSRC`, `rSRB`, and `
 ### HST
 
 - MP is set when the line NINTX goes low, even if no interrupt follows. XM is set only by RTNSXM, SR only by `SREQ?` (C, S).
+- Own choice: this is the moment at which NINTX becomes active. A cleared MP stays 0 while the line stays active.
 
 ### OUT and IN
 
@@ -420,7 +421,11 @@ SB is only set, never cleared, by the right shifts: `rSR`, `rSRC`, `rSRB`, and `
 - RTI: return and accept interrupts again. If NINTX, NINT2X, or ON is still active, the next interrupt follows immediately. RTN from the routine does not end it.
 - Mode, Carry, P, and all registers stay as they were; the routine has to save them.
 - Keyboard state machine: A = waits for a key line outside of the routine; B = a line went high, an interrupt is due; C = served, waits until all lines are low outside of the routine. A key that is held therefore interrupts only once. Changes inside the routine are not remembered.
+- B goes back to A if all lines go low outside of the routine before the interrupt is taken, for example after INTOFF (hp48gx-hardware.md, 5.2, from C, 5.4.4).
 - RSI puts C back to A: if a line is high, the next interrupt comes at once, or, inside the routine or after INTOFF, as soon as it is allowed again.
+- Own choice: in the state machine, ON counts as a key line, as hp48gx-hardware.md, 5.2, describes it.
+- Own choice: B becomes C only if the taken interrupt has the keyboard as a source, that is, if ON is active or the keyboard interrupts are unmasked. A timer interrupt after INTOFF therefore loses no key.
+- Own choice: taking an interrupt costs no time, because no source names one.
 
 ### SHUTDN and wake-up (C, 5.5.2)
 
@@ -469,6 +474,7 @@ n = number of nibbles; for a field n = d. The parity is that of the address in D
 | Write `14` B | 44! | 62! | 38! |
 | `808C`, `808E` | 76 | 81 | 61 |
 
+- Own choice: the first address of a transfer decides its parity and whether it counts as I/O, also if the transfer leaves the hardware registers or enters them.
 - Reading the address 00138 costs 5 more. The writes hold for RAM. The counts hold for programs in RAM or ROM, not in the memory of the hardware registers (T).
 - `A=IN` and `C=IN` take 186, because the processor waits for the key scan (T; the reason: C, 7.7).
 

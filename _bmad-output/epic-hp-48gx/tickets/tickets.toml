@@ -53,6 +53,7 @@ after = [1]
 hitl = true
 risk = "high"
 refine = true
+notes = ["From story 11: reading the address 00138 costs 5 units more; the model adds them, not the Saturn library. The kept memory also needs WasNintActive and WasOnActive of the processor."]
 
 [[entry]]
 id = 3
