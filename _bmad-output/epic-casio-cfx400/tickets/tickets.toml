@@ -1,0 +1,82 @@
+# Table order is build order. `id` is permanent, never reused.
+
+[[entry]]
+id = 1
+type = "story"
+title = "Users calculate on a Casio CFX-400"
+description = "The CFX-400 is a desktop plugin in a plain drawing, and its scientific calculator works with F1 and F2, brackets, memory, and constants as its manual describes."
+verify = "The examples of the manual in the section Calculator of cfx400-behaviour.md show their printed results; an argument out of range shows the error."
+covers = ["REQ-01", "REQ-02", "REQ-03", "REQ-04", "REQ-05"]
+invariants = ["INV-1", "INV-2", "INV-3", "INV-4"]
+after = []
+hitl = false
+risk = "medium"
+refine = true
+notes = ["The behaviour document cfx400-behaviour.md is written while this story is refined."]
+
+[[entry]]
+id = 2
+type = "story"
+title = "Users calculate in other number bases on a Casio CFX-400"
+description = "The base-n mode calculates in BIN, OCT, DEC, and HEX with AND, OR, XOR, and NEG in the ranges of the manual."
+verify = "The examples of the manual in the section Base-n show their printed results; a number out of range shows the error."
+covers = ["REQ-06"]
+invariants = ["INV-1", "INV-2", "INV-3"]
+after = [1]
+hitl = false
+risk = "low"
+refine = true
+
+[[entry]]
+id = 3
+type = "story"
+title = "Users tell the time on a Casio CFX-400"
+description = "The watch shows the time and date of the computer, C steps through the modes, the user sets the time, and the state stays after a restart."
+verify = "The time display shows the computer's time; after setting it 5 minutes ahead and a restart of the app, it is still 5 minutes ahead; a damaged state gives a fresh watch."
+covers = ["REQ-07", "REQ-08", "REQ-09", "REQ-10", "REQ-17", "REQ-18"]
+invariants = ["INV-1", "INV-2", "INV-3", "INV-4"]
+after = [1]
+hitl = false
+risk = "medium"
+refine = true
+
+[[entry]]
+id = 4
+type = "story"
+title = "Users set the alarm and stop the time on a Casio CFX-400"
+description = "The alarm and the hourly signal sound while the watch is shown, the stopwatch measures with split times, and the beeps and the light work."
+verify = "A person hears the alarm at its time for 20 s and the signal at the full hour; the stopwatch measures a minute within 1/100 s; muted, everything else works."
+covers = ["REQ-11", "REQ-12", "REQ-13", "REQ-14", "REQ-15", "REQ-16", "REQ-19", "REQ-26"]
+invariants = ["INV-1", "INV-2", "INV-3", "INV-4"]
+after = [3]
+hitl = true
+risk = "medium"
+refine = true
+
+[[entry]]
+id = 5
+type = "story"
+title = "Users see a Casio CFX-400 true to the device"
+description = "The drawing has the measures, colours, and labels of the original, the computer keyboard works, and the documents and the package contain the plugin."
+verify = "A person compares the drawing with photos, types with the computer keyboard, and starts the packed app."
+covers = ["REQ-20", "REQ-21", "REQ-22", "REQ-23", "REQ-27"]
+invariants = ["INV-1", "INV-4"]
+after = [1]
+hitl = true
+risk = "low"
+refine = true
+notes = ["The look document cfx400-look.md is written while this story is refined."]
+
+[[entry]]
+id = 6
+type = "story"
+title = "Users calculate and tell the time on a Casio CFX-400 in the browser"
+description = "The engine and the drawing are ported to calcseum-models, with the shared cases, the sound, and the kept state in the browser."
+verify = "The shared cases pass in TypeScript; a person uses all modes on a computer and a phone, hears the alarm, and finds the alarm time again after a reload."
+covers = ["REQ-24", "REQ-25"]
+invariants = ["INV-1", "INV-2", "INV-3", "INV-4"]
+after = [2, 4, 5]
+hitl = true
+risk = "medium"
+refine = true
+notes = ["Built in the repository calcseum-models, as an external model."]
