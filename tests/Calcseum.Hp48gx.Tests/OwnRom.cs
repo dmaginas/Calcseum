@@ -98,6 +98,8 @@ internal sealed class OwnRom
     public byte[] ToFile(char revision = 'Z')
     {
         var nibbles = (byte[])_nibbles.Clone();
+        // The original has zeros behind the hardware registers, and the reader puts zeros there (hp48gx-hardware.md, 9.3).
+        Array.Clear(nibbles, Registers, 0x40);
         var address = VersionAddress;
         foreach (var letter in $"Version HP48-{revision}")
         {

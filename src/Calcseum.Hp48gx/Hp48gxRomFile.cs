@@ -11,6 +11,7 @@ public sealed record Hp48gxRomFile
     private const int FileSize = Hp48gxRom.Size / 2;
     private const string VersionText = "Version HP48-";
     private const int ValidChecksum = 0xFFFF;
+    private const int RegisterWindow = 0x00100, RegisterWindowSize = 0x40;
 
     private Hp48gxRomFile(Hp48gxRom? rom, string? problem) => (Rom, Problem) = (rom, problem);
 
@@ -64,6 +65,8 @@ public sealed record Hp48gxRomFile
             return Invalid($"{Name} is not a program of the HP 48GX");
         }
 
+        // A file read out of a calculator holds the hardware registers there; the ROM itself has zeros (section 9.3).
+        Array.Clear(nibbles, RegisterWindow, RegisterWindowSize);
         return HasValidChecksum(nibbles, 0) && HasValidChecksum(nibbles, Hp48gxRom.Size / 2)
             ? new Hp48gxRomFile(new Hp48gxRom(nibbles, revision), null)
             : Invalid($"{Name} is damaged, its checksum is wrong");

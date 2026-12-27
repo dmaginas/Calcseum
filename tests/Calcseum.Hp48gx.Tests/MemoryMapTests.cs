@@ -79,14 +79,15 @@ public class MemoryMapTests
     [Fact]
     public void ResetLeavesOnlyTheRom()
     {
-        var machine = CreateMachine(rom => rom.At(0x00100).Add("6"));
+        var machine = CreateMachine();
         ConfigureAll(machine, port2: 0x7E000);
         machine.Write(0x80000, 5);
         machine.Write(0x0011E, 3);
 
         machine.Reset();
 
-        Assert.Equal(6, machine.Read(0x00100));
+        // The ROM, which has zeros there, not the register.
+        Assert.Equal(0, machine.Read(0x0011E));
         Assert.Equal(0x00119, machine.Identify());
         machine.Configure(0x00200);
         Assert.Equal(3, machine.Read(0x0021E));

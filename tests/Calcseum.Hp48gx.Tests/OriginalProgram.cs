@@ -152,7 +152,7 @@ internal sealed class OriginalProgram
         return Hp48gxKey.A + index;
     }
 
-    private static string FindRepository()
+    internal static string FindRepository()
     {
         var folder = new DirectoryInfo(AppContext.BaseDirectory);
         while (folder is not null && !System.IO.File.Exists(Path.Combine(folder.FullName, "Calcseum.slnx")))

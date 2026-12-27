@@ -32,10 +32,11 @@ public class Hp48gxRomFileTests
             Hp48gxRomFile.Parse([.. OwnRom.Create().Select(value => (byte)((value << 4) | (value >> 4)))]),
             "rom/hp-48gx.rom is not a program of the HP 48GX");
 
-    /// <summary>Each quarter of the ROM counts, and so do the bytes behind the hardware registers.</summary>
+    /// <summary>Each quarter of the ROM counts, and so do the bytes beside the hardware registers.</summary>
     [Theory]
     [InlineData(0x00000)]
-    [InlineData(0x00080)]
+    [InlineData(0x0007F)]
+    [InlineData(0x000A0)]
     [InlineData(0x20000)]
     [InlineData(0x40000)]
     [InlineData(0x7FFFF)]
@@ -45,6 +46,41 @@ public class Hp48gxRomFileTests
         bytes[place] ^= 0x10;
 
         AssertInvalid(Hp48gxRomFile.Parse(bytes), "rom/hp-48gx.rom is damaged, its checksum is wrong");
+    }
+
+    /// <summary>
+    /// Section 9.3: a file read out of a calculator holds the hardware registers at 00100–0013F. They do not count, and
+    /// the program gets zeros there.
+    /// </summary>
+    [Fact]
+    public void HardwareRegistersInTheFileAreIgnored()
+    {
+        var bytes = OwnRom.Create();
+        for (var i = 0x80; i < 0xA0; i++)
+        {
+            bytes[i] = 0x8E;
+        }
+
+        var file = Hp48gxRomFile.Parse(bytes);
+
+        Assert.True(file.IsValid);
+        Assert.All(file.Rom.Nibbles[0x100..0x140], nibble => Assert.Equal(0, nibble));
+    }
+
+    /// <summary>Section 9.3, with files that a person has put into the folder <c>roms</c>; skipped without them.</summary>
+    [Theory]
+    [InlineData("gxrom-l", 'L')]
+    [InlineData("gxrom-m", 'M')]
+    [InlineData("gxrom-r", 'R')]
+    public void FilesReadOutOfACalculatorAreValid(string name, char revision)
+    {
+        var path = Path.Combine(OriginalProgram.FindRepository(), "roms", name);
+        Assert.SkipUnless(File.Exists(path), $"There is no file roms/{name}.");
+
+        var file = Hp48gxRomFile.Read(path);
+
+        Assert.True(file.IsValid, file.Problem);
+        Assert.Equal(revision, file.Rom.Revision);
     }
 
     [Fact]

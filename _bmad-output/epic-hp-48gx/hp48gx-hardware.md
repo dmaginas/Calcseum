@@ -482,7 +482,11 @@ for base in 00000, 80000:
 
 The formula is that of 2.2. The program moves the hardware registers to B0000 for the lower half, so the 64 nibbles at 00100 come from the ROM; in the user's file they are such that zeros there give the same result.
 
-**The user's file passes for both halves**, so it is a complete and correct revision K. This answers the open note of the epic. Whether other revisions use the same scheme is likely, but not checked. Recommended: accept a file if the text is found and both halves give FFFF; if only the checksum fails, name this as the reason.
+**The user's file passes for both halves**, so it is a complete and correct revision K. This answers the open note of the epic.
+
+Checked on 2026-12-27 with files of the revisions L, M, P, and R: the same scheme holds. Their nibbles 00100–0013F are not zero but hold values of hardware registers, because the files were read out of a calculator, where the registers lie over the ROM there. With zeros in their place, both halves of each file give FFFF, as in K. The reader therefore sets these 64 nibbles to zero before the check; the program sees the registers there anyway. The file of P has the upper nibble first (9.4).
+
+Recommended: accept a file if the text is found and both halves give FFFF; if only the checksum fails, name this as the reason.
 
 ### 9.4 Other forms of files
 
