@@ -78,7 +78,7 @@ calcseum-models (write here):
 - [x] `shared/saturn/*.test.ts` + test helpers -- runner of the cases with a test bus as `TestBus.cs`, test of all codes with the opcode map of `OpcodeMap.cs`, start, program 1 to 100: the same values and sources as C#
 - [x] `shared/saturn/throughput/` (`index.html`, `main.ts`) and `shared/saturn/throughput.ts` -- the loop of `ThroughputTests.cs`, runs about one second after a warm-up and shows the units per second; a unit test runs the loop briefly and checks PC
 - [x] `README.md` of calcseum-models -- add `shared/saturn` and how to open the measurement page
-- [ ] `_bmad-output/epic-hp-48gx/hp48gx-processor.md` (Calcseum), section Cycles -- the measured values of desktop Chromium and phone
+- [x] `_bmad-output/epic-hp-48gx/hp48gx-processor.md` (Calcseum), section Cycles -- the measured values of desktop Chromium and phone
 
 **Acceptance Criteria:**
 - REQ-02: WHEN `npm run test:unit` runs, all cases of `saturn.json` shall pass, and the program 1 to 100 shall end with 5050 in A.
@@ -92,7 +92,7 @@ calcseum-models (write here):
 - Random comparison: 3000 own programs of 200 steps, one in four with active lines and keys, run with scratch runners outside both repositories (a copy of the C# sources, and the TypeScript library). Full state, time, and every bus call after each step: both outputs byte-identical.
 - Counter-checks: a broken decimal carry made 16 cases fail; a changed character in the copy made `tests/shared-cases.test.ts` fail and name `saturn.json`.
 - Throughput in desktop Chromium 161, page `shared/saturn/throughput` opened by Playwright: 573 to 615 million GX units per second in five runs (needed: 16).
-- Open: the phone measurement of the user; the row in hp48gx-processor.md says "Not measured yet".
+- Phone: the user measured 40.7 million GX units per second on an iPhone with Safari, about five times the original; story 7 decides what follows from it.
 - Two full runs of `npm run test:unit` reported one failed test each, which was not recorded; 30 later runs were green. The timeout of the case groups was raised to 60 s. Cause not proven.
 
 ## Plan Change Log

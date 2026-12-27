@@ -493,7 +493,7 @@ The loop of `ThroughputTests.cs` in GX units per second; the real HP 48GX needs 
 | Where | Measured | Date |
 |---|---|---|
 | Web, desktop Chromium 161 (Playwright, Windows 11) | 573 to 615 million, five runs | 2026-12-27 |
-| Web, phone of the user | Not measured yet | |
+| Web, iPhone of the user, Safari | 40.7 million, one run | 2026-12-27 |
 
 ## Disagreements
 
