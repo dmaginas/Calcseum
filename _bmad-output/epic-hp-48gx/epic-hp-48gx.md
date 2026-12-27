@@ -4,7 +4,7 @@ title: "Users run the original program of the HP 48GX"
 okrs: []
 invariants: ["INV-1", "INV-2", "INV-3", "INV-4", "INV-5", "INV-6"]
 sources: ["_bmad-output/forge-calculator-models/forge-calculator-models.md", "_bmad-output/epic-web-version/epic-web-version.md"]
-companions: ["_bmad-output/epic-hp-48gx/hp48gx-processor.md"]
+companions: ["_bmad-output/epic-hp-48gx/hp48gx-processor.md", "_bmad-output/epic-hp-48gx/hp48gx-hardware.md", "_bmad-output/epic-hp-48gx/hp48gx-behaviour.md"]
 after: []
 refined: true
 risk: high
@@ -112,7 +112,7 @@ The user supplies a ROM file and calculates, plots, and programs on the HP 48GX,
 - Decision: 2026-12-26, Without a ROM file, case and keys are visible, and the display says that the file is missing. There is no second engine.
 - Decision: 2026-12-26, The memory of the calculator is kept on the desktop and in the browser. The ROM file is not stored in the browser, so the user chooses it again at each visit, as for the HP-35.
 - Decision: 2026-12-26, Sound, objects as files, and memory cards are in; serial port and infrared are out.
-- The user has a ROM file, `roms/gxrom-k`, which Git ignores. Checked on 2026-12-26: 524288 bytes, lower nibble first, with the text `Version HP48-K` and `Copyright HP 1993`. Whether each byte is right shows only when the program runs.
+- The user has a ROM file, `roms/gxrom-k`, which Git ignores. Checked on 2026-12-26: 524288 bytes, lower nibble first, with the text `Version HP48-K` and `Copyright HP 1993`. Checked on 2026-12-27: both checksums inside the file are right, so it is a complete revision K.
 - No permission of HP for the ROM was found on 2026-12-26, so the rules of the HP-35 apply: the user supplies the file.
 - The hardware document of this epic has two parts: `hp48gx-processor.md`, written while story 11 is refined, and `hp48gx-hardware.md`, written while story 1 is refined, and `hp48gx-look.md` while story 3 is refined. All of them name and rank their sources.
 - The engine is written twice, in C# and in TypeScript, as for the other models. The desktop comes first, so that errors of the processor are found and corrected once before the port.
@@ -123,3 +123,4 @@ The user supplies a ROM file and calculates, plots, and programs on the HP 48GX,
 - Decision: 2026-12-26, The kept memory of the browser stays with the server of the model, on the device of the user, and the browser can delete it.
 - Decision: 2026-12-27, Story 1 is split. The processor becomes story 11 and is built first, because its errors are easier to find before the original program runs on it.
 - Decision: 2026-12-27, The web app keeps the ROM file in the browser between two visits, for the HP 48GX and the HP-35. This replaces the decisions of 2026-12-25 and 2026-12-26 that the user chooses it again at each visit. It is story 12, small and without prerequisites.
+- Found on 2026-12-27: HP sold revision K only in the HP 48G, which has no slots for cards; the HP 48GX came with L or later. The program supports both. Its known errors with cards can therefore appear in the stories 6 and 10, without being errors of the emulator.
