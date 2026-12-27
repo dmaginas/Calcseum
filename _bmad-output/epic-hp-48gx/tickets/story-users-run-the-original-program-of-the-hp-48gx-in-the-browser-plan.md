@@ -99,6 +99,7 @@ calcseum-models:
 - The unit tests without a ROM got an own agent (D) beside A, B, and C: `own-rom.ts`, `machines.ts`, and the engine tests.
 - The page keeps its timing in `real-time.ts`, plain TypeScript with its own unit test.
 - Scratch comparison, 2026-12-27, in the scratchpad outside both repositories: gxrom-k, `Advance` of 16 ms for 120 s, with SetClock, NO, `4.7 ENTER 2.1 yˣ`, `30 SIN ENTER +`, RS(ON), a digit, ON, ON-D then C (ROM test), ON-C, `2 ENTER √x`, AddTime of 60 s, and `7 ÷`. Every 10 s the machine time, all processor registers, the return stack, the 64 hardware registers, and the SHA-256 of the RAM were identical in C# and TypeScript.
+- Manual checks by the user, 2026-12-27, on the published site: `4.7 ENTER 2.1 yˣ` gave `25.7872779682` in a desktop browser and on a phone (REQ-07), the clock kept its time (REQ-11), and the phone kept up while it calculated (REQ-10).
 
 ## Plan Change Log
 
