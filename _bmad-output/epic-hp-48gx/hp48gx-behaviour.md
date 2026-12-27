@@ -13,6 +13,8 @@ Six keys in rows 1 to 4, five keys in rows 5 to 9 (ENTER is double width). Layou
 
 **No page shows a photo or drawing with all shifted labels.** The table is put together from the pages named in the last column. Column "Proof": **P** = a page ties the label to this key (text or small key diagram); **S** = the page proves only the label and its shift, and the place on this key comes from general knowledge of the device: check it against a photo.
 
+**Checked on 2026-12-27:** a scan and two photos of the front (hp48gx-look.md) show all labels at the places of this table, also those marked S. The label for RS(+) is `: :`. CANCEL stands below ON.
+
 "(menu)" = no left-shift label is described: the label is printed in green only, and LS opens the command menu of the same application (UG 1-6, 1-7).
 
 | Row.Col | Key | Left shift | Right shift | Alpha | Proof, pages |
@@ -65,7 +67,7 @@ Six keys in rows 1 to 4, five keys in rows 5 to 9 (ENTER is double width). Layou
 | 9.2 | 0 | = | → | 0 | P (alpha sheet) UG 2-3 |
 | 9.3 | . | , | ↵ (new line) | . | P (alpha sheet) UG 2-3 |
 | 9.4 | SPC | π | ∠ | space | P UG 2-3; ∠ also QSG 3-10 |
-| 9.5 | + | { } | : (tag; label not seen, may be `: :`) | + | P (alpha sheet) UG 2-3 |
+| 9.5 | + | { } | `: :` (tag) | + | P (alpha sheet) UG 2-3 |
 
 Total: 4×6 + 5×5 = 49 (UG A-11 and QSG 2-9 also say 49 keys).
 
@@ -229,3 +231,29 @@ Reset of the flags without loss of memory: LS(CST) [?:FLAG] NXT [?:RESET] (UG 4-
 5. UG 10-9 writes RS(UNITS) for UFACT; QSG 3-15 uses LS(UNITS), which fits the command menu.
 6. The guides are older than ROM revision K may be: screens can differ in small details.
 7. In the C25 form the guide does not show the full roots; the ellipsis hides them.
+
+## 6. Computer keyboard
+
+Our own choice. One rule covers all letters: a letter presses the key beside which it stands in white. So after α the computer keyboard types text.
+
+| Computer keyboard | Calculator key |
+|---|---|
+| 0 to 9, also on the number pad | the digit |
+| . or , | . |
+| + − * / | + − × ÷ |
+| A to F | the six menu keys |
+| G to X | the key with this white letter, for example S for SIN and N for STO |
+| Y, Z | +/−, EEX |
+| ' | ' |
+| Space | SPC |
+| Enter | ENTER |
+| Backspace, Delete | ⬅, DEL |
+| Arrow keys | ◀ ▶ ▲ ▼ |
+| Page Up, Page Down | left shift ↰, right shift ↱ |
+| Home | α |
+| Esc | ON, CANCEL |
+
+- The character counts, not the place on the keyboard, and upper and lower case are the same.
+- A computer key holds its calculator key as long as it is down, so Esc and C together are ON-C.
+- With Ctrl, Alt, or the Windows key, nothing happens.
+- Tab stays free, because in the browser it moves the focus (epic-web-version, decision of 2026-12-26). So the same keys can work in the web version.

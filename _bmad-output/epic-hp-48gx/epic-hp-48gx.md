@@ -4,7 +4,7 @@ title: "Users run the original program of the HP 48GX"
 okrs: []
 invariants: ["INV-1", "INV-2", "INV-3", "INV-4", "INV-5", "INV-6"]
 sources: ["_bmad-output/forge-calculator-models/forge-calculator-models.md", "_bmad-output/epic-web-version/epic-web-version.md"]
-companions: ["_bmad-output/epic-hp-48gx/hp48gx-processor.md", "_bmad-output/epic-hp-48gx/hp48gx-hardware.md", "_bmad-output/epic-hp-48gx/hp48gx-behaviour.md"]
+companions: ["_bmad-output/epic-hp-48gx/hp48gx-processor.md", "_bmad-output/epic-hp-48gx/hp48gx-hardware.md", "_bmad-output/epic-hp-48gx/hp48gx-behaviour.md", "_bmad-output/epic-hp-48gx/hp48gx-look.md"]
 after: []
 refined: true
 risk: high
@@ -114,7 +114,7 @@ The user supplies a ROM file and calculates, plots, and programs on the HP 48GX,
 - Decision: 2026-12-26, Sound, objects as files, and memory cards are in; serial port and infrared are out.
 - The user has a ROM file, `roms/gxrom-k`, which Git ignores. Checked on 2026-12-26: 524288 bytes, lower nibble first, with the text `Version HP48-K` and `Copyright HP 1993`. Checked on 2026-12-27: both checksums inside the file are right, so it is a complete revision K.
 - No permission of HP for the ROM was found on 2026-12-26, so the rules of the HP-35 apply: the user supplies the file.
-- The hardware document of this epic has two parts: `hp48gx-processor.md`, written while story 11 is refined, and `hp48gx-hardware.md`, written while story 1 is refined, and `hp48gx-look.md` while story 3 is refined. All of them name and rank their sources.
+- The hardware document of this epic has three parts: `hp48gx-processor.md`, written while story 11 is refined, and `hp48gx-hardware.md`, written while story 1 is refined, and `hp48gx-look.md` while story 3 is refined. All of them name and rank their sources.
 - The engine is written twice, in C# and in TypeScript, as for the other models. The desktop comes first, so that errors of the processor are found and corrected once before the port.
 - From the code: a desktop plugin has no menu entries of its own so far (`src/Calcseum.Plugins`), so story 4 adds an optional interface like `ISoundSource`.
 - From the code: the web app keeps only one file for each model (`web/src/kept-file.ts`), so an object file would replace the ROM file. The sandbox of its frame also does not allow downloads. Story 9 changes both.
