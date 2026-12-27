@@ -159,6 +159,7 @@ Build order: S1, S2, S8, S10, S9, S11, S3, S12, S4, S5, S13, S6, S7.
 - Decision: 2026-12-26, Story 8 comes next, then the new story 9, then stories 3 to 7. This replaces the earlier decision that story 8 comes at the end.
 - Decision: 2026-12-26, The web HP-35 moves to `calcseum-models` (story 9). The MG-880 and the EL-531TH are built there from the start. The Datamath stays built in. The desktop app, its engines, and its plugins stay in this repository.
 - Decision: 2026-12-26, Future calculators are kept in `calcseum-models`, as web models. A desktop plugin for one is built only if the user asks for it.
+- Decision: 2026-12-27, Each future calculator gets a desktop plugin in this repository and a web model in `calcseum-models`. This replaces the decision of 2026-12-26 that a desktop plugin is built only on request.
 - Decision: 2026-12-26, Other authors may open pull requests in `calcseum-models`. This replaces, for that repository only, the rule that their models never enter a repository of the owner.
 - Decision: 2026-12-26, A model on the server of the owner loads without a notice, because the HP-35 stays the model of the first visit.
 - Decision: 2026-12-26, Authors may still keep a model on their own server instead of a pull request; the PHP example needs this way.
