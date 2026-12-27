@@ -21,9 +21,12 @@ internal static class WindowDriver
     private static readonly SoundFile Sound = new(Path.Combine(AppContext.BaseDirectory, "profile"));
 
     /// <summary>The window shows the first model, and the menu offers all of them.</summary>
-    public static MainWindow Open(params ICalculatorModel[] models)
+    public static MainWindow Open(params ICalculatorModel[] models) => Open(null, models);
+
+    /// <summary>A test that changes the sound uses its own file.</summary>
+    public static MainWindow Open(SoundFile? sound, params ICalculatorModel[] models)
     {
-        var window = new MainWindow(models, models[0], LastModel, Sound, new StorageFileChooser());
+        var window = new MainWindow(models, models[0], LastModel, sound ?? Sound, new StorageFileChooser());
         window.Show();
         Dispatcher.UIThread.RunJobs(); // The keys get their final places.
         return window;
@@ -33,6 +36,14 @@ internal static class WindowDriver
     public static void ChooseModel(MainWindow window, int index)
     {
         window.ContextMenu!.Items.OfType<MenuItem>().ElementAt(index).RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+        Dispatcher.UIThread.RunJobs();
+    }
+
+    public static MenuItem SoundItem(Window window) => window.FindControl<MenuItem>("SoundItem")!;
+
+    public static void ChooseSound(Window window)
+    {
+        SoundItem(window).RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
         Dispatcher.UIThread.RunJobs();
     }
 

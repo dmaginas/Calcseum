@@ -1,7 +1,7 @@
-namespace Calcseum.CasioMg880;
+namespace Calcseum.Sound;
 
 /// <summary>
-/// What the MG-880 sounds like from one moment on: parts that follow each other. It is a square wave with equal halves.
+/// What a calculator sounds like from one moment on: parts that follow each other. It is a square wave with equal halves.
 /// The device plays one tone at a time, so a new tone replaces the old one.
 /// </summary>
 public sealed class Tone(params IReadOnlyList<TonePart> parts)

@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Input;
 using Avalonia.Threading;
 using Calcseum.Plugins;
+using Calcseum.Sound;
 
 namespace Calcseum.CasioMg880.Plugin;
 

@@ -32,6 +32,7 @@ internal sealed class Hp48gxMachine : ISaturnBus
         _memory = new MemoryMap(rom.Nibbles, Registers);
         Processor = new SaturnProcessor(this);
         Processor.Reset();
+        Beeper.Start(Processor.Out);
     }
 
     public SaturnProcessor Processor { get; }
@@ -39,6 +40,8 @@ internal sealed class Hp48gxMachine : ISaturnBus
     public HardwareRegisters Registers { get; } = new();
 
     public KeyMatrix Keys { get; } = new();
+
+    public Beeper Beeper { get; } = new();
 
     /// <summary>The nibbles of the RAM, wherever the program has put it.</summary>
     public Span<byte> Ram => _memory.Ram;
@@ -124,10 +127,11 @@ internal sealed class Hp48gxMachine : ISaturnBus
 
     public int ReadInput(int output) => Keys.Read(output);
 
-    /// <summary>The processor keeps OUT and gives it to <see cref="ReadInput"/>, so there is nothing to do.</summary>
-    public void SetOutput(int output)
-    {
-    }
+    /// <summary>
+    /// The processor keeps OUT and gives it to <see cref="ReadInput"/>. Only the beeper is noted, with the time at the start
+    /// of the instruction.
+    /// </summary>
+    public void SetOutput(int output) => Beeper.Update(output, Time);
 
     public bool IsRegisterMemory(int address) => _memory.IsRegister(address);
 
@@ -146,6 +150,7 @@ internal sealed class Hp48gxMachine : ISaturnBus
         Registers.Load(reader);
         _memory.Load(reader);
         _partOfStep = reader.ReadInt64();
+        Beeper.Start(Processor.Out);
     }
 
     private void Wait(long units)

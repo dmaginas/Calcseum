@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The sound output that the plugins share. It needs no Avalonia, so an engine may use its tones. -->
+  <PropertyGroup>
+    <!-- The calls of the sound libraries of the operating systems need it. -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+  </PropertyGroup>
+</Project>

@@ -1,3 +1,5 @@
+using Calcseum.Sound;
+
 namespace Calcseum.CasioMg880.Tests;
 
 /// <summary>

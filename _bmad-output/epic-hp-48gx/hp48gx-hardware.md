@@ -20,7 +20,7 @@ What the emulator has to reproduce around the Saturn processor, in our own words
 | **X** | Seen only as an excerpt in a search result, page not read | Weak |
 | **K** | Our own observation: ROM revision K run on a throwaway machine written only from the documents above | See below |
 
-**What K means.** On 2026-12-27 a small probe machine with the rules of this document ran the user's file. It starts, asks "Try To Recover Memory?", shows "Memory Clear", calculates `2 ENTER 3 +` = 5 and √2 = 1.41421356237, switches off and on, and passes the calculator's own ROM test ("IROM OK"). K therefore shows that the program *accepts* a rule, not that the chip behaves so in every detail. The probe used a flat 9 cycles for each instruction, so times from K are rough.
+**What K means.** On 2026-12-27 a small probe machine with the rules of this document ran the user's file. It starts, asks "Try To Recover Memory?", shows "Memory Clear", calculates `2 ENTER 3 +` = 5 and √2 = 1.41421356237, switches off and on, and passes the calculator's own ROM test ("IROM OK"). K therefore shows that the program *accepts* a rule, not that the chip behaves so in every detail. The probe used a flat 9 cycles for each instruction, so times from K are rough. An entry that names the speed of section 6, such as the tones in 4.2, was measured later on our own emulator instead, and its times are exact for that speed.
 
 No source code of an emulator was opened.
 
@@ -300,6 +300,15 @@ ON has its own line: IN bit 15 = 8000, independent of OUT. A–F are the six men
 ### 4.2 Reading
 
 - OUT has 12 bits: 0–8 rows, 9 and 10 unused, 11 the beeper. `OUT=C` sets all 12, `OUT=CS` only bits 0–3. It cannot be read (C 5.5.6). A tone is bit 11 going up and down, with immediate effect (C 7.7, M 4.8).
+- How revision K makes a tone, K, measured on 2026-12-27 on our emulator with the speed of section 6 (display on). The program switches bit 11 with `OUT=C` in a loop of equal halves, so the tone is a square wave:
+
+  | Tone | Half period | Frequency | Length |
+  |---|---|---|---|
+  | `440 1 BEEP` | 1.1400 ms, all 875 halves within 0.0001 ms | 438.6 Hz | 997.5 ms |
+  | `1000 .5 BEEP` | 0.5013 ms, the last half 0.494 ms | 997.4 Hz | 499.8 ms |
+  | error beep, `1 ENTER +` (`Too Few Arguments`) | 0.3545 ms | 1410 Hz | 73.4 ms |
+
+  With flag −56 set, the error beep and `BEEP` make no change of bit 11 at all. Between two tones the bit stays low. The frequencies lie within 0.4 % of the requested ones, so the speed of section 6 needs no correction for the sound.
 - IN = OR of the columns of all pressed keys in the rows whose OUT bit is 1, plus 8000 for ON. Bits 6–14 are 0 (C 5.5.6, 5.6; E).
 - Several keys: the ORs simply combine (E, M 4.9). Phantom keys through three pressed keys are possible in a matrix without diodes, but no source describes them: leave them out.
 - In the original, a change of OUT reaches the rows only at the next key poll. Reading IN starts a poll itself (C 7.7), so the program sees the new state at once.
@@ -590,6 +599,7 @@ A press of ON is not held back until the interrupt ends, because a program that 
 | Slow read of 00138 | 5 quarter cycles more (hp48gx-processor.md, Memory on the GX) for each data read that includes this nibble, also if it begins before it |
 | RUN = 0 and the keys | the keys still work, unlike 2.6, because 4.2 says that reading IN starts a poll itself. K sets RUN = 0 only in coma mode, with OUT = 0, where it makes no difference |
 | Asleep | the time goes on in steps of TIMER2, 1/8192 s |
+| Beeper | each change of bit 11 of OUT is reported with the time at the start of its instruction. At most 65,536 changes wait; the oldest go first. They are not part of the kept state, and a restored state is no change |
 
 ### 12.3 Setting the clock
 
@@ -620,6 +630,7 @@ Section 6.1 describes how the clock is set. These points are our own:
 | Elapsed time | the difference of the UTC time of day, because the other clock stands still on some systems while the computer sleeps |
 | Long step | at most 100 ms are emulated at once; the rest only moves the clock (12.3) |
 | Step back | less than 1 s is waited for; a larger one moves the clock |
+| Tones | in each step the changes of the beeper (4.2) become a tone: each time between two changes is a half period, and half periods within 1 % form one part. A tone whose last change is younger than two half periods stays open until the next step. A level that stays longer than 50 ms, or longer than twice the half period before it, is silence |
 | Files | `hp-48gx-state.bin` has the state (12.4). It is written to `hp-48gx-state.tmp` first, which then replaces it |
 | When | each minute, and when the view goes away |
 | Unusable file | a file that is unusable or cannot be read becomes `hp-48gx-state.unusable-N.bin`, with the first free number N from 1, before a new one is written. If that fails, nothing is written |

@@ -1,7 +1,6 @@
 using System.Collections.Concurrent;
-using Calcseum.CasioMg880.Plugin.Sound;
 
-namespace Calcseum.CasioMg880.Plugin.Tests;
+namespace Calcseum.Sound.Tests;
 
 /// <summary>
 /// The thread that plays, with a device of the test: REQ-14 and REQ-18. When the device closes: Design Notes of the story,

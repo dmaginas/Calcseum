@@ -1,4 +1,4 @@
-namespace Calcseum.CasioMg880.Plugin.Sound;
+namespace Calcseum.Sound;
 
 /// <summary>
 /// Plays the tones on a thread of its own, so nobody waits for the device. If the computer cannot play sound, nothing is

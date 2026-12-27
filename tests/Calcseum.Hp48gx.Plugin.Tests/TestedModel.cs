@@ -1,10 +1,14 @@
 using Avalonia;
 using Avalonia.Media;
 using Calcseum.Plugins;
+using Calcseum.Sound;
 
 namespace Calcseum.Hp48gx.Plugin.Tests;
 
-/// <summary>The HP 48GX with other folders for the ROM and for its memory. It never writes into the profile of the user.</summary>
+/// <summary>
+/// The HP 48GX with other folders for the ROM and for its memory. It never writes into the profile of the user, and it
+/// notes its tones instead of playing them.
+/// </summary>
 /// <param name="startHeight">The height of the window; with the height of the drawing, one unit is one pixel.</param>
 internal sealed class TestedModel(string romFolder, string stateFolder, TimeProvider clock, double? startHeight = null)
     : ICalculatorModel
@@ -19,7 +23,13 @@ internal sealed class TestedModel(string romFolder, string stateFolder, TimeProv
 
     public double StartHeight => startHeight ?? _model.StartHeight;
 
-    public CalculatorView CreateView() => new Hp48gxView(romFolder, stateFolder, clock);
+    /// <summary>The tones that the views have played, in their order.</summary>
+    public List<Tone> Tones { get; } = [];
+
+    /// <summary>Instead of noting the tones.</summary>
+    public Action<Tone>? Play { get; init; }
+
+    public CalculatorView CreateView() => new Hp48gxView(romFolder, stateFolder, clock, Play ?? Tones.Add);
 }
 
 /// <summary>Stands still until the test lets it go on. Its time zone is one hour ahead of UTC.</summary>

@@ -1,6 +1,6 @@
 using System.Runtime.InteropServices;
 
-namespace Calcseum.CasioMg880.Plugin.Sound;
+namespace Calcseum.Sound;
 
 /// <summary>Plays with the functions waveOut of Windows. The device uses the buffers one after the other, in a circle.</summary>
 internal sealed unsafe partial class WindowsSoundDevice : ISoundDevice

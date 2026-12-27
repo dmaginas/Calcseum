@@ -4,8 +4,8 @@ using Avalonia.Headless.XUnit;
 using Avalonia.Input;
 using Avalonia.Threading;
 using Calcseum.App;
-using Calcseum.CasioMg880.Plugin.Sound;
 using Calcseum.Hp35.Plugin;
+using Calcseum.Sound;
 using static Calcseum.CasioMg880.Mg880SwitchPosition;
 using static Calcseum.CasioMg880.Plugin.Tests.WindowDriver;
 

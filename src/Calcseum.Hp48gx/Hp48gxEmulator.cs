@@ -60,6 +60,15 @@ public sealed class Hp48gxEmulator
 
     public Hp48gxPicture ReadPicture() => PictureReader.Read(_machine);
 
+    /// <summary>The time of the machine now, on the same base as <see cref="Hp48gxBeeperChange.Time"/>. It starts at 0, also after <see cref="Restore"/>.</summary>
+    public TimeSpan Time => Beeper.ToTimeSpan(_machine.Time);
+
+    /// <summary>
+    /// The changes of the beeper since the last call, oldest first. If nobody takes them, only the newest
+    /// 65,536 are kept. A restored state reports none of its own.
+    /// </summary>
+    public IReadOnlyList<Hp48gxBeeperChange> TakeBeeperChanges() => _machine.Beeper.Take();
+
     /// <summary>Goes on in a state that <see cref="Save"/> gave. The result is null if the state is damaged or belongs to another ROM.</summary>
     public static Hp48gxEmulator? Restore(Hp48gxRom rom, ReadOnlySpan<byte> state)
     {

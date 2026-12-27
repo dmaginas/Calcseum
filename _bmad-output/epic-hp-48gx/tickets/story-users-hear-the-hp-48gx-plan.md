@@ -3,14 +3,14 @@ title: 'Users hear the HP 48GX'
 type: feature
 ticket: '5'
 created: '2026-12-27'
-status: draft
+status: built
 baseline_revision: '6c4bd602f6fb7a6a455098cf81666b6d5fa071a3'
 route: 'full'
 route_source: 'auto'
 risk: 'medium'
-review: ''
-review_source: ''
-lenses_ran: []
+review: quick
+review_source: pinned
+lenses_ran: ['quick']
 review_loop_iteration: 0
 context: ['_bmad-output/epic-hp-48gx/hp48gx-hardware.md', '_bmad-output/epic-hp-48gx/hp48gx-behaviour.md']
 ---
@@ -30,7 +30,7 @@ context: ['_bmad-output/epic-hp-48gx/hp48gx-hardware.md', '_bmad-output/epic-hp-
 **Always:**
 - All requirement clauses of the story file apply as written; this plan does not repeat them.
 - INV-1: no ROM, no code of another emulator; the beeper timing is measured on our own emulator with `roms/gxrom-k`.
-- INV-2: each test names its source: hardware.md 4.2, the AUR entry BEEP, behaviour.md C42 and flag −56, or "own choice". The measurement of how K makes a tone goes first into hp48gx-hardware.md 4.2, marked M.
+- INV-2: each test names its source: hardware.md 4.2, the AUR entry BEEP, behaviour.md C42 and flag −56, or "own choice". The measurement of how K makes a tone goes first into hp48gx-hardware.md 4.2, marked K (decided by the user on 2026-12-27: M already stands for the Mastracci source there).
 - INV-3: the engine gives only changes and times; it references no sound library and opens no device.
 - INV-4: the app does not change; the HP 48GX uses the existing `ISoundSource` and Sound entry.
 - The MG-880 sounds as before; only namespaces and the project of its sound code change.
@@ -75,16 +75,16 @@ context: ['_bmad-output/epic-hp-48gx/hp48gx-hardware.md', '_bmad-output/epic-hp-
 ## Tasks & Acceptance
 
 **Execution:**
-- [ ] `src/Calcseum.Sound/` -- new project; `git mv` the seven sound files and `Tone.cs`; namespace `Calcseum.Sound`; `AllowUnsafeBlocks`; no Avalonia -- agent A
-- [ ] `src/Calcseum.CasioMg880*`, `tests/Calcseum.CasioMg880*` -- the engine references `Calcseum.Sound`; fix the usings; nothing else -- agent A
-- [ ] `tests/Calcseum.Sound.Tests/` -- new project; `git mv` `SoundOutputTests.cs` and `ToneGeneratorTests.cs`; `Calcseum.slnx` gets both projects -- agent A
-- [ ] `src/Calcseum.Hp48gx/` -- beeper changes in `Hp48gxMachine.SetOutput`, the queue, and the API of Design Notes -- agent B
-- [ ] `tests/Calcseum.Hp48gx.Tests/BeeperTests.cs` -- the own-ROM row, the queue cap, a restored state reports no change; with K: BEEP and the error beep rows -- agent B
-- [ ] `_bmad-output/epic-hp-48gx/hp48gx-hardware.md` 4.2 -- M: on K, half periods and length of `440 1 BEEP` and of the error beep, and that −56 skips it -- agent B
-- [ ] `src/Calcseum.Hp48gx.Plugin/BeeperTones.cs` -- turns changes into a `Tone` per tick (Design Notes); pure -- agent C
-- [ ] `src/Calcseum.Hp48gx.Plugin/Hp48gxView.cs`, `Hp48gxModel.cs`, csproj -- references `Calcseum.Sound`; `ISoundSource`; `Action<Tone> play` in the test constructor; drain in `Advance`; silence on detach and on mute -- agent C
-- [ ] `tests/Calcseum.Hp48gx.Plugin.Tests/BeeperTonesTests.cs`, `SoundTests.cs` -- the Tones, Leaving, Mute, No output rows, with a fake `play` and an emulator of an own ROM -- agent C
-- [ ] `README.md`, `docs/plugin-guide.md` -- the HP 48GX beeps; sound no longer missing; the shared library in the project table -- agent C
+- [x] `src/Calcseum.Sound/` -- new project; `git mv` the seven sound files and `Tone.cs`; namespace `Calcseum.Sound`; `AllowUnsafeBlocks`; no Avalonia -- agent A
+- [x] `src/Calcseum.CasioMg880*`, `tests/Calcseum.CasioMg880*` -- the engine references `Calcseum.Sound`; fix the usings; nothing else -- agent A
+- [x] `tests/Calcseum.Sound.Tests/` -- new project; `git mv` `SoundOutputTests.cs` and `ToneGeneratorTests.cs`; `Calcseum.slnx` gets both projects -- agent A
+- [x] `src/Calcseum.Hp48gx/` -- beeper changes in `Hp48gxMachine.SetOutput`, the queue, and the API of Design Notes -- agent B
+- [x] `tests/Calcseum.Hp48gx.Tests/BeeperTests.cs` -- the own-ROM row, the queue cap, a restored state reports no change; with K: BEEP and the error beep rows -- agent B
+- [x] `_bmad-output/epic-hp-48gx/hp48gx-hardware.md` 4.2 -- M: on K, half periods and length of `440 1 BEEP` and of the error beep, and that −56 skips it -- agent B
+- [x] `src/Calcseum.Hp48gx.Plugin/BeeperTones.cs` -- turns changes into a `Tone` per tick (Design Notes); pure -- agent C
+- [x] `src/Calcseum.Hp48gx.Plugin/Hp48gxView.cs`, `Hp48gxModel.cs`, csproj -- references `Calcseum.Sound`; `ISoundSource`; `Action<Tone> play` in the test constructor; drain in `Advance`; silence on detach and on mute -- agent C
+- [x] `tests/Calcseum.Hp48gx.Plugin.Tests/BeeperTonesTests.cs`, `SoundTests.cs` -- the Tones, Leaving, Mute, No output rows, with a fake `play` and an emulator of an own ROM -- agent C
+- [x] `README.md`, `docs/plugin-guide.md` -- the HP 48GX beeps; sound no longer missing; the shared library in the project table -- agent C
 
 **Acceptance Criteria:**
 - REQ-21: WHEN the view drains changes, it shall call `play` in the same `Advance`, so a tone starts within one tick (17 ms) plus the device buffer (40 ms).
@@ -93,9 +93,29 @@ context: ['_bmad-output/epic-hp-48gx/hp48gx-hardware.md', '_bmad-output/epic-hp-
 
 ## Implementation Notes
 
+- One agent built A, B, and C one after the other; no parallel agents.
+- `SystemSoundDevice` is public, not internal: both plugin models call `SystemSoundDevice.Open`, so internal does not compile.
+- `BeeperTones.Next` returns `Tone?`: null means "nothing new to play" (no tone, or the open tone goes on), `Tone.Silence` ends an open tone. This replaces the check in the view that the Design Notes describe.
+- Own choices beyond the Design Notes, in hp48gx-hardware.md 12.5: a level longer than 50 ms, or longer than twice the half period before it, is a pause without volume. Without this rule, the pause between two BEEPs would be heard as a low buzz.
+- Measurement on K (hardware.md 4.2): `440 1 BEEP` gives half periods of 1.1400 ms (438.6 Hz, −0.3 %) for 997.5 ms; the error beep is 1410 Hz for 73.4 ms; with flag −56 set, `BEEP` is silent too. It is marked K, the document's letter for our own observation, because M names Mastracci there.
+- The view drops the changes and resets `BeeperTones` when it leaves the window, so that a transfer that runs on is not heard later.
+- `tests/Calcseum.App.Tests/StartTests.cs` lists `Calcseum.Sound.dll` in both plugin folders.
+
 ## Plan Change Log
 
 ## Review Triage Log
+
+| # | Finding | Verdict | Evidence | Route |
+|---|---|---|---|---|
+| 1 | hardware.md 4.2 marks the measurement K, not M; the legend gives K as rough times of a probe machine | low | The user decided K on 2026-12-27 (INV-2); the legend did not cover exact times of our emulator | patch: one sentence in "What K means" |
+| 2 | `BeeperTones.AddInterval`: a drop of more than 2× counts as a pause | false | Between two BEEPs the ROM always leaves the level low for the RPL code between them, a real gap; the rule is what keeps that gap silent instead of a low buzz. Without a gap the silent part is one half period | rejected |
+| 3 | `BeeperTones.Next`: a closed tone cuts the closed tone before it | low | A closed tone starts and ends in one step, so it overlaps the next only after a catch-up step of up to 100 ms, by at most the step; the fix needs a new rule | rejected: rare, fix adds complexity |
+| 4 | Both plugin folders ship `Calcseum.Sound.dll`; `LoadFrom` shares the first copy | low | Both copies come from the same build and are identical; harm needs a plugin folder from another build | rejected: hypothetical, fix adds a load context |
+| 5 | `ToneGeneratorTests.cs` starts with a blank line | low | Line 1 was empty after the removed `using` | patch: line deleted |
+| 6 | Task checkboxes unticked | — | About the plan file, no defect in the code | rejected; ticked anyway |
+| 7 | `SystemSoundDevice` public and `Tone?` not in the Plan Change Log | — | Recorded in Implementation Notes; no defect in the code | rejected |
+
+The two patches were applied directly, without the implementer, because each is one line in a document or a blank line.
 
 ## Design Notes
 

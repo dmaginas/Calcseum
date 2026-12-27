@@ -1,6 +1,4 @@
-using Calcseum.CasioMg880.Plugin.Sound;
-
-namespace Calcseum.CasioMg880.Plugin.Tests;
+namespace Calcseum.Sound.Tests;
 
 /// <summary>
 /// Measures the calculated samples. The tones are those of mg880-behaviour.md, Sound and Melody mode; the limits against

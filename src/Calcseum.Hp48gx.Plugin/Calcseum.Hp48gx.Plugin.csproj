@@ -6,10 +6,14 @@
   <ItemGroup>
     <AvaloniaResource Include="Assets\**" />
   </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Calcseum.Hp48gx.Plugin.Tests" />
+  </ItemGroup>
   <!-- The app brings Avalonia and Calcseum.Plugins, so they do not belong into the folder plugins. -->
   <ItemGroup>
     <PackageReference Include="Avalonia" Version="12.2.2" ExcludeAssets="runtime" />
     <ProjectReference Include="..\Calcseum.Plugins\Calcseum.Plugins.csproj" Private="false" ExcludeAssets="runtime" />
     <ProjectReference Include="..\Calcseum.Hp48gx\Calcseum.Hp48gx.csproj" />
+    <ProjectReference Include="..\Calcseum.Sound\Calcseum.Sound.csproj" />
   </ItemGroup>
 </Project>

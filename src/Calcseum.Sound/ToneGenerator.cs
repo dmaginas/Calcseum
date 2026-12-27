@@ -1,4 +1,4 @@
-namespace Calcseum.CasioMg880.Plugin.Sound;
+namespace Calcseum.Sound;
 
 /// <summary>Calculates the samples of the tones: a square wave with equal halves (mg880-behaviour.md, Sound).</summary>
 public sealed class ToneGenerator

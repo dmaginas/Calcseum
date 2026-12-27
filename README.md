@@ -8,7 +8,7 @@ Every operating system brings a calculator app, but it is always the same calcul
 
 > Status: version 1.0.0. All four models are complete, with all of their keys and switches: the HP-35, the Texas Instruments Datamath II, the Casio MG-880, and the Sharp EL-531TH.
 
-The HP-35 from 1972 is a simulator. It behaves like the original (stack, keys, display format, errors) but calculates with modern mathematics, so the last digits can differ. If you supply [a ROM file](#rom-file), an emulator of the original processor runs the original program at its original speed instead. The Datamath II (TI-2500 II) from 1974 is a simulator too, with 8 digits that are cut and not rounded, constants, and percent. The MG-880 from 1980 is a simulator too, with 8 digits, constants, percent, a memory, the game Digital Invader, and a melody mode. Its tones are calculated; there is no recording. The EL-531TH, a scientific school calculator of the 2010s, is a simulator too. It calculates with 14 digits and shows 10. The [HP 48GX](#hp-48gx) from 1993 is in work: it is an emulator that needs a ROM file of yours. It calculates and loads and saves objects as files, but sound and memory cards are still missing. More models follow later. This repository contains no ROMs.
+The HP-35 from 1972 is a simulator. It behaves like the original (stack, keys, display format, errors) but calculates with modern mathematics, so the last digits can differ. If you supply [a ROM file](#rom-file), an emulator of the original processor runs the original program at its original speed instead. The Datamath II (TI-2500 II) from 1974 is a simulator too, with 8 digits that are cut and not rounded, constants, and percent. The MG-880 from 1980 is a simulator too, with 8 digits, constants, percent, a memory, the game Digital Invader, and a melody mode. Its tones are calculated; there is no recording. The EL-531TH, a scientific school calculator of the 2010s, is a simulator too. It calculates with 14 digits and shows 10. The [HP 48GX](#hp-48gx) from 1993 is in work: it is an emulator that needs a ROM file of yours. It calculates, beeps, and loads and saves objects as files, but memory cards are still missing. More models follow later. This repository contains no ROMs.
 
 A [web version](#web-version) for computers and phones has all four models too.
 
@@ -20,12 +20,13 @@ A [web version](#web-version) for computers and phones has all four models too.
 | [src/Calcseum.Hp35](src/Calcseum.Hp35) | The two engines of the HP-35, simulator and emulator, without a user interface |
 | [src/Calcseum.Datamath.Plugin](src/Calcseum.Datamath.Plugin) | The Datamath II as a plugin: drawing, keys, and computer keyboard |
 | [src/Calcseum.Datamath](src/Calcseum.Datamath) | The engine of the Datamath II without a user interface |
-| [src/Calcseum.CasioMg880.Plugin](src/Calcseum.CasioMg880.Plugin) | The MG-880 as a plugin: drawing, keys, computer keyboard, sound output, and the file with the high score |
+| [src/Calcseum.CasioMg880.Plugin](src/Calcseum.CasioMg880.Plugin) | The MG-880 as a plugin: drawing, keys, computer keyboard, and the file with the high score |
 | [src/Calcseum.CasioMg880](src/Calcseum.CasioMg880) | The engine of the MG-880, calculator, game, and melody mode, without a user interface; it reports its tones |
 | [src/Calcseum.SharpEl531th.Plugin](src/Calcseum.SharpEl531th.Plugin) | The EL-531TH as a plugin: drawing, keys, and computer keyboard |
 | [src/Calcseum.SharpEl531th](src/Calcseum.SharpEl531th) | The engine of the EL-531TH without a user interface |
-| [src/Calcseum.Hp48gx.Plugin](src/Calcseum.Hp48gx.Plugin) | The HP 48GX as a plugin, in work: drawing, keys, computer keyboard, and the file with the memory |
+| [src/Calcseum.Hp48gx.Plugin](src/Calcseum.Hp48gx.Plugin) | The HP 48GX as a plugin, in work: drawing, keys, computer keyboard, the tones of its beeper, and the file with the memory |
 | [src/Calcseum.Hp48gx](src/Calcseum.Hp48gx) | The engine of the HP 48GX, an emulator without a ROM or a user interface: memory, hardware registers, timers, display, and keys around the Saturn processor. [Its document](_bmad-output/epic-hp-48gx/hp48gx-hardware.md) has the rules and their sources |
+| [src/Calcseum.Sound](src/Calcseum.Sound) | The sound output that the plugins share: tones of a square wave, and the sound libraries of Windows, Linux, and macOS. The MG-880 and the HP 48GX use it |
 | [src/Calcseum.Saturn](src/Calcseum.Saturn) | The Saturn processor of several HP calculators, without a memory, a ROM, or a user interface. The HP 48GX uses it. [Its document](_bmad-output/epic-hp-48gx/hp48gx-processor.md) has the instructions and their sources |
 | [web](web) | The web version: the app in `src`, and the built-in TI-Datamath with its engine and its drawing in `models`. All other web models, also the HP-35, the MG-880, and the EL-531TH, are in the repository [calcseum-models](https://github.com/dmaginas/calcseum-models) |
 | [BUILD.md](BUILD.md) | How to build, test, and package the app, and how to build and upload the web version |
@@ -191,7 +192,7 @@ MELODY, the blue key, plays "When the Saints Go Marching In" again and again, an
 | Linux | ALSA, the library `libasound.so.2`; most desktops have it, on Debian and Ubuntu it is in the package `libasound2` or `libasound2t64` | measured in a container, and heard on Ubuntu 26.04 LTS in a virtual machine |
 | macOS | AudioToolbox, part of macOS | not tested, because no Mac was available |
 
-There is a package only for Windows; on the other systems, start the app from the source. Without the library, the MG-880 works silently. After 30 seconds of silence, the app closes the sound output. The next tone then comes a moment later. If you let its key go before that, you hear the note only briefly.
+There is a package only for Windows; on the other systems, start the app from the source. Without the library, the MG-880 and the HP 48GX work silently. After 30 seconds of silence, the app closes the sound output. The next tone then comes a moment later. If you let its key go before that, you hear the note only briefly.
 
 ### Sharp EL-531TH
 
@@ -255,7 +256,9 @@ After an error, ◀ or ▶ puts the cursor on its place, and ON/C clears the equ
 
 ### HP 48GX
 
-This model is in work. It calculates with the original program, has all 49 keys, and [loads and saves objects as files](#objects-as-files). Still missing are the sound and the memory cards.
+This model is in work. It calculates with the original program, has all 49 keys, and [loads and saves objects as files](#objects-as-files). Still missing are the memory cards.
+
+The beeper sounds as the program switches it: `BEEP`, the error beep, and the alarms. Its tones count in the time of the calculator, so `440 1 BEEP` is one second of the note A. Flag −56 set turns the error beep and `BEEP` off. `Sound` in the menu turns the tones off and on, as for the MG-880 ([sound on the operating systems](#sound-on-the-operating-systems)).
 
 The mouse and the touch screen press all keys. A key stays down as long as you hold it, and you can hold several at the same time. "Calcseum" stands in the place of the logo.
 

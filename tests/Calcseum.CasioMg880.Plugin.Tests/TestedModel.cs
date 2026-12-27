@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Media;
 using Calcseum.App;
 using Calcseum.Plugins;
+using Calcseum.Sound;
 using static Calcseum.CasioMg880.Plugin.Tests.WindowDriver;
 
 namespace Calcseum.CasioMg880.Plugin.Tests;

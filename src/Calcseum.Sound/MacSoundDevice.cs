@@ -1,6 +1,6 @@
 using System.Runtime.InteropServices;
 
-namespace Calcseum.CasioMg880.Plugin.Sound;
+namespace Calcseum.Sound;
 
 /// <summary>
 /// Plays with an AudioQueue of macOS. The queue uses the buffers one after the other, in a circle. Nobody has tried this

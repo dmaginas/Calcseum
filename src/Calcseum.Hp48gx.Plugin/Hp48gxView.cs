@@ -3,15 +3,16 @@ using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Threading;
 using Calcseum.Plugins;
+using Calcseum.Sound;
 
 namespace Calcseum.Hp48gx.Plugin;
 
 /// <summary>
 /// The HP 48GX: passes the keys to the emulator and shows its picture. It gives the emulator the time of the computer and
-/// keeps its state in a file. Without a valid ROM file, nothing runs, and the display says so. Its menu entries load an
-/// object from a file onto the stack and save the object of level 1 into a file.
+/// keeps its state in a file, and plays the tones of its beeper. Without a valid ROM file, nothing runs, and the display
+/// says so. Its menu entries load an object from a file onto the stack and save the object of level 1 into a file.
 /// </summary>
-public sealed class Hp48gxView : CalculatorView, IMenuEntrySource
+public sealed class Hp48gxView : CalculatorView, IMenuEntrySource, ISoundSource
 {
     /// <summary>The emulator gets its time about 60 times per second.</summary>
     private static readonly TimeSpan TickTime = TimeSpan.FromSeconds(1.0 / 60);
@@ -36,6 +37,7 @@ public sealed class Hp48gxView : CalculatorView, IMenuEntrySource
     private readonly string _romPath;
     private readonly StateFile _stateFile;
     private readonly TimeProvider _clock;
+    private readonly Action<Tone> _play;
 
     private readonly LiquidCrystalDisplay _display = new() { Name = "Display" };
 
@@ -51,6 +53,9 @@ public sealed class Hp48gxView : CalculatorView, IMenuEntrySource
 
     private Hp48gxEmulator? _emulator;
 
+    private BeeperTones _tones = new();
+    private bool _isSoundOn = true;
+
     /// <summary>The time of the computer up to which the emulator has got its time.</summary>
     private DateTimeOffset _lastTime;
 
@@ -64,16 +69,18 @@ public sealed class Hp48gxView : CalculatorView, IMenuEntrySource
     private (Hp48gxTransfer Transfer, TaskCompletionSource<Hp48gxTransfer> End)? _transfer;
 
     /// <summary>The ROM file is in the folder <c>rom</c> beside this library, because the user can rename the folder of the plugin.</summary>
-    public Hp48gxView()
-        : this(Path.Combine(Path.GetDirectoryName(typeof(Hp48gxView).Assembly.Location) ?? "", "rom"), StateFile.DefaultFolder, TimeProvider.System)
+    /// <param name="play">Plays a tone instead of the one before. It must return at once.</param>
+    public Hp48gxView(Action<Tone> play)
+        : this(Path.Combine(Path.GetDirectoryName(typeof(Hp48gxView).Assembly.Location) ?? "", "rom"), StateFile.DefaultFolder, TimeProvider.System, play)
     {
     }
 
-    public Hp48gxView(string romFolder, string stateFolder, TimeProvider clock)
+    public Hp48gxView(string romFolder, string stateFolder, TimeProvider clock, Action<Tone> play)
     {
         _romPath = Path.Combine(romFolder, "hp-48gx.rom");
         _stateFile = new StateFile(stateFolder);
         _clock = clock;
+        _play = play;
         Children.Add(new CaseDrawing());
         Children.Add(_display);
         foreach (var place in KeyPlace.All)
@@ -92,6 +99,23 @@ public sealed class Hp48gxView : CalculatorView, IMenuEntrySource
     public override string EngineLine => _engineLine;
 
     public IReadOnlyList<FileMenuEntry> MenuEntries { get; }
+
+    /// <summary>Off, the beeper is silent, and the program runs the same: the changes are taken and dropped.</summary>
+    public bool IsSoundOn
+    {
+        get => _isSoundOn;
+        set
+        {
+            if (value != _isSoundOn)
+            {
+                _isSoundOn = value;
+                if (!value)
+                {
+                    _play(Tone.Silence);
+                }
+            }
+        }
+    }
 
     /// <summary>Reads the files only now, so that a ROM counts that was added while the app runs, and the state of the view before.</summary>
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
@@ -120,6 +144,11 @@ public sealed class Hp48gxView : CalculatorView, IMenuEntrySource
 
         CancelTransfer();
         KeepState();
+
+        // Another model, or the app closes. What the program did meanwhile is not heard later.
+        _play(Tone.Silence);
+        _emulator?.TakeBeeperChanges();
+        _tones = new BeeperTones();
     }
 
     public override void PressComputerKey(KeyEventArgs e)
@@ -243,6 +272,7 @@ public sealed class Hp48gxView : CalculatorView, IMenuEntrySource
         }
 
         PassTime(_emulator);
+        PlayTones(_emulator);
         FinishTransfer();
         _display.Picture = _emulator.ReadPicture();
         if (_clock.GetElapsedTime(_lastWrite) >= TimeBetweenWrites)
@@ -272,6 +302,15 @@ public sealed class Hp48gxView : CalculatorView, IMenuEntrySource
         }
 
         emulator.Advance(step);
+    }
+
+    /// <summary>The tone starts in the same step as the instructions that made it, so it comes one step late at most.</summary>
+    private void PlayTones(Hp48gxEmulator emulator)
+    {
+        if (_tones.Next(emulator.TakeBeeperChanges(), emulator.Time) is { } tone && _isSoundOn)
+        {
+            _play(tone);
+        }
     }
 
     /// <summary>Reads the file and puts its object on level 1 as soon as the program waits for a key.</summary>

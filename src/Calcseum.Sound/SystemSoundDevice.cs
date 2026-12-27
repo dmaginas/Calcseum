@@ -1,7 +1,7 @@
-namespace Calcseum.CasioMg880.Plugin.Sound;
+namespace Calcseum.Sound;
 
 /// <summary>The standard sound output of the operating system.</summary>
-internal static class SystemSoundDevice
+public static class SystemSoundDevice
 {
     /// <summary>
     /// The samples on their way to the device: 40 ms. More would delay each tone, less could leave gaps on a busy computer.

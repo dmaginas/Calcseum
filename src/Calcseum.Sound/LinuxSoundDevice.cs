@@ -1,7 +1,7 @@
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 
-namespace Calcseum.CasioMg880.Plugin.Sound;
+namespace Calcseum.Sound;
 
 /// <summary>Plays with ALSA, the sound library of Linux.</summary>
 internal sealed unsafe partial class LinuxSoundDevice : ISoundDevice

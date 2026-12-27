@@ -1,7 +1,7 @@
 using Avalonia;
 using Avalonia.Media;
-using Calcseum.CasioMg880.Plugin.Sound;
 using Calcseum.Plugins;
+using Calcseum.Sound;
 
 namespace Calcseum.CasioMg880.Plugin;
 

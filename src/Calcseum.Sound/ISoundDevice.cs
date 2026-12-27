@@ -1,4 +1,4 @@
-namespace Calcseum.CasioMg880.Plugin.Sound;
+namespace Calcseum.Sound;
 
 /// <summary>
 /// An open sound output of the operating system for one channel of 16-bit samples at
