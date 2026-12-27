@@ -384,6 +384,15 @@ The reset button does the same, but RAM keeps its contents.
 - Memory with 8 bits: reads at even and odd addresses take different time (C 7.5). No figures for the Yorke.
 - The clock must come from TIMER2 in real time, not from counted cycles, if the emulator falls behind.
 
+**Speed for story 2:** 7,868,000 quarter cycles a second while DON = 0 and 7,083,000 while DON = 1, as measured in hp48gx-processor.md, Cycles. This replaces the 11 % above, which only estimates the same difference. Compared on 2026-12-27 with run times that users published for a real HP 48GX (weight as F):
+
+| Program | Real device | Emulator, display on | Source |
+|---|---|---|---|
+| `« 1 10000 FOR I NEXT »` | "less than 28 seconds" | 27.0 s | <https://ticalc.org/archives/oldmail/calc-ti/1998_October/msg00168.html> |
+| `« 1 1 2499 START √ SQ LN EXP ATAN TAN 1 + NEXT »` in RAD | 117 s, revision R | 109.4 s | <https://groups.google.com/g/comp.sys.hp48/c/Y9mNtjmYqA0> |
+
+So the emulator can be up to about 7 % too fast. The device, its revision, and its temperature differ too, so no correction is made. The original of the second program also reads TICKS before and after the loop.
+
 ### 6.1 Setting date and time (for REQ-11)
 
 - 80058, 13 nibbles: time of the next TIMER2 event, in 1/8192 s. 80065, 4 nibbles: its CRC (V p. 214, R).
@@ -391,6 +400,9 @@ The reset button does the same, but RAM keeps its contents.
 - Zero is 1 January of the year **0**, Gregorian calendar backwards: 1970-01-01 is day 719528. K: with the year 1, as V p. 212 says, DATE is 366 days wrong.
 - To set the clock: only while the processor sleeps in SHUTDN and no interrupt is in service. Write now + TIMER2 to 80058 and the CRC (start value 0) to 80065. A wrong CRC makes the program restart ("system time corrupt", F 8.13).
 - 80069, 13 nibbles, is the time of the automatic switch-off in the same unit (V p. 214). After a jump of the clock it can be in the past, so that the calculator switches off. Alarms that have passed become due.
+- K: at the first start the clock begins at 1991-01-01 00:00. A time that is set while the program asks "Try To Recover Memory?" stays after NO.
+- **Setting the clock is not enough for alarms.** The program looks at them only when TIMER2 fires, and it has set TIMER2 for the old time: up to 10 minutes ahead while the display is on, up to 72 hours while it is off. K: with an alarm 10 s after the new time, nothing happened in 40 s.
+- So also write a small value to TIMER2, and compute 80058 with this value. The program then sets TIMER2 anew. K, with 16 steps: an alarm 10 s ahead came after 10.0 s, one 120 s ahead after 120.0 s, and one that had passed at once, with the calculator on and off. Without an alarm, a calculator that is off switches its display on for about 0.1 s and off again.
 
 ## 7. Ports without a card
 
