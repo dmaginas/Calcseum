@@ -10,7 +10,7 @@ Every operating system brings a calculator app, but it is always the same calcul
 
 The HP-35 from 1972 is a simulator. It behaves like the original (stack, keys, display format, errors) but calculates with modern mathematics, so the last digits can differ. If you supply [a ROM file](#rom-file), an emulator of the original processor runs the original program at its original speed instead. The Datamath II (TI-2500 II) from 1974 is a simulator too, with 8 digits that are cut and not rounded, constants, and percent. The MG-880 from 1980 is a simulator too, with 8 digits, constants, percent, a memory, the game Digital Invader, and a melody mode. Its tones are calculated; there is no recording. The EL-531TH, a scientific school calculator of the 2010s, is a simulator too. It calculates with 14 digits and shows 10. More models follow later. This repository contains no ROMs.
 
-A [web version](#web-version) for computers and phones is being built. It has all four models so far; the EL-531TH there still lacks the number bases and the statistics.
+A [web version](#web-version) for computers and phones is being built. It has all four models so far.
 
 | Path | Content |
 |---|---|
@@ -255,7 +255,7 @@ So far it has the [HP-35](#hp-35), the [TI-Datamath](#ti-datamath), the [Casio M
 
 The web MG-880 has the calculator, the game, and the [melody mode](#melody-mode), with [sound](#sound-in-the-web-version). The browser keeps the high score; if it refuses to store data, the high score stays until you close the page. While the page is hidden, the MG-880 is silent, and the game and the song stand still. Then they go on from the same place.
 
-The web EL-531TH calculates with equations, functions, fractions, and times as in the desktop app, but has no number bases and no statistics yet: ▶BIN, ▶PEN, ▶OCT, ▶HEX, and ▶DEC change nothing, and STAT in the menu MODE keeps the menu. Z presses 2ndF in place of Tab, because Tab moves the focus in the browser, so that the menu stays reachable without a mouse. Its memories live only while the page is open.
+The web EL-531TH calculates with equations, functions, fractions, times, number bases, and statistics as in the desktop app. Z presses 2ndF in place of Tab, because Tab moves the focus in the browser, so that the menu stays reachable without a mouse. Its memories and the data of the statistics live only while the page is open.
 
 - Press the keys with the mouse or a finger. A key counts when it goes down. On the HP-35, a finger may also touch the gap beside a key: the nearer key counts.
 - `Menu` at the top left shows the models and marks the current one. Choose another one to switch to it; it is then switched on and has no earlier numbers. The grey line below the models names the engine that calculates. `Licences` opens the licences of the parts inside.
