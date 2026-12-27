@@ -3,7 +3,7 @@ title: 'Users calculate with number bases and statistics on an EL-531TH in the b
 type: feature
 ticket: '7'
 created: '2026-12-27'
-status: built
+status: done
 baseline_revision: 'Calcseum 95e36532fbaa4b93551b18fbaa203b0fb16c2707; calcseum-models 753ef090091ff3d404f10cbdc67c31520a5a89fc'
 route: full
 route_source: auto
