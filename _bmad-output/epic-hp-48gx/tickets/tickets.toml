@@ -96,6 +96,48 @@ risk = "high"
 refine = true
 
 [[entry]]
+id = 13
+type = "story"
+title = "The processor of the HP 48GX executes its instructions in the browser"
+description = "A TypeScript library in shared/saturn of calcseum-models executes programs for the Saturn processor, instruction by instruction, with the same results as the C# library. Story 7 connects it with the memory, the display, and the keys."
+verify = "The instruction tests with small programs of our own pass in TypeScript, without a ROM, with the values of the C# tests."
+covers = ["REQ-02"]
+invariants = ["INV-1", "INV-2", "INV-3"]
+after = [11]
+hitl = false
+risk = "high"
+refine = true
+notes = ["Built in the repository calcseum-models."]
+
+[[entry]]
+id = 7
+type = "story"
+title = "Users run the original program of the HP 48GX in the browser"
+description = "With a ROM file chosen in the menu, the web HP 48GX starts its original program and calculates in a plain drawing, at its speed, with the clock, and off and on. Without the file, the display says that it is missing."
+verify = "The shared cases pass in TypeScript; a person chooses the ROM file and calculates; the network log shows no upload."
+covers = ["REQ-03", "REQ-04", "REQ-05", "REQ-07", "REQ-08", "REQ-09", "REQ-10", "REQ-11", "REQ-12", "REQ-29"]
+invariants = ["INV-1", "INV-2", "INV-3", "INV-4", "INV-5", "INV-6"]
+after = [13, 2]
+hitl = true
+risk = "high"
+refine = true
+notes = ["Built in the repository calcseum-models, as an external model."]
+
+[[entry]]
+id = 14
+type = "story"
+title = "Users see an HP 48GX true to the device in the browser"
+description = "The web HP 48GX is drawn true to scale with all labels and takes the computer keyboard, and the documents of both repositories describe it. A person compares the look on a computer and a phone."
+verify = "A person plots a function in a desktop browser and on a phone and finds the drawing true to the device; the computer keyboard presses the keys."
+covers = ["REQ-15", "REQ-16", "REQ-30"]
+invariants = ["INV-1", "INV-4", "INV-5"]
+after = [7, 3]
+hitl = true
+risk = "medium"
+refine = true
+notes = ["Built in the repository calcseum-models; the README of Calcseum changes too."]
+
+[[entry]]
 id = 12
 type = "story"
 title = "Users find their ROM file again in the browser"
@@ -107,20 +149,6 @@ after = []
 hitl = true
 risk = "low"
 refine = true
-
-[[entry]]
-id = 7
-type = "story"
-title = "Users run the original program of the HP 48GX in the browser"
-description = "The engine and the drawing are ported to calcseum-models, and the program starts from the ROM file that the user chooses in the menu."
-verify = "The shared cases pass in TypeScript; a person plots a function on a computer and a phone; the network log shows no upload."
-covers = ["REQ-02", "REQ-03", "REQ-04", "REQ-05", "REQ-07", "REQ-08", "REQ-09", "REQ-10", "REQ-11", "REQ-12", "REQ-15", "REQ-16", "REQ-29", "REQ-30"]
-invariants = ["INV-1", "INV-2", "INV-3", "INV-4", "INV-5", "INV-6"]
-after = [2, 3]
-hitl = true
-risk = "high"
-refine = true
-notes = ["Built in the repository calcseum-models, as an external model."]
 
 [[entry]]
 id = 8

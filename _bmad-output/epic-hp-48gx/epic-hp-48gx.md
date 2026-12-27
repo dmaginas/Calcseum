@@ -77,7 +77,9 @@ The user supplies a ROM file and calculates, plots, and programs on the HP 48GX,
 | **S5** | Desktop: sound | REQ-21, REQ-22 | INV-1, INV-2, INV-3, INV-4 | none |
 | **S6** | Desktop: memory cards | REQ-23, REQ-24, REQ-25, REQ-33 | INV-1 to INV-6 | none |
 | **S12** | Web app: the ROM file stays between two visits, also for the HP-35 | REQ-31, REQ-32 | INV-1, INV-4, INV-5, INV-6 | none |
-| **S7** | Web: the original program calculates, with its look | REQ-02, REQ-03, REQ-04, REQ-05, REQ-07, REQ-08, REQ-09, REQ-10, REQ-11, REQ-12, REQ-15, REQ-16, REQ-29, REQ-30 | INV-1 to INV-6 | none |
+| **S13** | Web: the processor executes its instructions, without a picture | REQ-02 | INV-1, INV-2, INV-3 | none |
+| **S7** | Web: the original program calculates, in a plain drawing, with speed, clock, and off and on | REQ-03, REQ-04, REQ-05, REQ-07, REQ-08, REQ-09, REQ-10, REQ-11, REQ-12, REQ-29 | INV-1 to INV-6 | none |
+| **S14** | Web: look, computer keyboard, and documents | REQ-15, REQ-16, REQ-30 | INV-1, INV-4, INV-5 | none |
 | **S8** | Web: the kept memory and the sound | REQ-13, REQ-14, REQ-21, REQ-22 | INV-1 to INV-6 | none |
 | **S9** | Web app: several files of a model, and a file to save | REQ-27, REQ-28 | INV-1, INV-4, INV-6 | none |
 | **S10** | Web: objects as files, and memory cards | REQ-18, REQ-19, REQ-20, REQ-23, REQ-24, REQ-25 | INV-1 to INV-6 | none |
@@ -133,3 +135,5 @@ The user supplies a ROM file and calculates, plots, and programs on the HP 48GX,
 - Checked on 2026-12-27: files of the revisions L, M, P, and R pass the checksum of hardware 9.3 once the 64 nibbles behind the hardware registers count as zeros. Files read out of a calculator hold register values there.
 - Decision: 2026-12-27, Memory cards (story 6): slot 1 takes 32 KB and 128 KB, slot 2 also 512 KB, 1 MB, 2 MB, and 4 MB with the bank switcher. Cards have no write protection. Cards go in and out only while the calculator is off. A card can be saved as a file (REQ-33).
 - Open question: whether the browser also saves a card as a file (REQ-33 in story 10); settle when story 10 is refined.
+- Decision: 2026-12-27, Story 7 is split in three, as on the desktop: story 13 brings the processor to `shared/saturn` in `calcseum-models`, story 7 the original program in a plain drawing with speed, clock, and off and on, story 14 the look, the computer keyboard, and the documents. Declined: a split in two, which would leave thirteen requirements in story 7.
+- Decision: 2026-12-27, The user wants the stories 13, 7, and 14 built before story 12. This replaces the order of the decision that story 12 is built before story 7.
