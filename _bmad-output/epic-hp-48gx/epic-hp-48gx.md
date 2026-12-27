@@ -68,7 +68,6 @@ The user supplies a ROM file and calculates, plots, and programs on the HP 48GX,
 
 | Story | Chunky Vertical Slice | Requirements Covered | Binding Invariants | OKRs Moved |
 | --- | --- | --- | --- | --- |
-| **S12** | Web app: the ROM file stays between two visits, also for the HP-35 | REQ-31, REQ-32 | INV-1, INV-4, INV-5, INV-6 | none |
 | **S11** | Desktop: the processor executes its instructions, without a picture | REQ-02 | INV-1, INV-2, INV-3 | none |
 | **S1** | Desktop: the original program starts and calculates, in a plain drawing | REQ-01, REQ-03, REQ-04, REQ-05, REQ-06, REQ-08, REQ-09, REQ-29 | INV-1 to INV-6 | none |
 | **S2** | Desktop: speed, clock, off and on, and the kept memory | REQ-10, REQ-11, REQ-12, REQ-13, REQ-14 | INV-1 to INV-6 | none |
@@ -76,6 +75,7 @@ The user supplies a ROM file and calculates, plots, and programs on the HP 48GX,
 | **S4** | Desktop: menu entries of a plugin, objects as files | REQ-18, REQ-19, REQ-20, REQ-26 | INV-1 to INV-6 | none |
 | **S5** | Desktop: sound | REQ-21, REQ-22 | INV-1, INV-2, INV-3, INV-4 | none |
 | **S6** | Desktop: memory cards | REQ-23, REQ-24, REQ-25 | INV-1 to INV-6 | none |
+| **S12** | Web app: the ROM file stays between two visits, also for the HP-35 | REQ-31, REQ-32 | INV-1, INV-4, INV-5, INV-6 | none |
 | **S7** | Web: the original program calculates, with its look | REQ-02, REQ-03, REQ-04, REQ-05, REQ-07, REQ-08, REQ-09, REQ-10, REQ-11, REQ-12, REQ-15, REQ-16, REQ-29, REQ-30 | INV-1 to INV-6 | none |
 | **S8** | Web: the kept memory and the sound | REQ-13, REQ-14, REQ-21, REQ-22 | INV-1 to INV-6 | none |
 | **S9** | Web app: several files of a model, and a file to save | REQ-27, REQ-28 | INV-1, INV-4, INV-6 | none |
@@ -127,3 +127,4 @@ The user supplies a ROM file and calculates, plots, and programs on the HP 48GX,
 - Decision: 2026-12-27, The user wants the Saturn processor to serve several calculators, in C# and on the web. It is a library of its own: `src/Calcseum.Saturn` here, and `shared/saturn` in `calcseum-models`, which story 7 builds. The HP 48GX supplies memory, keys, and devices through its interface.
 - Limits of this decision: only the variant of the HP 48GX is built until another model needs one, and there is no common layer with the processor of the HP-35.
 - From the code: the app loads all plugins into one process with `Assembly.LoadFrom` (`src/Calcseum.App/PluginFolder.cs`). Two plugins with different versions of the Saturn library could disturb each other, so all plugins are built and delivered together.
+- Decision: 2026-12-27, The user wants the desktop finished first. Story 12 moves behind the stories 4, 5, and 6 and is built before story 7.

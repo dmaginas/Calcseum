@@ -1,19 +1,6 @@
 # Table order is build order. `id` is permanent, never reused.
 
 [[entry]]
-id = 12
-type = "story"
-title = "Users find their ROM file again in the browser"
-description = "The web app keeps the file that the user chose for a model in the browser, so that the original program runs at the next visit without a new selection. It works for the HP-35 at once and for the HP 48GX later."
-verify = "Choose the ROM file of the HP-35, close the browser, and open the site again: the emulator runs. After Remove ROM file, the simulator runs at the next visit."
-covers = ["REQ-31", "REQ-32"]
-invariants = ["INV-1", "INV-4", "INV-5", "INV-6"]
-after = []
-hitl = true
-risk = "low"
-refine = true
-
-[[entry]]
 id = 11
 type = "story"
 title = "The processor of the HP 48GX executes its instructions"
@@ -105,6 +92,19 @@ invariants = ["INV-1", "INV-2", "INV-3", "INV-4", "INV-5", "INV-6"]
 after = [4]
 hitl = false
 risk = "medium"
+refine = true
+
+[[entry]]
+id = 12
+type = "story"
+title = "Users find their ROM file again in the browser"
+description = "The web app keeps the file that the user chose for a model in the browser, so that the original program runs at the next visit without a new selection. It works for the HP-35 at once and for the HP 48GX later."
+verify = "Choose the ROM file of the HP-35, close the browser, and open the site again: the emulator runs. After Remove ROM file, the simulator runs at the next visit."
+covers = ["REQ-31", "REQ-32"]
+invariants = ["INV-1", "INV-4", "INV-5", "INV-6"]
+after = []
+hitl = true
+risk = "low"
 refine = true
 
 [[entry]]
