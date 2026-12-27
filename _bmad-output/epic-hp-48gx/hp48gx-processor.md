@@ -486,6 +486,15 @@ n = number of nibbles; for a field n = d. The parity is that of the address in D
 | RESET, SHUTDN | 22! | Own choice: 6 cycles in C, as BUSCC |
 | `-r`, `-r-1` | As add | Own choice: same count as add in C |
 
+### Speed of the emulation
+
+The loop of `ThroughputTests.cs` in GX units per second; the real HP 48GX needs 7,868,000. The web version needs at least 16 million, the desktop at least 40 million. The page `shared/saturn/throughput` of calcseum-models measures the web version for one second after a warm-up.
+
+| Where | Measured | Date |
+|---|---|---|
+| Web, desktop Chromium 161 (Playwright, Windows 11) | 573 to 615 million, five runs | 2026-12-27 |
+| Web, phone of the user | Not measured yet | |
+
 ## Disagreements
 
 | Subject | Sources | Use | Reason |
