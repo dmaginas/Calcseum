@@ -27,7 +27,7 @@ The user supplies a ROM file and calculates, plots, and programs on the HP 48GX,
 - **INV-3 — Engine without UI:** Each engine shall run without a user interface, a sound device, a clock of its own, and global state.
 - **INV-4 — Neutral app:** The desktop app and the web app shall contain no code for the HP 48GX.
 - **INV-5 — No source of ROMs:** The apps and all documents shall name no place to download ROMs, and shall say that the user needs the right to use the file.
-- **INV-6 — Files stay local:** The HP 48GX shall send no file and no memory content to a server, and shall not store the ROM file.
+- **INV-6 — Files stay local:** The HP 48GX shall send no file and no memory content to a server. The browser may keep the ROM file only on the device of the user.
 
 ## Requirements
 
@@ -61,12 +61,16 @@ The user supplies a ROM file and calculates, plots, and programs on the HP 48GX,
 - **REQ-28 — File from a web model:** WHEN a web model supplies a file to save, the web app shall offer it to the user as a download.
 - **REQ-29 — Same cases:** The C# and the TypeScript engine shall pass the same shared cases of keys and displays, and a check shall fail if the copies differ.
 - **REQ-30 — Documents and package:** The documents of both repositories shall describe the HP 48GX, and the package shall contain the plugin without a ROM.
+- **REQ-31 — File kept between visits:** WHEN the user opens the web app again, it shall pass the last file of a model on the server of the owner to this model.
+- **REQ-32 — File removed:** WHEN the user removes the file of a model, the web app shall delete it from the browser.
 
 ## Story Coverage Matrix
 
 | Story | Chunky Vertical Slice | Requirements Covered | Binding Invariants | OKRs Moved |
 | --- | --- | --- | --- | --- |
-| **S1** | Desktop: the original program starts and calculates, in a plain drawing | REQ-01, REQ-02, REQ-03, REQ-04, REQ-05, REQ-06, REQ-08, REQ-09, REQ-29 | INV-1 to INV-6 | none |
+| **S12** | Web app: the ROM file stays between two visits, also for the HP-35 | REQ-31, REQ-32 | INV-1, INV-4, INV-5, INV-6 | none |
+| **S11** | Desktop: the processor executes its instructions, without a picture | REQ-02 | INV-1, INV-2, INV-3 | none |
+| **S1** | Desktop: the original program starts and calculates, in a plain drawing | REQ-01, REQ-03, REQ-04, REQ-05, REQ-06, REQ-08, REQ-09, REQ-29 | INV-1 to INV-6 | none |
 | **S2** | Desktop: speed, clock, off and on, and the kept memory | REQ-10, REQ-11, REQ-12, REQ-13, REQ-14 | INV-1 to INV-6 | none |
 | **S3** | Desktop: look, computer keyboard, and package | REQ-15, REQ-16, REQ-17, REQ-30 | INV-1, INV-4, INV-5 | none |
 | **S4** | Desktop: menu entries of a plugin, objects as files | REQ-18, REQ-19, REQ-20, REQ-26 | INV-1 to INV-6 | none |
@@ -117,3 +121,5 @@ The user supplies a ROM file and calculates, plots, and programs on the HP 48GX,
 - Decision: 2026-12-26, The user approved the ten stories. Stories 4 to 7 of epic-web-version are built first, then this epic.
 - Decision: 2026-12-26, Two keys at once, for example ON and C, need the computer keyboard or two fingers; with the mouse alone it is not possible.
 - Decision: 2026-12-26, The kept memory of the browser stays with the server of the model, on the device of the user, and the browser can delete it.
+- Decision: 2026-12-27, Story 1 is split. The processor becomes story 11 and is built first, because its errors are easier to find before the original program runs on it.
+- Decision: 2026-12-27, The web app keeps the ROM file in the browser between two visits, for the HP 48GX and the HP-35. This replaces the decisions of 2026-12-25 and 2026-12-26 that the user chooses it again at each visit. It is story 12, small and without prerequisites.

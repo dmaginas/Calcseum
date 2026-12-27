@@ -1,14 +1,41 @@
 # Table order is build order. `id` is permanent, never reused.
 
 [[entry]]
+id = 12
+type = "story"
+title = "Users find their ROM file again in the browser"
+description = "The web app keeps the file that the user chose for a model in the browser, so that the original program runs at the next visit without a new selection. It works for the HP-35 at once and for the HP 48GX later."
+verify = "Choose the ROM file of the HP-35, close the browser, and open the site again: the emulator runs. After Remove ROM file, the simulator runs at the next visit."
+covers = ["REQ-31", "REQ-32"]
+invariants = ["INV-1", "INV-4", "INV-5", "INV-6"]
+after = []
+hitl = true
+risk = "low"
+refine = true
+
+[[entry]]
+id = 11
+type = "story"
+title = "The processor of the HP 48GX executes its instructions"
+description = "The C# engine executes each instruction of the Saturn processor as the hardware document describes, without a picture and without a ROM."
+verify = "Own small programs test each instruction, its fields, its carry, and its cycles without a ROM."
+covers = ["REQ-02"]
+invariants = ["INV-1", "INV-2", "INV-3"]
+after = []
+hitl = false
+risk = "high"
+refine = true
+notes = ["Split from story 1 on 2026-12-27, because errors of the processor are easier to find before the original program runs on it."]
+
+[[entry]]
 id = 1
 type = "story"
 title = "Users calculate with the original program of the HP 48GX"
 description = "The desktop app offers the HP 48GX in a plain drawing, and its original program starts from the ROM file of the user and calculates. Without the file, the display says that it is missing."
-verify = "With ROM revision K, examples of the User's Guide show the printed results; own small programs test each instruction without a ROM; without the file the notice appears."
-covers = ["REQ-01", "REQ-02", "REQ-03", "REQ-04", "REQ-05", "REQ-06", "REQ-08", "REQ-09", "REQ-29"]
+verify = "With ROM revision K, examples of the User's Guide show the printed results; without the file the notice appears."
+covers = ["REQ-01", "REQ-03", "REQ-04", "REQ-05", "REQ-06", "REQ-08", "REQ-09", "REQ-29"]
 invariants = ["INV-1", "INV-2", "INV-3", "INV-4", "INV-5", "INV-6"]
-after = []
+after = [11]
 hitl = true
 risk = "high"
 refine = true
