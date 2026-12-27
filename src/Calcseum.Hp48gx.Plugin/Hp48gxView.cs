@@ -30,6 +30,11 @@ public sealed class Hp48gxView : CalculatorView
 
     private readonly LiquidCrystalDisplay _display = new() { Name = "Display" };
 
+    private readonly Dictionary<Hp48gxKey, CalculatorKey> _keys = [];
+
+    /// <summary>The keys that are down on the computer keyboard, also those without a calculator key.</summary>
+    private readonly Dictionary<Enum, Hp48gxKey?> _heldKeys = [];
+
     /// <summary>The keys that are down for the emulator.</summary>
     private readonly HashSet<Hp48gxKey> _downKeys = [];
 
@@ -93,17 +98,36 @@ public sealed class Hp48gxView : CalculatorView
         KeepState();
     }
 
-    /// <summary>The computer keyboard does not work yet.</summary>
     public override void PressComputerKey(KeyEventArgs e)
     {
+        var key = ComputerKeyboard.Find(e);
+
+        // The system repeats a key that is held down. It counts once.
+        if (_heldKeys.TryAdd(IdentifyKey(e), key) && key is { } pressed)
+        {
+            _keys[pressed].IsHeld = true;
+        }
+
+        e.Handled |= key is not null;
     }
 
     public override void ReleaseComputerKey(KeyEventArgs e)
     {
+        if (_heldKeys.Remove(IdentifyKey(e), out var key) && key is { } released)
+        {
+            _keys[released].IsHeld = _heldKeys.ContainsValue(released);
+        }
     }
 
     public override void ReleaseHeldKeys()
     {
+        _heldKeys.Clear();
+        foreach (var key in _keys.Values)
+        {
+            key.IsHeld = false;
+        }
+
+        // Those that the mouse or a finger still holds.
         foreach (var key in _downKeys)
         {
             _emulator?.Release(key);
@@ -112,25 +136,38 @@ public sealed class Hp48gxView : CalculatorView
         _downKeys.Clear();
     }
 
+    /// <summary>The place of the key stays the same when Shift changes meanwhile. Virtual keyboards have no places.</summary>
+    private static Enum IdentifyKey(KeyEventArgs e) =>
+        e.PhysicalKey != PhysicalKey.None ? e.PhysicalKey : e.Key;
+
     private void AddKey(KeyPlace place)
     {
         var key = new CalculatorKey(place);
         key.Click += (_, _) =>
         {
-            PressKey(place.Key);
-            if (!key.IsPressed)
+            if (!key.IsDown)
             {
-                ReleaseKey(place.Key); // A screen reader clicks a key that never goes down.
+                // A screen reader clicks a key that never goes down.
+                PressKey(place.Key);
+                ReleaseKey(place.Key);
             }
         };
         key.PropertyChanged += (_, e) =>
         {
-            // This also happens when the key loses the pointer.
-            if (e.Property == Button.IsPressedProperty && !key.IsPressed)
+            // This also happens when the key loses the pointer. If something else still holds the key, it stays down.
+            if (e.Property == Button.IsPressedProperty || e.Property == CalculatorKey.IsHeldProperty)
             {
-                ReleaseKey(place.Key);
+                if (key.IsDown)
+                {
+                    PressKey(place.Key);
+                }
+                else
+                {
+                    ReleaseKey(place.Key);
+                }
             }
         };
+        _keys.Add(place.Key, key);
         Children.Add(key);
     }
 

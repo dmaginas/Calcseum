@@ -5,7 +5,9 @@ using Calcseum.Plugins;
 namespace Calcseum.Hp48gx.Plugin.Tests;
 
 /// <summary>The HP 48GX with other folders for the ROM and for its memory. It never writes into the profile of the user.</summary>
-internal sealed class TestedModel(string romFolder, string stateFolder, TimeProvider clock) : ICalculatorModel
+/// <param name="startHeight">The height of the window; with the height of the drawing, one unit is one pixel.</param>
+internal sealed class TestedModel(string romFolder, string stateFolder, TimeProvider clock, double? startHeight = null)
+    : ICalculatorModel
 {
     private readonly Hp48gxModel _model = new();
 
@@ -15,7 +17,7 @@ internal sealed class TestedModel(string romFolder, string stateFolder, TimeProv
 
     public Geometry Outline => _model.Outline;
 
-    public double StartHeight => _model.StartHeight;
+    public double StartHeight => startHeight ?? _model.StartHeight;
 
     public CalculatorView CreateView() => new Hp48gxView(romFolder, stateFolder, clock);
 }

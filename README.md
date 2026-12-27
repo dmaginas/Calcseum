@@ -8,7 +8,7 @@ Every operating system brings a calculator app, but it is always the same calcul
 
 > Status: version 1.0.0. All four models are complete, with all of their keys and switches: the HP-35, the Texas Instruments Datamath II, the Casio MG-880, and the Sharp EL-531TH.
 
-The HP-35 from 1972 is a simulator. It behaves like the original (stack, keys, display format, errors) but calculates with modern mathematics, so the last digits can differ. If you supply [a ROM file](#rom-file), an emulator of the original processor runs the original program at its original speed instead. The Datamath II (TI-2500 II) from 1974 is a simulator too, with 8 digits that are cut and not rounded, constants, and percent. The MG-880 from 1980 is a simulator too, with 8 digits, constants, percent, a memory, the game Digital Invader, and a melody mode. Its tones are calculated; there is no recording. The EL-531TH, a scientific school calculator of the 2010s, is a simulator too. It calculates with 14 digits and shows 10. The [HP 48GX](#hp-48gx) from 1993 is in work: it is an emulator that needs a ROM file of yours. More models follow later. This repository contains no ROMs.
+The HP-35 from 1972 is a simulator. It behaves like the original (stack, keys, display format, errors) but calculates with modern mathematics, so the last digits can differ. If you supply [a ROM file](#rom-file), an emulator of the original processor runs the original program at its original speed instead. The Datamath II (TI-2500 II) from 1974 is a simulator too, with 8 digits that are cut and not rounded, constants, and percent. The MG-880 from 1980 is a simulator too, with 8 digits, constants, percent, a memory, the game Digital Invader, and a melody mode. Its tones are calculated; there is no recording. The EL-531TH, a scientific school calculator of the 2010s, is a simulator too. It calculates with 14 digits and shows 10. The [HP 48GX](#hp-48gx) from 1993 is in work: it is an emulator that needs a ROM file of yours. It calculates, but sound, files, and memory cards are still missing. More models follow later. This repository contains no ROMs.
 
 A [web version](#web-version) for computers and phones has all four models too.
 
@@ -24,7 +24,7 @@ A [web version](#web-version) for computers and phones has all four models too.
 | [src/Calcseum.CasioMg880](src/Calcseum.CasioMg880) | The engine of the MG-880, calculator, game, and melody mode, without a user interface; it reports its tones |
 | [src/Calcseum.SharpEl531th.Plugin](src/Calcseum.SharpEl531th.Plugin) | The EL-531TH as a plugin: drawing, keys, and computer keyboard |
 | [src/Calcseum.SharpEl531th](src/Calcseum.SharpEl531th) | The engine of the EL-531TH without a user interface |
-| [src/Calcseum.Hp48gx.Plugin](src/Calcseum.Hp48gx.Plugin) | The HP 48GX as a plugin, in work: a plain drawing, the keys, and the file with the memory |
+| [src/Calcseum.Hp48gx.Plugin](src/Calcseum.Hp48gx.Plugin) | The HP 48GX as a plugin, in work: drawing, keys, computer keyboard, and the file with the memory |
 | [src/Calcseum.Hp48gx](src/Calcseum.Hp48gx) | The engine of the HP 48GX, an emulator without a ROM or a user interface: memory, hardware registers, timers, display, and keys around the Saturn processor. [Its document](_bmad-output/epic-hp-48gx/hp48gx-hardware.md) has the rules and their sources |
 | [src/Calcseum.Saturn](src/Calcseum.Saturn) | The Saturn processor of several HP calculators, without a memory, a ROM, or a user interface. The HP 48GX uses it. [Its document](_bmad-output/epic-hp-48gx/hp48gx-processor.md) has the instructions and their sources |
 | [web](web) | The web version: the app in `src`, and the built-in TI-Datamath with its engine and its drawing in `models`. All other web models, also the HP-35, the MG-880, and the EL-531TH, are in the repository [calcseum-models](https://github.com/dmaginas/calcseum-models) |
@@ -253,20 +253,44 @@ After an error, ◀ or ▶ puts the cursor on its place, and ON/C clears the equ
 
 ### HP 48GX
 
-This model is in work. It calculates with the original program, in a plain drawing. The computer keyboard, the sound, and the true look are still missing.
+This model is in work. It calculates with the original program and has all 49 keys. Still missing are the sound, the exchange of files with the computer, and the memory cards.
 
-It is only an emulator. Without a ROM file, the display shows `ROM FILE MISSING`, and the keys do nothing. Calcseum contains no ROM, and you need the right to use the one that you supply.
+The mouse and the touch screen press all keys. A key stays down as long as you hold it, and you can hold several at the same time. "Calcseum" stands in the place of the logo.
+
+#### Computer keyboard
+
+All keys also work on the computer keyboard. One rule covers the letters: a letter presses the key beside which it stands in white. So after α, you simply type text.
+
+| Computer keyboard | Calculator key |
+|---|---|
+| 0 to 9, also on the number pad | the digit |
+| . or , | . |
+| + − * / | + − × ÷ |
+| A to F | the six menu keys below the display |
+| G to X | the key with this white letter, for example S for SIN and N for STO |
+| Y, Z | +/−, EEX |
+| ' | ' |
+| Space | SPC |
+| Enter | ENTER |
+| Backspace, Delete | ⬅, DEL |
+| Arrow keys | ◀ ▶ ▲ ▼ |
+| Page Up, Page Down | left shift ↰, right shift ↱ |
+| Home | α |
+| Esc | ON, CANCEL |
+
+Upper and lower case are the same. A computer key holds its key as long as it is down, so Esc and C together are ON-C, which stops the program and clears the stack. With Ctrl, Alt, or the Windows key, nothing happens.
+
+An example from the User's Guide: `4.7`, Enter, `2.1`, W shows `25.7872779682`, which is 4.7 to the power of 2.1. W is the key yˣ.
+
+#### ROM file of the HP 48GX
+
+The HP 48GX is only an emulator. Without a ROM file, the display shows `ROM FILE MISSING`, and the keys do nothing. Calcseum contains no ROM, and you need the right to use the one that you supply.
 
 Put the file into a folder `rom` in the folder of the plugin, with the name `hp-48gx.rom`: `plugins/hp-48gx/rom/hp-48gx.rom`. It has 524288 bytes, with the lower half of each byte first. The app only reads the file, each time the HP 48GX appears. After you add or change it, choose another model in the menu and then the HP 48GX again.
 
 At the first start, the program asks `Try To Recover Memory?`. Press the key below `NO`, the last one of the first row. Wait two seconds before you go on: the program is still clearing its memory and forgets the keys of this time.
 
-The HP 48GX keeps its memory when you close it or choose another model: programs, variables, stack, and settings. If it was off, it stays off until you press ON. Each time it appears, its clock gets the date and time of the computer. A time that you set in the calculator counts until then.
-
-- **File:** the memory is in the file `%LOCALAPPDATA%\Calcseum\hp-48gx-state.bin`. It contains no part of the ROM. The app writes it when the HP 48GX leaves the window and once a minute while it is shown, so a crash loses at most the last minute.
-- **Clear the memory:** delete this file while the app is closed. The next start is a first start again.
-- **Unusable file:** if the file is damaged, belongs to another ROM, or cannot be read, the HP 48GX starts with an empty memory. The app does not delete the old file, but renames it to `hp-48gx-state.unusable-1.bin`, the next one to `-2`, and so on. A file that could not be read, for example because another program had locked it, can be intact. To use an old file again, for example after you go back to the earlier ROM, close the app, delete or move the new `hp-48gx-state.bin`, which the app writes when it closes, and then give the old file this name.
-- **Two windows:** the one that closes last decides which memory stays.
+The menu shows whether the original program runs.
 
 | Line in the menu | Meaning |
 |---|---|
@@ -276,6 +300,15 @@ The HP 48GX keeps its memory when you close it or choose another model: programs
 | `No program: rom/hp-48gx.rom is not a program of the HP 48GX` | The file has no text with the version of this model, for example because the halves of its bytes are exchanged |
 | `No program: rom/hp-48gx.rom is damaged, its checksum is wrong` | At least one byte was changed |
 | `No program: rom/hp-48gx.rom cannot be read` | Another program has locked the file, or you have no permission to read it |
+
+#### Kept memory
+
+The HP 48GX keeps its memory when you close it or choose another model: programs, variables, stack, and settings. If it was off, it stays off until you press ON. Each time it appears, its clock gets the date and time of the computer. A time that you set in the calculator counts until then.
+
+- **File:** the memory is in the file `%LOCALAPPDATA%\Calcseum\hp-48gx-state.bin`. It contains no part of the ROM. The app writes it when the HP 48GX leaves the window and once a minute while it is shown, so a crash loses at most the last minute.
+- **Clear the memory:** delete this file while the app is closed. The next start is a first start again.
+- **Unusable file:** if the file is damaged, belongs to another ROM, or cannot be read, the HP 48GX starts with an empty memory. The app does not delete the old file, but renames it to `hp-48gx-state.unusable-1.bin`, the next one to `-2`, and so on. A file that could not be read, for example because another program had locked it, can be intact. To use an old file again, for example after you go back to the earlier ROM, close the app, delete or move the new `hp-48gx-state.bin`, which the app writes when it closes, and then give the old file this name.
+- **Two windows:** the one that closes last decides which memory stays.
 
 ## Web version
 
@@ -341,7 +374,7 @@ The list has the HP-35, the MG-880, and the EL-531TH. They come from a server of
 
 The package is the zip file `Calcseum-win-x64.zip` of the [latest release](https://github.com/dmaginas/Calcseum/releases/latest); [BUILD.md](BUILD.md#package-for-windows) shows how to create it. It contains `Calcseum.exe`, the folder `plugins` with one subfolder for each model, the folder `plugin-interface` for authors of plugins, the licences of the parts inside, and `NOTICE.txt` with the last two paragraphs of this README. `plugin-interface` holds `Calcseum.Plugins.dll` with its documentation and the [plugin guide](docs/plugin-guide.md) as Markdown and PDF; the app does not need it. The app runs on Windows x64 without an installed .NET. Keep `plugins` beside `Calcseum.exe`: the app looks for its models only there. `Calcseum.exe` is not signed, so Windows can show a warning at the first start.
 
-All files of a model are in its subfolder: `plugins/hp-35`, `plugins/ti-datamath`, `plugins/casio-mg-880`, or `plugins/sharp-el-531th`. To remove a model, close the app and delete its subfolder. To add one, put its subfolder into `plugins`. You can rename a subfolder; the name in the menu comes from the plugin. The app ignores libraries that are directly in `plugins` or deeper than one subfolder.
+All files of a model are in its subfolder: `plugins/hp-35`, `plugins/ti-datamath`, `plugins/casio-mg-880`, `plugins/sharp-el-531th`, or `plugins/hp-48gx`. To remove a model, close the app and delete its subfolder. To add one, put its subfolder into `plugins`. You can rename a subfolder; the name in the menu comes from the plugin. The app ignores libraries that are directly in `plugins` or deeper than one subfolder.
 
 Plugins are programs that run with the same rights as the app. Put only plugins that you trust into the folder. The [plugin guide](docs/plugin-guide.md) shows how to write one.
 
@@ -359,7 +392,7 @@ Only the owner changes this repository: changes of others are refused, and pull 
 
 [MIT](LICENSE) © 2026 Dimos Maginas.
 
-The fonts Arimo and Tinos (HP-35) are under the [SIL Open Font License](src/Calcseum.Hp35.Plugin/Assets/Fonts/Arimo-OFL.txt), and so are [Source Sans 3](src/Calcseum.SharpEl531th.Plugin/Assets/Fonts/SourceSans3-OFL.txt) and [Source Serif 4](src/Calcseum.SharpEl531th.Plugin/Assets/Fonts/SourceSerif4-OFL.txt) (EL-531TH). [licenses](licenses) contains the licences of the libraries that do not bring their own file. The web version ships no font file. The build writes the licences of its libraries into the file `licences.txt` of the site. The letters on the web HP-35 are outlines of Arimo and Tinos, and those on the web EL-531TH outlines of Source Sans 3 and Source Serif 4; their licences are in [calcseum-models](https://github.com/dmaginas/calcseum-models).
+The fonts Arimo and Tinos (HP-35 and HP 48GX) are under the [SIL Open Font License](src/Calcseum.Hp35.Plugin/Assets/Fonts/Arimo-OFL.txt), and so are [Source Sans 3](src/Calcseum.SharpEl531th.Plugin/Assets/Fonts/SourceSans3-OFL.txt) and [Source Serif 4](src/Calcseum.SharpEl531th.Plugin/Assets/Fonts/SourceSerif4-OFL.txt) (EL-531TH). [licenses](licenses) contains the licences of the libraries that do not bring their own file. The web version ships no font file. The build writes the licences of its libraries into the file `licences.txt` of the site. The letters on the web HP-35 are outlines of Arimo and Tinos, and those on the web EL-531TH outlines of Source Sans 3 and Source Serif 4; their licences are in [calcseum-models](https://github.com/dmaginas/calcseum-models).
 
 The folders `.agents/skills`, `.claude/skills`, and `_bmad` contain tools of the [BMAD method](https://github.com/bmad-code-org/BMAD-METHOD), © 2025 BMad Code, LLC, under their own [MIT licence](_bmad/LICENSE). The files that this licence links to are in the repository of the BMAD method. The tools are only for the development and are not in the package.
 

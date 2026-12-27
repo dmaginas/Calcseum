@@ -434,7 +434,7 @@ public sealed class MemoryTests : IDisposable
     }
 
     /// <summary>Lets the program run for this time, and then until the sign for busy has been off for a while.</summary>
-    private static async Task Run(Window window, SteadyClock clock, TimeSpan time)
+    internal static async Task Run(Window window, SteadyClock clock, TimeSpan time)
     {
         var end = clock.Passed + time;
         var idle = 0;
@@ -448,17 +448,17 @@ public sealed class MemoryTests : IDisposable
         Assert.Equal(3, idle);
     }
 
-    private static DisplayText ReadText(Window window) =>
+    internal static DisplayText ReadText(Window window) =>
         OriginalProgram.Reader.Read(new Screen([FindDisplay(window).Picture!]));
 
-    private static void AssertLastLine(string expected, Window window)
+    internal static void AssertLastLine(string expected, Window window)
     {
         var text = ReadText(window);
         var line = text.Lines[^1];
         Assert.True(line.Font.Simplify(expected) == line.Text, $"expected {expected}\nactual\n{text}");
     }
 
-    private static string FindRepository()
+    internal static string FindRepository()
     {
         var folder = new DirectoryInfo(AppContext.BaseDirectory);
         while (!File.Exists(Path.Combine(folder.FullName, "Calcseum.slnx")))

@@ -23,7 +23,7 @@ public sealed class ProgramTests : IDisposable
     private const string EngineLine = "Emulator: rom/hp-48gx.rom, revision Z";
 
     /// <summary>Always dark while the program runs.</summary>
-    private static readonly PixelPoint Running = new(130, 63);
+    internal static readonly PixelPoint Running = new(130, 63);
 
     /// <summary>hp48gx-hardware.md, 4.1: for each OUT bit from 0 on, the keys at the IN bits 0 to 5.</summary>
     private static readonly Hp48gxKey?[][] Matrix =
@@ -306,7 +306,7 @@ public sealed class ProgramTests : IDisposable
         Assert.Same(before, display.Picture);
     }
 
-    private static PixelPoint FindPixel(Hp48gxKey key)
+    internal static PixelPoint FindPixel(Hp48gxKey key)
     {
         if (key == Hp48gxKey.On)
         {
@@ -370,7 +370,7 @@ public sealed class ProgramTests : IDisposable
         Assert.True(isDone());
     }
 
-    private static Task WaitForPixels(Window window, params PixelPoint[] pixels) => WaitForPixels(window, null, pixels);
+    internal static Task WaitForPixels(Window window, params PixelPoint[] pixels) => WaitForPixels(window, null, pixels);
 
     /// <summary>Waits until exactly these pixels are dark. The clock goes on a little each time.</summary>
     private static async Task WaitForPixels(Window window, ManualClock? clock, params PixelPoint[] pixels)

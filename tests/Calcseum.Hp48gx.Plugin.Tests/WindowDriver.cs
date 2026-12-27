@@ -60,7 +60,7 @@ internal static class WindowDriver
         LetKeyGo(window, key);
     }
 
-    /// <summary>What the window shows, as a function from a place to its colour.</summary>
+    /// <summary>What the window shows, as a function from a place to its colour. Beside the calculator, it is transparent.</summary>
     public static Func<Point, Color> Capture(Window window)
     {
         Dispatcher.UIThread.RunJobs();
@@ -73,8 +73,8 @@ internal static class WindowDriver
         return place =>
         {
             var start = ((int)place.Y * width) + ((int)place.X * 4);
-            var (first, green, third) = (bytes[start], bytes[start + 1], bytes[start + 2]);
-            return isBlueFirst ? Color.FromRgb(third, green, first) : Color.FromRgb(first, green, third);
+            var (first, green, third, opacity) = (bytes[start], bytes[start + 1], bytes[start + 2], bytes[start + 3]);
+            return isBlueFirst ? Color.FromArgb(opacity, third, green, first) : Color.FromArgb(opacity, first, green, third);
         };
     }
 }
