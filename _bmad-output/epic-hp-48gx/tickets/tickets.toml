@@ -222,4 +222,4 @@ after = [4, 6, 8, 9]
 hitl = false
 risk = "medium"
 refine = true
-notes = ["Built in the repository calcseum-models. Keeps the cards in the state of story 8, which already has the form with empty slots."]
+notes = ["Built in the repository calcseum-models. Keeps the cards in the state of story 8, which already has the form with empty slots.", "From story 8: the web engine does not follow the latch of the bank switcher and the seen card bits while the program runs, and does not read a state with a card (hp48gx-hardware.md 12.7); this story adds all three."]

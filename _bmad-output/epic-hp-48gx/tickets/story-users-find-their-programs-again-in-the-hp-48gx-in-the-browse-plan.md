@@ -3,14 +3,14 @@ title: 'Users find their programs again in the HP 48GX in the browser'
 type: feature
 ticket: '8'
 created: '2026-12-28'
-status: ready-for-dev
-baseline_revision: ''
+status: built
+baseline_revision: '75ff420bf2b50c816010173839e244f7f712c737'
 route: 'full'
 route_source: 'auto'
 risk: 'high'
-review: ''
-review_source: ''
-lenses_ran: []
+review: 'quick'
+review_source: 'pinned'
+lenses_ran: ['quick']
 review_loop_iteration: 0
 context: ['_bmad-output/epic-hp-48gx/tickets/story-users-find-their-programs-again-in-the-hp-48gx-in-the-browse.md', '_bmad-output/epic-hp-48gx/hp48gx-hardware.md', '_bmad-output/epic-hp-48gx/hp48gx-behaviour.md']
 ---
@@ -73,16 +73,16 @@ Paths beginning with `models/` or `shared/` are in the repository `calcseum-mode
 ## Tasks & Acceptance
 
 **Execution:**
-- [ ] `models/hp-48gx/state-writer.ts`, `state-reader.ts` (or one module) -- little-endian values as `BinaryWriter` and `BinaryReader`; the reader reports a missing end
-- [ ] `models/hp-48gx/processor-state.ts` and the parts with private state -- `save` and `load` in the C# order
-- [ ] `models/hp-48gx/state-frame.ts` -- mark, version, ROM hash, content, hash; tells a damaged state from an unknown version
-- [ ] `models/hp-48gx/emulator.ts` -- `save()` gives the content, `restore` takes it; the card part with empty slots
-- [ ] `models/hp-48gx/state-store.ts` -- the only way to IndexedDB: database `hp-48gx`, one state for each ROM hash, read and write with a limit of 2 s, never an exception; knows for which ROM it must not write
-- [ ] `models/hp-48gx/Hp48gx.svelte`, `main.ts` -- read before the start, store at the moments of the matrix; a file or a removal that comes while this waits still wins (`choices`); version 1.1.0
-- [ ] unit tests -- port `StateTests.cs`; the frame; the store rules with a substitute; with the ROM: a state opened 2 days later
-- [ ] `models/hp-48gx/own-rom.ts`, `rom.e2e.ts` or a new `state.e2e.ts` -- an own program that sleeps and keeps a value in RAM and shows it; the browser cases of the story; ON-A-F with the ROM; `stored nowhere` allows only the kept state, checked for no part of the ROM. Tests wait for the stored state before each reload
-- [ ] `models/hp-48gx/README.md`, `README.md`, `CONTRIBUTING.md`, `docs/guide.md` -- memory kept, what deletes it, ON-A-F with its computer keys; the rule for names covers IndexedDB too
-- [ ] Calcseum `README.md` (sections HP 48GX and web version), `hp48gx-hardware.md` 12 -- the same, and the own choices of the web model
+- [x] `models/hp-48gx/state-writer.ts`, `state-reader.ts` (or one module) -- little-endian values as `BinaryWriter` and `BinaryReader`; the reader reports a missing end
+- [x] `models/hp-48gx/processor-state.ts` and the parts with private state -- `save` and `load` in the C# order
+- [x] `models/hp-48gx/state-frame.ts` -- mark, version, ROM hash, content, hash; tells a damaged state from an unknown version
+- [x] `models/hp-48gx/emulator.ts` -- `save()` gives the content, `restore` takes it; the card part with empty slots
+- [x] `models/hp-48gx/state-store.ts` -- the only way to IndexedDB: database `hp-48gx`, one state for each ROM hash, read and write with a limit of 2 s, never an exception; knows for which ROM it must not write
+- [x] `models/hp-48gx/Hp48gx.svelte`, `main.ts` -- read before the start, store at the moments of the matrix; a file or a removal that comes while this waits still wins (`choices`); version 1.1.0
+- [x] unit tests -- port `StateTests.cs`; the frame; the store rules with a substitute; with the ROM: a state opened 2 days later
+- [x] `models/hp-48gx/own-rom.ts`, `rom.e2e.ts` or a new `state.e2e.ts` -- an own program that sleeps and keeps a value in RAM and shows it; the browser cases of the story; ON-A-F with the ROM; `stored nowhere` allows only the kept state, checked for no part of the ROM. Tests wait for the stored state before each reload
+- [x] `models/hp-48gx/README.md`, `README.md`, `CONTRIBUTING.md`, `docs/guide.md` -- memory kept, what deletes it, ON-A-F with its computer keys; the rule for names covers IndexedDB too
+- [x] Calcseum `README.md` (sections HP 48GX and web version), `hp48gx-hardware.md` 12 -- the same, and the own choices of the web model
 
 **Acceptance Criteria:**
 - REQ-13: WHEN the user stores a program, closes the browser, and opens the site again, the program shall run and TIME shall show the time of the device.
@@ -91,9 +91,24 @@ Paths beginning with `models/` or `shared/` are in the repository `calcseum-mode
 
 ## Implementation Notes
 
+- Baseline of calcseum-models: 1d232672e15d3993c5f8053045df9bea9189c6aa
+- The browser tests need PHP, which is not in the `PATH`: set `PHP=C:/Users/dimos/.config/herd/bin/php85/php.exe` for the command.
+- While building, run only the affected tests; the full Verification runs once at the end, beside the review, and not by the implementer. Nobody commits before that.
+- A state that is whole but cannot be read stays, and nothing is stored for its ROM. This also holds for another mark, a card, or a wrong length of the content.
+- `Remove ROM file` sends `forget` at once, but the display and the menu follow only when the state is stored; else a late `forget` could delete a file that was chosen meanwhile.
+- Waiting keys are not in the state, as on the desktop, so a very fast burst of keys right before a removal can lose its last ones.
+- Compared with the C# engine: states of revision K (on, a key just pressed, off) come back byte for byte the same; two hashes of our own program stay in `state.test.ts`.
+
 ## Plan Change Log
 
 ## Review Triage Log
+
+Pass 1 (quick): 1 medium, 2 low, all patched.
+
+- medium, patch: a write that hangs delayed a change to another ROM by up to 4 s in place of 2 s. `stop` and `open` each waited 2 s. `open` now answers at once while a write hangs.
+- low, patch: hardware 12.7 promised a state "byte for byte as the C# engine" also after the program has run. The latch of the bank switcher and the seen card bits do not follow yet; the text says so, and entry 10 has a note.
+- low, patch: a comment line in `rom.e2e.ts` was not wrapped.
+- Tests: in the first full run, `licences.test.ts` and `no-roms.test.ts` ran over the limit of 5 s, as the first one did in story 15. Both build the site or load its configuration, and now have 30 s.
 
 ## Design Notes
 

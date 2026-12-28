@@ -649,4 +649,18 @@ Section 6.1 describes how the clock is set. These points are our own:
 | SMP | the detection runs at each step of the clock while ECDT and RUN of TIMER2 are set; if the card bits differ from those it saw last, it sets SMP once and keeps the new ones |
 | When | a card goes in or out only while the calculator is off (5.3); otherwise the engine refuses with a reason, as for a used slot, an empty slot, or a size that the slot does not take |
 
+### 12.7 Kept state of the web model
+
+The engine of the web model in calcseum-models uses the form of 12.4. It reads a state of the C# engine and writes it back byte for byte the same. It has no cards yet: it writes empty slots and does not read a state with a card. While the program runs, it does not yet follow the latch of the bank switcher and the seen card bits, but keeps those of the state that it read. So these two bytes can then differ from those of the C# engine; story 10 adds them.
+
+| Point | Choice |
+|---|---|
+| Place | the database `hp-48gx` in the IndexedDB of the origin of the model, with one state for each ROM under its SHA-256. This is the hash of the state, so the content of the hardware registers in a ROM file (9.3) makes no difference. A transaction replaces a state completely or not at all |
+| When | 0.5 s after the last work, as soon as the program sleeps, no key is down, and none waits (12.1); each 55 s while the page is shown; when the page becomes hidden; and before another ROM or none runs. Work is a key, or a program that is awake for 250 ms, longer than the blinking cursor needs |
+| Time limit | 2 s for a read and for a write. The calculator then starts with an empty memory, or goes on. A change of the ROM waits at most 2 s for a write that hangs; as long as it hangs, a read counts as failed at once and does not wait again |
+| Damaged state | a wrong hash at the end: the memory is empty, and the next state replaces it |
+| Unknown state | a right hash, but another mark or version, a card, or a content that does not fit: the memory is empty, and the state stays |
+| Nothing is stored | after a read that failed or came late, and for an unknown state, until the file of the ROM arrives again; also without `crypto.subtle`, so without HTTPS, except on `localhost` |
+| Two pages | the one that stores last decides |
+
 Apart from section 12, no rule in this document rests on memory alone, and section 12 marks each of its rules as a choice.
