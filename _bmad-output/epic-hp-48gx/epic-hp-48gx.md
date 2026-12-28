@@ -57,7 +57,7 @@ The user supplies a ROM file and calculates, plots, and programs on the HP 48GX,
 - **REQ-24 — Card files:** WHEN the user inserts a card from a file, the HP 48GX shall use its content, and refuse a file of the wrong size with a reason.
 - **REQ-25 — Cards kept:** The HP 48GX shall keep the inserted cards and their content as REQ-13 demands for its memory.
 - **REQ-26 — Menu entries of a plugin:** WHERE a desktop plugin supplies menu entries, the desktop app shall show them and open a file selection for an entry that needs one.
-- **REQ-27 — Several files of a web model:** WHEN the user returns to a web model, the web app shall pass the last file of each of its entries that asks for this.
+- **REQ-27 — File for once:** WHERE a menu entry of a web model asks for a file only once, the web app shall pass it one time and leave the kept file unchanged.
 - **REQ-28 — File from a web model:** WHEN a web model supplies a file to save, the web app shall offer it to the user as a download.
 - **REQ-29 — Same cases:** The C# and the TypeScript engine shall pass the same shared cases of keys and displays, and a check shall fail if the copies differ.
 - **REQ-30 — Documents and package:** The documents of both repositories shall describe the HP 48GX, and the package shall contain the plugin without a ROM.
@@ -83,7 +83,7 @@ The user supplies a ROM file and calculates, plots, and programs on the HP 48GX,
 | **S14** | Web: look, computer keyboard, and documents | REQ-15, REQ-16, REQ-30 | INV-1, INV-4, INV-5 | none |
 | **S8** | Web: the kept memory, one for each ROM | REQ-13, REQ-14 | INV-1 to INV-6 | none |
 | **S16** | Web: sound | REQ-21, REQ-22 | INV-1, INV-2, INV-3, INV-4 | none |
-| **S9** | Web app: several files of a model, and a file to save | REQ-27, REQ-28 | INV-1, INV-4, INV-6 | none |
+| **S9** | Web app: a file for once beside the kept file, and a file to save | REQ-27, REQ-28 | INV-1, INV-4, INV-6 | none |
 | **S10** | Web: objects as files, and memory cards | REQ-18, REQ-19, REQ-20, REQ-23, REQ-24, REQ-25 | INV-1 to INV-6 | none |
 
 ## Done when
@@ -143,3 +143,4 @@ The user supplies a ROM file and calculates, plots, and programs on the HP 48GX,
 - Decision: 2026-12-27, Story 12 is split in two: story 12 keeps the ROM file in the web app of Calcseum, story 15 brings `Remove ROM file` for an invalid file to the web HP-35 and the web HP 48GX, in calcseum-models. The HP 48GX is included at the wish of the user. Story 15 comes after story 12, because its checks after a reload and its documents need the kept file. Order: 12, 15, 14.
 - Decision: 2026-12-28, Story 8 is split in two: story 8 brings the kept memory to the browser, story 16 the sound. Memory comes first, because story 10 needs it.
 - Decision: 2026-12-28, In the browser, each ROM has a memory of its own, and `Remove ROM file` keeps it. With the same ROM, the user finds the programs again.
+- Decision: 2026-12-28, REQ-27 changes: the web app still keeps one file for each model, and passes a file for once beside it. Before, it asked for the last file of each entry. No model needs that: an object must not be loaded again at each visit, and the cards are in the kept memory.
