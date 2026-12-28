@@ -39,6 +39,7 @@ after = [1]
 hitl = false
 risk = "medium"
 refine = true
+notes = ["Story 2 added Cfx400Watch: C on a cleared display only toggles scientific/base-n (C2/C1); replace it with the mode order of p. 3 and adjust the BaseNSwitch cases in tests/cases/cfx-400.json."]
 
 [[entry]]
 id = 4
