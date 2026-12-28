@@ -51,7 +51,7 @@ context: ['_bmad-output/epic-casio-cfx400/cfx400-behaviour.md']
 | REQ-02 | Percent (examples 9, 10) | `2500×15` A %, then `+`; `3500×25` A %, then `−` | `375.` then `2875.`; `875.` then `2625.` | none |
 | REQ-02 | Constants | `12++3=`, `10=`; `20−−5=`, `30=`; `4÷÷8=`; then `×` or C | `15.` K, `22.`; `-15.`, `10.`; `2.`; K out | none |
 | REQ-02 | Memory | `5` Min, C, MR; `0` Min | `5.` with M; M out | none |
-| REQ-02 | Angle units | `30` sin in DEG, RAD, GRA | `0.5`, `-0.9880316`, `0.4539904`, unit shown | none |
+| REQ-02 | Angle units | `30` sin in DEG and GRA, `3` and `30` sin in RAD | `0.5`, `0.4539904`; `0.14112`, `E` (beyond 8π, decided 2026-12-28); unit shown | none |
 | REQ-02 | Clearing | `2×2.7`B`2.5=`; C with `0.` shown | `5.`; `0.`, memory and unit unchanged | none |
 | REQ-03 | Indicator | L, A, L L, A A, L A, A L; a function key after L or A | F1, F2, home, home, F2, F1; home | none |
 | REQ-04 | Display | `123456789`; `1÷3=`; `2÷3=` | `12345678.`; `0.3333333`; `0.6666666` | further digits ignored |
@@ -91,7 +91,7 @@ context: ['_bmad-output/epic-casio-cfx400/cfx400-behaviour.md']
 
 ## Implementation Notes
 
-- Deviation from the matrix (REQ-02, angle units): `30` sin in RAD shows `E`, because 30 > 8π, the RAD range of manual A p. 17. The manual was followed; the shared cases test `3` sin in RAD (`0.14112`) and `30` sin in RAD (`E`). Marked (decide) in cfx400-behaviour.md.
+- Deviation from the matrix (REQ-02, angle units): `30` sin in RAD shows `E`, because 30 > 8π, the RAD range of manual A p. 17. The manual was followed; the shared cases test `3` sin in RAD (`0.14112`) and `30` sin in RAD (`E`). The user decided on 2026-12-28 that the manual counts.
 - Case notation: the signs after the colon also name the unit if it is not DEG and the key position if it is not home, separated by spaces: `[5.:M RAD]`, `[0.:F1]`.
 - The plain drawing uses the font of the system for its labels and digits; the look true to the watch (story 5) replaces it. The computer keyboard does nothing yet.
 
@@ -101,7 +101,7 @@ context: ['_bmad-output/epic-casio-cfx400/cfx400-behaviour.md']
 
 | # | Lens | Finding | Verdict | Route | Evidence |
 |---|------|---------|---------|-------|----------|
-| 1 | quick | `30` sin in RAD shows `E`, the matrix expects `-0.9880316` | medium | intent_gap (user) | `SplitAngle` applies |x| ≤ 8π of manual A p. 17; the matrix row contradicts the manual. The user said to go on after being asked; put to the user again at presentation instead of reverting. |
+| 1 | quick | `30` sin in RAD shows `E`, the matrix expects `-0.9880316` | medium | intent_gap (user) | `SplitAngle` applies |x| ≤ 8π of manual A p. 17; the matrix row contradicts the manual. The user said to go on after being asked; The user decided on 2026-12-28 that the manual counts; the matrix row is changed. |
 | 2 | quick | bracket count not reset after Min/M+/M− with nothing waiting, nor after = with a constant | medium | patch | `FinishForMemory` else branch and the constant branch of `Finish` return without `_bracketCount = 0`. |
 | 3 | quick | DEG, RAD, GRA and B keep the parts of °′″ →, the doc says any other key resets them | low | patch | The unit case returns before the reset, and `ClearEntry` keeps the parts; document the exception. |
 | 4 | quick | own choices of the build appended to bullets marked "decided 2026-12-28" | medium | patch | Misattributes approval; the doc defines "decided" as approved by the user. Split into own-choice bullets. |
