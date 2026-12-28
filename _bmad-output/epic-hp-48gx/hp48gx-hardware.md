@@ -663,4 +663,18 @@ The engine of the web model in calcseum-models uses the form of 12.4. It reads a
 | Nothing is stored | after a read that failed or came late, and for an unknown state, until the file of the ROM arrives again; also without `crypto.subtle`, so without HTTPS, except on `localhost` |
 | Two pages | the one that stores last decides |
 
+### 12.8 Sound of the web model
+
+The engine of the web model reports the changes of the beeper as in 12.2, with their time in seconds since the start. The page makes tones of them in each frame, with the rules for half periods and silence of 12.5. These points differ, or are new:
+
+| Point | Choice |
+|---|---|
+| Open tone | goes on in the sound output while its pitch stays within 1 %. At its end the output gets its whole length and ends it then, or at once if that is over. So nothing clicks between the frames |
+| Delay | a new tone starts 40 ms later in the output, because the page notices the end of a tone only in the next frame, 2 half periods after it or later. So this end is still ahead in the output, and the length is exact. The limit: if that frame comes more than 40 ms after the end, the tone gets longer by the rest. A tone still starts at most 100 ms after its instructions |
+| Another pitch, or a pause and another tone in the same frame | follows in the same wave, as part of the same tone |
+| Tone that ends early | when the page is hidden, the ROM is removed or changed, or the sound is turned off, the tone ends at once. The rest that the program still makes is not heard, until a silence of the rules above |
+| Kept state | if the program does not sleep in it, it can be in the middle of a tone. So nothing is heard until a silence, at most 50 ms if there is no tone |
+| Opening the output | when a key goes down, and once more when it goes up, because a phone allows sound only then, and the program makes its tone later. Not while the sound is off. After 30 s of silence, the output closes |
+| Sound not allowed yet | the newest tone waits, and is dropped 1 s after its end |
+
 Apart from section 12, no rule in this document rests on memory alone, and section 12 marks each of its rules as a choice.

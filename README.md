@@ -256,7 +256,7 @@ After an error, ◀ or ▶ puts the cursor on its place, and ON/C clears the equ
 
 ### HP 48GX
 
-This model is in work. It calculates with the original program, has all 49 keys, [loads and saves objects as files](#objects-as-files), and takes [memory cards](#memory-cards) in its two slots. The [web version](#web-version) has it too, with the same drawing and computer keyboard, but so far without sound, memory cards, files, and a kept memory.
+This model is in work. It calculates with the original program, has all 49 keys, [loads and saves objects as files](#objects-as-files), and takes [memory cards](#memory-cards) in its two slots. The [web version](#web-version) has it too, with the same drawing and computer keyboard, with [sound](#sound-in-the-web-version) and a memory that the browser keeps, but so far without memory cards and files.
 
 The beeper sounds as the program switches it: `BEEP`, the error beep, and the alarms. Its tones count in the time of the calculator, so `440 1 BEEP` is one second of the note A. Flag −56 set turns the error beep and `BEEP` off. `Sound` in the menu turns the tones off and on, as for the MG-880 ([sound on the operating systems](#sound-on-the-operating-systems)).
 
@@ -348,7 +348,7 @@ The web MG-880 has the calculator, the game, and the [melody mode](#melody-mode)
 
 The web EL-531TH calculates with equations, functions, fractions, times, number bases, and statistics as in the desktop app. Z presses 2ndF in place of Tab, because Tab moves the focus in the browser, so that the menu stays reachable without a mouse. Its memories and the data of the statistics live only while the page is open.
 
-The web HP 48GX runs the original program as in the desktop app, with a ROM file that you choose in its menu. Calcseum contains no ROM, and you need the right to use the one that you choose. Without one, its display shows `ROM FILE MISSING`. The [README of the model](https://github.com/dmaginas/calcseum-models/blob/main/models/hp-48gx/README.md#rom-file) describes the file and the lines of the menu. The browser keeps the file for your next visit, as for the [HP-35](#rom-file-in-the-web-version). It also keeps the memory of the calculator on your device, one for each ROM: programs, variables, stack, and settings are there at your next visit, and the clock gets the time of the device. `Remove ROM file` keeps this memory. ON-A-F and then NO clears it as on the original, with Esc, A, and F on the computer keyboard, and the browser deletes it when you clear the data of the site or close a private window. [More about the kept memory](https://github.com/dmaginas/calcseum-models/blob/main/models/hp-48gx/README.md#kept-memory) is in the README of the model. The web HP 48GX has no memory cards, no sound, and no objects from files. Its drawing and its [computer keyboard](#computer-keyboard) are those of the desktop app, so `4.7`, Enter, `2.1`, W shows `25.7872779682` there too. While the page is hidden, it stands still, and at the return its clock gets the missed time.
+The web HP 48GX runs the original program as in the desktop app, with a ROM file that you choose in its menu. Calcseum contains no ROM, and you need the right to use the one that you choose. Without one, its display shows `ROM FILE MISSING`. The [README of the model](https://github.com/dmaginas/calcseum-models/blob/main/models/hp-48gx/README.md#rom-file) describes the file and the lines of the menu. The browser keeps the file for your next visit, as for the [HP-35](#rom-file-in-the-web-version). It also keeps the memory of the calculator on your device, one for each ROM: programs, variables, stack, and settings are there at your next visit, and the clock gets the time of the device. `Remove ROM file` keeps this memory. ON-A-F and then NO clears it as on the original, with Esc, A, and F on the computer keyboard, and the browser deletes it when you clear the data of the site or close a private window. [More about the kept memory](https://github.com/dmaginas/calcseum-models/blob/main/models/hp-48gx/README.md#kept-memory) is in the README of the model. Its beeper [sounds](#sound-in-the-web-version) as in the desktop app. The web HP 48GX has no memory cards and no objects from files. Its drawing and its [computer keyboard](#computer-keyboard) are those of the desktop app, so `4.7`, Enter, `2.1`, W shows `25.7872779682` there too. While the page is hidden, it stands still, and at the return its clock gets the missed time.
 
 - Press the keys with the mouse or a finger. A key counts when it goes down. On the HP-35 and the HP 48GX, a finger may also touch the gap beside a key: the nearer key counts.
 - `Menu` at the top left shows the models and marks the current one. Choose another one to switch to it; it is then switched on and has no earlier numbers, except the HP 48GX, which goes on where it was. The grey line below the models names the engine that calculates. `Licences` opens the licences of the parts inside.
@@ -360,11 +360,12 @@ The web HP 48GX runs the original program as in the desktop app, with a ROM file
 
 ### Sound in the web version
 
-The MG-880 plays its tones and its song in the browser too. They are calculated; there is no recording.
+The MG-880 plays its tones and its song in the browser too, and the HP 48GX the tones of its beeper: `BEEP`, the error beep, and the alarms. They are calculated; there is no recording.
 
 - `Sound` in the menu turns the sound off and on. The browser keeps the choice, and it counts for all models with sound from [calcseum-models](https://github.com/dmaginas/calcseum-models). If the browser refuses to store it, it counts until you close the page or choose another model.
-- An iPhone that is set to silent stays silent. Turn the silent mode off to hear the MG-880.
+- An iPhone that is set to silent stays silent. Turn the silent mode off to hear the calculators.
 - A browser allows sound only after a click, a touch, or a key. If it stays silent when you use only the computer keyboard, click once on the calculator.
+- While the page is hidden, both are silent. A tone of the HP 48GX does not go on at the return, and an alarm of this time sounds only then.
 - If the browser cannot play sound, everything else works.
 
 ### ROM file in the web version
