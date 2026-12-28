@@ -8,7 +8,8 @@ namespace Calcseum.CasioCfx400.Plugin.Tests;
 
 /// <summary>
 /// Calculates by mouse in a window without a screen. The sources are those of cfx400-behaviour.md; the requirements
-/// are those of the story "Users calculate on a Casio CFX-400".
+/// are those of the story "Users calculate on a Casio CFX-400", and REQ-06 that of the story "Users calculate in other
+/// number bases on a Casio CFX-400".
 /// </summary>
 public sealed class Cfx400WindowTests
 {
@@ -149,45 +150,132 @@ public sealed class Cfx400WindowTests
         Assert.Equal(signs, string.Join(' ', lit.Where(sign => sign.Length > 0)));
     }
 
-    /// <summary>Each key in each position, and each button, reaches the engine: the display is that of the engine.</summary>
+    /// <summary>
+    /// Each key at home and in F1, F2, or INV, and each button, reaches the engine in both modes: the display is that
+    /// of the engine. Before each key, 1 and C clear the display without leaving the mode.
+    /// </summary>
     [AvaloniaFact]
     public void EachKeyAndButtonReachesTheEngine()
     {
         var window = Open();
-        var engine = new Cfx400Calculator();
+        var engine = new Cfx400Watch();
         var keys = Enum.GetValues<Cfx400Key>();
-        foreach (var key in keys)
+
+        void Step(Cfx400Key step)
         {
-            foreach (var prefix in new Cfx400Key?[] { null, Cfx400Key.L, Cfx400Key.A })
+            Click(window, step);
+            engine.Press(step);
+            Assert.Equal(engine.Display, State(window));
+        }
+
+        foreach (var isBaseN in new[] { false, true })
+        {
+            if (isBaseN)
             {
-                Cfx400Key[] steps = prefix is { } button ? [Cfx400Key.C, Cfx400Key.Digit7, button, key] : [Cfx400Key.C, Cfx400Key.Digit7, key];
-                foreach (var step in steps)
+                Step(Cfx400Key.C);
+                Step(Cfx400Key.C);
+                Assert.Equal(Cfx400Base.Dec, State(window).Base);
+            }
+
+            foreach (var key in keys)
+            {
+                foreach (var prefix in new Cfx400Key?[] { null, Cfx400Key.L, Cfx400Key.A })
                 {
-                    Click(window, step);
-                    engine.Press(step);
-                    Assert.Equal(engine.Display, State(window));
+                    Cfx400Key[] steps = prefix is { } button
+                        ? [Cfx400Key.Digit1, Cfx400Key.C, Cfx400Key.Digit1, button, key]
+                        : [Cfx400Key.Digit1, Cfx400Key.C, Cfx400Key.Digit1, key];
+                    foreach (var step in steps)
+                    {
+                        Step(step);
+                    }
+
+                    Assert.Equal(isBaseN, State(window).Base is not null);
                 }
             }
         }
 
         // A sample of what the keys did: each digit, the point, the operations, and B.
         Assert.Equal(20, keys.Length);
-        Click(window, "C1234567890");
+        window = Open();
+        Click(window, "1234567890");
         Assert.Equal("12345678.", Display(window).Text);
         Click(window, "C1.5×2−1+4÷2=");
         Assert.Equal("4.", Display(window).Text);
         Click(window, "C12B");
         Assert.Equal("0.", Display(window).Text);
+        Click(window, "CC2A+5A×3=");
+        Assert.Equal("3.", Display(window).Text);
+        Assert.Equal(Cfx400Base.Dec, State(window).Base);
     }
 
-    /// <summary>The signs, the unit, the indicator, the exponent, E, and the marks of °′″ ← are drawn (manual A p. 7).</summary>
+    /// <summary>
+    /// REQ-06, decided 2026-12-28: C on a cleared display goes to base-n and back; <c>C2</c> and <c>C1</c> stay for
+    /// 1 s or until the next key. The memory and the angle unit stay.
+    /// </summary>
+    [AvaloniaFact]
+    public void CSwitchesTheModeAndTheNameEndsAfterOneSecond()
+    {
+        var model = new TestedModel();
+        var window = Open(model);
+        Click(window, "5L×A×C");
+        Assert.Equal("0.", Display(window).Text);
+
+        Click(window, "C");
+        Assert.Equal("C2", Display(window).Text);
+        model.PassTime(TimeSpan.FromMilliseconds(999));
+        AdvanceTime(window);
+        Assert.Equal("C2", Display(window).Text);
+        model.PassTime(TimeSpan.FromMilliseconds(1));
+        AdvanceTime(window);
+        Assert.Equal("0.", Display(window).Text);
+        Assert.Equal(Cfx400Base.Dec, State(window).Base);
+        Assert.False(State(window).HasMemory);
+
+        Click(window, "C");
+        Assert.Equal("C1", Display(window).Text);
+        Click(window, "L÷");
+        Assert.Equal("5.", Display(window).Text);
+        Assert.Null(State(window).Base);
+        Assert.True(State(window).HasMemory);
+        Assert.Equal(Cfx400AngleUnit.Rad, State(window).Unit);
+
+        Click(window, "CC");
+        Assert.Equal("C2", Display(window).Text);
+        Click(window, "7");
+        Assert.Equal("7.", Display(window).Text);
+        model.PassTime(TimeSpan.FromSeconds(2));
+        AdvanceTime(window);
+        Assert.Equal("7.", Display(window).Text);
+    }
+
+    /// <summary>REQ-06: the examples 1 to 6 of the base-n mode by mouse (manual A p. 12, p. 13).</summary>
+    [AvaloniaTheory]
+    [InlineData("CA÷7A5A5A5A7", "32767.", Cfx400Base.Dec)]
+    [InlineData("CA9123A÷×A0A1=", "3771.", Cfx400Base.Hex)]
+    [InlineData("CA÷19A×1A0=", "18.", Cfx400Base.Hex)]
+    [InlineData("CA÷50A8A+1101=A÷", "5d.", Cfx400Base.Hex)]
+    [InlineData("CA÷5A63=", "6.", Cfx400Base.Hex)]
+    [InlineData("CA÷1A2A−", "FFFFFFE4.", Cfx400Base.Hex)]
+    public void BaseNExamplesOfTheManualByMouse(string keys, string digits, Cfx400Base numberBase)
+    {
+        var window = Open();
+        Click(window, keys);
+
+        Assert.Equal(digits, Display(window).Text);
+        Assert.Equal(numberBase, State(window).Base);
+    }
+
+    /// <summary>
+    /// The signs, the unit, the indicator, the exponent, E, and the marks of °′″ ← are drawn (manual A p. 7); in base-n,
+    /// the names of the modes, each base, INV, K, E, and the hex digits (p. 11).
+    /// </summary>
     [AvaloniaFact]
     public void DisplayDrawsEachSign()
     {
         string[] cases =
         [
             "", "L", "A", "5L×C", "12++", "A×", "A−", "99999999+1=", "1÷1000=", "1÷0=", "12.5125", "12.5125A0",
-            "5L7", "5", "8",
+            "5L7", "5", "8", "C", "CC", "C=", "C=A", "C=A÷", "C=A8", "C=A9", "C=12++", "C=1÷0=", "C=A÷A0A1A2A3A4A5",
         ];
         var images = new HashSet<string>();
         foreach (var keys in cases)
@@ -197,5 +285,17 @@ public sealed class Cfx400WindowTests
             Assert.True(images.Add(ReadDisplayPixels(window)), $"{keys} looks like an earlier case");
             window.Close();
         }
+
+        // In base-n, the memory and the angle unit are kept but not drawn.
+        string Pixels(string keys)
+        {
+            var window = Open();
+            Click(window, keys);
+            var pixels = ReadDisplayPixels(window);
+            window.Close();
+            return pixels;
+        }
+
+        Assert.Equal(Pixels("C="), Pixels("5L×A×CC="));
     }
 }

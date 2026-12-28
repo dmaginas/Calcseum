@@ -5,7 +5,8 @@ namespace Calcseum.CasioCfx400.Tests;
 
 /// <summary>
 /// The tests in the code name their source as cfx400-behaviour.md does. For the cases in the file, see
-/// <see cref="SharedCase"/>. The requirements are those of the story "Users calculate on a Casio CFX-400".
+/// <see cref="SharedCase"/>. The requirements are those of the story "Users calculate on a Casio CFX-400", and REQ-06
+/// that of the story "Users calculate in other number bases on a Casio CFX-400".
 /// </summary>
 public partial class Cfx400CalculatorTests
 {
@@ -24,7 +25,7 @@ public partial class Cfx400CalculatorTests
     {
         var cases = SharedCase.ReadAll();
 
-        Assert.True(cases.Length >= 200, $"Only {cases.Length} cases");
+        Assert.True(cases.Length >= 320, $"Only {cases.Length} cases");
         Assert.All(cases, row => Assert.Matches(Source(), row.Source));
         Assert.DoesNotContain(cases, row => string.IsNullOrWhiteSpace(row.Group));
         Assert.Equal(cases.Length, cases.Select(row => row.Steps).Distinct().Count());
@@ -108,6 +109,85 @@ public partial class Cfx400CalculatorTests
         }
 
         Assert.Equal(16, keys.Count());
+    }
+
+    /// <summary>REQ-06, decided 2026-12-28: the watch starts in the scientific mode, without a name of the mode.</summary>
+    [Fact]
+    public void WatchStartsInTheScientificMode()
+    {
+        Assert.Equal(new Cfx400Calculator().Display, new Cfx400Watch().Display);
+    }
+
+    /// <summary>REQ-06, decided 2026-12-28: <c>C2</c> and <c>C1</c> stay until the plugin ends them after 1 s.</summary>
+    [Fact]
+    public void ModeNameEndsWhenThePluginSays()
+    {
+        var watch = Keys.Press("5L×C");
+        watch.Press(Cfx400Key.C);
+        Assert.Equal(
+            new Cfx400Display("0.", "", false, false, false, Cfx400AngleUnit.Deg, Cfx400KeyPosition.Home, Cfx400Base.Dec, "C2"),
+            watch.Display);
+
+        watch.EndModeName();
+        Assert.Equal("0.:DEC", Keys.Read(watch.Display));
+        watch.EndModeName();
+        Assert.Equal("0.:DEC", Keys.Read(watch.Display));
+
+        watch.Press(Cfx400Key.C);
+        Assert.Equal("C1", Keys.Read(watch.Display));
+        watch.EndModeName();
+        Assert.Equal("0.:M", Keys.Read(watch.Display));
+    }
+
+    /// <summary>REQ-06, decided 2026-12-28: in base-n, every key and button but C does nothing in an error; C keeps the base.</summary>
+    [Fact]
+    public void OnlyCEndsAnErrorInBaseN()
+    {
+        var calculator = Keys.Press("CA÷5÷0=");
+        var error = calculator.Display;
+        Assert.Equal("E:HEX", Keys.Read(error));
+        foreach (var key in Enum.GetValues<Cfx400Key>().Where(key => key != Cfx400Key.C))
+        {
+            foreach (var prefix in new Cfx400Key?[] { null, Cfx400Key.L, Cfx400Key.A })
+            {
+                if (prefix is { } button)
+                {
+                    calculator.Press(button);
+                }
+
+                calculator.Press(key);
+                Assert.Equal(error, calculator.Display);
+            }
+        }
+
+        calculator.Press(Cfx400Key.C);
+        Assert.Equal("0.:HEX", Keys.Read(calculator.Display));
+    }
+
+    /// <summary>
+    /// REQ-06, manual A p. 11 to p. 13: each key in INV brings the indicator home, except those that do nothing, which
+    /// leave it in INV (own choice). L does nothing (decided 2026-12-28).
+    /// </summary>
+    [Fact]
+    public void EachKeyInInvBringsTheIndicatorHomeOrDoesNothing()
+    {
+        var keys = Enum.GetValues<Cfx400Key>().Where(key => key < Cfx400Key.B);
+        foreach (var key in keys)
+        {
+            var calculator = Keys.Press("CA÷2A");
+            var before = calculator.Display;
+            calculator.Press(key);
+            var expected = key == Cfx400Key.Point ? Cfx400KeyPosition.Inv : Cfx400KeyPosition.Home;
+            Assert.True(expected == calculator.Display.Position, $"{key} in INV");
+            if (expected == Cfx400KeyPosition.Inv)
+            {
+                Assert.Equal(before, calculator.Display);
+            }
+        }
+
+        var watch = Keys.Press("CA");
+        watch.Press(Cfx400Key.L);
+        Assert.Equal("0.:DEC Inv", Keys.Read(watch.Display));
     }
 
     /// <summary>

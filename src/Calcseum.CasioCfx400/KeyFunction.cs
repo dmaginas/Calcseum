@@ -90,3 +90,64 @@ internal static class KeyFunctions
         _ => throw new ArgumentOutOfRangeException(nameof(key), key, "A button has no function of a key."),
     };
 }
+
+/// <summary>What a calculator key does in the base-n mode, at home or in INV (p. 11).</summary>
+internal enum BaseNFunction
+{
+    /// <summary>The point, EXP in INV, and the digits of no base do nothing (own choice).</summary>
+    None,
+    Digit,
+    Add,
+    Subtract,
+    Multiply,
+    Divide,
+    Equals,
+    And,
+    Or,
+    Xor,
+    Negate,
+    ToDecimal,
+    ToBinary,
+    ToOctal,
+    ToHexadecimal,
+}
+
+internal static class BaseNFunctions
+{
+    /// <summary>The function of a calculator key, and the value of a digit (cfx400-behaviour.md, Calculator keys).</summary>
+    public static (BaseNFunction Function, int Digit) Find(Cfx400Key key, Cfx400KeyPosition position) =>
+        position == Cfx400KeyPosition.Inv ? FindInv(key) : FindHome(key);
+
+    private static (BaseNFunction, int) FindHome(Cfx400Key key) => key switch
+    {
+        <= Cfx400Key.Digit9 => (BaseNFunction.Digit, key - Cfx400Key.Digit0),
+        Cfx400Key.Point => (BaseNFunction.None, 0),
+        Cfx400Key.Add => (BaseNFunction.Add, 0),
+        Cfx400Key.Subtract => (BaseNFunction.Subtract, 0),
+        Cfx400Key.Multiply => (BaseNFunction.Multiply, 0),
+        Cfx400Key.Divide => (BaseNFunction.Divide, 0),
+        Cfx400Key.Equals => (BaseNFunction.Equals, 0),
+        _ => throw new ArgumentOutOfRangeException(nameof(key), key, "A button has no function of a key."),
+    };
+
+    private static (BaseNFunction, int) FindInv(Cfx400Key key) => key switch
+    {
+        Cfx400Key.Digit7 => (BaseNFunction.ToDecimal, 0),
+        Cfx400Key.Digit8 => (BaseNFunction.ToBinary, 0),
+        Cfx400Key.Digit9 => (BaseNFunction.ToOctal, 0),
+        Cfx400Key.Divide => (BaseNFunction.ToHexadecimal, 0),
+        Cfx400Key.Digit4 => (BaseNFunction.Digit, 0xE),
+        Cfx400Key.Digit5 => (BaseNFunction.Digit, 0xF),
+        Cfx400Key.Digit6 => (BaseNFunction.Xor, 0),
+        Cfx400Key.Multiply => (BaseNFunction.And, 0),
+        Cfx400Key.Digit1 => (BaseNFunction.Digit, 0xB),
+        Cfx400Key.Digit2 => (BaseNFunction.Digit, 0xC),
+        Cfx400Key.Digit3 => (BaseNFunction.Digit, 0xD),
+        Cfx400Key.Subtract => (BaseNFunction.Negate, 0),
+        Cfx400Key.Digit0 => (BaseNFunction.Digit, 0xA),
+        Cfx400Key.Point => (BaseNFunction.None, 0), // EXP
+        Cfx400Key.Equals => (BaseNFunction.Equals, 0),
+        Cfx400Key.Add => (BaseNFunction.Or, 0),
+        _ => throw new ArgumentOutOfRangeException(nameof(key), key, "A button has no function of a key."),
+    };
+}

@@ -279,7 +279,7 @@ The manual does not settle these cases. Each is a proposal, **not from the manua
 - **F1 and F2:** a function key brings the indicator home; a digit, an operation key, or B also does. C sets it home.
 - **Entry:** further digits beyond 8 do nothing; a second point does nothing; +/− after EXP changes the sign of the exponent. A digit after a result starts a new number, and a third exponent digit pushes out the first (both decided 2026-12-28). EXP without a typed number takes 1, as on other Casio calculators. A typed number shows its zeros at the end until a key takes it. B also after a result: the number shown becomes 0, and the calculation stays. DEG, RAD, and GRA change only the unit; a number being typed goes on.
 - **C1 and C2 (decided 2026-12-28):** shown for 1 s on entering the mode, then `0.`; any key ends it early.
-- **Only the calculator, story 1:** until the modes come (story 3), the plugin starts in the scientific mode without `C1`, and C with a cleared display does nothing.
+- **Only the calculator, story 1:** until the modes come (story 3), the plugin starts in the scientific mode without `C1`. Since story 2, C with a cleared display switches to the base-n mode (see Base-n).
 - **Leaving a calculator mode:** when the watch returns to the time by itself, the calculation is cleared; the memory and the angle unit stay. The angle unit is DEG after a new battery.
 
 ### Base-n
@@ -292,6 +292,17 @@ The manual does not settle these cases. Each is a proposal, **not from the manua
 - **Priority (decided 2026-12-28):** × ÷ before + −, these before AND, AND before OR and XOR; equal ones from left to right. Constants only for + − × ÷.
 - **Reaching the mode, story 2 (decided 2026-12-28):** until the modes come (story 3), C with a cleared display switches between the scientific and the base-n mode, with `C2` and `C1`. The base-n mode starts in DEC; the memory and the angle unit stay.
 - Negative numbers show with a minus sign in DEC and as the two's complement in the other bases.
+- **Cleared display (own choice of the build):** the display is cleared at the start, after C, and on entering a mode, until a key other than L or A. In both modes, a key that does nothing leaves it cleared: `)` without an open bracket and % outside a × b or a ÷ b in the scientific mode, a digit of no base, the point, and EXP in base-n. B ends it.
+- **The name of the mode (own choice of the build):** a key during `C1` or `C2` ends the name and then acts as usual; so C C from the start goes to base-n and back, and a third C to base-n again. The plugin ends the name after 1 s.
+- **Entering (own choice of the build):** the base-n mode starts anew each time, in DEC and at home; the scientific mode comes back with `0.`, at home, with its memory and angle unit.
+- **Memory and unit (own choice of the build):** `M` and the angle unit are not shown in base-n; the memory stays.
+- **Keys that do nothing (own choice of the build):** a digit of no base, the point, and EXP in INV change nothing, not even the indicator: INV stays lit. Every other key in INV brings the indicator home.
+- **Logic in DEC (own choice of the build):** AND, OR, XOR also work in DEC, on the two's complement: `1` NEG AND `255` is `255.`.
+- **Division (own choice of the build):** it cuts toward zero: `7` NEG `÷2=` is `-3.`.
+- **Entry (own choice of the build):** up to 8 digits of the base; leading zeros do not count; a digit after a result starts a new number. 8 digits with the highest bit set are negative in HEX, OCT, and BIN: `10000000` in BIN is −128.
+- **NEG (own choice of the build):** the negative of the number shown, with the range check of a result; after an operation key it becomes the second number: `5+2` NEG `=` is `3.`.
+- **Base keys (own choice of the build):** a base key converts the number shown, an entry or an operand, and ends the entry; the next digit starts a new number in the new base. A number that does not fit the new base is an error, and the base stays: `200` BIN shows `E` with `DEC`.
+- **Error (own choice of the build):** as in the scientific mode, `E` and `0.`; A does not switch INV in an error; C clears all but the base.
 
 ### Time and modes
 

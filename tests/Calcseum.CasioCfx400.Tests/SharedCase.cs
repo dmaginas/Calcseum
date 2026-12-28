@@ -14,6 +14,9 @@ namespace Calcseum.CasioCfx400.Tests;
 /// <item>Indicator: REQ-03.</item>
 /// <item>Entry, Display: REQ-04.</item>
 /// <item>Error, and the brackets beyond the limits: REQ-05.</item>
+/// <item>From the story "Users calculate in other number bases on a Casio CFX-400": BaseNExamples, BaseNSwitch,
+/// BaseNEntry, BaseNOperations, BaseNConstant, BaseNNeg, BaseNRange, BaseNError, BaseNIndicator: REQ-06. Clearing
+/// <c>C[C2]=[0.:DEC]</c> and Indicator <c>AC[C2]=[0.:DEC]</c> changed with it: C on a cleared display switches the mode.</item>
 /// </list>
 /// </summary>
 /// <param name="Group">What the case is about, see above.</param>

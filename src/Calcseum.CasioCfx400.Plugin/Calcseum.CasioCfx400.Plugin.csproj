@@ -9,4 +9,7 @@
     <ProjectReference Include="..\Calcseum.Plugins\Calcseum.Plugins.csproj" Private="false" ExcludeAssets="runtime" />
     <ProjectReference Include="..\Calcseum.CasioCfx400\Calcseum.CasioCfx400.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Calcseum.CasioCfx400.Plugin.Tests" />
+  </ItemGroup>
 </Project>

@@ -58,6 +58,12 @@ public sealed class Cfx400Calculator
         Root,
     }
 
+    /// <summary>
+    /// The display is cleared: at the start and after C, until a key other than L or A that does something. Then C goes
+    /// to the next mode (p. 7); the watch decides that, and this calculator only clears.
+    /// </summary>
+    internal bool IsCleared { get; private set; } = true;
+
     public Cfx400Display Display
     {
         get
@@ -94,10 +100,14 @@ public sealed class Cfx400Calculator
             case Cfx400Key.C:
                 Clear();
                 return;
-            case Cfx400Key.B:
-                _position = Cfx400KeyPosition.Home;
-                ClearEntry();
-                return;
+        }
+
+        if (key == Cfx400Key.B)
+        {
+            IsCleared = false;
+            _position = Cfx400KeyPosition.Home;
+            ClearEntry();
+            return;
         }
 
         var function = KeyFunctions.Find(key, _position);
@@ -106,6 +116,8 @@ public sealed class Cfx400Calculator
         {
             return;
         }
+
+        IsCleared = false;
 
         try
         {
@@ -128,6 +140,7 @@ public sealed class Cfx400Calculator
         _sexagesimalParts = null;
         _position = Cfx400KeyPosition.Home;
         _isError = false;
+        IsCleared = true;
         Show(Cfx400Number.Zero);
     }
 

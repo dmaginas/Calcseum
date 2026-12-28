@@ -17,8 +17,8 @@ internal static class WindowDriver
 
     public static SoundFile SoundSetting { get; } = new(Path.Combine(AppContext.BaseDirectory, "profile"));
 
-    /// <summary>The window shows a new CFX-400.</summary>
-    public static MainWindow Open() => Open(new Cfx400Model());
+    /// <summary>The window shows a new CFX-400 whose clock stands still, so that <c>C1</c> and <c>C2</c> stay.</summary>
+    public static MainWindow Open() => Open(new TestedModel());
 
     public static MainWindow Open(ICalculatorModel model)
     {
@@ -72,6 +72,9 @@ internal static class WindowDriver
     public static Cfx400Display State(Window window) => Display(window).State!;
 
     public static Control View(Window window) => window.FindControl<Viewbox>("Drawing")!.Child!;
+
+    /// <summary>Lets the view look at its clock, as its timer does.</summary>
+    public static void AdvanceTime(Window window) => ((Cfx400View)View(window)).AdvanceTime();
 
     /// <summary>The pixels of the display only.</summary>
     public static string ReadDisplayPixels(Window window)

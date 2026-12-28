@@ -4,7 +4,7 @@ using Calcseum.Plugins;
 
 namespace Calcseum.CasioCfx400.Plugin;
 
-/// <summary>The Casio CFX-400, a watch with a scientific calculator, module 463. For now only its calculator.</summary>
+/// <summary>The Casio CFX-400, a watch with a scientific calculator, module 463. For now only its two calculator modes.</summary>
 public sealed class Cfx400Model : ICalculatorModel
 {
     public string Name => "Casio CFX-400";
@@ -16,5 +16,5 @@ public sealed class Cfx400Model : ICalculatorModel
     /// <summary>A plain drawing, larger than the watch, so that the 16 keys and their labels can be read.</summary>
     public double StartHeight => 600;
 
-    public CalculatorView CreateView() => new Cfx400View();
+    public CalculatorView CreateView() => new Cfx400View(TimeProvider.System);
 }
