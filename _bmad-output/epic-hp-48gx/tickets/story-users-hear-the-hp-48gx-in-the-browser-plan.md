@@ -84,6 +84,10 @@ Paths beginning with `models/`, `shared/`, or `docs/` are in the repository `cal
 
 ## Implementation Notes
 
+- Two repositories: before the start, note the baseline of calcseum-models here too; the frontmatter holds the one of Calcseum.
+- The browser tests need PHP, which is not in the `PATH`: set `PHP=C:/Users/dimos/.config/herd/bin/php85/php.exe` for the command.
+- While building, run only the affected tests; the full Verification runs once at the end, beside the review, and not by the implementer. Nobody commits before that.
+
 ## Plan Change Log
 
 ## Review Triage Log
