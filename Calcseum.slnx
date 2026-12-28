@@ -1,6 +1,8 @@
 <Solution>
   <Folder Name="/src/">
     <Project Path="src/Calcseum.App/Calcseum.App.csproj" />
+    <Project Path="src/Calcseum.CasioCfx400.Plugin/Calcseum.CasioCfx400.Plugin.csproj" />
+    <Project Path="src/Calcseum.CasioCfx400/Calcseum.CasioCfx400.csproj" />
     <Project Path="src/Calcseum.CasioMg880.Plugin/Calcseum.CasioMg880.Plugin.csproj" />
     <Project Path="src/Calcseum.CasioMg880/Calcseum.CasioMg880.csproj" />
     <Project Path="src/Calcseum.Datamath.Plugin/Calcseum.Datamath.Plugin.csproj" />
@@ -17,6 +19,8 @@
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Calcseum.App.Tests/Calcseum.App.Tests.csproj" />
+    <Project Path="tests/Calcseum.CasioCfx400.Plugin.Tests/Calcseum.CasioCfx400.Plugin.Tests.csproj" />
+    <Project Path="tests/Calcseum.CasioCfx400.Tests/Calcseum.CasioCfx400.Tests.csproj" />
     <Project Path="tests/Calcseum.CasioMg880.Plugin.Tests/Calcseum.CasioMg880.Plugin.Tests.csproj" />
     <Project Path="tests/Calcseum.CasioMg880.Tests/Calcseum.CasioMg880.Tests.csproj" />
     <Project Path="tests/Calcseum.Datamath.Plugin.Tests/Calcseum.Datamath.Plugin.Tests.csproj" />

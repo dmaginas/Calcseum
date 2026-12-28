@@ -1,0 +1,40 @@
+namespace Calcseum.CasioCfx400;
+
+/// <summary>The angle unit in the top row of the display.</summary>
+public enum Cfx400AngleUnit
+{
+    Deg,
+    Rad,
+    Gra,
+}
+
+/// <summary>The lit quarter of the key function indicator.</summary>
+public enum Cfx400KeyPosition
+{
+    /// <summary>The main labels; the lower left quarter.</summary>
+    Home,
+
+    /// <summary>The labels at the upper left of the keys; the upper left quarter.</summary>
+    F1,
+
+    /// <summary>The labels at the upper right of the keys; the upper right quarter.</summary>
+    F2,
+}
+
+/// <summary>What the display of the calculator shows (cfx400-behaviour.md, Display).</summary>
+/// <param name="Digits">
+/// The lower row: up to 8 digits, always with a point, and a minus sign before them, for example <c>-0.3333333</c>. After
+/// °′″ ←, degrees, minutes, and seconds with two small marks: <c>27°17′17</c>. With an error it is <c>0.</c>.
+/// </param>
+/// <param name="Exponent">The exponent at the right of the upper row: <c>""</c>, <c>"08"</c>, or <c>"-03"</c>.</param>
+/// <param name="IsError">The sign <c>E</c> at the left of the lower row.</param>
+/// <param name="HasMemory">The sign <c>M</c>: the memory is not 0.</param>
+/// <param name="HasConstant">The sign <c>K</c>: an operation has a constant.</param>
+public sealed record Cfx400Display(
+    string Digits,
+    string Exponent,
+    bool IsError,
+    bool HasMemory,
+    bool HasConstant,
+    Cfx400AngleUnit Unit,
+    Cfx400KeyPosition Position);

@@ -1,0 +1,35 @@
+using System.Text.Json;
+using System.Text.Json.Serialization;
+
+namespace Calcseum.CasioCfx400.Tests;
+
+/// <summary>
+/// One case of <c>tests/cases/cfx-400.json</c>, which the tests of the web model are to read too. Each names its source as
+/// cfx400-behaviour.md does: "manual A p. N", "manual B p. N", or "own choice" (INV-2). Where a page is named, it gives
+/// the rule or the range; the values are recomputed with 12 digits, rounded, and cut to 8 in the display. The groups,
+/// with the requirements of the story "Users calculate on a Casio CFX-400":
+/// <list type="bullet">
+/// <item>ExamplesOfTheManual, Percent, Constant, Operations, Brackets, Memory, AngleUnits, Clearing, Functions,
+/// Sexagesimal: REQ-02. The results of the examples 9 and 10 are not printed, so Percent is own choice.</item>
+/// <item>Indicator: REQ-03.</item>
+/// <item>Entry, Display: REQ-04.</item>
+/// <item>Error, and the brackets beyond the limits: REQ-05.</item>
+/// </list>
+/// </summary>
+/// <param name="Group">What the case is about, see above.</param>
+/// <param name="Steps">Keys with the expected displays in brackets, see <see cref="Keys"/>.</param>
+internal sealed record SharedCase(string Group, string Source, string Steps)
+{
+    private static readonly JsonSerializerOptions Options = new(JsonSerializerDefaults.Web)
+    {
+        RespectNullableAnnotations = true,
+        RespectRequiredConstructorParameters = true,
+        UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow,
+    };
+
+    public static SharedCase[] ReadAll()
+    {
+        using var file = File.OpenRead(Path.Combine(AppContext.BaseDirectory, "cfx-400.json"));
+        return JsonSerializer.Deserialize<SharedCase[]>(file, Options)!;
+    }
+}

@@ -3,14 +3,14 @@ title: 'Users calculate on a Casio CFX-400'
 type: feature
 ticket: '1'
 created: '2026-12-28'
-status: ready-for-dev
-baseline_revision: ''
+status: built
+baseline_revision: 'f76cf7a7d468312a34cf00ad736b946db7684673'
 route: 'full'
 route_source: 'auto'
 risk: 'medium'
-review: ''
-review_source: ''
-lenses_ran: []
+review: quick
+review_source: pinned
+lenses_ran: [quick]
 review_loop_iteration: 0
 context: ['_bmad-output/epic-casio-cfx400/cfx400-behaviour.md']
 ---
@@ -77,12 +77,12 @@ context: ['_bmad-output/epic-casio-cfx400/cfx400-behaviour.md']
 ## Tasks & Acceptance
 
 **Execution:**
-- [ ] `src/Calcseum.CasioCfx400/` -- `Cfx400Key` (16 keys, B, C, L, A), number with 12 digits and exponent ±99, functions, calculator with priority, brackets, constants, percent, memory, angle unit, F1/F2, and a display state -- the engine
-- [ ] `tests/cases/cfx-400.json`, `tests/Calcseum.CasioCfx400.Tests/` -- each row of the matrix and each function of the table at a value and at its range limits, with its source -- proof
-- [ ] `src/Calcseum.CasioCfx400.Plugin/` -- `Cfx400Model` (`Casio CFX-400`), view, a plain drawing with display (M, K, unit, key indicator, exponent, `E`, small marks) and 4 buttons and 16 keys with all four labels -- the plugin
-- [ ] `tests/Calcseum.CasioCfx400.Plugin.Tests/` -- start, one example of each kind by click, each key and button reaches the engine, indicator and signs drawn -- proof
-- [ ] `Calcseum.slnx`, `tests/Calcseum.App.Tests/StartTests.cs`, `tests/Calcseum.Datamath.Plugin.Tests/DatamathWindowTests.cs` -- the new projects and names -- integration
-- [ ] `cfx400-behaviour.md` -- the decisions of 2026-12-28 in this plan, and own choices that the build shows to be missing -- documentation
+- [x] `src/Calcseum.CasioCfx400/` -- `Cfx400Key` (16 keys, B, C, L, A), number with 12 digits and exponent ±99, functions, calculator with priority, brackets, constants, percent, memory, angle unit, F1/F2, and a display state -- the engine
+- [x] `tests/cases/cfx-400.json`, `tests/Calcseum.CasioCfx400.Tests/` -- each row of the matrix and each function of the table at a value and at its range limits, with its source -- proof
+- [x] `src/Calcseum.CasioCfx400.Plugin/` -- `Cfx400Model` (`Casio CFX-400`), view, a plain drawing with display (M, K, unit, key indicator, exponent, `E`, small marks) and 4 buttons and 16 keys with all four labels -- the plugin
+- [x] `tests/Calcseum.CasioCfx400.Plugin.Tests/` -- start, one example of each kind by click, each key and button reaches the engine, indicator and signs drawn -- proof
+- [x] `Calcseum.slnx`, `tests/Calcseum.App.Tests/StartTests.cs`, `tests/Calcseum.Datamath.Plugin.Tests/DatamathWindowTests.cs` -- the new projects and names -- integration
+- [x] `cfx400-behaviour.md` -- the decisions of 2026-12-28 in this plan, and own choices that the build shows to be missing -- documentation
 
 **Acceptance Criteria:**
 - INV-4: The folders `src/Calcseum.App` and `src/Calcseum.Plugins` shall have no change.
@@ -91,9 +91,21 @@ context: ['_bmad-output/epic-casio-cfx400/cfx400-behaviour.md']
 
 ## Implementation Notes
 
+- Deviation from the matrix (REQ-02, angle units): `30` sin in RAD shows `E`, because 30 > 8π, the RAD range of manual A p. 17. The manual was followed; the shared cases test `3` sin in RAD (`0.14112`) and `30` sin in RAD (`E`). Marked (decide) in cfx400-behaviour.md.
+- Case notation: the signs after the colon also name the unit if it is not DEG and the key position if it is not home, separated by spaces: `[5.:M RAD]`, `[0.:F1]`.
+- The plain drawing uses the font of the system for its labels and digits; the look true to the watch (story 5) replaces it. The computer keyboard does nothing yet.
+
 ## Plan Change Log
 
 ## Review Triage Log
+
+| # | Lens | Finding | Verdict | Route | Evidence |
+|---|------|---------|---------|-------|----------|
+| 1 | quick | `30` sin in RAD shows `E`, the matrix expects `-0.9880316` | medium | intent_gap (user) | `SplitAngle` applies |x| ≤ 8π of manual A p. 17; the matrix row contradicts the manual. The user said to go on after being asked; put to the user again at presentation instead of reverting. |
+| 2 | quick | bracket count not reset after Min/M+/M− with nothing waiting, nor after = with a constant | medium | patch | `FinishForMemory` else branch and the constant branch of `Finish` return without `_bracketCount = 0`. |
+| 3 | quick | DEG, RAD, GRA and B keep the parts of °′″ →, the doc says any other key resets them | low | patch | The unit case returns before the reset, and `ClearEntry` keeps the parts; document the exception. |
+| 4 | quick | own choices of the build appended to bullets marked "decided 2026-12-28" | medium | patch | Misattributes approval; the doc defines "decided" as approved by the user. Split into own-choice bullets. |
+| 5 | quick | number and accuracy tests in code name no source in the INV-2 form | low | patch | Only comments missing; the rule is manual A p. 17 and own choice. |
 
 ## Design Notes
 
