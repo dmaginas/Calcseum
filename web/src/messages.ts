@@ -57,6 +57,15 @@ export function isForgetMessage(data: unknown): boolean {
   return isOfVersion(data) && data.type === 'forget';
 }
 
+/**
+ * The file with which a model answers a choice, so that the user can save it. Undefined if this is no such message, or if
+ * the file or its name is missing.
+ */
+export function readFileToSave(data: unknown): File | undefined {
+  const isComplete = isOfVersion(data) && data.type === 'save' && data.file instanceof File && isText(data.file.name);
+  return isComplete ? data.file as File : undefined;
+}
+
 function isOfVersion(data: unknown): data is Record<string, unknown> {
   return isRecord(data) && data.calcseum === version;
 }
@@ -70,7 +79,7 @@ function readMenu(items: unknown[]): MenuEntry[] {
   for (const item of items) {
     if (isRecord(item) && isText(item.id) && isText(item.text) && !entries.has(item.id)) {
       const checked = typeof item.checked === 'boolean' ? item.checked : undefined;
-      const file = item.file === true ? true : undefined;
+      const file = item.file === true || item.file === 'once' ? item.file : undefined;
       entries.set(item.id, { id: item.id, text: item.text, checked, file });
     }
   }

@@ -767,6 +767,84 @@ test.describe('a file for a model', () => {
     }
   });
 
+  /** REQ-27 of epic-hp-48gx */
+  test.describe('for once', () => {
+    /** The page in the frame loads again, and answers only after about 2 seconds. */
+    async function loadLate(page: Page): Promise<void> {
+      const url = `${server}/?file-late`;
+      await findCode(page).evaluate((url) => { location.href = url; }, url);
+      await expect.poll(() => findCode(page).url()).toBe(url);
+      await findCode(page).waitForLoadState();
+    }
+
+    test('comes one time, and later only the kept one', async ({ page }) => {
+      const requests: string[] = [];
+      page.on('request', (request) => requests.push(`${request.method()} ${request.url()} ${request.postData() ?? ''}`));
+      await openReader(page);
+      await select(page, write('kept'));
+      await expect(messages(page)).toContainText('file:open:numbers.txt:kept');
+      await select(page, write('single', 'object.hp'), 'Load once');
+      await expect(messages(page)).toContainText('file:once:object.hp:single');
+      expect(await findHeard(page)).toEqual(['file:open:numbers.txt:kept', 'file:once:object.hp:single']);
+      expect(await findKeptCopies(page)).toEqual([`${reader.url} open:numbers.txt:kept`]);
+
+      await leaveAndReturn(page);
+      await expect(messages(page)).toContainText('file:');
+      expect(await findHeard(page)).toEqual(['file:open:numbers.txt:kept']);
+      await page.reload();
+      await expect(messages(page)).toContainText('file:');
+      expect(await findHeard(page)).toEqual(['file:open:numbers.txt:kept']);
+      expect(await findKeptCopies(page)).toEqual([`${reader.url} open:numbers.txt:kept`]);
+      expect(requests.filter((request) => !request.startsWith('GET ') || /single|object/.test(request))).toEqual([]);
+    });
+
+    test('does not come again without a kept one either', async ({ page }) => {
+      await openReader(page);
+      await select(page, write('single'), 'Load once');
+      await expect(messages(page)).toContainText('file:once:numbers.txt:single');
+      expect(await findKeptCopies(page)).toEqual([]);
+      await leaveAndReturn(page);
+      await expectReady(page);
+      expect(await findHeard(page)).toEqual([]);
+    });
+
+    test('does not save the kept one from being dropped', async ({ page }) => {
+      await openReader(page);
+      await select(page, write('kept'));
+      await expect.poll(() => findKeptCopies(page)).toHaveLength(1);
+      await select(page, write('single', 'object.hp'), 'Load once');
+      await expect(messages(page)).toContainText('file:once:');
+      await choose(page, 'Drop file');
+      await expect.poll(() => findKeptCopies(page)).toEqual([]);
+      await page.reload();
+      await expectReady(page);
+      expect(await findHeard(page)).toEqual([]);
+    });
+
+    test('waits for the answer of a page that is loading, and comes one time', async ({ page }) => {
+      await openReader(page);
+      await select(page, write('kept'));
+      await expect(messages(page)).toContainText('file:');
+      await loadLate(page);
+      await select(page, write('single', 'object.hp'), 'Load once');
+      expect(await findHeard(page)).toEqual([]);
+      await expect(messages(page)).toContainText('file:once:object.hp:single');
+      await findCode(page).evaluate(() =>
+        parent.postMessage({ calcseum: 1, type: 'ready', author: 'Grace', version: '2.1' }, '*'));
+      expect((await findHeard(page)).sort()).toEqual(['file:once:object.hp:single', 'file:open:numbers.txt:kept']);
+    });
+
+    test('that cannot be read is passed as it is', async ({ page }) => {
+      await openReader(page);
+      await loadLate(page);
+      const path = write('gone');
+      await select(page, path, 'Load once');
+      rmSync(path);
+      await expect(messages(page)).toContainText('file:once:numbers.txt:unreadable');
+      await expect(alert(page)).toHaveCount(0);
+    });
+  });
+
   /** INV-7 */
   test('does not reach a page of another origin in the frame', async ({ page }) => {
     await openReader(page);
@@ -782,6 +860,128 @@ test.describe('a file for a model', () => {
     // The model itself still gets it when it is back.
     await findCode(page).evaluate((url) => { location.href = url; }, reader.url);
     await expect(messages(page)).toContainText('file:open:numbers.txt:private');
+  });
+});
+
+/** REQ-28 of epic-hp-48gx */
+test.describe('a file from a model', () => {
+  /** Opens the model and collects the names of the downloads. */
+  async function openSaver(page: Page): Promise<string[]> {
+    const downloads: string[] = [];
+    page.on('download', (download) => downloads.push(download.suggestedFilename()));
+    await open(page, [{ ...external, url: `${server}/?file` }]);
+    await choose(page, external.name);
+    await expect(display(page)).toBeVisible();
+    return downloads;
+  }
+
+  /** The model sends the files, one message for each. */
+  const send = (page: Page, ...names: string[]) =>
+    findCode(page).evaluate((names) => {
+      for (const name of names) {
+        parent.postMessage({ calcseum: 1, type: 'save', file: new File(['content'], name) }, '*');
+      }
+    }, names);
+
+  /** An entry whose choice the model does not answer with a file by itself. */
+  async function chooseMark(page: Page): Promise<void> {
+    await choose(page, 'Mark');
+    await expect(messages(page)).toContainText('choose:mark');
+  }
+
+  /** After a pause in which a further download would start. */
+  async function expectDownloads(page: Page, downloads: string[], expected: string[]): Promise<void> {
+    await expect.poll(() => downloads.length).toBeGreaterThanOrEqual(expected.length);
+    await page.waitForTimeout(500);
+    expect(downloads).toEqual(expected);
+  }
+
+  test('is saved with its name and bytes after a choice, and is sent nowhere', async ({ page }) => {
+    const requests: string[] = [];
+    page.on('request', (request) => requests.push(`${request.method()} ${request.url()}`));
+    const downloads = await openSaver(page);
+    const before = requests.length;
+    const started = page.waitForEvent('download');
+    await choose(page, 'Save now');
+    const download = await started;
+    expect(download.suggestedFilename()).toBe('Größe 1.hp');
+    expect([...readFileSync(await download.path())]).toEqual([0, 255, 13, 10, 128]);
+    await expectDownloads(page, downloads, ['Größe 1.hp']);
+    expect(requests.slice(before).filter((request) => !request.startsWith('GET blob:'))).toEqual([]);
+  });
+
+  test('is ignored without a choice, also after the selection of a file', async ({ page }) => {
+    const downloads = await openSaver(page);
+    await send(page, 'early.txt');
+    await expectDownloads(page, downloads, []);
+
+    const opened = page.waitForEvent('filechooser');
+    await choose(page, 'Load once');
+    await (await opened).setFiles({ name: 'a.txt', mimeType: 'text/plain', buffer: Buffer.from('a') });
+    await expect(messages(page)).toContainText('file:once:a.txt:a');
+    await send(page, 'answer.txt');
+    await expectDownloads(page, downloads, []);
+  });
+
+  test('is saved once for each choice', async ({ page }) => {
+    const downloads = await openSaver(page);
+    await chooseMark(page);
+    await send(page, 'first.txt', 'second.txt');
+    await expectDownloads(page, downloads, ['first.txt']);
+
+    await chooseMark(page);
+    await send(page, 'third.txt');
+    await expectDownloads(page, downloads, ['first.txt', 'third.txt']);
+  });
+
+  test('is ignored later than 5 seconds after the choice', async ({ page }) => {
+    const downloads = await openSaver(page);
+    await chooseMark(page);
+    await page.waitForTimeout(5_100);
+    await send(page, 'late.txt');
+    await expectDownloads(page, downloads, []);
+  });
+
+  test('that is faulty is ignored, and the choice still counts', async ({ page }) => {
+    const downloads = await openSaver(page);
+    await chooseMark(page);
+    await findCode(page).evaluate(() => {
+      for (const file of [undefined, 'text', { name: 'a.txt' }, new Blob(['a']), new File(['a'], ''), new File(['a'], ' ')]) {
+        parent.postMessage({ calcseum: 1, type: 'save', file }, '*');
+      }
+    });
+    await send(page, 'good.txt');
+    await expectDownloads(page, downloads, ['good.txt']);
+    await expect(alert(page)).toHaveCount(0);
+  });
+
+  test('is saved and not shown if it is a page', async ({ page, context }) => {
+    const downloads = await openSaver(page);
+    const address = page.url();
+    await chooseMark(page);
+    const started = page.waitForEvent('download');
+    await findCode(page).evaluate(() => {
+      const file = new File(['<title>Foreign</title>'], 'page.html', { type: 'text/html' });
+      parent.postMessage({ calcseum: 1, type: 'save', file }, '*');
+    });
+    expect(readFileSync(await (await started).path(), 'utf8')).toBe('<title>Foreign</title>');
+    await expectDownloads(page, downloads, ['page.html']);
+    expect(page.url()).toBe(address);
+    expect(context.pages()).toHaveLength(1);
+    await expect(display(page)).toBeVisible();
+  });
+
+  test('is ignored after the user has left the model, also after the return', async ({ page }) => {
+    const downloads = await openSaver(page);
+    await choose(page, 'Save late');
+    await choose(page, datamath);
+    await expect(page.getByRole('group', { name: datamath })).toBeVisible();
+    await page.waitForTimeout(1_000); // The model would send the file now.
+    await expectDownloads(page, downloads, []);
+    await choose(page, external.name);
+    await expect(display(page)).toBeVisible();
+    await send(page, 'returned.txt');
+    await expectDownloads(page, downloads, []);
   });
 });
 

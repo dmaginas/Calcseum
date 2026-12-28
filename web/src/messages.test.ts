@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest';
-import { describeKey, isCalculatorKey, isForgetMessage, readMessage } from './messages';
+import { describeKey, isCalculatorKey, isForgetMessage, readFileToSave, readMessage } from './messages';
 
 const plain = { code: '', repeat: false, shiftKey: false, ctrlKey: false, altKey: false, metaKey: false };
 
@@ -59,8 +59,11 @@ test('faulty parts are left out', () =>
 test('a menu that is no list is left out', () =>
   expect(readMessage({ calcseum: 1, type: 'ready', menu: { length: 1 } })?.menu).toEqual([]));
 
-/** REQ-48 */
-test.each([[true, true], [false, undefined], ['true', undefined], [1, undefined], [undefined, undefined]])(
+/** REQ-48, and REQ-27 of epic-hp-48gx */
+test.each([
+  [true, true], ['once', 'once'],
+  [false, undefined], ['true', undefined], ['yes', undefined], ['Once', undefined], [1, undefined], [undefined, undefined],
+])(
   'an entry with the mark %j is one for a file: %j',
   (file, expected) =>
     expect(readMessage({ calcseum: 1, type: 'ready', menu: [{ id: 'a', text: 'A', file }] })?.menu[0]?.file).toBe(expected),
@@ -81,6 +84,27 @@ test.each([
     expect(readMessage(data)).toBeUndefined(); // It must not empty the menu.
   }
 });
+
+/** REQ-28 of epic-hp-48gx */
+test('the file that a model wants to save is read', () => {
+  const file = new File(['content'], 'object.hp');
+  const message = { calcseum: 1, type: 'save', file };
+  expect(readFileToSave(message)).toBe(file);
+  expect(readMessage(message)).toBeUndefined(); // It must not empty the menu.
+});
+
+/** REQ-28 of epic-hp-48gx */
+test.each([
+  ['another version', { calcseum: 2, type: 'save', file: new File([], 'a') }],
+  ['another type', { calcseum: 1, type: 'update', file: new File([], 'a') }],
+  ['no file', { calcseum: 1, type: 'save' }],
+  ['a text', { calcseum: 1, type: 'save', file: 'a' }],
+  ['the form of a file', { calcseum: 1, type: 'save', file: { name: 'a', size: 0 } }],
+  ['a file without a name', { calcseum: 1, type: 'save', file: new Blob(['content']) }],
+  ['an empty name', { calcseum: 1, type: 'save', file: new File(['content'], '') }],
+  ['a blank name', { calcseum: 1, type: 'save', file: new File(['content'], ' ') }],
+  ['no message', null],
+])('a message with a fault gives no file to save: %s', (_, data) => expect(readFileToSave(data)).toBeUndefined());
 
 test('the description of a key has only the content of the message', () =>
   expect(describeKey({ ...plain, key: '5', extra: 1 } as Parameters<typeof describeKey>[0])).toEqual({ ...plain, key: '5' }));

@@ -3,14 +3,14 @@ title: 'Users give several files to a web model and save one from it'
 type: feature
 ticket: '9'
 created: '2026-12-28'
-status: ready-for-dev
-baseline_revision: ''
+status: built
+baseline_revision: 'bcc7404083606ee15428a3163db3b6da33424434'
 route: 'full'
 route_source: 'auto'
 risk: 'medium'
-review: ''
-review_source: ''
-lenses_ran: []
+review: quick
+review_source: pinned
+lenses_ran: [quick]
 review_loop_iteration: 0
 context: ['_bmad-output/epic-hp-48gx/tickets/story-users-give-several-files-to-a-web-model-and-save-one-from-it.md', '_bmad-output/epic-web-version/epic-web-version.md']
 ---
@@ -65,11 +65,11 @@ Paths beginning with `models/`, `shared/`, `docs/`, or `tests/` are in the repos
 ## Tasks & Acceptance
 
 **Execution:**
-- [ ] `web/src/model.ts`, `messages.ts` -- the mark `'once'`, and reading the message `save`; unit tests
-- [ ] `web/src/ExternalModel.svelte` -- pass a file for once without the holder; save the file of an answer; the limit of a choice
-- [ ] `web/tests/external-model/index.html`, `external-models.e2e.ts` -- entries for once and for saving, and the browser cases of the matrix; the present cases keep their expectations
-- [ ] `shared/calcseum.js` -- the mark in the types, and `saveFile(file)` beside `forgetFile`
-- [ ] `docs/guide.md`, `tests/guide.test.ts` -- the copy, the message, and both uses with an example, also that an older Calcseum treats an entry for once as a choice and ignores `save`
+- [x] `web/src/model.ts`, `messages.ts` -- the mark `'once'`, and reading the message `save`; unit tests
+- [x] `web/src/ExternalModel.svelte` -- pass a file for once without the holder; save the file of an answer; the limit of a choice
+- [x] `web/tests/external-model/index.html`, `external-models.e2e.ts` -- entries for once and for saving, and the browser cases of the matrix; the present cases keep their expectations
+- [x] `shared/calcseum.js` -- the mark in the types, and `saveFile(file)` beside `forgetFile`
+- [x] `docs/guide.md`, `tests/guide.test.ts` -- the copy, the message, and both uses with an example, also that an older Calcseum treats an entry for once as a choice and ignores `save`
 
 **Acceptance Criteria:**
 - REQ-27: WHEN the page in the frame is loading while the user selects a file for once, the web app shall pass it one time after the answer of the page.
@@ -78,13 +78,18 @@ Paths beginning with `models/`, `shared/`, `docs/`, or `tests/` are in the repos
 
 ## Implementation Notes
 
-- Two repositories: before the start, note the baseline of calcseum-models here; the frontmatter holds the one of Calcseum.
+- Two repositories: the baseline of calcseum-models is `2e264d23b80311abd923db1b08b84a4fedc32377`; the frontmatter holds the one of Calcseum.
 - The browser tests of calcseum-models need PHP, which is not in the `PATH`: set `PHP=C:/Users/dimos/.config/herd/bin/php85/php.exe` for the command.
 - While building, run only the affected tests, browser tests only in Chromium. The full Verification runs once at the end, beside the review, and not by the implementer. Nobody commits before that.
 
 ## Plan Change Log
 
 ## Review Triage Log
+
+| Finding | Verdict | Route | Evidence |
+|---|---|---|---|
+| `ExternalModel.svelte`, `passFilesForOnce`: a file for once is lost if the page in the frame navigates by itself and has not fired `load` yet | low | rejected | Real, because `isAsking` is set only at `load`, and the browser reports no start of a navigation. It needs a model that loads its page again by itself while the user selects a file; no model of calcseum-models does this. The user can select the file again, and a fix would need a new signal. |
+| `README.md`, "External models": says that Calcseum keeps each file, and does not name the download | low | patch | Real, the text was wrong for an entry for once. Two points added. |
 
 ## Design Notes
 

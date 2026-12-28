@@ -5,6 +5,7 @@
   and with "?nested" it only sends a message to the topmost window. With "?no-author", "?no-version", and "?blank-version",
   this part is faulty in its report. With "?beta" the version is longer than the author, with "?long" the author is very long.
   With "?file" its menu has entries for a file, and it lists the content of each file that it gets.
+  Further entries save a file, at once or late. With "?file-late" it also begins to listen late, as with "?late".
 -->
 <html lang="en">
   <head>
@@ -25,7 +26,7 @@
       let entry = '';
       let app;
       let isMarked = false;
-      let isListening = !['?silent', '?late', '?nested'].includes(query);
+      let isListening = !['?silent', '?late', '?file-late', '?nested'].includes(query);
       const origin = {
         author: { '?beta': 'Ada', '?long': 'A very long author '.repeat(6) }[query] ?? 'Grace',
         version: { '?blank-version': ' ', '?beta': '1.0.0-beta.1', '?long': '1.0.0-beta.1' }[query] ?? '2.1',
@@ -33,7 +34,7 @@
         url: 'https://wrong.test/',
       };
       delete origin[query.replace('?no-', '')];
-      if (query === '?late') {
+      if (query === '?late' || query === '?file-late') {
         setTimeout(() => (isListening = true), 2_000);
       }
 
@@ -55,11 +56,19 @@
         { id: 'other', text: 'Other file', file: true },
         { id: 'faulty', text: 'Wrong flag', file: 'yes' },
         { id: 'drop', text: 'Drop file' },
+        { id: 'once', text: 'Load once', file: 'once' },
+        { id: 'save', text: 'Save now' },
+        { id: 'save-late', text: 'Save late' },
       ];
 
       const send = (type, engineLine) => {
         const menu = [{ id: 'mark', text: 'Mark', checked: isMarked }, { id: 'no text' }, ...(query.startsWith('?file') ? fileEntries : [])];
         parent.postMessage({ calcseum: 1, type, ...origin, engineLine, menu }, app);
+      };
+
+      const save = () => {
+        const file = new File([new Uint8Array([0, 255, 13, 10, 128])], 'Größe 1.hp', { type: 'text/plain' });
+        parent.postMessage({ calcseum: 1, type: 'save', file }, app);
       };
 
       async function listFile(id, file) {
@@ -76,6 +85,11 @@
           list(`choose:${id}`);
           if (id === 'drop') {
             parent.postMessage({ calcseum: 1, type: 'forget' }, app);
+            return;
+          }
+
+          if (id.startsWith('save')) {
+            setTimeout(save, id === 'save' ? 0 : 1_000);
             return;
           }
 

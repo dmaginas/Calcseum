@@ -5,7 +5,9 @@
 <script lang="ts">
   import { onMount } from 'svelte';
   import { type FileHolder, forgetFile, keepFile } from './kept-file';
-  import { describeKey, isCalculatorKey, isForgetMessage, type ModelContent, readMessage, version } from './messages';
+  import {
+    describeKey, isCalculatorKey, isForgetMessage, type ModelContent, readFileToSave, readMessage, version,
+  } from './messages';
   import type { MenuEntry, ModelOrigin } from './model';
 
   interface Props {
@@ -26,6 +28,12 @@
 
   const longestWait = 10_000;
   const pause = 500;
+
+  /** Most choices get no file as an answer. After this time, the model can no longer use one for a download. */
+  const longestAnswer = 5_000;
+
+  /** A browser can read the file of a download some time after the click. */
+  const downloadTime = 60_000;
   const origin = $derived(new URL(url).origin);
 
   /** Not there after this component was removed. */
@@ -33,7 +41,13 @@
   let fileInput: HTMLInputElement;
 
   /** The entry for which the file selection was opened. */
-  let fileEntry = '';
+  let fileEntry: Pick<MenuEntry, 'id' | 'file'> = { id: '' };
+
+  /** Files for once that the model has not got yet. They exist only here, so they are gone with this component. */
+  let filesForOnce: { id: string; file: File }[] = [];
+
+  /** The times of the choices that the model can still answer with a file, the oldest first. */
+  let openChoices: number[] = [];
 
   /** Undefined until the model is ready. */
   let content: ModelContent | undefined = $state.raw();
@@ -66,24 +80,33 @@
   }
 
   export function chooseMenuEntry(id: string): void {
-    if (getMenu().some((entry) => entry.id === id && entry.file)) {
-      openFileSelection(id);
+    const entry = getMenu().find((entry) => entry.id === id);
+    if (entry?.file) {
+      openFileSelection(entry);
     } else {
+      openChoices.push(performance.now());
       send('choose', { id });
     }
   }
 
   /** The browser allows it only directly after a click in this page, so the model cannot do it itself. */
-  function openFileSelection(id: string): void {
-    fileEntry = id;
+  function openFileSelection(entry: MenuEntry): void {
+    fileEntry = entry;
     fileInput.value = ''; // Else the browser does not report the same file again.
     fileInput.click();
   }
 
   function selectFile(): void {
     const file = fileInput.files?.[0];
-    if (file) {
-      keepFile(holder, fileEntry, file);
+    if (!file) {
+      return;
+    }
+
+    if (fileEntry.file === 'once') {
+      filesForOnce.push({ id: fileEntry.id, file });
+      passFilesForOnce();
+    } else {
+      keepFile(holder, fileEntry.id, file);
       passFile();
     }
   }
@@ -100,6 +123,33 @@
     if (kept === holder.kept && !isAsking) {
       send('file', { id: kept.id, file });
     }
+  }
+
+  /** The kept file comes first, because the model can need it for the other ones. */
+  async function passFilesForOnce(): Promise<void> {
+    await holder.kept?.file;
+    if (!isAsking) {
+      for (const { id, file } of filesForOnce.splice(0)) {
+        send('file', { id, file });
+      }
+    }
+  }
+
+  /** Whether the model may save a file now. Each choice of the user counts for one file. */
+  function takeChoice(): boolean {
+    const earliest = performance.now() - longestAnswer;
+    openChoices = openChoices.filter((time) => time >= earliest);
+    return openChoices.shift() !== undefined;
+  }
+
+  /** The type keeps the browser from showing the file, for example an HTML file with the rights of Calcseum. */
+  function saveFile(file: File): void {
+    const address = URL.createObjectURL(new File([file], file.name, { type: 'application/octet-stream' }));
+    const link = document.createElement('a');
+    link.href = address;
+    link.download = file.name;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(address), downloadTime);
   }
 
   export function pressComputerKey(event: KeyboardEvent): void {
@@ -138,6 +188,15 @@
       return;
     }
 
+    const fileToSave = readFileToSave(event.data);
+    if (fileToSave) {
+      if (takeChoice()) {
+        saveFile(fileToSave);
+      }
+
+      return;
+    }
+
     const message = readMessage(event.data);
     if (!message || (!content && message.type !== 'ready')) {
       return;
@@ -156,6 +215,7 @@
     if (isAsking && message.type === 'ready') {
       isAsking = false;
       passFile();
+      passFilesForOnce();
     }
   }
 </script>
