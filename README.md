@@ -6,9 +6,9 @@ Every operating system brings a calculator app, but it is always the same calcul
 
 **[Download for Windows](https://github.com/dmaginas/Calcseum/releases/latest)**: unpack `Calcseum-win-x64.zip` and start `Calcseum.exe`. Nothing has to be installed.
 
-> Status: version 1.0.0. All four models are complete, with all of their keys and switches: the HP-35, the Texas Instruments Datamath II, the Casio MG-880, and the Sharp EL-531TH.
+> Status: version 1.0.0. All four models are complete, with all of their keys and switches: the HP-35, the Texas Instruments Datamath II, the Casio MG-880, and the Sharp EL-531TH. The Casio CFX-400 is in work: it tells the time and calculates; its alarm and its stopwatch follow.
 
-The HP-35 from 1972 is a simulator. It behaves like the original (stack, keys, display format, errors) but calculates with modern mathematics, so the last digits can differ. If you supply [a ROM file](#rom-file), an emulator of the original processor runs the original program at its original speed instead. The Datamath II (TI-2500 II) from 1974 is a simulator too, with 8 digits that are cut and not rounded, constants, and percent. The MG-880 from 1980 is a simulator too, with 8 digits, constants, percent, a memory, the game Digital Invader, and a melody mode. Its tones are calculated; there is no recording. The EL-531TH, a scientific school calculator of the 2010s, is a simulator too. It calculates with 14 digits and shows 10. The [HP 48GX](#hp-48gx) from 1993 is in work: it is an emulator that needs a ROM file of yours. It calculates, beeps, loads and saves objects as files, and takes memory cards. More models follow later. This repository contains no ROMs.
+The HP-35 from 1972 is a simulator. It behaves like the original (stack, keys, display format, errors) but calculates with modern mathematics, so the last digits can differ. If you supply [a ROM file](#rom-file), an emulator of the original processor runs the original program at its original speed instead. The Datamath II (TI-2500 II) from 1974 is a simulator too, with 8 digits that are cut and not rounded, constants, and percent. The MG-880 from 1980 is a simulator too, with 8 digits, constants, percent, a memory, the game Digital Invader, and a melody mode. Its tones are calculated; there is no recording. The EL-531TH, a scientific school calculator of the 2010s, is a simulator too. It calculates with 14 digits and shows 10. The [HP 48GX](#hp-48gx) from 1993 is in work: it is an emulator that needs a ROM file of yours. It calculates, beeps, loads and saves objects as files, and takes memory cards. The [Casio CFX-400](#casio-cfx-400), a watch of the 1980s with a scientific calculator, is in work too: a simulator with the time, a scientific mode that calculates with 12 digits and shows 8, and a mode for other number bases. More models follow later. This repository contains no ROMs.
 
 A [web version](#web-version) for computers and phones has all four models too.
 
@@ -26,6 +26,8 @@ A [web version](#web-version) for computers and phones has all four models too.
 | [src/Calcseum.SharpEl531th](src/Calcseum.SharpEl531th) | The engine of the EL-531TH without a user interface |
 | [src/Calcseum.Hp48gx.Plugin](src/Calcseum.Hp48gx.Plugin) | The HP 48GX as a plugin, in work: drawing, keys, computer keyboard, the tones of its beeper, and the file with the memory |
 | [src/Calcseum.Hp48gx](src/Calcseum.Hp48gx) | The engine of the HP 48GX, an emulator without a ROM or a user interface: memory, hardware registers, timers, display, and keys around the Saturn processor. [Its document](_bmad-output/epic-hp-48gx/hp48gx-hardware.md) has the rules and their sources |
+| [src/Calcseum.CasioCfx400.Plugin](src/Calcseum.CasioCfx400.Plugin) | The CFX-400 as a plugin, in work: drawing, keys, buttons, computer keyboard, and the file with what the watch keeps |
+| [src/Calcseum.CasioCfx400](src/Calcseum.CasioCfx400) | The engine of the CFX-400, time, scientific, and base-n mode, without a user interface |
 | [src/Calcseum.Sound](src/Calcseum.Sound) | The sound output that the plugins share: tones of a square wave, and the sound libraries of Windows, Linux, and macOS. The MG-880 and the HP 48GX use it |
 | [src/Calcseum.Saturn](src/Calcseum.Saturn) | The Saturn processor of several HP calculators, without a memory, a ROM, or a user interface. The HP 48GX uses it. [Its document](_bmad-output/epic-hp-48gx/hp48gx-processor.md) has the instructions and their sources |
 | [web](web) | The web version: the app in `src`, and the built-in TI-Datamath with its engine and its drawing in `models`. All other web models, also the HP-35, the MG-880, and the EL-531TH, are in the repository [calcseum-models](https://github.com/dmaginas/calcseum-models) |
@@ -59,6 +61,7 @@ Calcseum.exe --model TI-Datamath
 Calcseum.exe --model "Casio MG-880"
 Calcseum.exe --model "Sharp EL-531TH"
 Calcseum.exe --model "HP 48GX"
+Calcseum.exe --model "Casio CFX-400"
 ```
 
 If there is no model with this name, a message lists the available ones.
@@ -346,6 +349,40 @@ The HP 48GX keeps its memory when you close it or choose another model: programs
 - **Unusable file:** if the file is damaged, belongs to another ROM, or cannot be read, the HP 48GX starts with an empty memory. The app does not delete the old file, but renames it to `hp-48gx-state.unusable-1.bin`, the next one to `-2`, and so on. A file that could not be read, for example because another program had locked it, can be intact. To use an old file again, for example after you go back to the earlier ROM, close the app, delete or move the new `hp-48gx-state.bin`, which the app writes when it closes, and then give the old file this name.
 - **Two windows:** the one that closes last decides which memory stays.
 
+### Casio CFX-400
+
+This model is in work. It has the time and the two calculator modes; the alarm, the stopwatch, the light, and the sound follow. The drawing shows the watch head without the bracelet, and "Calcseum" stands in the place of the logo. The web version does not have it yet.
+
+The watch has four buttons at its sides and 16 keys below the display. The mouse presses all of them. The manual names the buttons B, C, L, and A; the watch prints what they do:
+
+- **C/ADJ** (B, upper left): held for 2 seconds in the time mode, it starts the setting. In a calculator mode, it clears the number that you are typing.
+- **MODE/AC** (C, lower left): the next mode. In a calculator mode, it first clears all but the memory and ends an error; only on a cleared display does it go to the next mode.
+- **LIGHT/F1** (L, upper right): F1 in the scientific mode. The light follows.
+- **F2/INV** (A, lower right): 12 or 24 hours in the time mode, F2 in the scientific mode, INV in the base-n mode.
+
+The watch opens in the time mode. C steps through the time, the scientific mode, which shows `C1` first, the base-n mode, which shows `C2` first, and back to the time. A calculator mode that you leave unused returns to the time after 5 to 6 minutes.
+
+- **Time:** the day of the week, the date, and the time of the computer. To set it, hold C/ADJ for 2 seconds: the seconds flash. F2/INV moves to the hour, the minute, the year, the month, and the date, MODE/AC back. The digit keys type the value; on the seconds, 0 sets them to 00. C/ADJ ends the setting. The watch keeps the difference to the computer's time.
+- **Scientific mode:** each key has three labels. L before a key chooses the label at its upper left (F1), A the one at its upper right (F2); the box KEY shows which. Each function needs its own L or A. The watch calculates with 12 digits and shows 8, cut and not rounded, with an exponent at the upper right. It has brackets, a memory (Min, M+, M−, MR), constants (press an operation key twice; K lights), percent, the angle units DEG, RAD, and GRA, and the conversion to and from degrees, minutes, and seconds. After an error, `E` stands at the left, and only MODE/AC works.
+- **Base-n mode:** the green labels at the lower right of the keys, reached with A each time: the bases DEC, BIN, OCT, and HEX, the hex digits A to F, and AND, OR, XOR, and NEG. The base stands in the place of the angle unit.
+
+These also work on the computer keyboard:
+
+| Computer keyboard | CFX-400 |
+|---|---|
+| 0 to 9, also on the number pad | the digit |
+| . or , | the point |
+| + − * / | + − × ÷ |
+| Enter or = | = |
+| B or Backspace | C/ADJ |
+| C or Delete | MODE/AC |
+| L | LIGHT/F1 |
+| A | F2/INV |
+
+Upper and lower case are the same. A key that you hold down counts once; held C/ADJ starts the setting as with the mouse. With Ctrl, Alt, or the Windows key, nothing happens.
+
+The watch keeps the memory, the angle unit, the choice of 12 or 24 hours, and the difference to the computer's time in the file `%LOCALAPPDATA%\Calcseum\casio-cfx-400-state.json`; a calculation in progress is not kept. Delete the file while the app is closed to start with a new watch. A damaged file gives a new watch too.
+
 ## Web version
 
 The web version shows a calculator in a museum showcase, in the current versions of Chrome, Edge, Firefox, and Safari, also on Android and iOS. It is at [emaginasion.com/products/calcseum](https://emaginasion.com/products/calcseum/). [BUILD.md](BUILD.md#web-version) shows how to build it, try it on a phone, and upload it.
@@ -415,7 +452,7 @@ The list has the HP-35, the MG-880, the HP 48GX, and the EL-531TH. They come fro
 
 The package is the zip file `Calcseum-win-x64.zip` of the [latest release](https://github.com/dmaginas/Calcseum/releases/latest); [BUILD.md](BUILD.md#package-for-windows) shows how to create it. It contains `Calcseum.exe`, the folder `plugins` with one subfolder for each model, the folder `plugin-interface` for authors of plugins, the licences of the parts inside, and `NOTICE.txt` with the last two paragraphs of this README. `plugin-interface` holds `Calcseum.Plugins.dll` with its documentation and the [plugin guide](docs/plugin-guide.md) as Markdown and PDF; the app does not need it. The app runs on Windows x64 without an installed .NET. Keep `plugins` beside `Calcseum.exe`: the app looks for its models only there. `Calcseum.exe` is not signed, so Windows can show a warning at the first start.
 
-All files of a model are in its subfolder: `plugins/hp-35`, `plugins/ti-datamath`, `plugins/casio-mg-880`, `plugins/sharp-el-531th`, or `plugins/hp-48gx`. To remove a model, close the app and delete its subfolder. To add one, put its subfolder into `plugins`. You can rename a subfolder; the name in the menu comes from the plugin. The app ignores libraries that are directly in `plugins` or deeper than one subfolder.
+All files of a model are in its subfolder: `plugins/hp-35`, `plugins/ti-datamath`, `plugins/casio-mg-880`, `plugins/sharp-el-531th`, `plugins/hp-48gx`, or `plugins/casio-cfx-400`. To remove a model, close the app and delete its subfolder. To add one, put its subfolder into `plugins`. You can rename a subfolder; the name in the menu comes from the plugin. The app ignores libraries that are directly in `plugins` or deeper than one subfolder.
 
 Plugins are programs that run with the same rights as the app. Put only plugins that you trust into the folder. The [plugin guide](docs/plugin-guide.md) shows how to write one.
 
@@ -433,7 +470,7 @@ Only the owner changes this repository: changes of others are refused, and pull 
 
 [MIT](LICENSE) © 2026 Dimos Maginas.
 
-The fonts Arimo and Tinos (HP-35 and HP 48GX) are under the [SIL Open Font License](src/Calcseum.Hp35.Plugin/Assets/Fonts/Arimo-OFL.txt), and so are [Source Sans 3](src/Calcseum.SharpEl531th.Plugin/Assets/Fonts/SourceSans3-OFL.txt) and [Source Serif 4](src/Calcseum.SharpEl531th.Plugin/Assets/Fonts/SourceSerif4-OFL.txt) (EL-531TH). [licenses](licenses) contains the licences of the libraries that do not bring their own file. The web version ships no font file. The build writes the licences of its libraries into the file `licences.txt` of the site. The letters on the web HP-35 and the web HP 48GX are outlines of Arimo and Tinos, and those on the web EL-531TH outlines of Source Sans 3 and Source Serif 4; their licences are in [calcseum-models](https://github.com/dmaginas/calcseum-models).
+The fonts Arimo and Tinos (HP-35, HP 48GX, and CFX-400) are under the [SIL Open Font License](src/Calcseum.Hp35.Plugin/Assets/Fonts/Arimo-OFL.txt), and so are [Source Sans 3](src/Calcseum.SharpEl531th.Plugin/Assets/Fonts/SourceSans3-OFL.txt) and [Source Serif 4](src/Calcseum.SharpEl531th.Plugin/Assets/Fonts/SourceSerif4-OFL.txt) (EL-531TH). [licenses](licenses) contains the licences of the libraries that do not bring their own file. The web version ships no font file. The build writes the licences of its libraries into the file `licences.txt` of the site. The letters on the web HP-35 and the web HP 48GX are outlines of Arimo and Tinos, and those on the web EL-531TH outlines of Source Sans 3 and Source Serif 4; their licences are in [calcseum-models](https://github.com/dmaginas/calcseum-models).
 
 The folders `.agents/skills`, `.claude/skills`, and `_bmad` contain tools of the [BMAD method](https://github.com/bmad-code-org/BMAD-METHOD), © 2025 BMad Code, LLC, under their own [MIT licence](_bmad/LICENSE). The files that this licence links to are in the repository of the BMAD method. The tools are only for the development and are not in the package.
 

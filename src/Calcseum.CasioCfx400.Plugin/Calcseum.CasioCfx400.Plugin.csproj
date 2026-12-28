@@ -3,6 +3,10 @@
   <PropertyGroup>
     <PluginFolder>casio-cfx-400</PluginFolder>
   </PropertyGroup>
+  <!-- The fonts of the labels, so that they look the same on every system. -->
+  <ItemGroup>
+    <AvaloniaResource Include="Assets\**" />
+  </ItemGroup>
   <!-- The app brings Avalonia and Calcseum.Plugins, so they do not belong into the folder plugins. -->
   <ItemGroup>
     <PackageReference Include="Avalonia" Version="12.2.2" ExcludeAssets="runtime" />

@@ -6,8 +6,8 @@ using Calcseum.Plugins;
 namespace Calcseum.CasioCfx400.Plugin;
 
 /// <summary>
-/// The CFX-400: passes the computer's local time and the clicks on the keys and the buttons to the watch, and shows
-/// its display. It ends the name of a mode, <c>C1</c> or <c>C2</c>, after 1 s, tells the watch when B has been held
+/// The CFX-400: passes the computer's local time, the clicks on the keys and the buttons, and the computer keyboard to
+/// the watch, and shows its display. It ends the name of a mode, <c>C1</c> or <c>C2</c>, after 1 s, tells the watch when B has been held
 /// 2 s, and flashes the position of the setting at 1 Hz (decided 2026-12-28). After a key that changes what the watch
 /// keeps, it writes the state file.
 /// </summary>
@@ -32,7 +32,10 @@ public sealed class Cfx400View : CalculatorView
 
     private readonly LiquidCrystalDisplay _display = new() { Name = "DisplayText" };
 
-    private readonly CalculatorKey _bButton;
+    private readonly Dictionary<Cfx400Key, CalculatorKey> _keys = [];
+
+    /// <summary>The keys that are down on the computer keyboard, also those without a key of the watch.</summary>
+    private readonly Dictionary<Enum, Cfx400Key?> _heldKeys = [];
 
     private readonly DispatcherTimer _timer = new() { Interval = TickTime };
 
@@ -59,10 +62,9 @@ public sealed class Cfx400View : CalculatorView
         {
             var key = new CalculatorKey(place);
             key.Click += (_, _) => Press(place.Key);
+            _keys.Add(place.Key, key);
             Children.Add(key);
         }
-
-        _bButton = Children.OfType<CalculatorKey>().Single(key => key.Place.Key == Cfx400Key.B);
 
         _timer.Tick += (_, _) => AdvanceTime();
         ShowState();
@@ -72,16 +74,39 @@ public sealed class Cfx400View : CalculatorView
 
     private DateTime LocalTime => _clock.GetLocalNow().DateTime;
 
-    /// <summary>The computer keyboard comes with the look true to the watch (story 5).</summary>
+    /// <summary>A key of the table in cfx400-behaviour.md, Computer keyboard, presses its key or button once.</summary>
     public override void PressComputerKey(KeyEventArgs e)
     {
+        var key = ComputerKeyboard.Find(e);
+
+        // The system repeats a key that is held down. It counts once, as on the other models.
+        if (_heldKeys.TryAdd(IdentifyKey(e), key) && key is { } pressed)
+        {
+            _keys[pressed].IsHeld = true;
+            Press(pressed);
+        }
+
+        e.Handled |= key is not null;
     }
 
     public override void ReleaseComputerKey(KeyEventArgs e)
     {
+        if (_heldKeys.Remove(IdentifyKey(e), out var key) && key is { } released)
+        {
+            _keys[released].IsHeld = _heldKeys.ContainsValue(released);
+        }
     }
 
-    public override void ReleaseHeldKeys() => _bPressedAt = null;
+    public override void ReleaseHeldKeys()
+    {
+        _heldKeys.Clear();
+        foreach (var key in _keys.Values)
+        {
+            key.IsHeld = false;
+        }
+
+        _bPressedAt = null;
+    }
 
     /// <summary>
     /// Passes the time, ends the name of the mode once it has been shown for 1 s, and tells a hold of B. The timer
@@ -97,7 +122,7 @@ public sealed class Cfx400View : CalculatorView
 
         if (_bPressedAt is { } pressedAt)
         {
-            if (!_bButton.IsPressed)
+            if (!_keys[Cfx400Key.B].IsDown)
             {
                 _bPressedAt = null;
             }
@@ -124,6 +149,10 @@ public sealed class Cfx400View : CalculatorView
         base.OnDetachedFromVisualTree(e);
         _timer.Stop();
     }
+
+    /// <summary>The place of the key stays the same when Shift changes meanwhile. Virtual keyboards have no places.</summary>
+    private static Enum IdentifyKey(KeyEventArgs e) =>
+        e.PhysicalKey != PhysicalKey.None ? e.PhysicalKey : e.Key;
 
     private void Press(Cfx400Key key)
     {

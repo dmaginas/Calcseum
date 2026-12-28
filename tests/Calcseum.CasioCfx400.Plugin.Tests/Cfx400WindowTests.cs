@@ -74,7 +74,7 @@ public sealed class Cfx400WindowTests
         Assert.Equal("M− GRA NEG", Labels(Cfx400Key.Subtract));
         Assert.Equal("°′″ ← A", Labels(Cfx400Key.Digit0));
         Assert.Equal("EXP π EXP", Labels(Cfx400Key.Point));
-        Assert.Equal("( ) ", Labels(Cfx400Key.Equals));
+        Assert.Equal("[ ] ", Labels(Cfx400Key.Equals)); // Printed so on the key (cfx400-look.md, Keys).
         Assert.Equal("M+ % OR", Labels(Cfx400Key.Add));
 
         var outline = new Cfx400Model().Outline;
@@ -92,8 +92,8 @@ public sealed class Cfx400WindowTests
         double FindY(Cfx400Key key) => keys.Single(k => k.Name == key.ToString()).Bounds.Y;
         Assert.True(FindX(Cfx400Key.B) < FindX(Cfx400Key.Digit7) && FindX(Cfx400Key.L) > FindX(Cfx400Key.Divide));
         Assert.True(FindY(Cfx400Key.B) < FindY(Cfx400Key.C) && FindY(Cfx400Key.L) < FindY(Cfx400Key.A));
-        Assert.Equal(FindX(Cfx400Key.B), FindX(Cfx400Key.C));
-        Assert.Equal(FindX(Cfx400Key.L), FindX(Cfx400Key.A));
+        Assert.All([Cfx400Key.B, Cfx400Key.C], key => Assert.True(FindX(key) < CaseDrawing.Origin));
+        Assert.All([Cfx400Key.L, Cfx400Key.A], key => Assert.Equal(318 + CaseDrawing.Origin, FindX(key)));
     }
 
     /// <summary>REQ-02: the examples 1 to 8 of the manual by mouse (manual A p. 9, p. 10; example 8 after manual B).</summary>

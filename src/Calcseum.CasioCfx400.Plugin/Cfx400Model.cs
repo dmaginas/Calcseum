@@ -5,8 +5,8 @@ using Calcseum.Plugins;
 namespace Calcseum.CasioCfx400.Plugin;
 
 /// <summary>
-/// The Casio CFX-400, a watch with a scientific calculator, module 463. For now its time mode and its two calculator
-/// modes.
+/// The Casio CFX-400, a watch with a scientific calculator, module 463: the watch head without the bracelet,
+/// 34 × 42.5 mm (cfx400-look.md). For now its time mode and its two calculator modes.
 /// </summary>
 public sealed class Cfx400Model : ICalculatorModel
 {
@@ -16,7 +16,7 @@ public sealed class Cfx400Model : ICalculatorModel
 
     public Geometry Outline => CaseDrawing.Case;
 
-    /// <summary>A plain drawing, larger than the watch, so that the 16 keys and their labels can be read.</summary>
+    /// <summary>Much larger than the watch, so that the 16 keys and their small labels can be read: own choice.</summary>
     public double StartHeight => 600;
 
     public CalculatorView CreateView() => new Cfx400View(StateFile.DefaultFolder, TimeProvider.System);

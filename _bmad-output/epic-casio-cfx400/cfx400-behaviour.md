@@ -77,6 +77,23 @@ On the key face, the F2 labels of sin, cos, and tan are printed as "−1" beside
 
 **x! and x²:** on the key face of p. 4 both are tiny and blurred: the label of 8 looks like "xı" and that of 9 like "x'". The table on p. 8 prints them clearly as x! and x², in both scans. The specification on p. 17 lists x! with the range 0 ≤ x ≤ 69 (integer); the row below √ has the range |x| < 10⁵⁰ but no label, which fits x². Sure: x! on 8, x² on 9.
 
+## Computer keyboard
+
+Our own choice, decided 2026-12-28; the manual has no computer keyboard:
+
+| Computer key | CFX-400 |
+|---|---|
+| 0 to 9, also on the number pad | the digit |
+| . or , | the point |
+| + − * / | + − × ÷ |
+| Enter or = | = |
+| B or Backspace | button B (C/ADJ) |
+| C or Delete | button C (MODE/AC) |
+| L | button L (LIGHT/F1) |
+| A | button A (F2/INV) |
+
+The letters count in upper and lower case. A key that is held down counts once, and holds its key or button as long as it is down, so a held B starts the setting as with the mouse. Other keys, and the keys of the table with Ctrl, Alt, or the Windows key, do nothing.
+
 ## Modes (p. 2, p. 3)
 
 C steps through five modes, in this order, and from the last back to the first:
@@ -180,7 +197,7 @@ Notes on the examples:
 ## Base-n calculator (p. 11, p. 12, p. 13, p. 17)
 
 - Base-n and logical calculations belong in this mode; arithmetic and scientific ones in the scientific mode (p. 11).
-- Display: the number at the right, the base below it (`DEC`, `HEX`, …; drawing `1F.` with `HEX`), `K` at the left, the key indicator. No angle unit and no exponent.
+- Display: the number at the right, the base (`DEC`, `HEX`, …; drawing `1F.` with `HEX`) in the place of the angle unit (decided 2026-12-28, cfx400-look.md), `K` at the left, the key indicator. No angle unit and no exponent.
 - Keys: B clears the entry; C clears all but the memory, ends an overflow or an error, and goes to the next mode when the display is cleared. A switches between the home position and INV (p. 11).
 - Home position: 0 to 9, ., =, + − × ÷. INV: DEC, BIN, OCT, HEX, the digits A to F, AND, OR, XOR, NEG, EXP, and = (table on p. 11).
 - As in the scientific mode, each INV key needs its own A (examples on p. 12, p. 13).
@@ -330,5 +347,5 @@ Own choices of the build:
 - **Return:** the return counts the minutes of the shown time from the minute of the last key; if the time goes back, it counts from the new minute. The setting has no return. A key during `C1` or `C2` counts as a key.
 - **Setting:** setting the seconds also sets the parts of a second to 0. Each digit changes the difference at once. The date takes 1 to 31 in every month: a typed date that the month does not have (`31` in June) is shown as typed until B or until the date changes by itself, and counts as the last day of the month; the day of the week is that of the last day. A month or a year typed after it keeps the typed date: 31 May, month `6`, shows `6-31` and counts as 30 June; then `7` gives 31 July.
 - **Flashing:** the flashing position is shown in the first half and dark in the second half of each second, counted from the last key, so that a key shows its digit at once.
-- **Display of the time:** the hour has no leading zero, also in 24 hours (`0:05`), and neither have month and date (`7-4`). The upper row shows the day of the week at the left and the date at the right; the lower row the hours and minutes, the seconds smaller at their right, and `AM` or `PM` at its left. The key function indicator, `M`, and the angle unit are not shown in the time mode.
+- **Display of the time:** the hour has no leading zero, also in 24 hours (`0:05`), and neither have month and date (`7-4`). The upper row shows the day of the week at the left and the date at the right; the lower row the hours and minutes, the seconds at their right in the size of the hours, as photo W of cfx400-look.md shows, and `AM` or `PM` at its left. The key function indicator, `M`, and the angle unit are not shown in the time mode.
 - **Kept state:** JSON in the file `casio-cfx-400-state.json` in the folder `Calcseum` of the local application data: `{"difference": ticks, "is24Hour": true, "unit": "Rad", "memory": "5E0"}`, the memory with all its 12 digits. It is damaged when it is not JSON, a value is missing or of the wrong kind, the unit is unknown, the memory has more than 12 digits or is beyond the range, or the difference is over 36 600 days; other values are ignored. The plugin writes it after each key that changes it, in one step through a temporary file; a failed write goes unnoticed, and the next change tries again. A damaged file is replaced at the next change.

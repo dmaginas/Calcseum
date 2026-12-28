@@ -116,9 +116,11 @@ All places from W unless noted; the calculator places from M p. 7, scaled to the
 - Indicator row: y 39–62. M p. 7 divides it from the rest by a thin line; in W it has a slightly darker shade. Own choice: no line, just the indicators.
   - PM (and AM in the alarm) at the left, centre x 96, y 50, cap height 6 (M p. 4, p. 5).
   - DEG, RAD, GRA: centre x 127, y 50, cap height 6 (M p. 7).
+  - In the base-n mode, the base DEC, BIN, OCT, or HEX stands in the place of DEG, RAD, GRA, in the same size; base-n shows no unit (decided 2026-12-28).
   - Alarm bell and hourly signal mark (a bell, then five short bars): x 232–260, y 50 (M p. 7).
 - Upper row, y 70.5–93.5 (23 high), digits 14 wide, stroke 2.6, upright:
   - Two characters at the left for the day (WE, FR) and for C1, C2, AL, ST: x 80–97 and 113–124 (W). They need more than seven segments (W, R); W and L are too small to show them.
+    - Own choice: both fields are 17 wide, as the W at x 80–97; the second is centred on x 118.5, where W shows the narrower E (113–124), so it spans 110–127. Their segments are 2.2 wide.
   - Date at the right: month digits at about x 191–205 (inferred, blank in W) and 207–222; a short dash x 227–234 at y 82; day digits 234–246 and 252–265 (W).
   - Calculator: M and K one above the other at the left, x 75–80, y 69–76 and 82–88 (M). The KEY box, x 154–183, y 68–83, four quarters, with the word KEY below it, y 86–91 (M). The exponent `-99` at x 222–261, y 69–89 (M); this matches the day digits and the dash of W, so own choice: the exponent uses those places.
 - Lower row:
@@ -169,6 +171,7 @@ W is overexposed on the right and warm; L has neutral light. The values are corr
 - Decision: 2026-12-28, "Calcseum" replaces the logo CASIO; CFX-400, SCIENTIFIC CALCULATOR, and the button names stay. The user approved it.
 - Decision: 2026-12-28, the drawing shows the dark key panel of W. The user approved it.
 - Decision: 2026-12-28, JAPAN N is not drawn. The user approved it.
+- Decision: 2026-12-28, in the base-n mode, the base word DEC, BIN, OCT, HEX stands at the place of DEG RAD GRA in the indicator row, in the same size; base-n shows no unit. The user approved it.
 - Own choice: the two characters of the day and of C1, C2, AL, ST get segments of our own beyond the seven, so that all letters of SU MO TU WE TH FR SA, C, L, A, and T can be read; W shows only their size and place.
 - Own choice: the time digits and the calculator digits are separate segments, each at the place of its source; no photo shows the calculator mode.
 - The thickness (8 or 9 mm) does not matter for a front view.

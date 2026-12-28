@@ -53,6 +53,7 @@ after = [3]
 hitl = true
 risk = "medium"
 refine = true
+notes = ["Story 5 left the alarm bell, the hourly signal mark (x 232–260, y 50 of cfx400-look.md), and SPLIT to this story; draw and test them here in LiquidCrystalDisplay of the plugin. AL and ST already read on the two 14-segment characters of the day."]
 
 [[entry]]
 id = 5

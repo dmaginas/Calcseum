@@ -10,14 +10,18 @@ namespace Calcseum.CasioCfx400.Plugin;
 /// <param name="F1">The label at the upper left, or the one label above the key in the middle if it equals F2.</param>
 /// <param name="F2">The label at the upper right.</param>
 /// <param name="BaseN">The label at the lower right, for the base-n mode.</param>
+/// <param name="Area">Where a press counts, in the units of the drawing.</param>
 public sealed record KeyPlace(Cfx400Key Key, string Label, string F1, string F2, string BaseN, Rect Area)
 {
-    private const double KeyWidth = 92;
-    private const double KeyHeight = 80;
-    private static readonly double[] ColumnCenters = [117, 213, 309, 405];
-    private static readonly double[] RowCenters = [292, 380, 468, 556];
+    /// <summary>The radius of the outer corners of C, L, and A (cfx400-look.md, Buttons).</summary>
+    public const double ButtonRadius = 4;
 
-    /// <summary>The keys from top to bottom, each row from left to right (p. 4, p. 8).</summary>
+    /// <summary>The round pusher of B: diameter 10, centre y 60, standing out from x −8 to 0 (cfx400-look.md, Buttons).</summary>
+    public const double PusherRadius = 5;
+
+    public static readonly Point PusherCenter = new(-3, 60);
+
+    /// <summary>The keys from top to bottom, each row from left to right (p. 4, p. 8; the brackets: cfx400-look.md, Keys).</summary>
     public static IReadOnlyList<KeyPlace> Keys { get; } =
     [
         Create(Cfx400Key.Digit7, "7", "+/−", "+/−", "DEC", 0, 0),
@@ -34,22 +38,48 @@ public sealed record KeyPlace(Cfx400Key Key, string Label, string F1, string F2,
         Create(Cfx400Key.Subtract, "−", "M−", "GRA", "NEG", 3, 2),
         Create(Cfx400Key.Digit0, "0", "°′″", "←", "A", 0, 3),
         Create(Cfx400Key.Point, ".", "EXP", "π", "EXP", 1, 3),
-        Create(Cfx400Key.Equals, "=", "(", ")", "", 2, 3), // = has no base-n label.
+        Create(Cfx400Key.Equals, "=", "[", "]", "", 2, 3), // = has no base-n label.
         Create(Cfx400Key.Add, "+", "M+", "%", "OR", 3, 3),
     ];
 
-    /// <summary>B and C at the left, L and A at the right, each the upper one first (p. 2).</summary>
+    /// <summary>
+    /// B and C at the left, L and A at the right, each the upper one first (p. 2). A press counts also on the case
+    /// beside a button, up to 20 inside it, so that the small buttons are easy to hit: own choice.
+    /// </summary>
     public static IReadOnlyList<KeyPlace> Buttons { get; } =
     [
-        new(Cfx400Key.B, "B", "", "", "", new Rect(0, 105, 30, 70)),
-        new(Cfx400Key.C, "C", "", "", "", new Rect(0, 465, 30, 70)),
-        new(Cfx400Key.L, "L", "", "", "", new Rect(490, 105, 30, 70)),
-        new(Cfx400Key.A, "A", "", "", "", new Rect(490, 465, 30, 70)),
+        CreateButton(Cfx400Key.B, new Rect(-10, 48, 30, 24)),
+        CreateButton(Cfx400Key.C, new Rect(-20, 126, 42, 38)),
+        CreateButton(Cfx400Key.L, new Rect(318, 43, 42, 38)),
+        CreateButton(Cfx400Key.A, new Rect(318, 131, 42, 38)),
     ];
 
     public bool IsButton => Key >= Cfx400Key.B;
 
-    private static KeyPlace Create(Cfx400Key key, string label, string f1, string f2, string baseN, int column, int row) =>
-        new(key, label, f1, f2, baseN, new Rect(
-            ColumnCenters[column] - KeyWidth / 2, RowCenters[row] - KeyHeight / 2, KeyWidth, KeyHeight));
+    /// <summary>The key or the button in the units of cfx400-look.md.</summary>
+    public Rect LookPlace => Area.Translate(new Vector(-CaseDrawing.Origin, 0));
+
+    /// <summary>
+    /// The visible part of a button that stands out of the case, in the units of cfx400-look.md (Buttons). C, L, and A
+    /// are 20 × 38, L centred at y 62: own choice. For B, the box round its pusher.
+    /// </summary>
+    public static Rect LookArea(Cfx400Key button) => button switch
+    {
+        Cfx400Key.B => new Rect(PusherCenter.X - PusherRadius, PusherCenter.Y - PusherRadius, 2 * PusherRadius, 2 * PusherRadius),
+        Cfx400Key.C => new Rect(-20, 126, 20, 38),
+        Cfx400Key.L => new Rect(340, 43, 20, 38),
+        Cfx400Key.A => new Rect(340, 131, 20, 38),
+        _ => throw new ArgumentOutOfRangeException(nameof(button), button, "Not a button of the case."),
+    };
+
+    /// <summary>A cell of the grid, between its lines (cfx400-look.md, Keys).</summary>
+    private static KeyPlace Create(Cfx400Key key, string label, string f1, string f2, string baseN, int column, int row)
+    {
+        var (columns, rows) = (CaseDrawing.GridColumns, CaseDrawing.GridRows);
+        var cell = new Rect(new Point(columns[column], rows[row]), new Point(columns[column + 1], rows[row + 1]));
+        return new(key, label, f1, f2, baseN, cell.Translate(new Vector(CaseDrawing.Origin, 0)));
+    }
+
+    private static KeyPlace CreateButton(Cfx400Key key, Rect area) =>
+        new(key, key.ToString(), "", "", "", area.Translate(new Vector(CaseDrawing.Origin, 0)));
 }

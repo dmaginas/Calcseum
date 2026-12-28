@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Input;
+using Avalonia.Interactivity;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using Calcseum.App;
@@ -9,7 +10,7 @@ using Calcseum.Plugins;
 
 namespace Calcseum.CasioCfx400.Plugin.Tests;
 
-/// <summary>Operates the window like a person: clicks the keys and the buttons, and reads the display.</summary>
+/// <summary>Operates the window like a person: clicks and types the keys and the buttons, and reads the display.</summary>
 internal static class WindowDriver
 {
     // Not the user's own files.
@@ -34,12 +35,53 @@ internal static class WindowDriver
         return window;
     }
 
-    public static MainWindow Open(ICalculatorModel model)
+    /// <summary>The window shows the first model, and the menu offers all of them.</summary>
+    public static MainWindow Open(params ICalculatorModel[] models)
     {
-        var window = new MainWindow([model], model, LastModel, SoundSetting, new StorageFileChooser());
+        var window = new MainWindow(models, models[0], LastModel, SoundSetting, new StorageFileChooser());
         window.Show();
         Dispatcher.UIThread.RunJobs(); // The keys get their final places.
         return window;
+    }
+
+    /// <summary>The drawing at <see cref="LookScale"/> pixels for each unit of cfx400-look.md.</summary>
+    public static MainWindow OpenAtLookScale(ICalculatorModel model)
+    {
+        // When it opens, the window shrinks to the size of the screen, so it gets this size later.
+        var window = Open(model);
+        window.Width = CaseDrawing.DrawingWidth * LookScale;
+        window.Height = CaseDrawing.DrawingHeight * LookScale;
+        Dispatcher.UIThread.RunJobs();
+        window.UpdateLayout();
+        return window;
+    }
+
+    /// <summary>Pixels for each unit of cfx400-look.md in the pixel tests: 0.1 mm alone would be too coarse.</summary>
+    public const double LookScale = 3;
+
+    /// <summary>A point of cfx400-look.md in the window of <see cref="OpenAtLookScale"/>.</summary>
+    public static Point FromLook(double x, double y) => new((x + CaseDrawing.Origin) * LookScale, y * LookScale);
+
+    public static void Click(Window window, Point point)
+    {
+        window.MouseDown(point, MouseButton.Left);
+        window.MouseUp(point, MouseButton.Left);
+        Dispatcher.UIThread.RunJobs();
+    }
+
+    /// <summary>Presses and lets go a key of the computer keyboard without a place, as a virtual keyboard does.</summary>
+    public static void Type(Window window, Key key, string? symbol, RawInputModifiers modifiers = RawInputModifiers.None)
+    {
+        window.KeyPress(key, modifiers, PhysicalKey.None, symbol);
+        window.KeyRelease(key, modifiers, PhysicalKey.None, symbol);
+        Dispatcher.UIThread.RunJobs();
+    }
+
+    public static void ChooseModel(Window window, string name)
+    {
+        window.ContextMenu!.Items.OfType<MenuItem>().Single(item => name.Equals(item.Header))
+            .RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+        Dispatcher.UIThread.RunJobs();
     }
 
     /// <summary>Clicks the keys, written as in the tests of the engine: <c>2L9+3L9=</c>.</summary>

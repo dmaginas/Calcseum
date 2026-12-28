@@ -18,5 +18,6 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\Calcseum.App\Calcseum.App.csproj" />
     <ProjectReference Include="..\..\src\Calcseum.CasioCfx400.Plugin\Calcseum.CasioCfx400.Plugin.csproj" />
+    <ProjectReference Include="..\..\src\Calcseum.Hp35.Plugin\Calcseum.Hp35.Plugin.csproj" />
   </ItemGroup>
 </Project>

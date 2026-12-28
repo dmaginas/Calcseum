@@ -5,14 +5,13 @@ using Avalonia.Media;
 namespace Calcseum.CasioCfx400.Plugin;
 
 /// <summary>
-/// The LCD, drawn plainly (cfx400-behaviour.md, Display): the angle unit and the exponent in the top row, <c>M</c> and
-/// <c>K</c> one above the other at the left, the key function indicator with its four quarters in the middle, and the
-/// digits in the lower row, with <c>E</c> at its left after an error. The marks of °′″ ← are small. In the base-n mode,
-/// the digits stand higher, with the base below them, and no unit, exponent, or <c>M</c>; INV lights the lower right
-/// quarter of the indicator. With the name of a mode, only the name and the indicator are shown. In the time mode, the
-/// upper row shows the day of the week and the date, the lower row the hours and minutes with the seconds smaller at
-/// their right, and <c>AM</c> or <c>PM</c> at its left (p. 2); in the setting, the flashing position is dark while
-/// <see cref="HidesSetting"/> is true.
+/// The LCD with its own segments (cfx400-look.md, Display); unlit segments are invisible. It draws only what
+/// <see cref="Cfx400Display"/> holds. The indicator row at the top shows <c>PM</c> or <c>AM</c>, and the angle unit, or
+/// in the base-n mode the base in its place (decided 2026-12-28). The upper row shows the two characters of the day or
+/// of the mode name at the left, the date or the exponent at the right, and <c>M</c>, <c>K</c>, and the key function
+/// indicator <c>KEY</c> in a calculator mode. The lower row shows the time, or the minus sign, the 8 digits with their
+/// point, and <c>E</c> after an error. In the setting, the flashing position is dark while <see cref="HidesSetting"/> is
+/// true. All places are in the units of cfx400-look.md.
 /// </summary>
 public sealed class LiquidCrystalDisplay : Control
 {
@@ -22,35 +21,76 @@ public sealed class LiquidCrystalDisplay : Control
     public static readonly StyledProperty<bool> HidesSettingProperty =
         AvaloniaProperty.Register<LiquidCrystalDisplay, bool>(nameof(HidesSetting));
 
-    /// <summary>The key function indicator, in the coordinates of the display.</summary>
-    internal static readonly Rect IndicatorArea = new(170, 18, 40, 30);
+    /// <summary>The LCD in the units of cfx400-look.md, Drawing area.</summary>
+    internal static readonly Rect Pane = new(57, 39, 226, 113);
 
-    internal static readonly Rect MemoryArea = new(10, 50, 28, 30);
-    internal static readonly Rect ConstantArea = new(10, 86, 28, 30);
-    internal static readonly Rect UnitArea = new(60, 14, 70, 36);
-    internal static readonly Rect ExponentArea = new(300, 14, 70, 36);
-    internal static readonly Rect ErrorArea = new(44, 100, 30, 60);
-    internal static readonly Rect DigitArea = new(80, 96, 290, 70);
+    /// <summary>The indicator row, with its slightly darker shade (own choice: no line below it).</summary>
+    internal static readonly Rect IndicatorRow = new(57, 39, 226, 23);
 
-    /// <summary>In base-n, the digits stand higher, so that the base fits below them (p. 11).</summary>
-    internal static readonly Rect BaseNDigitArea = new(80, 70, 290, 70);
+    /// <summary>The key function indicator: a box of four quarters (M p. 7).</summary>
+    internal static readonly Rect KeyBox = new(154, 68, 29, 15);
 
-    internal static readonly Rect BaseArea = new(290, 144, 80, 30);
+    internal static readonly Rect MemoryBox = new(75, 69, 5, 7);
+    internal static readonly Rect ConstantBox = new(75, 82, 5, 6);
 
-    internal static readonly Rect DayArea = new(60, 14, 70, 36);
-    internal static readonly Rect DateArea = new(200, 14, 170, 36);
-    internal static readonly Rect HalfArea = new(10, 104, 50, 30);
-    internal static readonly Rect ClockArea = new(80, 96, 220, 70);
-    internal static readonly Rect SecondsArea = new(300, 110, 70, 50);
+    /// <summary>The centres of the half of the day (PM, AM) and of the angle unit or the base, in the indicator row.</summary>
+    internal static readonly Point HalfCenter = new(96, 50);
 
-    private const double DigitSize = 46;
-    private const double MarkSize = 30;
-    private const double DateSize = 30;
-    private const double SecondsSize = 34;
+    internal static readonly Point UnitCenter = new(127, 50);
 
-    private static readonly IBrush PaneBrush = Paint.Solid("#A9B09A");
-    private static readonly IBrush SegmentBrush = Paint.Solid("#1E231F");
-    private static readonly IPen FramePen = new Pen(SegmentBrush, 1.5).ToImmutable();
+    /// <summary>The two characters of the day and of <c>C1</c>, <c>C2</c> (cfx400-look.md, Display: own choice, both 17 wide, the second centred on x 118.5).</summary>
+    internal static readonly SegmentCharacter[] DayCharacters =
+        [new(new Rect(80, 70.5, 17, 23), 2.2, hasFourteen: true), new(new Rect(110, 70.5, 17, 23), 2.2, hasFourteen: true)];
+
+    /// <summary>Month and date, or the two digits of the exponent at the places of the date.</summary>
+    internal static readonly SegmentCharacter[] DateDigits = CreateRow([198, 214.5, 240, 258.5], 70.5, 14, 23, 2.6);
+
+    internal static readonly SegmentCharacter[] TimeDigits =
+        CreateRow([84, 115.5, 159.5, 190.5, 236.5, 264], 106.5, 16, 37.5, 4.5);
+
+    /// <summary>The 8 places of the calculator, distance 21.4; the width of a segment is our own choice.</summary>
+    internal static readonly SegmentCharacter[] CalculatorDigits =
+        CreateRow([.. Enumerable.Range(0, 8).Select(i => 107 + (21.4 * i))], 101, 15, 33, 3.5);
+
+    /// <summary>
+    /// The <c>E</c> of an error at the left of the lower row, over the place of the minus, as high as the digits and
+    /// wide enough to be read: own choice.
+    /// </summary>
+    internal static readonly SegmentCharacter ErrorCharacter = new(new Rect(68, 101, 12, 33), 2.6);
+
+    /// <summary>
+    /// The short dash between month and date, and the minus of the exponent: x 227–234 at y 82, moved 1 to the left so
+    /// that it does not touch the digit after it (own choice).
+    /// </summary>
+    internal static readonly Geometry DateDash = SegmentCharacter.Across(226, 233, 82, 2.6);
+
+    /// <summary>The minus left of the digits (M p. 7).</summary>
+    internal static readonly Geometry Minus = SegmentCharacter.Across(72, 79, 117, 3.5);
+
+    private const double PointSize = 3;
+    private const double PointDistance = 11;
+    private const double ColonX = 137;
+    private const double ColonSize = 3.5;
+
+    private static readonly IBrush PaneBrush = Paint.Solid("#DADBC8");
+    private static readonly IBrush ShadeBrush = Paint.Solid("#CFCDB4");
+    private static readonly IBrush SegmentBrush = Paint.Solid("#3A3B33");
+    private static readonly IPen FramePen = Paint.Line(SegmentBrush, 0.8);
+    private static readonly IPen MarkPen = Paint.Line(SegmentBrush, 1);
+
+    private static readonly LetterStyle Letters = new(Paint.Sans, Stroke: 0.5);
+
+    private static readonly Geometry ShadeShape = Paint.RoundedRect(IndicatorRow, 2, 0);
+
+    private static readonly Dictionary<string, Label> Words = new[]
+        { "PM", "AM", "DEG", "RAD", "GRA", "DEC", "BIN", "OCT", "HEX" }
+        .ToDictionary(word => word, word => new Label(SegmentBrush, LabelPart.Write(
+            word is "PM" or "AM" ? HalfCenter.X : UnitCenter.X, HalfCenter.Y + 3, 6, 30, new Run(word, Letters))));
+
+    private static readonly Label MemorySign = new(SegmentBrush, LabelPart.Text("M", Letters, MemoryBox));
+    private static readonly Label ConstantSign = new(SegmentBrush, LabelPart.Text("K", Letters, ConstantBox));
+    private static readonly Label KeyWord = new(
+        SegmentBrush, LabelPart.Write(KeyBox.Center.X, 91, 5, 29, new Run("KEY", Letters)));
 
     static LiquidCrystalDisplay() => AffectsRender<LiquidCrystalDisplay>(StateProperty, HidesSettingProperty);
 
@@ -86,9 +126,30 @@ public sealed class LiquidCrystalDisplay : Control
         : state.ModeName.Length > 0 ? state.ModeName
         : (state.IsError ? "E " : "") + state.Digits;
 
+    /// <summary>The digits of a text, right-aligned in the places, and the marks after each digit.</summary>
+    internal static IEnumerable<(int Place, char Digit, string Marks)> Arrange(string digits, int places)
+    {
+        var pieces = new List<(char Digit, string Marks)>();
+        foreach (var character in digits)
+        {
+            if (character is '.' or '°' or '′' && pieces.Count > 0)
+            {
+                pieces[^1] = (pieces[^1].Digit, pieces[^1].Marks + character);
+            }
+            else
+            {
+                pieces.Add((character, ""));
+            }
+        }
+
+        return pieces.Select((piece, i) => (places - pieces.Count + i, piece.Digit, piece.Marks)).Where(piece => piece.Item1 >= 0);
+    }
+
     public override void Render(DrawingContext context)
     {
-        context.DrawRectangle(PaneBrush, null, new Rect(Bounds.Size), 8, 8);
+        using var places = context.PushTransform(Matrix.CreateTranslation(-Pane.X, -Pane.Y));
+        context.DrawRectangle(PaneBrush, null, Pane, 2, 2);
+        context.DrawGeometry(ShadeBrush, null, ShadeShape);
         if (State is not { } state)
         {
             return;
@@ -103,127 +164,155 @@ public sealed class LiquidCrystalDisplay : Control
         DrawIndicator(context, state.Position);
         if (state.ModeName.Length > 0)
         {
-            DrawDigits(context, state.ModeName, DigitArea);
+            DrawDay(context, state.ModeName);
             return;
         }
 
-        var isBaseN = state.Base is not null;
-        if (state.HasMemory && !isBaseN)
+        if (state.HasMemory && state.Base is null)
         {
-            Paint.DrawText(context, "M", MemoryArea.Center, 22, MemoryArea.Width, SegmentBrush);
+            MemorySign.Draw(context);
         }
 
         if (state.HasConstant)
         {
-            Paint.DrawText(context, "K", ConstantArea.Center, 22, ConstantArea.Width, SegmentBrush);
+            ConstantSign.Draw(context);
         }
 
-        var digitArea = DigitArea;
         if (state.Base is { } numberBase)
         {
-            digitArea = BaseNDigitArea;
-            DrawRightAligned(context, numberBase.ToString().ToUpperInvariant(), BaseArea, 22);
+            Words[numberBase.ToString().ToUpperInvariant()].Draw(context);
         }
         else
         {
-            Paint.DrawText(context, state.Unit.ToString().ToUpperInvariant(), UnitArea.Center, 22, UnitArea.Width, SegmentBrush);
-            DrawRightAligned(context, state.Exponent, ExponentArea, 30);
+            Words[state.Unit.ToString().ToUpperInvariant()].Draw(context);
+            DrawExponent(context, state.Exponent);
         }
 
         if (state.IsError)
         {
-            var errorArea = ErrorArea.Translate(new Vector(0, digitArea.Y - DigitArea.Y));
-            Paint.DrawText(context, "E", errorArea.Center, DigitSize, errorArea.Width, SegmentBrush);
+            ErrorCharacter.Draw(context, SegmentBrush, SegmentCharacter.LitSegments('E'));
         }
 
-        DrawDigits(context, state.Digits, digitArea);
+        var digits = state.Digits;
+        if (digits.StartsWith('-'))
+        {
+            context.DrawGeometry(SegmentBrush, null, Minus);
+            digits = digits[1..];
+        }
+
+        foreach (var (place, digit, marks) in Arrange(digits, CalculatorDigits.Length))
+        {
+            var character = CalculatorDigits[place];
+            character.Draw(context, SegmentBrush, SegmentCharacter.LitSegments(digit));
+            var x = character.Box.Center.X + PointDistance;
+            foreach (var mark in marks)
+            {
+                DrawMark(context, mark, x, character.Box);
+            }
+        }
+    }
+
+    private static SegmentCharacter[] CreateRow(double[] centers, double top, double width, double height, double stroke) =>
+        [.. centers.Select(center => new SegmentCharacter(new Rect(center - (width / 2), top, width, height), stroke))];
+
+    /// <summary>The point low after the digit; ° and ′ of °′″ ← small at the top (cfx400-behaviour.md, own choice).</summary>
+    private static void DrawMark(DrawingContext context, char mark, double x, Rect digit)
+    {
+        switch (mark)
+        {
+            case '.':
+                context.DrawRectangle(SegmentBrush, null, new Rect(x - (PointSize / 2), digit.Bottom - PointSize, PointSize, PointSize));
+                break;
+            case '°':
+                context.DrawEllipse(null, MarkPen, new Point(x, digit.Top + 2), 1.6, 1.6);
+                break;
+            default:
+                context.DrawLine(Paint.Line(SegmentBrush, 1.3), new Point(x + 0.8, digit.Top), new Point(x - 0.6, digit.Top + 5));
+                break;
+        }
+    }
+
+    /// <summary>The two characters of the day or of the mode name, at the left of the upper row.</summary>
+    private static void DrawDay(DrawingContext context, string text)
+    {
+        for (var i = 0; i < Math.Min(text.Length, DayCharacters.Length); i++)
+        {
+            DayCharacters[i].Draw(context, SegmentBrush, SegmentCharacter.LitSegmentsOfFourteen(text[i]));
+        }
+    }
+
+    /// <summary>The exponent at the places of the date: its minus at the dash, its two digits at those of the date.</summary>
+    private static void DrawExponent(DrawingContext context, string exponent)
+    {
+        if (exponent.StartsWith('-'))
+        {
+            context.DrawGeometry(SegmentBrush, null, DateDash);
+            exponent = exponent[1..];
+        }
+
+        DrawDigits(context, exponent, DateDigits[2..]);
+    }
+
+    /// <summary>Digits right-aligned in the places.</summary>
+    private static void DrawDigits(DrawingContext context, string digits, SegmentCharacter[] places)
+    {
+        foreach (var (place, digit, _) in Arrange(digits, places.Length))
+        {
+            places[place].Draw(context, SegmentBrush, SegmentCharacter.LitSegments(digit));
+        }
     }
 
     /// <summary>The time; the hidden position, if any, is left dark in its place.</summary>
     private static void DrawTime(DrawingContext context, Cfx400Time time, Cfx400TimePart? hidden)
     {
-        Paint.DrawText(context, time.Day, DayArea.Center, 26, DayArea.Width, SegmentBrush);
+        DrawDay(context, time.Day);
         var date = time.Date.Split('-');
-        DrawPieces(
-            context,
-            DateArea,
-            DateSize,
-            (date[0], hidden == Cfx400TimePart.Month),
-            ("-", false),
-            (date[1], hidden == Cfx400TimePart.Date));
-        Paint.DrawText(context, time.Half, HalfArea.Center, 20, HalfArea.Width, SegmentBrush);
+        DrawPart(date[0], DateDigits[..2], Cfx400TimePart.Month);
+        context.DrawGeometry(SegmentBrush, null, DateDash);
+        DrawPart(date[1], DateDigits[2..], Cfx400TimePart.Date);
+        if (time.Half.Length > 0)
+        {
+            Words[time.Half].Draw(context);
+        }
+
         if (time.Setting == Cfx400TimePart.Year)
         {
-            DrawPieces(context, ClockArea, DigitSize, (time.Clock, hidden == Cfx400TimePart.Year));
+            DrawPart(time.Clock, TimeDigits[..4], Cfx400TimePart.Year);
             return;
         }
 
         var clock = time.Clock.Split(':');
-        DrawPieces(
-            context,
-            ClockArea,
-            DigitSize,
-            (clock[0], hidden == Cfx400TimePart.Hour),
-            (":", false),
-            (clock[1], hidden == Cfx400TimePart.Minute));
-        DrawPieces(context, SecondsArea, SecondsSize, (time.Seconds, hidden == Cfx400TimePart.Second));
-    }
-
-    /// <summary>Texts side by side, right-aligned in the area; a hidden one keeps its room.</summary>
-    private static void DrawPieces(DrawingContext context, Rect area, double size, params (string Text, bool IsHidden)[] pieces)
-    {
-        var right = area.Right;
-        foreach (var (text, isHidden) in pieces.Reverse())
+        DrawPart(clock[0], TimeDigits[..2], Cfx400TimePart.Hour);
+        foreach (var y in new[] { 116.0, 133.0 })
         {
-            if (text.Length == 0)
-            {
-                continue;
-            }
+            context.DrawRectangle(SegmentBrush, null, new Rect(ColonX - (ColonSize / 2), y - (ColonSize / 2), ColonSize, ColonSize));
+        }
 
-            var line = Paint.Format(text, size, SegmentBrush);
-            right -= line.Width;
-            if (!isHidden)
+        DrawPart(clock[1], TimeDigits[2..4], Cfx400TimePart.Minute);
+        DrawPart(time.Seconds, TimeDigits[4..], Cfx400TimePart.Second);
+
+        void DrawPart(string digits, SegmentCharacter[] places, Cfx400TimePart part)
+        {
+            if (hidden != part)
             {
-                context.DrawText(line, new Point(right, area.Center.Y - line.Height / 2));
+                DrawDigits(context, digits, places);
             }
         }
     }
 
+    /// <summary>The box of four quarters with the word KEY below it; one quarter is lit.</summary>
     private static void DrawIndicator(DrawingContext context, Cfx400KeyPosition position)
     {
-        context.DrawRectangle(null, FramePen, IndicatorArea);
-        var (width, height) = (IndicatorArea.Width / 2, IndicatorArea.Height / 2);
+        context.DrawRectangle(null, FramePen, KeyBox);
+        KeyWord.Draw(context);
+        var (width, height) = (KeyBox.Width / 2, KeyBox.Height / 2);
         var quarter = position switch
         {
-            Cfx400KeyPosition.F1 => new Rect(IndicatorArea.X, IndicatorArea.Y, width, height),
-            Cfx400KeyPosition.F2 => new Rect(IndicatorArea.X + width, IndicatorArea.Y, width, height),
-            Cfx400KeyPosition.Inv => new Rect(IndicatorArea.X + width, IndicatorArea.Y + height, width, height),
-            _ => new Rect(IndicatorArea.X, IndicatorArea.Y + height, width, height),
+            Cfx400KeyPosition.F1 => new Rect(KeyBox.X, KeyBox.Y, width, height),
+            Cfx400KeyPosition.F2 => new Rect(KeyBox.X + width, KeyBox.Y, width, height),
+            Cfx400KeyPosition.Inv => new Rect(KeyBox.X + width, KeyBox.Y + height, width, height),
+            _ => new Rect(KeyBox.X, KeyBox.Y + height, width, height),
         };
-        context.DrawRectangle(SegmentBrush, null, quarter.Deflate(3));
-    }
-
-    private static void DrawRightAligned(DrawingContext context, string text, Rect area, double size)
-    {
-        if (text.Length > 0)
-        {
-            var line = Paint.Format(text, size, SegmentBrush);
-            context.DrawText(line, new Point(area.Right - line.Width, area.Center.Y - line.Height / 2));
-        }
-    }
-
-    /// <summary>The digits from the right; the marks ° and ′ are smaller and stand at the top.</summary>
-    private static void DrawDigits(DrawingContext context, string digits, Rect area)
-    {
-        var right = area.Right;
-        for (var i = digits.Length - 1; i >= 0; i--)
-        {
-            var character = digits[i].ToString();
-            var isMark = character is "°" or "′";
-            var line = Paint.Format(character, isMark ? MarkSize : DigitSize, SegmentBrush);
-            right -= line.Width;
-            var top = isMark ? area.Y : area.Center.Y - line.Height / 2;
-            context.DrawText(line, new Point(right, top));
-        }
+        context.DrawRectangle(SegmentBrush, null, quarter.Deflate(1.4));
     }
 }
