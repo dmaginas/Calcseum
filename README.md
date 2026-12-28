@@ -372,9 +372,9 @@ The MG-880 plays its tones and its song in the browser too. They are calculated;
 The HP-35 in the browser can run the original program too. Calcseum contains no ROM, and you need the right to use the one that you choose. The file has the form that the section [ROM file](#rom-file) describes; its name does not matter.
 
 - `Choose ROM file…` in the menu opens the file selection. The program of a valid file starts at once, switched on. With a file that is not valid, the simulator starts, and the menu names the reason.
-- `Remove ROM file` is in the menu while a valid file is chosen, also while the HP-35 is off. It forgets the file and starts the simulator, switched on.
+- `Remove ROM file` is in the menu while a file is chosen, valid or not, also while the HP-35 is off. It forgets the file and starts the simulator, switched on.
 - Switching the HP-35 off and on starts the program anew, without a new selection. When you return from another model, it runs again too, without earlier numbers.
-- The browser reads the file on your device; it is sent nowhere. The browser keeps a copy, so that the program runs again at your next visit without a new selection. `Remove ROM file` deletes this copy. Each browser and each device has its own copy, a private window forgets it when it is closed, and the browser deletes it when you clear the data of the site; then choose the file again.
+- The browser reads the file on your device; it is sent nowhere. The browser keeps a copy, so that the program runs again at your next visit without a new selection. It keeps a file that is not valid too, and the menu then names the reason again; only a file that the browser cannot read is not kept. `Remove ROM file` deletes this copy. Each browser and each device has its own copy, a private window forgets it when it is closed, and the browser deletes it when you clear the data of the site; then choose the file again.
 
 The menu shows which engine runs, here with a file named `hp-35-v2.rom`. While the HP-35 is off, it shows the one that ran last.
 

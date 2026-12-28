@@ -3,14 +3,14 @@ title: 'Users remove an invalid ROM file in the browser'
 type: feature
 ticket: '15'
 created: '2026-12-28'
-status: ready-for-dev
-baseline_revision: ''
+status: built
+baseline_revision: 'fd992afed3e9a2b44ae980bc83189a770e7eae20'
 route: 'oneshot'
 route_source: 'auto'
 risk: 'low'
-review: ''
-review_source: ''
-lenses_ran: []
+review: 'quick'
+review_source: 'pinned'
+lenses_ran: ['quick']
 review_loop_iteration: 0
 context: ['_bmad-output/epic-web-version/epic-web-version.md', '_bmad-output/epic-hp-48gx/tickets/story-users-remove-an-invalid-rom-file-in-the-browser.md']
 ---
@@ -62,10 +62,10 @@ Paths beginning with `models/` are in the repository `calcseum-models`, beside t
 ## Tasks & Acceptance
 
 **Execution:**
-- [ ] `models/hp-35/main.ts`, `models/hp-48gx/main.ts` -- both entries after each read file; correct the comment that nothing stores the file: the model does not, Calcseum keeps a copy
-- [ ] `models/hp-35/rom.e2e.ts`, `models/hp-48gx/rom.e2e.ts` -- expect both entries for invalid files; one new test for each model: invalid file, reload, reason still there, remove, reload, line without a file. Before each reload, wait until the copy is stored or gone, so that the test does not race the background write
-- [ ] `models/hp-35/README.md`, `models/hp-48gx/README.md` -- the entry is there while any file is chosen; replace "stored nowhere, so choose it again" by: sent nowhere, the browser keeps a copy on the device for the next visit, also of an invalid file, `Remove ROM file` deletes it, a private window or clearing the data of the browser forgets it. For the HP 48GX, its memory still starts empty
-- [ ] `README.md` (Calcseum), section ROM file in the web version -- the same rule for the entry, and that an invalid file is kept too
+- [x] `models/hp-35/main.ts`, `models/hp-48gx/main.ts` -- both entries after each read file; correct the comment that nothing stores the file: the model does not, Calcseum keeps a copy
+- [x] `models/hp-35/rom.e2e.ts`, `models/hp-48gx/rom.e2e.ts` -- expect both entries for invalid files; one new test for each model: invalid file, reload, reason still there, remove, reload, line without a file. Before each reload, wait until the copy is stored or gone, so that the test does not race the background write
+- [x] `models/hp-35/README.md`, `models/hp-48gx/README.md` -- the entry is there while any file is chosen; replace "stored nowhere, so choose it again" by: sent nowhere, the browser keeps a copy on the device for the next visit, also of an invalid file, `Remove ROM file` deletes it, a private window or clearing the data of the browser forgets it. For the HP 48GX, its memory still starts empty
+- [x] `README.md` (Calcseum), section ROM file in the web version -- the same rule for the entry, and that an invalid file is kept too
 
 **Acceptance Criteria:**
 - REQ-32: WHILE a file is chosen, valid or not, the web HP-35 and the web HP 48GX shall offer `Remove ROM file`.
@@ -75,10 +75,17 @@ Paths beginning with `models/` are in the repository `calcseum-models`, beside t
 ## Implementation Notes
 
 - Oneshot, because the change of the code is two lines, and the rest are tests and documents.
+- Baseline of calcseum-models: 6b278d6bf9aa5411bfb9b5771cd71e8e8977cbfa
+- The wait for the kept copy is in `tests/kept-files.ts` of calcseum-models, shared by both models. It relies on the names in `web/src/kept-file.ts`: database `calcseum`, store `files`, field `name`.
+- A file that the browser cannot read gets the entry too, but Calcseum cannot store it, so it does not come back at the next visit.
 
 ## Plan Change Log
 
 ## Review Triage Log
+
+- low, patched: `docs/guide.md` of calcseum-models said that Calcseum keeps a file only in the memory. Wrong since story 12 for the models of the owner; `web/src/external-models.ts` sets a `storageKey` for them. The guide now names the copy and advises to offer the removal for each chosen file.
+- low, patched: the three READMEs said that the browser keeps each file that is not valid. `keepFile` in `web/src/kept-file.ts` stores none that cannot be read; the texts now name this exception.
+- Tests: in the last full run of calcseum-models, `licences.test.ts` ran over its limit of 5 s; run again without the other tests, it passed. All other tests passed.
 
 ## Verification
 
