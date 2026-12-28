@@ -81,7 +81,8 @@ The user supplies a ROM file and calculates, plots, and programs on the HP 48GX,
 | **S12** | Web app: the ROM file stays between two visits, for the HP-35 and the HP 48GX | REQ-31, REQ-32 | INV-1, INV-4, INV-5, INV-6 | none |
 | **S15** | Web models: `Remove ROM file` also for an invalid file, HP-35 and HP 48GX | REQ-31, REQ-32 | INV-1, INV-4, INV-5, INV-6 | none |
 | **S14** | Web: look, computer keyboard, and documents | REQ-15, REQ-16, REQ-30 | INV-1, INV-4, INV-5 | none |
-| **S8** | Web: the kept memory and the sound | REQ-13, REQ-14, REQ-21, REQ-22 | INV-1 to INV-6 | none |
+| **S8** | Web: the kept memory, one for each ROM | REQ-13, REQ-14 | INV-1 to INV-6 | none |
+| **S16** | Web: sound | REQ-21, REQ-22 | INV-1, INV-2, INV-3, INV-4 | none |
 | **S9** | Web app: several files of a model, and a file to save | REQ-27, REQ-28 | INV-1, INV-4, INV-6 | none |
 | **S10** | Web: objects as files, and memory cards | REQ-18, REQ-19, REQ-20, REQ-23, REQ-24, REQ-25 | INV-1 to INV-6 | none |
 
@@ -140,3 +141,5 @@ The user supplies a ROM file and calculates, plots, and programs on the HP 48GX,
 - Decision: 2026-12-27, The user wants the stories 13, 7, and 14 built before story 12. This replaces the order of the decision that story 12 is built before story 7.
 - Decision: 2026-12-27, After story 7, the user wants story 12 built before story 14, so that the ROM file stays in the browser also after a restart. This replaces the order of the decision that story 14 comes before story 12.
 - Decision: 2026-12-27, Story 12 is split in two: story 12 keeps the ROM file in the web app of Calcseum, story 15 brings `Remove ROM file` for an invalid file to the web HP-35 and the web HP 48GX, in calcseum-models. The HP 48GX is included at the wish of the user. Story 15 comes after story 12, because its checks after a reload and its documents need the kept file. Order: 12, 15, 14.
+- Decision: 2026-12-28, Story 8 is split in two: story 8 brings the kept memory to the browser, story 16 the sound. Memory comes first, because story 10 needs it.
+- Decision: 2026-12-28, In the browser, each ROM has a memory of its own, and `Remove ROM file` keeps it. With the same ROM, the user finds the programs again.

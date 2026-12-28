@@ -169,16 +169,31 @@ notes = ["Built in the repository calcseum-models; the README of Calcseum change
 [[entry]]
 id = 8
 type = "story"
-title = "Users find their programs again in the browser, and hear them"
-description = "The browser keeps the memory of the HP 48GX, and its tones are heard and can be turned off."
-verify = "After a reload and a new choice of the ROM file, a program is there and runs; a person hears a tone on a computer and a phone."
-covers = ["REQ-13", "REQ-14", "REQ-21", "REQ-22"]
+title = "Users find their programs again in the HP 48GX in the browser"
+description = "The browser keeps the memory of the web HP 48GX on the device, one for each ROM, so that programs, variables, and the stack are there at the next visit. A person checks it on a computer and a phone."
+verify = "A program, a variable, and the stack are there after a reload, after a change of the model, and after Remove ROM file and a new choice of the same file; damaged memory leads to an empty one."
+covers = ["REQ-13", "REQ-14"]
 invariants = ["INV-1", "INV-2", "INV-3", "INV-4", "INV-5", "INV-6"]
-after = [5, 7]
+context = ["_bmad-output/epic-hp-48gx/hp48gx-hardware.md", "_bmad-output/epic-hp-48gx/hp48gx-behaviour.md"]
+after = [2, 7, 12]
+hitl = true
+risk = "high"
+refine = true
+notes = ["Built in the repository calcseum-models. Split on 2026-12-28: story 16 brings the sound."]
+
+[[entry]]
+id = 16
+type = "story"
+title = "Users hear the HP 48GX in the browser"
+description = "The tones of the original program are heard in the browser, and the entry Sound of the menu turns them off and on. A person listens on a computer and a phone."
+verify = "A person hears 440 1 BEEP as one second of the note A on a computer and a phone; muted or without a sound output, everything else works."
+covers = ["REQ-21", "REQ-22"]
+invariants = ["INV-1", "INV-2", "INV-3", "INV-4"]
+after = [5, 7, 8]
 hitl = true
 risk = "medium"
 refine = true
-notes = ["Built in the repository calcseum-models. Waits also on story 5 of epic-web-version, which brings sound and the entry to turn it off to a web model."]
+notes = ["Built in the repository calcseum-models. Split from story 8 on 2026-12-28. Story 5 of epic-web-version, which brought sound and its entry to a web model, is done; the MG-880 there shows the pattern."]
 
 [[entry]]
 id = 9
@@ -207,4 +222,4 @@ after = [4, 6, 8, 9]
 hitl = false
 risk = "medium"
 refine = true
-notes = ["Built in the repository calcseum-models."]
+notes = ["Built in the repository calcseum-models. Keeps the cards in the state of story 8, which already has the form with empty slots."]
