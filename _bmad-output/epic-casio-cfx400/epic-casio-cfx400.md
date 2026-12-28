@@ -101,8 +101,8 @@ The user calculates and tells the time on the CFX-400, on the desktop and in the
 - Decision: 2026-12-27, Alarm and signal sound only while the CFX-400 is shown; a missed one is not made up.
 - Decision: 2026-12-27, The name of the model is `Casio CFX-400`, as on the case, without the logo.
 - Assumption: Module 463 is the CFX-400; digital-watch.com and a sales listing say so, the manual prints no model name. The user can check at <https://www.casio.com/intl/support/watches/manual/?module=463>.
-- Assumption: The manual names no internal digits, only "±1 in the 8th digit". The behaviour document records an own choice for them, and tests beyond the manual name it as such.
+- Decision: 2026-12-28, The manual names no internal digits, only "±1 in the 8th digit". The CFX-400 calculates with 12 digits and shows 8, cut; tests beyond the manual name this own choice.
 - Assumption: The manual names 5 to 6 minutes for the return from the calculator and 2 to 3 from the alarm mode; the behaviour document fixes one value each as an own choice.
 - Open question: Whether a running stopwatch goes on while the app is closed; settled when story 4 is refined.
-- From the research: the scan is a single image, read in parts; two labels of the F2 row (x!, x²) are hard to read and need a check when story 1 is refined.
+- From the research: the scan is a single image, read in parts. Checked on 2026-12-28 while story 1 was refined: the table on p. 8 prints x! on 8 and x² on 9 clearly in both scans.
 - The sound and the kept state of a web model come from epic-web-version and from story 8 of epic-hp-48gx; story 6 waits on what they provide.
