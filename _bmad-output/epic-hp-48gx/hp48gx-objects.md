@@ -432,3 +432,18 @@ Choices of the story *Users load and save programs of the HP 48GX as files*, whe
 - **Files over 512 KB** are refused before they are read.
 - **Display:** after each load, also a refused text parse, the engine presses ON (4).
 - **A cancel** ends a transfer that waits; during a text parse, the parse is finished first and the stack goes back to its old depth.
+
+## 10. Own choices of the web model
+
+The web model in calcseum-models follows the sections 1 to 4 and 9, with the same reasons and the same bytes. These points are its own (story *Users load and save programs of the HP 48GX in the browser*):
+
+| Point | Choice |
+|---|---|
+| Entries | only while a program runs; the desktop plugin always has them and gives a reason without a ROM |
+| Name of the file | always `object.hp`; the browser adds a number if the name exists |
+| Longest wait of a save | 4 s after the choice, in the time of the device, because the web app takes a file only for 5 s. Then the save is cancelled, and a message says that nothing was saved. A timer and each frame check it, so that a frame after a pause cannot save late. A load waits without a limit |
+| Start of a parse | the limit of 2 s for EVAL counts in the time of the machine. The web engine moves the origin of this time back by whole seconds, and the start of the parse with it |
+| Message | over the calculator, until its button, Enter, or Esc closes it. All held keys go up when it appears, and no key reaches the calculator while it is shown. A key that the system repeats does not close it. The calculator runs on. A new reason replaces the one before |
+| File that cannot be read | `The browser cannot read the file.`, without the reason of the browser |
+| Change of the ROM | ends a load or a save that waits, and a load whose file is still being read, without a message. A started parse is finished first, and the stack goes back to its old depth (9) |
+| Hidden page | a load that waits goes on at the return, a save only within its 4 s. A started exchange is finished first; hp48gx-hardware.md, 12.7, says when the memory is stored |
