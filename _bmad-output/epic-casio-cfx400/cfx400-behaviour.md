@@ -278,16 +278,19 @@ The manual does not settle these cases. Each is a proposal, **not from the manua
 - **°′″ → in the build (own choice of the build):** the presses show `12.`, `12.5`, `12.5125`. A press counts as the next part only if a number was typed since the one before; after the third part, or after another key, the next press takes degrees again. Except for these keys, which keep the parts: L and A; the digits, the point, EXP, and +/− while a number is typed; B, which corrects the number being typed (`12 °′″ 3 B 30 °′″` shows `12.5`); and DEG, RAD, GRA, which change only the unit. Minutes and seconds count in the direction of the degrees: −12 and 30 minutes is −12.5.
 - **F1 and F2:** a function key brings the indicator home; a digit, an operation key, or B also does. C sets it home.
 - **Entry:** further digits beyond 8 do nothing; a second point does nothing; +/− after EXP changes the sign of the exponent. A digit after a result starts a new number, and a third exponent digit pushes out the first (both decided 2026-12-28). EXP without a typed number takes 1, as on other Casio calculators. A typed number shows its zeros at the end until a key takes it. B also after a result: the number shown becomes 0, and the calculation stays. DEG, RAD, and GRA change only the unit; a number being typed goes on.
-- **(decide) C1 and C2:** shown for 1 s on entering the mode, then `0.`; any key ends it early.
+- **C1 and C2 (decided 2026-12-28):** shown for 1 s on entering the mode, then `0.`; any key ends it early.
 - **Only the calculator, story 1:** until the modes come (story 3), the plugin starts in the scientific mode without `C1`, and C with a cleared display does nothing.
 - **Leaving a calculator mode:** when the watch returns to the time by itself, the calculation is cleared; the memory and the angle unit stay. The angle unit is DEG after a new battery.
 
 ### Base-n
 
-- **(decide) Home position:** lower left, as the display drawing on p. 11 shows; INV is the lower right, where the base-n labels stand. L does nothing in base-n.
+- **Home position (decided 2026-12-28):** lower left, as the display drawing on p. 11 shows; INV is the lower right, where the base-n labels stand. L does nothing in base-n.
+- **Hex digits (decided 2026-12-28):** shown as `A b C d E F`, as on a seven-segment display; example 4 prints a small d.
 - Digits that do not exist in the current base do nothing. The point does nothing. EXP in INV does nothing.
 - Division cuts the result to an integer. A result outside the range of the base is an error.
-- **(decide) Decimal range:** the display has 8 digits, so a decimal result beyond −99999999 or 99999999 is an error, although the figure reaches ±2147483647.
+- **Decimal range (decided 2026-12-28):** the display has 8 digits, so a decimal result beyond −99999999 or 99999999 is an error, although the figure reaches ±2147483647. HEX, OCT, and BIN keep 32, 24, and 8 bits. A conversion that does not fit its base is an error.
+- **Priority (decided 2026-12-28):** × ÷ before + −, these before AND, AND before OR and XOR; equal ones from left to right. Constants only for + − × ÷.
+- **Reaching the mode, story 2 (decided 2026-12-28):** until the modes come (story 3), C with a cleared display switches between the scientific and the base-n mode, with `C2` and `C1`. The base-n mode starts in DEC; the memory and the angle unit stay.
 - Negative numbers show with a minus sign in DEC and as the two's complement in the other bases.
 
 ### Time and modes
