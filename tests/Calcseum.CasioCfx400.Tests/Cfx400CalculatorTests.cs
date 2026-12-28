@@ -111,14 +111,30 @@ public partial class Cfx400CalculatorTests
         Assert.Equal(16, keys.Count());
     }
 
-    /// <summary>REQ-06, decided 2026-12-28: the watch starts in the scientific mode, without a name of the mode.</summary>
+    /// <summary>
+    /// REQ-07, manual A p. 3: from the time, C shows <c>C1</c> and then the display of a new calculator. REQ-17, decided
+    /// 2026-12-28: a new watch opens in the time mode.
+    /// </summary>
     [Fact]
-    public void WatchStartsInTheScientificMode()
+    public void WatchStartsInTheTimeModeAndCOpensTheScientificMode()
     {
-        Assert.Equal(new Cfx400Calculator().Display, new Cfx400Watch().Display);
+        var watch = new Cfx400Watch(new DateTime(2026, 6, 30, 22, 58, 50), null);
+        Assert.Equal(
+            new Cfx400Display(
+                "", "", false, false, false, Cfx400AngleUnit.Deg, Cfx400KeyPosition.Home,
+                Time: new Cfx400Time("TU", "6-30", "10:58", "50", "PM", null)),
+            watch.Display);
+
+        watch.Press(Cfx400Key.C);
+        Assert.Equal(new Cfx400Calculator().Display with { ModeName = "C1" }, watch.Display);
+        watch.EndModeName();
+        Assert.Equal(new Cfx400Calculator().Display, watch.Display);
     }
 
-    /// <summary>REQ-06, decided 2026-12-28: <c>C2</c> and <c>C1</c> stay until the plugin ends them after 1 s.</summary>
+    /// <summary>
+    /// REQ-06, decided 2026-12-28: <c>C2</c> and <c>C1</c> stay until the plugin ends them after 1 s. REQ-07: C on a
+    /// cleared base-n display goes to the time.
+    /// </summary>
     [Fact]
     public void ModeNameEndsWhenThePluginSays()
     {
@@ -133,6 +149,8 @@ public partial class Cfx400CalculatorTests
         watch.EndModeName();
         Assert.Equal("0.:DEC", Keys.Read(watch.Display));
 
+        watch.Press(Cfx400Key.C);
+        Assert.Equal("TU 6-30 12:00 00:PM", Keys.Read(watch.Display));
         watch.Press(Cfx400Key.C);
         Assert.Equal("C1", Keys.Read(watch.Display));
         watch.EndModeName();

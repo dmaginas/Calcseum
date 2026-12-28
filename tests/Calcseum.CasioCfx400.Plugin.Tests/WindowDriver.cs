@@ -17,8 +17,22 @@ internal static class WindowDriver
 
     public static SoundFile SoundSetting { get; } = new(Path.Combine(AppContext.BaseDirectory, "profile"));
 
-    /// <summary>The window shows a new CFX-400 whose clock stands still, so that <c>C1</c> and <c>C2</c> stay.</summary>
+    /// <summary>
+    /// The window shows a new CFX-400 in the time mode, whose clock stands still, so that <c>C1</c> and <c>C2</c> stay.
+    /// </summary>
     public static MainWindow Open() => Open(new TestedModel());
+
+    /// <summary>The window shows a new CFX-400 in the scientific mode, cleared: after C and the end of <c>C1</c>.</summary>
+    public static MainWindow OpenCalculator() => OpenCalculator(new TestedModel());
+
+    public static MainWindow OpenCalculator(TestedModel model)
+    {
+        var window = Open(model);
+        Click(window, Cfx400Key.C);
+        model.PassTime(TimeSpan.FromSeconds(1));
+        AdvanceTime(window);
+        return window;
+    }
 
     public static MainWindow Open(ICalculatorModel model)
     {
@@ -43,6 +57,24 @@ internal static class WindowDriver
         window.MouseDown(point, MouseButton.Left);
         window.MouseUp(point, MouseButton.Left);
         Dispatcher.UIThread.RunJobs();
+    }
+
+    /// <summary>Holds the key down for the time given, while the view looks at its clock, and lets it go.</summary>
+    public static void Hold(Window window, TestedModel model, Cfx400Key key, TimeSpan time)
+    {
+        var point = Center(window, FindKey(window, key));
+        window.MouseDown(point, MouseButton.Left);
+        Dispatcher.UIThread.RunJobs();
+        var step = TimeSpan.FromMilliseconds(100);
+        for (var held = TimeSpan.Zero; held < time; held += step)
+        {
+            model.PassTime(held + step > time ? time - held : step);
+            AdvanceTime(window);
+        }
+
+        window.MouseUp(point, MouseButton.Left);
+        Dispatcher.UIThread.RunJobs();
+        AdvanceTime(window);
     }
 
     public static Cfx400Key Find(char key) => key switch

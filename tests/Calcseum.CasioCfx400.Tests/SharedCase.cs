@@ -17,6 +17,9 @@ namespace Calcseum.CasioCfx400.Tests;
 /// <item>From the story "Users calculate in other number bases on a Casio CFX-400": BaseNExamples, BaseNSwitch,
 /// BaseNEntry, BaseNOperations, BaseNConstant, BaseNNeg, BaseNRange, BaseNError, BaseNIndicator: REQ-06. Clearing
 /// <c>C[C2]=[0.:DEC]</c> and Indicator <c>AC[C2]=[0.:DEC]</c> changed with it: C on a cleared display switches the mode.</item>
+/// <item>From the story "Users tell the time on a Casio CFX-400": Modes, REQ-07, with the cases of BaseNSwitch and
+/// BaseNError that now reach the time; Return, REQ-08; Time, REQ-09; Setting, REQ-10. These steps begin with a computer
+/// time.</item>
 /// </list>
 /// </summary>
 /// <param name="Group">What the case is about, see above.</param>

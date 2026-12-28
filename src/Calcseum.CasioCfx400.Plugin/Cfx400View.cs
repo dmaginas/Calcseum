@@ -6,32 +6,53 @@ using Calcseum.Plugins;
 namespace Calcseum.CasioCfx400.Plugin;
 
 /// <summary>
-/// The CFX-400: passes clicks on the keys and the buttons to the watch, shows its display, and ends the name of a mode,
-/// <c>C1</c> or <c>C2</c>, after 1 s (decided 2026-12-28).
+/// The CFX-400: passes the computer's local time and the clicks on the keys and the buttons to the watch, and shows
+/// its display. It ends the name of a mode, <c>C1</c> or <c>C2</c>, after 1 s, tells the watch when B has been held
+/// 2 s, and flashes the position of the setting at 1 Hz (decided 2026-12-28). After a key that changes what the watch
+/// keeps, it writes the state file.
 /// </summary>
 public sealed class Cfx400View : CalculatorView
 {
     private static readonly TimeSpan ModeNameTime = TimeSpan.FromSeconds(1);
 
-    /// <summary>The name is checked about 20 times per second while it is shown.</summary>
+    /// <summary>B starts the setting after it is held 2 s (decided 2026-12-28).</summary>
+    private static readonly TimeSpan HoldTime = TimeSpan.FromSeconds(2);
+
+    /// <summary>The flashing position is shown for half of each second, from the last key on.</summary>
+    private static readonly TimeSpan FlashTime = TimeSpan.FromSeconds(1);
+
+    /// <summary>The time, the name, and the hold are checked about 20 times per second.</summary>
     private static readonly TimeSpan TickTime = TimeSpan.FromMilliseconds(50);
 
     private readonly TimeProvider _clock;
 
-    private readonly Cfx400Watch _watch = new();
+    private readonly StateFile _file;
+
+    private readonly Cfx400Watch _watch;
 
     private readonly LiquidCrystalDisplay _display = new() { Name = "DisplayText" };
 
+    private readonly CalculatorKey _bButton;
+
     private readonly DispatcherTimer _timer = new() { Interval = TickTime };
+
+    private Cfx400KeptState _written;
 
     private long _modeNameShownAt;
 
-    private bool _isAttached;
+    /// <summary>When B went down, while it may still start the setting.</summary>
+    private long? _bPressedAt;
 
-    /// <param name="clock">Tells how much time has passed.</param>
-    public Cfx400View(TimeProvider clock)
+    private long _flashStartedAt;
+
+    /// <param name="folder">Where the state file is kept.</param>
+    /// <param name="clock">Tells the local time and how much time has passed.</param>
+    public Cfx400View(string folder, TimeProvider clock)
     {
         _clock = clock;
+        _file = new StateFile(folder);
+        _watch = new Cfx400Watch(LocalTime, _file.Read());
+        _written = _watch.Kept;
         Children.Add(new CaseDrawing());
         Children.Add(_display);
         foreach (var place in KeyPlace.Keys.Concat(KeyPlace.Buttons))
@@ -41,13 +62,15 @@ public sealed class Cfx400View : CalculatorView
             Children.Add(key);
         }
 
+        _bButton = Children.OfType<CalculatorKey>().Single(key => key.Place.Key == Cfx400Key.B);
+
         _timer.Tick += (_, _) => AdvanceTime();
         ShowState();
     }
 
     public override string EngineLine => "Simulator";
 
-    private bool IsShowingModeName => _watch.Display.ModeName.Length > 0;
+    private DateTime LocalTime => _clock.GetLocalNow().DateTime;
 
     /// <summary>The computer keyboard comes with the look true to the watch (story 5).</summary>
     public override void PressComputerKey(KeyEventArgs e)
@@ -58,56 +81,76 @@ public sealed class Cfx400View : CalculatorView
     {
     }
 
-    public override void ReleaseHeldKeys()
-    {
-    }
+    public override void ReleaseHeldKeys() => _bPressedAt = null;
 
-    /// <summary>Ends the name of the mode once it has been shown for 1 s. The timer calls it; tests may too.</summary>
+    /// <summary>
+    /// Passes the time, ends the name of the mode once it has been shown for 1 s, and tells a hold of B. The timer
+    /// calls it; tests may too.
+    /// </summary>
     internal void AdvanceTime()
     {
-        if (IsShowingModeName && _clock.GetElapsedTime(_modeNameShownAt) >= ModeNameTime)
+        _watch.SetComputerTime(LocalTime);
+        if (_watch.Display.ModeName.Length > 0 && _clock.GetElapsedTime(_modeNameShownAt) >= ModeNameTime)
         {
             _watch.EndModeName();
-            ShowState();
         }
+
+        if (_bPressedAt is { } pressedAt)
+        {
+            if (!_bButton.IsPressed)
+            {
+                _bPressedAt = null;
+            }
+            else if (_clock.GetElapsedTime(pressedAt) >= HoldTime)
+            {
+                _bPressedAt = null;
+                _watch.Hold(Cfx400Key.B);
+                _flashStartedAt = _clock.GetTimestamp();
+            }
+        }
+
+        ShowState();
     }
 
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnAttachedToVisualTree(e);
-        _isAttached = true;
-        ShowState();
+        AdvanceTime();
+        _timer.Start();
     }
 
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
         base.OnDetachedFromVisualTree(e);
-        _isAttached = false;
         _timer.Stop();
     }
 
     private void Press(Cfx400Key key)
     {
+        _watch.SetComputerTime(LocalTime);
         _watch.Press(key);
-        if (IsShowingModeName)
+        var now = _clock.GetTimestamp();
+        _bPressedAt = key == Cfx400Key.B ? now : null;
+        _flashStartedAt = now;
+        if (_watch.Display.ModeName.Length > 0)
         {
-            _modeNameShownAt = _clock.GetTimestamp();
+            _modeNameShownAt = now;
+        }
+
+        if (_watch.Kept != _written)
+        {
+            _written = _watch.Kept;
+            _file.Write(_written);
         }
 
         ShowState();
     }
 
-    /// <summary>The timer runs only while a name of a mode is shown in a window.</summary>
     private void ShowState()
     {
-        _display.State = _watch.Display;
-        if (IsShowingModeName && _isAttached)
-        {
-            _timer.Start();
-        }
-        else
-        {
-            _timer.Stop();
-        }
+        var state = _watch.Display;
+        _display.State = state;
+        _display.HidesSetting = state.Time?.Setting is not null
+            && _clock.GetElapsedTime(_flashStartedAt).Ticks % FlashTime.Ticks >= FlashTime.Ticks / 2;
     }
 }

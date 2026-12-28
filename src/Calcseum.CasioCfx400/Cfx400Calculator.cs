@@ -48,6 +48,17 @@ public sealed class Cfx400Calculator
     private Cfx400KeyPosition _position = Cfx400KeyPosition.Home;
     private bool _isError;
 
+    public Cfx400Calculator()
+    {
+    }
+
+    /// <summary>A calculator with the memory and the angle unit that the watch has kept.</summary>
+    internal Cfx400Calculator(Cfx400Number memory, Cfx400AngleUnit unit)
+    {
+        _memory = memory;
+        _unit = unit;
+    }
+
     private enum Operation
     {
         Add,
@@ -63,6 +74,12 @@ public sealed class Cfx400Calculator
     /// to the next mode (p. 7); the watch decides that, and this calculator only clears.
     /// </summary>
     internal bool IsCleared { get; private set; } = true;
+
+    /// <summary>The memory, which the watch keeps after the app is closed.</summary>
+    internal Cfx400Number Memory => _memory;
+
+    /// <summary>The angle unit, which the watch keeps after the app is closed.</summary>
+    internal Cfx400AngleUnit Unit => _unit;
 
     public Cfx400Display Display
     {

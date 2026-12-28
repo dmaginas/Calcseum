@@ -8,12 +8,13 @@ namespace Calcseum.CasioCfx400.Plugin.Tests;
 
 /// <summary>
 /// Calculates by mouse in a window without a screen. The sources are those of cfx400-behaviour.md; the requirements
-/// are those of the story "Users calculate on a Casio CFX-400", and REQ-06 that of the story "Users calculate in other
-/// number bases on a Casio CFX-400".
+/// are those of the story "Users calculate on a Casio CFX-400", REQ-06 that of the story "Users calculate in other
+/// number bases on a Casio CFX-400", and REQ-07 to REQ-18 those of the story "Users tell the time on a Casio CFX-400".
+/// The calculator tests open the scientific mode first.
 /// </summary>
 public sealed class Cfx400WindowTests
 {
-    /// <summary>REQ-01: the build puts the model beside the app, and <c>--model</c> finds it. Manual A p. 7: <c>0.</c> and DEG.</summary>
+    /// <summary>REQ-01: the build puts the model beside the app, and <c>--model</c> finds it. REQ-17: it opens in the time mode.</summary>
     [AvaloniaFact]
     public void AppFindsAndStartsTheModel()
     {
@@ -26,16 +27,15 @@ public sealed class Cfx400WindowTests
         Dispatcher.UIThread.RunJobs();
 
         Assert.IsType<Cfx400View>(View(window));
-        Assert.Equal("0.", Display(window).Text);
-        Assert.Equal(Cfx400AngleUnit.Deg, State(window).Unit);
-        Assert.Equal(Cfx400KeyPosition.Home, State(window).Position);
+        Assert.NotNull(State(window).Time);
+        Assert.Null(State(window).Time!.Setting);
     }
 
     /// <summary>The view has no sound and no entries of its own in the menu yet (sound: story 4).</summary>
     [AvaloniaFact]
     public void ViewOffersNoMenuEntriesAndNoSound()
     {
-        var view = new Cfx400Model().CreateView();
+        var view = new TestedModel().CreateView();
 
         Assert.IsNotAssignableFrom<IMenuEntrySource>(view);
         Assert.IsNotAssignableFrom<ISoundSource>(view);
@@ -110,7 +110,7 @@ public sealed class Cfx400WindowTests
     [InlineData("2L9+3L9×5L9=", "5.2871969")]
     public void ExamplesOfTheManualByMouse(string keys, string digits)
     {
-        var window = Open();
+        var window = OpenCalculator();
         Click(window, keys);
 
         Assert.Equal(digits, Display(window).Text);
@@ -136,7 +136,7 @@ public sealed class Cfx400WindowTests
     [InlineData("1÷0=C", "0.", "")]
     public void EachKindOfCaseByMouse(string keys, string text, string signs)
     {
-        var window = Open();
+        var window = OpenCalculator();
         Click(window, keys);
 
         var state = State(window);
@@ -158,7 +158,7 @@ public sealed class Cfx400WindowTests
     public void EachKeyAndButtonReachesTheEngine()
     {
         var window = Open();
-        var engine = new Cfx400Watch();
+        var engine = new Cfx400Watch(TestedModel.StartTime, null);
         var keys = Enum.GetValues<Cfx400Key>();
 
         void Step(Cfx400Key step)
@@ -168,6 +168,8 @@ public sealed class Cfx400WindowTests
             Assert.Equal(engine.Display, State(window));
         }
 
+        Step(Cfx400Key.C);
+        Assert.Equal("C1", Display(window).Text);
         foreach (var isBaseN in new[] { false, true })
         {
             if (isBaseN)
@@ -196,7 +198,7 @@ public sealed class Cfx400WindowTests
 
         // A sample of what the keys did: each digit, the point, the operations, and B.
         Assert.Equal(20, keys.Length);
-        window = Open();
+        window = OpenCalculator();
         Click(window, "1234567890");
         Assert.Equal("12345678.", Display(window).Text);
         Click(window, "C1.5×2−1+4÷2=");
@@ -209,14 +211,14 @@ public sealed class Cfx400WindowTests
     }
 
     /// <summary>
-    /// REQ-06, decided 2026-12-28: C on a cleared display goes to base-n and back; <c>C2</c> and <c>C1</c> stay for
-    /// 1 s or until the next key. The memory and the angle unit stay.
+    /// REQ-06, decided 2026-12-28: C on a cleared display goes to base-n, and REQ-07 on to the time and to the scientific
+    /// mode; <c>C2</c> and <c>C1</c> stay for 1 s or until the next key. The memory and the angle unit stay.
     /// </summary>
     [AvaloniaFact]
     public void CSwitchesTheModeAndTheNameEndsAfterOneSecond()
     {
         var model = new TestedModel();
-        var window = Open(model);
+        var window = OpenCalculator(model);
         Click(window, "5L×A×C");
         Assert.Equal("0.", Display(window).Text);
 
@@ -231,6 +233,8 @@ public sealed class Cfx400WindowTests
         Assert.Equal(Cfx400Base.Dec, State(window).Base);
         Assert.False(State(window).HasMemory);
 
+        Click(window, "C");
+        Assert.Equal("TU 6-30 10:58 52 PM", Display(window).Text);
         Click(window, "C");
         Assert.Equal("C1", Display(window).Text);
         Click(window, "L÷");
@@ -258,7 +262,7 @@ public sealed class Cfx400WindowTests
     [InlineData("CA÷1A2A−", "FFFFFFE4.", Cfx400Base.Hex)]
     public void BaseNExamplesOfTheManualByMouse(string keys, string digits, Cfx400Base numberBase)
     {
-        var window = Open();
+        var window = OpenCalculator();
         Click(window, keys);
 
         Assert.Equal(digits, Display(window).Text);
@@ -275,12 +279,12 @@ public sealed class Cfx400WindowTests
         string[] cases =
         [
             "", "L", "A", "5L×C", "12++", "A×", "A−", "99999999+1=", "1÷1000=", "1÷0=", "12.5125", "12.5125A0",
-            "5L7", "5", "8", "C", "CC", "C=", "C=A", "C=A÷", "C=A8", "C=A9", "C=12++", "C=1÷0=", "C=A÷A0A1A2A3A4A5",
+            "5L7", "5", "8", "C", "CCC", "C=", "C=A", "C=A÷", "C=A8", "C=A9", "C=12++", "C=1÷0=", "C=A÷A0A1A2A3A4A5",
         ];
         var images = new HashSet<string>();
         foreach (var keys in cases)
         {
-            var window = Open();
+            var window = OpenCalculator();
             Click(window, keys);
             Assert.True(images.Add(ReadDisplayPixels(window)), $"{keys} looks like an earlier case");
             window.Close();
@@ -289,7 +293,7 @@ public sealed class Cfx400WindowTests
         // In base-n, the memory and the angle unit are kept but not drawn.
         string Pixels(string keys)
         {
-            var window = Open();
+            var window = OpenCalculator();
             Click(window, keys);
             var pixels = ReadDisplayPixels(window);
             window.Close();
@@ -297,5 +301,163 @@ public sealed class Cfx400WindowTests
         }
 
         Assert.Equal(Pixels("C="), Pixels("5L×A×CC="));
+    }
+
+    /// <summary>REQ-09, REQ-17: the watch opens in the time mode with the computer's local time, which runs on.</summary>
+    [AvaloniaFact]
+    public void OpensWithTheComputerTime()
+    {
+        var model = new TestedModel();
+        var window = Open(model);
+        Assert.Equal("TU 6-30 10:58 50 PM", Display(window).Text);
+
+        model.PassTime(TimeSpan.FromSeconds(10));
+        AdvanceTime(window);
+        Assert.Equal("TU 6-30 10:59 00 PM", Display(window).Text);
+        Click(window, "A");
+        Assert.Equal("TU 6-30 22:59 00", Display(window).Text);
+    }
+
+    /// <summary>REQ-10, decided 2026-12-28: B held 1.9 s does nothing; held 2 s, the seconds flash at 1 Hz.</summary>
+    [AvaloniaFact]
+    public void HoldingBForTwoSecondsStartsTheSetting()
+    {
+        var model = new TestedModel();
+        var window = Open(model);
+        Hold(window, model, Cfx400Key.B, TimeSpan.FromMilliseconds(1900));
+        Assert.Null(State(window).Time!.Setting);
+
+        Hold(window, model, Cfx400Key.B, TimeSpan.FromSeconds(2));
+        Assert.Equal(Cfx400TimePart.Second, State(window).Time!.Setting);
+        Assert.False(Display(window).HidesSetting);
+        model.PassTime(TimeSpan.FromMilliseconds(500));
+        AdvanceTime(window);
+        Assert.True(Display(window).HidesSetting);
+        model.PassTime(TimeSpan.FromMilliseconds(500));
+        AdvanceTime(window);
+        Assert.False(Display(window).HidesSetting);
+
+        // A key shows the position at once; B ends the setting, and holding it starts nothing.
+        model.PassTime(TimeSpan.FromMilliseconds(600));
+        AdvanceTime(window);
+        Click(window, "A");
+        Assert.Equal(Cfx400TimePart.Hour, State(window).Time!.Setting);
+        Assert.False(Display(window).HidesSetting);
+        Hold(window, model, Cfx400Key.B, TimeSpan.FromSeconds(3));
+        Assert.Null(State(window).Time!.Setting);
+    }
+
+    /// <summary>REQ-08, decided 2026-12-28: the timer brings an unused calculator back to the time at the 6th minute.</summary>
+    [AvaloniaFact]
+    public void UnusedCalculatorReturnsToTheTime()
+    {
+        var model = new TestedModel(startTime: new DateTime(2026, 6, 30, 10, 0, 30));
+        var window = Open(model);
+        Click(window, "C5L×2+");
+        model.PassTime(new TimeSpan(0, 5, 29));
+        AdvanceTime(window);
+        Assert.Equal("2.", Display(window).Text);
+
+        model.PassTime(TimeSpan.FromSeconds(1));
+        AdvanceTime(window);
+        Assert.Equal("TU 6-30 10:06 00 AM", Display(window).Text);
+        Click(window, "CL÷");
+        Assert.Equal("5.", Display(window).Text);
+    }
+
+    /// <summary>REQ-17, own choice: the difference, 24 h, the memory, and RAD come back in a new view with the same folder.</summary>
+    [AvaloniaFact]
+    public void StateComesBackAfterARestart()
+    {
+        var model = new TestedModel(startTime: new DateTime(2026, 6, 30, 22, 50, 50));
+        var window = Open(model);
+        Click(window, "A");
+        Hold(window, model, Cfx400Key.B, TimeSpan.FromSeconds(2));
+        Click(window, "AA55B");
+        Assert.Equal("TU 6-30 22:55 52", Display(window).Text);
+        Click(window, "C5L×A×");
+        Assert.Contains("\"memory\": \"5E0\"", File.ReadAllText(model.StatePath));
+        window.Close();
+
+        var again = new TestedModel(model.Folder, model.Now.AddHours(1));
+        window = Open(again);
+        Assert.Equal("TU 6-30 23:55 52", Display(window).Text);
+        Click(window, "CL÷");
+        Assert.Equal("5.", Display(window).Text);
+        Assert.True(State(window).HasMemory);
+        Assert.Equal(Cfx400AngleUnit.Rad, State(window).Unit);
+    }
+
+    /// <summary>REQ-18, decided 2026-12-28: a missing or damaged file gives a new watch, without a message.</summary>
+    [AvaloniaTheory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("not JSON")]
+    [InlineData("""{"difference": 0, "is24Hour": true, "unit": "Rad", "memory": "1234567890123E0"}""")]
+    public void DamagedFileGivesANewWatch(string? text)
+    {
+        var model = new TestedModel();
+        if (text is not null)
+        {
+            model.WriteState(text);
+        }
+
+        var window = Open(model);
+        Assert.Equal("TU 6-30 10:58 50 PM", Display(window).Text);
+        Click(window, "CL÷");
+        Assert.Equal("0.", Display(window).Text);
+        Assert.False(State(window).HasMemory);
+        Assert.Equal(Cfx400AngleUnit.Deg, State(window).Unit);
+
+        // The next change replaces the damaged file.
+        Click(window, "5L×");
+        Assert.Contains("\"memory\": \"5E0\"", File.ReadAllText(model.StatePath));
+    }
+
+    /// <summary>REQ-17: when the file cannot be written, the watch goes on without a message.</summary>
+    [AvaloniaFact]
+    public void FailedWriteGoesUnnoticed()
+    {
+        var model = new TestedModel();
+        Directory.CreateDirectory(Path.GetDirectoryName(model.Folder)!);
+        File.WriteAllText(model.Folder, "a file where the folder belongs");
+        var window = OpenCalculator(model);
+
+        Click(window, "5L×A×");
+        Assert.Equal("5.", Display(window).Text);
+        Assert.True(State(window).HasMemory);
+        Assert.False(Directory.Exists(model.Folder));
+    }
+
+    /// <summary>
+    /// The time is drawn (manual A p. 2): 12 and 24 hours, each flashing position dark in its turn, and the year in place
+    /// of the hours and minutes.
+    /// </summary>
+    [AvaloniaFact]
+    public void DisplayDrawsTheTime()
+    {
+        var images = new HashSet<string>();
+        void Add(MainWindow window, string name) =>
+            Assert.True(images.Add(ReadDisplayPixels(window)), $"{name} looks like an earlier case");
+
+        var model = new TestedModel();
+        var window = Open(model);
+        Add(window, "12 h");
+        Click(window, "A");
+        Add(window, "24 h");
+        Hold(window, model, Cfx400Key.B, TimeSpan.FromSeconds(2));
+        foreach (var part in Enum.GetValues<Cfx400TimePart>())
+        {
+            Assert.Equal(part, State(window).Time!.Setting);
+            Add(window, $"{part} shown");
+            model.PassTime(TimeSpan.FromMilliseconds(500));
+            AdvanceTime(window);
+            Assert.True(Display(window).HidesSetting);
+            Add(window, $"{part} dark");
+            model.PassTime(TimeSpan.FromMilliseconds(500)); // The next image shows the next second.
+            Click(window, "A");
+        }
+
+        window.Close();
     }
 }
