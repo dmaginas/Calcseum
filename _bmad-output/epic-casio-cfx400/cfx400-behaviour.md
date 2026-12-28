@@ -306,9 +306,11 @@ The manual does not settle these cases. Each is a proposal, **not from the manua
 
 ### Time and modes
 
-- **(decide) Return to the time:** after the last key, the calculator modes return at the 6th change of the minute, and the alarm mode at the 3rd. So the time lies between 5 and 6, and between 2 and 3 minutes, as the manual says. Simpler alternative: exactly 6 and 3 minutes.
+- **Return to the time (decided 2026-12-28):** after the last key, the calculator modes return at the 6th change of the minute, and the alarm mode at the 3rd. So the time lies between 5 and 6, and between 2 and 3 minutes, as the manual says.
 - Days of the week: SU, MO, TU, WE, TH, FR, SA.
-- **(decide) Year:** the two digits stand for 1980 to 2079.
+- **Year (decided 2026-12-28):** the two digits stand for 1980 to 2079.
+- **Holding B (decided 2026-12-28):** B starts the setting after it is held for 2 s.
+- **New watch (decided 2026-12-28):** a new watch, and one whose kept state is damaged, starts in 12 hours, with no difference to the computer, DEG, and an empty memory.
 - The 0 key on the time signal sets the seconds to 00; with 30 to 59 seconds, the minute goes up by one, as on other Casio watches.
 - A date that does not exist after the setting (30 February) becomes the last day of the month. Digits beyond the range of a position (hour 25) do nothing.
 - In the 12-hour system, `AM` or `PM` shows in the time and the alarm mode. The 12/24 choice also applies to the alarm and the setting.
