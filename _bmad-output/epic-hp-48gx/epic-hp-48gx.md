@@ -84,7 +84,8 @@ The user supplies a ROM file and calculates, plots, and programs on the HP 48GX,
 | **S8** | Web: the kept memory, one for each ROM | REQ-13, REQ-14 | INV-1 to INV-6 | none |
 | **S16** | Web: sound | REQ-21, REQ-22 | INV-1, INV-2, INV-3, INV-4 | none |
 | **S9** | Web app: a file for once beside the kept file, and a file to save | REQ-27, REQ-28 | INV-1, INV-4, INV-6 | none |
-| **S10** | Web: objects as files, and memory cards | REQ-18, REQ-19, REQ-20, REQ-23, REQ-24, REQ-25 | INV-1 to INV-6 | none |
+| **S10** | Web: objects as files | REQ-18, REQ-19, REQ-20 | INV-1 to INV-6 | none |
+| **S17** | Web: memory cards | REQ-23, REQ-24, REQ-25, REQ-33 | INV-1 to INV-6 | none |
 
 ## Done when
 
@@ -128,7 +129,7 @@ The user supplies a ROM file and calculates, plots, and programs on the HP 48GX,
 - Decision: 2026-12-26, The kept memory of the browser stays with the server of the model, on the device of the user, and the browser can delete it.
 - Decision: 2026-12-27, Story 1 is split. The processor becomes story 11 and is built first, because its errors are easier to find before the original program runs on it.
 - Decision: 2026-12-27, The web app keeps the ROM file in the browser between two visits, for the HP 48GX and the HP-35. This replaces the decisions of 2026-12-25 and 2026-12-26 that the user chooses it again at each visit. It is story 12, small and without prerequisites.
-- Found on 2026-12-27: HP sold revision K only in the HP 48G, which has no slots for cards; the HP 48GX came with L or later. The program supports both. Its known errors with cards can therefore appear in the stories 6 and 10, without being errors of the emulator.
+- Found on 2026-12-27: HP sold revision K only in the HP 48G, which has no slots for cards; the HP 48GX came with L or later. The program supports both. Its known errors with cards can therefore appear in the stories 6 and 17, without being errors of the emulator.
 - Decision: 2026-12-27, The user wants the Saturn processor to serve several calculators, in C# and on the web. It is a library of its own: `src/Calcseum.Saturn` here, and `shared/saturn` in `calcseum-models`, which story 7 builds. The HP 48GX supplies memory, keys, and devices through its interface.
 - Limits of this decision: only the variant of the HP 48GX is built until another model needs one, and there is no common layer with the processor of the HP-35.
 - From the code: the app loads all plugins into one process with `Assembly.LoadFrom` (`src/Calcseum.App/PluginFolder.cs`). Two plugins with different versions of the Saturn library could disturb each other, so all plugins are built and delivered together.
@@ -136,7 +137,7 @@ The user supplies a ROM file and calculates, plots, and programs on the HP 48GX,
 - Decision: 2026-12-27, The HP 48GX loads objects from binary and text files and saves them as binary files (story 4). This replaces the plan that story 4 refuses text files.
 - Checked on 2026-12-27: files of the revisions L, M, P, and R pass the checksum of hardware 9.3 once the 64 nibbles behind the hardware registers count as zeros. Files read out of a calculator hold register values there.
 - Decision: 2026-12-27, Memory cards (story 6): slot 1 takes 32 KB and 128 KB, slot 2 also 512 KB, 1 MB, 2 MB, and 4 MB with the bank switcher. Cards have no write protection. Cards go in and out only while the calculator is off. A card can be saved as a file (REQ-33).
-- Open question: whether the browser also saves a card as a file (REQ-33 in story 10); settle when story 10 is refined.
+- Decision: 2026-12-28, The browser also saves a card as a file (REQ-33 in story 17).
 - Decision: 2026-12-27, Story 7 is split in three, as on the desktop: story 13 brings the processor to `shared/saturn` in `calcseum-models`, story 7 the original program in a plain drawing with speed, clock, and off and on, story 14 the look, the computer keyboard, and the documents. Declined: a split in two, which would leave thirteen requirements in story 7.
 - Decision: 2026-12-27, The user wants the stories 13, 7, and 14 built before story 12. This replaces the order of the decision that story 12 is built before story 7.
 - Decision: 2026-12-27, After story 7, the user wants story 12 built before story 14, so that the ROM file stays in the browser also after a restart. This replaces the order of the decision that story 14 comes before story 12.
@@ -144,3 +145,6 @@ The user supplies a ROM file and calculates, plots, and programs on the HP 48GX,
 - Decision: 2026-12-28, Story 8 is split in two: story 8 brings the kept memory to the browser, story 16 the sound. Memory comes first, because story 10 needs it.
 - Decision: 2026-12-28, In the browser, each ROM has a memory of its own, and `Remove ROM file` keeps it. With the same ROM, the user finds the programs again.
 - Decision: 2026-12-28, REQ-27 changes: the web app still keeps one file for each model, and passes a file for once beside it. Before, it asked for the last file of each entry. No model needs that: an object must not be loaded again at each visit, and the cards are in the kept memory.
+- Decision: 2026-12-28, Story 10 is split in two: story 10 brings objects as files to the browser, story 17 the memory cards. Objects come first, because the cards change the kept state and have the higher risk.
+- Decision: 2026-12-28, The web HP 48GX shows the reason of a refusal in a message over the calculator, inside its own page. The web app gets no message for models. Declined: the line about the engine, which is seen only in the open menu.
+- Decision: 2026-12-28, The menu of the web HP 48GX shows the card slots as a flat list with only the entries that fit. Declined: submenus in the web app.

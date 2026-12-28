@@ -651,7 +651,7 @@ Section 6.1 describes how the clock is set. These points are our own:
 
 ### 12.7 Kept state of the web model
 
-The engine of the web model in calcseum-models uses the form of 12.4. It reads a state of the C# engine and writes it back byte for byte the same. It has no cards yet: it writes empty slots and does not read a state with a card. While the program runs, it does not yet follow the latch of the bank switcher and the seen card bits, but keeps those of the state that it read. So these two bytes can then differ from those of the C# engine; story 10 adds them.
+The engine of the web model in calcseum-models uses the form of 12.4. It reads a state of the C# engine and writes it back byte for byte the same. It has no cards yet: it writes empty slots and does not read a state with a card. While the program runs, it does not yet follow the latch of the bank switcher and the seen card bits, but keeps those of the state that it read. So these two bytes can then differ from those of the C# engine; story 17 adds them.
 
 | Point | Choice |
 |---|---|

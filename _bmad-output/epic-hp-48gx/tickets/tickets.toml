@@ -213,13 +213,29 @@ notes = ["The app is in Calcseum; the guide and shared/calcseum.js are in calcse
 [[entry]]
 id = 10
 type = "story"
-title = "Users load programs and memory cards in the browser"
-description = "The web HP 48GX loads and saves objects as files and takes memory cards, as on the desktop."
-verify = "A program saved on the desktop runs in the browser and the other way round; a card with a variable is there after a reload."
-covers = ["REQ-18", "REQ-19", "REQ-20", "REQ-23", "REQ-24", "REQ-25"]
+title = "Users load and save programs of the HP 48GX in the browser"
+description = "The web HP 48GX loads objects from files onto level 1 and saves the object on level 1 as a file, as on the desktop. A person tries it on a computer and a phone."
+verify = "A program saved on the desktop runs in the browser and the other way round, also on a phone."
+covers = ["REQ-18", "REQ-19", "REQ-20"]
 invariants = ["INV-1", "INV-2", "INV-3", "INV-4", "INV-5", "INV-6"]
-after = [4, 6, 8, 9]
-hitl = false
+context = ["_bmad-output/epic-hp-48gx/hp48gx-objects.md", "_bmad-output/epic-hp-48gx/hp48gx-hardware.md"]
+after = [4, 8, 9]
+hitl = true
 risk = "medium"
 refine = true
-notes = ["Built in the repository calcseum-models. Keeps the cards in the state of story 8, which already has the form with empty slots.", "From story 8: the web engine does not follow the latch of the bank switcher and the seen card bits while the program runs, and does not read a state with a card (hp48gx-hardware.md 12.7); this story adds all three."]
+notes = ["Built in the repository calcseum-models."]
+
+[[entry]]
+id = 17
+type = "story"
+title = "Users insert memory cards into the HP 48GX in the browser"
+description = "The menu of the web HP 48GX inserts new cards and cards from files into both slots, saves them as files, and removes them. The browser keeps them with the memory."
+verify = "A card with a variable is there after a reload; a card saved on the desktop works in the browser and the other way round."
+covers = ["REQ-23", "REQ-24", "REQ-25", "REQ-33"]
+invariants = ["INV-1", "INV-2", "INV-3", "INV-4", "INV-5", "INV-6"]
+context = ["_bmad-output/epic-hp-48gx/hp48gx-hardware.md", "_bmad-output/epic-hp-48gx/hp48gx-behaviour.md"]
+after = [6, 8, 9, 10]
+hitl = true
+risk = "high"
+refine = true
+notes = ["Built in the repository calcseum-models. Split from story 10 on 2026-12-28. Keeps the cards in the state of story 8, which already has the form with empty slots.", "From story 8: the web engine does not follow the latch of the bank switcher and the seen card bits while the program runs, and does not read a state with a card (hp48gx-hardware.md 12.7); this story adds all three.", "Decision: 2026-12-28, The menu is a flat list that offers only what fits: an empty slot offers one entry for each size and Card from file, a used slot Save card and Remove card.", "Decision: 2026-12-28, A card can be saved as a file in the browser too."]
