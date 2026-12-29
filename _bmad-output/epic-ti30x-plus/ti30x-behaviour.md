@@ -1,0 +1,189 @@
+# Behaviour of the TI-30X Plus MathPrint
+
+As of 2026-12-29. This document covers story 1; each later story adds its sections. The user owns a device. What no source shows yet is listed under Readings of the device.
+
+## Sources, in the order of their rank
+
+1. **Guidebook:** Texas Instruments, *Wissenschaftlicher Schulrechner TI-30X Plus MathPrint™ Handbuch*, software 1.0, May 2018 (German, 72 PDF pages; a copy of the user, not in the repository). Page numbers here are the printed ones; the PDF page is 4 higher. The guidebook shows the screen after most examples.
+2. **Device:** the TI-30X Plus MathPrint of the user. A reading names its number, for example D3, and its date.
+3. **Own calculation:** only for digits that no other source shows, calculated with far more than 13 digits and rounded as the section Digits states.
+
+The guidebook warns that the real screen can differ slightly from its pictures (p. 7). If the device differs, the reading applies and is noted here.
+
+## Display (guidebook p. 1, 2; measured from its screen pictures)
+
+- The display has 192 × 72 dots: a status line of 8 rows and four text lines of 16 rows. A character of the normal font takes 12 dots, so a line has 16 characters. All 240 large screen pictures of the guidebook fit this grid.
+- Numerators, denominators, and exponents use a smaller font.
+- The entry stands at the left. The result stands at the right of the same line if there is room, otherwise at the right of the next line.
+- A fraction, root, or power makes its entry higher than 16 rows. If the screen is full, the oldest content moves out at the top, also by a part of a line (p. 8, 13).
+- An entry that is too long for the line is cut off with ▸ at the right after enter (p. 24). While typing, ◀ and ▶ scroll it.
+- × is shown as `*`, ÷ as `/`, the negative sign as a short high `-`, EE as a small `E`.
+
+| Sign | Meaning |
+|---|---|
+| 2ND | 2nd was pressed |
+| DEG | angle mode, always shown; RAD and GRAD come with story 2 |
+| ▲ ▼ | an entry of the history lies before or after the visible part |
+| filled block | normal cursor; the next key replaces the character under it |
+| chequered block | the entry is full |
+| underline | insert cursor |
+| dotted box | empty field of a template |
+| block with ▸ | cursor in a template; ▶ leaves it |
+
+## Keys of story 1
+
+"2nd [x]" is the second function x. The place of the keys and which key carries which second function come from a photo of the device (D1).
+
+| Key | Function |
+|---|---|
+| 0 to 9, `.`, (−) | digits, decimal point, negative sign |
+| + − × ÷ ( ) | operators and parentheses |
+| enter | evaluates the entry |
+| n/d | fraction template |
+| 2nd [U n/d] | mixed number template |
+| 2nd [f◂▸d] | converts at the end of an entry between fraction and decimal |
+| x² | square |
+| xⁿ | power, with the exponent as a template |
+| 2nd [√], 2nd [ⁿ√] | square root, n-th root |
+| 2nd [1/x] | reciprocal, shown as a fraction with 1 above |
+| 2nd [%] | percent |
+| EE | exponent of ten |
+| 2nd [answer] | `ans` |
+| ◀ ▶ ▲ ▼ | cursor, templates, history |
+| 2nd ◀, 2nd ▶ | start and end of the entry |
+| 2nd ▲ | from a denominator to the history |
+| delete, 2nd [insert] | deletes, inserts |
+| clear | clears the entry or an error message |
+| 2nd [quit] | back to the home screen |
+| 2nd [reset] | menu; 2 resets the calculator |
+| on | switches on |
+
+- 2nd pressed again takes 2nd back (p. 2).
+- All other keys do nothing until their story is built.
+
+## Entry (p. 1, 7, 11, 15, 16)
+
+- ◀ and ▶ move the cursor in the entry. A character typed in the middle replaces the one under the cursor; after 2nd [insert], it is put before it.
+- delete removes the character under the cursor; at the end of the entry, the one before it.
+- clear removes the entry. The history stays and can be reached with ▲ (p. 12).
+- enter on an empty line evaluates the last entry again (p. 18: clear enter after 2E5).
+- An operator at the start of an entry puts `ans` before it (p. 8).
+- ▲ moves from the entry into the history; enter pastes the marked entry or result at the cursor.
+- In a numerator, ▼ goes to the denominator, and ▲ in the denominator back. For the history, 2nd ▲ is needed there.
+- n/d after a number takes this number as the numerator: 9 n/d 2 gives 9/2 (p. 16).
+- ▶ leaves a template.
+- Templates nest up to four levels: fractions, roots, xⁿ, ⁿ√, eⁿ, and 10ⁿ (p. 1).
+- After enter, the calculator can add parentheses that show how it read the entry, for example around a mixed number (p. 16).
+
+## Order of operations (p. 9, 10)
+
+1. Parentheses
+2. Functions before their argument that need a `)`
+3. Functions after their argument: x², units of angles
+4. Powers and roots. In MathPrint, xⁿ goes from right to left: 2^3^2 = 512. x² and 1/x go from left to right: 3 x² x² = 81.
+5. Negation
+6. Fractions
+7. nPr, nCr
+8. Multiplication, implied multiplication, division
+9. Addition and subtraction
+10. and, nand
+11. or, xor, xnor
+12. Conversions at the end, for example ▸f◂▸d
+13. sto→
+14. enter
+
+Equal levels go from left to right. Implied multiplication has the level of ×.
+
+## Digits (p. 4, 9)
+
+- The TI-30X Plus calculates with 13 digits and shows up to 10, plus sign and point. `ans` keeps 13 digits.
+- Zeros at the end are left out: √37 = 6.082762530 shows `6.08276253` (p. 8).
+- A number below 1 has a 0 before the point: `0.625`.
+
+## Fractions (p. 15, 16)
+
+- A result is a fraction if it fits the format of the calculator and the entry holds no decimal number. It is reduced and improper.
+- A decimal number anywhere in the entry makes the result decimal.
+- ÷ gives a decimal number: 225 ÷ 4 = 56.25 (p. 13), while n/d gives a fraction.
+
+## Examples of the guidebook for story 1
+
+Default settings. Each row starts with clear unless it says "then". For the rows of the pages 5 and 6, the guidebook prints only the screens; their keys follow from the entry.
+
+| Keys | Entry on the screen | Result | Page |
+|---|---|---|---|
+| 2nd [√] 25 enter | √25 | 5 | 2, 3 |
+| 1 n/d 8 enter | 1 over 8 | 1 over 8 | 5 |
+| 4 2nd [U n/d] 5 ▼ 9 enter | 4 5/9 | 41 over 9 | 5 |
+| 2 xⁿ 5 enter | 2⁵ | 32 | 5 |
+| 3 2nd [ⁿ√] 64 enter | ³√64 | 4 | 6 |
+| 7 x² − 4 ( 3 ) ( 1 ) enter | 7²−4(3)(1) | 37 | 7 |
+| then 2nd [√] ▲ ▲ enter enter | √(7²−4(3)(1)), one bar over all | √37, in story 1 6.08276253 | 8 |
+| 3 × 3 enter | 3*3 | 9 | 8 |
+| then × 3 enter | ans*3 | 27 | 9 |
+| then 3 2nd [ⁿ√] 2nd [answer] enter | ³√ans | 3 | 9 |
+| 2 xⁿ 3 xⁿ 2 enter | 2 with 3 and 2 raised | 512 | 9 |
+| 3 x² x² enter | not shown | 81 | 9 |
+| 60 + 5 × (−) 12 enter | 60+5*-12 | 0 | 10 |
+| 1 + (−) 8 + 12 enter | 1+-8+12 | 5 | 10 |
+| 2nd [√] 9 + 16 enter | √(9+16), one bar | 5 | 10 |
+| 4 × ( 2 + 3 ) enter | 4*(2+3) | 20 | 10 |
+| 4 ( 2 + 3 ) enter | 4(2+3) | 20 | 11 |
+| 2nd [√] 3 xⁿ 2 ▶ + 4 xⁿ 2 enter | √(3²+4²), one bar | 5 | 11 |
+| ( (−) 3 ) x² enter | (-3)² | 9 | 11 |
+| (−) 3 x² enter | -3² | -9 | 11 |
+| n/d 3 ▼ 4 ▶ + 1 2nd [U n/d] 7 ▼ 12 enter | 3/4+(1 7/12), parentheses added | 7 over 3 | 16 |
+| 4 2nd [U n/d] 1 ▼ 2 ▶ 2nd [f◂▸d] enter | 4 1/2▸f◂▸d | 4.5 | 16 |
+| n/d 1.2 + 1.3 ▼ 4 enter | 1.2+1.3 over 4 | 0.625 | 16 |
+| n/d (−) 5 + 2nd [√] 5 x² − 4 ( 1 ) ( 6 ) ▼ 2 ( 1 ) enter | the fraction with the root in the numerator | -2 | 17 |
+| 2 2nd [%] × 150 enter | 2%*150 | 3 | 17 |
+| 3 2nd [%] × 5000 enter | 3%*5000 | 150 | 17 |
+| then + 2.3 2nd [%] × 7300 enter | ans+2.3%*7300 | 317.9, in the next line | 18 |
+| then × 280 enter | ans*280 | 89012 | 18 |
+| 2 EE 5 enter | 2E5 | 200000 | 18 |
+| 5 x² + 4 xⁿ 2 + 1 ▶ enter | 5²+4²⁺¹ | 89 | 19 |
+| 10 xⁿ (−) 2 enter | 10⁻² | 1 over 100 | 19 |
+| 2nd [√] 49 enter | √49 | 7 | 19 |
+| 2nd [√] 3 x² + 2 xⁿ 4 enter | √(3²+2⁴), one bar | 5 | 19 |
+| 6 2nd [ⁿ√] 64 enter | ⁶√64 | 2 | 19 |
+| 3 enter ; 2nd [1/x] enter | 3 ; 1 over ans | 3 ; 1 over 3 | 20 |
+
+The same pages show examples with sto→, the MODE menu, π, and functions. They belong to the stories 2 and 9.
+
+## Errors (p. 62 to 65)
+
+The message fills the screen. clear puts the cursor at or near the place of the error; 2nd [quit] goes to the home screen without correcting. Story 1 needs these; each other story adds its own.
+
+| Message | Cause |
+|---|---|
+| Division by 0 | the entry divides by 0 |
+| Domain | ⁿ√y with n = 0, or y < 0 and n not an odd integer; 0 to the power 0; √ of a negative number |
+| Expression is too long | a pasted text exceeds the length of an entry |
+| Overflow | a value outside the range of the calculator |
+| Syntax | functions, arguments, parentheses, or commas in the wrong place |
+
+## Clearing (p. 11)
+
+2nd [reset] 2 sets the default settings and clears variables, pending operations, history, statistics, the stored operation, and `ans`.
+
+## Readings of the device
+
+Each reading starts with clear. Until a reading is entered here, no test may state its result.
+
+| No. | Keys | To read |
+|---|---|---|
+| D1 | none | place, label, and second function of all keys (photo) |
+| D2 | 2nd [reset], then 2 (clears all variables and lists of the device) | the menu, and the screen after it |
+| D3 | 1234567890 again and again | the number of digits until the chequered cursor |
+| D4 | 1 enter, + 1 enter, then enter 150 times, then ▲ to the top | the oldest entry that is left |
+| D5 | n/d 1 ▼ 9999 ; 1 ▼ 10000 ; 123456 ▼ 7 ; 12345678 ▼ 7 | fraction or decimal |
+| D6 | 1 ÷ 2 + n/d 1 ▼ 2 enter | 1 or a decimal; and 1 ÷ 2 + n/d 1 ▼ 4 |
+| D7 | 9999999999 + 1 ; 1 ÷ 1000 ; 1 ÷ 3000 ; 1 ÷ 30000 | the notation |
+| D8 | 2 ÷ 3 enter, − .6666666666 enter | the hidden digits |
+| D9 | 1 ÷ 0 ; 2 + ) ; 2nd [√] (−) 4 ; 10 xⁿ 100 | the message, and the place of the cursor after clear |
+| D10 | 1 EE (−) 99 ÷ 10 | 0 or an error |
+| D11 | 4 × ( 2 + 3 enter | 20 or Syntax |
+| D12 | 200 + 10 2nd [%] enter | 200.1 or 220 |
+| D13 | 1 + 2 n/d 3 ; ( 1 + 2 ) n/d 3 | what stands in the numerator |
+| D14 | 2 xⁿ 2 xⁿ 2 xⁿ 2 xⁿ 2 | what happens at the fifth level |
+| D15 | 12345 enter, ▲ ▲ enter ◀ ◀ 9 | whether 9 replaces the 4 |

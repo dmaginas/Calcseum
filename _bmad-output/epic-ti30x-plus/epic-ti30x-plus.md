@@ -68,8 +68,9 @@ The user calculates on the TI-30X Plus, in MathPrint and in Classic, with all fu
 
 | Story | Chunky Vertical Slice | Requirements Covered | Binding Invariants | OKRs Moved |
 | --- | --- | --- | --- | --- |
-| **S1** | Desktop: entry, MathPrint, order, history, keys, and the basic and scientific functions, in a plain drawing | REQ-01, REQ-02, REQ-03, REQ-05, REQ-06, REQ-07, REQ-08, REQ-09, REQ-10 | INV-1, INV-2, INV-3, INV-4 | none |
-| **S2** | Desktop: exact results, the toggle key, the modes, Classic, and the variables | REQ-04, REQ-11, REQ-12, REQ-13, REQ-14 | INV-1, INV-2, INV-3 | none |
+| **S1** | Desktop: entry, MathPrint, order, history, fractions, powers, and roots, in a plain drawing | REQ-01, REQ-02, REQ-03, REQ-05, REQ-06, REQ-07, REQ-08, REQ-09, REQ-10, REQ-12 (fractions) | INV-1, INV-2, INV-3, INV-4 | none |
+| **S2** | Desktop: exact roots and π, the toggle key, the modes, Classic, and the variables | REQ-04, REQ-08, REQ-11, REQ-12, REQ-13, REQ-14 | INV-1, INV-2, INV-3 | none |
+| **S9** | Desktop: scientific functions, probability, and the MATH menus | REQ-08, REQ-09, REQ-10 | INV-1, INV-2, INV-3 | none |
 | **S3** | Desktop: data editor, statistics, regressions, and distributions | REQ-15, REQ-16, REQ-17 | INV-1, INV-2, INV-3 | none |
 | **S4** | Desktop: table, stored operation, constants, and conversions | REQ-18, REQ-19, REQ-22 | INV-1, INV-2, INV-3 | none |
 | **S5** | Desktop: number bases and complex numbers | REQ-20, REQ-21 | INV-1, INV-2, INV-3 | none |
@@ -106,8 +107,10 @@ The user calculates on the TI-30X Plus, in MathPrint and in Classic, with all fu
 - Decision: 2026-12-27, Both MATHPRINT and CLASSIC are built.
 - Decision: 2026-12-27, The state is kept after the app or the browser is closed.
 - Decision: 2026-12-27, The owner wants the model simulated under the rules of the other models, with the name `TI-30X Plus MathPrint`, although TI still sells it and sells its own emulator.
-- Assumption: The guidebook gives few printed results. Results of other inputs are calculated with 13 digits as the guidebook states, and the behaviour document names each such case as an own calculation.
-- Assumption: The guidebook gives no pixel count of the display and no count of the keys; ti30x-look.md takes both from photos.
+- Decision: 2026-12-29, Story 1 is split: the scientific functions, probability, and the MATH menus become story 9 after story 2, because their examples need variables and exact results.
+- The user owns a TI-30X Plus MathPrint (stated on 2026-12-29). Its readings are the second source after the guidebook.
+- The guidebook shows the screen after most examples. Its pictures give a display of 192 × 72 dots. The keys come from a photo of the device, which stays out of the repository.
+- Assumption: Digits that neither the guidebook nor the device shows are calculated, and the behaviour document names each such case as an own calculation.
 - Assumption: The key labels are printed in a key font in the PDF; they are read from its rendered pages.
 - The English guidebook PDF of TI gave 404 on 2026-12-27; the German one of the user is the main source, the archived English eGuide the second.
 - Risk: high, because the display and the many menus are much larger than those of the other simulators; story 1 proves the display first.

@@ -1,0 +1,88 @@
+---
+id: 1
+type: story
+title: "Users calculate in MathPrint on a TI-30X Plus"
+parent: epic-ti30x-plus
+covers: [REQ-01, REQ-02, REQ-03, REQ-05, REQ-06, REQ-07, REQ-08, REQ-09, REQ-10, REQ-12]
+invariants: [INV-1, INV-2, INV-3, INV-4]
+context: [_bmad-output/epic-ti30x-plus/ti30x-behaviour.md]
+after: []
+refined: false
+hitl: true
+risk: high
+---
+
+# Users calculate in MathPrint on a TI-30X Plus
+
+## Description
+
+The TI-30X Plus is the seventh plugin, with a plain drawing. The user types fractions, powers, and roots as in a textbook, and gets the results and fractions of the guidebook. The user compares ten examples with the device.
+
+## Requirements
+
+- **REQ-01 — Model:** The desktop app shall offer the TI-30X Plus as the plugin `ti-30x-plus` with the name `TI-30X Plus MathPrint`.
+- **REQ-02 — Entry:** WHEN the user types an expression, the TI-30X Plus shall show it in four lines as the section Entry describes.
+- **REQ-02 — Result:** WHEN a result has no room beside its entry, the TI-30X Plus shall show it at the right of the next line.
+- **REQ-02 — Correcting:** WHEN the user moves the cursor, overwrites, inserts, or deletes, the TI-30X Plus shall change the entry at the cursor.
+- **REQ-03 — MathPrint:** The TI-30X Plus shall show fractions, mixed numbers, roots, and powers in textbook form, nested up to four levels.
+- **REQ-05 — Order:** WHEN the user presses enter, the TI-30X Plus shall evaluate the expression in the order of the section Order of operations.
+- **REQ-06 — Digits:** The TI-30X Plus shall calculate with 13 digits and show at most 10.
+- **REQ-07 — History:** WHEN the user moves up through the history and presses enter, the TI-30X Plus shall paste the chosen entry or result.
+- **REQ-07 — Last result:** WHEN the user begins an entry with an operator, the TI-30X Plus shall put `ans` before it.
+- **REQ-08 — Second function:** WHEN the user presses 2nd and a key, the TI-30X Plus shall choose the second function of this key.
+- **REQ-09 — Functions (powers, roots, reciprocal, percent, EE):** WHEN the user uses one of these functions, the TI-30X Plus shall give its result.
+- **REQ-10 — Errors:** IF an expression cannot be evaluated, THEN the TI-30X Plus shall show the message of the section Errors.
+- **REQ-10 — Place of the error:** WHEN the user presses clear after an error, the TI-30X Plus shall put the cursor at its place.
+- **REQ-12 — Exact results (fractions only):** WHEN a result is a fraction, the TI-30X Plus shall show it as the section Fractions describes.
+
+## Invariants & Boundaries
+
+- Binding invariants: `INV-1` (No foreign material), `INV-2` (Sourced tests), `INV-3` (Engine without UI), `INV-4` (Neutral app)
+- Must not change: The other models and the app itself.
+- The dot font is an own drawing; no picture of the guidebook is copied into it.
+- Not in this story: exact roots, π, e, the toggle key, the MODE menu, Classic, and variables (story 2); scientific functions, probability, and the MATH menus (story 9); switching off (story 6); the look and the computer keyboard (story 7). Keys of later stories do nothing. The mouse presses all keys.
+
+## Verification
+
+"Examples" is the table Examples of the guidebook for story 1. "Dn" is a reading of the device in the same document.
+
+| Case / ID | Input / Condition | Expected Observable Output | Check Method |
+| --- | --- | --- | --- |
+| REQ-01 | Start of the app with `--model "TI-30X Plus MathPrint"` | The model with an empty line, the cursor, and DEG | Automated test |
+| REQ-02, 03, 05, 09, 12 | Every row of Examples | The listed entry and result | Automated test |
+| REQ-02 | 3%*5000, then + 2.3%*7300, then × 280 | Four full lines; 317.9 stands in a line of its own | Automated test |
+| REQ-02 | An overwritten, an inserted, and a deleted character | The entry as D15 and the section Entry state | Automated test |
+| REQ-02 | Digits until the entry is full | The chequered cursor after the number of D3 | Automated test |
+| REQ-02 | 2nd [reset] 2 | The screen of D2; history and `ans` are empty | Automated test |
+| REQ-03 | A fraction in a root in a fraction | Its textbook form, in the dots of the display | Automated test |
+| REQ-03 | A fifth level | As D14 | Automated test |
+| REQ-05 | 2 xⁿ 3 xⁿ 2 ; 3 x² x² ; (−) 3 x² | 512 ; 81 ; -9 | Automated test |
+| REQ-05 | An open parenthesis ; 200 + 10% | As D11 ; as D12 | Automated test |
+| REQ-06 | 2 ÷ 3, then − .6666666666 | As D8 | Automated test |
+| REQ-06 | Large and small results | The notation of D7 | Automated test |
+| REQ-07 | 7²−4(3)(1), then 2nd [√] ▲ ▲ enter enter | The pasted entry under the root, and 6.08276253 | Automated test |
+| REQ-07 | 2nd ▲ in a denominator, then enter | The chosen entry stands in the denominator | Automated test |
+| REQ-07 | More entries than the history holds | The oldest ones are gone, as D4 | Automated test |
+| REQ-08 | 2nd ; 2nd again | 2ND appears ; 2ND goes, and the next key has its first function | Automated test |
+| REQ-10 | Each message of the section Errors for story 1 | The message, and after clear the cursor as D9 | Automated test |
+| REQ-10 | 2nd [quit] after an error | The home screen with an empty entry | Automated test |
+| REQ-12 | n/d 1.2 + 1.3 ▼ 4 | 0.625, not a fraction | Automated test |
+| REQ-12 | Fractions at the limits ; a mix of ÷ and n/d | As D5 ; as D6 | Automated test |
+| INV-1 | The files of the story | No picture, photo, or page of the guidebook | Review |
+| INV-3 | The engine | No user interface, clock, or static state | Review |
+| High risk | Ten rows of Examples in the packaged app, by mouse, beside the device | The same entry, line, and result as on the device | Once in the app, by a person |
+
+Verify: The user types the quadratic formula of page 17 as a stacked fraction with a root, sees -2, and brings the entry back with ▲ and enter.
+
+## References
+
+- parent — _bmad-output/epic-ti30x-plus/epic-ti30x-plus.md, section Requirements
+- behaviour — _bmad-output/epic-ti30x-plus/ti30x-behaviour.md
+- pattern — _bmad-output/epic-sharp-el531th/tickets/story-users-calculate-with-equations-on-an-el-531th.md
+
+## Notes
+
+- Risk: high, because every later story builds on the MathPrint editor, its layout, and the history.
+- Decision: 2026-12-29, The story is split; story 9 takes the scientific functions, probability, and the MATH menus.
+- Unknown: The readings D1 to D15 of the device in ti30x-behaviour.md are open. The story is refined when they are entered.
+- Assumption: Until story 2, a root that is not rational is shown as a decimal number.
