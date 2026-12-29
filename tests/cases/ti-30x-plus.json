@@ -43,9 +43,9 @@
   { "group": "REQ-02 Editing", "source": "Own choice: ◀ and ▶ go through the fields of a template", "steps": "n/d 1 ▼ 2 ▶ ◀ 3 [{1/23}] ◀ ◀ ◀ 4 [{14/23}] ▶ ▶ ▶ ▶ ▶ 5 [{14/23}5]" },
   { "group": "REQ-02 Editing", "source": "G p. 8: an operator at the start of an entry puts ans before it", "steps": "5 enter + 1 enter [ans+1|6] − 2 enter [ans-2|4] ÷ 2 enter [ans/2|2] x² enter [ans²|4] xⁿ 3 enter [ans^{3}|64]" },
   { "group": "REQ-02 Editing", "source": "G p. 18: enter on an empty line evaluates the last entry again", "steps": "1 enter + 1 enter [ans+1|2] enter [ans+1|3] enter [ans+1|4]" },
-  { "group": "REQ-02 Reset", "source": "D2", "steps": "5 enter 2nd reset <RESET; 1:No; 2:Yes; > {DEG} 2 <MEMORY CLEARED; TI-30X Plus MP; v1.0.1.21; (C)2018 TEXAS INSTRUMENTS> 1 enter <MEMORY CLEARED; TI-30X Plus MP; v1.0.1.21; (C)2018 TEXAS INSTRUMENTS> clear <> ▲ <> × 2 enter [ans*2|0]" },
+  { "group": "REQ-02 Reset", "source": "D2; the fourth line: decision of 2026-12-29", "steps": "5 enter 2nd reset <RESET; 1:No; 2:Yes; > {DEG} 2 <MEMORY CLEARED; TI-30X Plus MP; v1.0.1.21; (C)2026 CALCSEUM> 1 enter <MEMORY CLEARED; TI-30X Plus MP; v1.0.1.21; (C)2026 CALCSEUM> clear <> ▲ <> × 2 enter [ans*2|0]" },
   { "group": "REQ-02 Reset", "source": "G p. 11: 1 leaves the menu", "steps": "5 enter 2nd reset 1 <5|5; > × 2 enter [ans*2|10]" },
-  { "group": "REQ-02 Reset", "source": "Own choice: ▼ and enter choose in the menu", "steps": "5 enter 2nd reset ▼ enter <MEMORY CLEARED; TI-30X Plus MP; v1.0.1.21; (C)2018 TEXAS INSTRUMENTS> clear <>" },
+  { "group": "REQ-02 Reset", "source": "Own choice: ▼ and enter choose in the menu", "steps": "5 enter 2nd reset ▼ enter <MEMORY CLEARED; TI-30X Plus MP; v1.0.1.21; (C)2026 CALCSEUM> clear <>" },
 
   { "group": "REQ-03 Nesting", "source": "D14", "steps": "2 xⁿ 2 xⁿ 2 xⁿ 2 xⁿ 2 [2^{2^{2^{2^{2}}}}] {DEG} xⁿ {DEG FULL} [2^{2^{2^{2^{2}}}}] 1 {DEG} [2^{2^{2^{2^{21}}}}] enter <Error; ; Overflow; >" },
   { "group": "REQ-03 Nesting", "source": "D14: four levels of fractions and roots, no fifth", "steps": "n/d n/d 2nd √ n/d 1 [{{√{{1/}}/}/}] n/d {DEG FULL} [{{√{{1/}}/}/}]" },

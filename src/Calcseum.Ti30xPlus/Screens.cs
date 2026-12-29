@@ -105,17 +105,18 @@ internal static class Screens
         return Fixed(picture, lines, second);
     }
 
-    /// <summary>After the reset, centred; the fourth line has 25 characters and so the small font (D2).</summary>
+    /// <summary>
+    /// After the reset, centred (D2). The fourth line names Calcseum instead of the manufacturer (decision of
+    /// 2026-12-29); with 16 characters it fits the normal font.
+    /// </summary>
     public static Ti30xScreen MemoryCleared(Picture picture)
     {
-        string[] lines = ["MEMORY CLEARED", "TI-30X Plus MP", "v1.0.1.21", "(C)2018 TEXAS INSTRUMENTS"];
-        for (var i = 0; i < 3; i++)
+        string[] lines = ["MEMORY CLEARED", "TI-30X Plus MP", "v1.0.1.21", "(C)2026 CALCSEUM"];
+        for (var i = 0; i < lines.Length; i++)
         {
             DotFont.Large.DrawText(picture, lines[i], (Width - (lines[i].Length * DotFont.Large.Width)) / 2, i * LineHeight);
         }
 
-        var small = DotFont.Small;
-        small.DrawText(picture, lines[3], (Width - (lines[3].Length * small.Width)) / 2, (3 * LineHeight) + ((LineHeight - small.Height) / 2));
         return Fixed(picture, lines, second: false);
     }
 

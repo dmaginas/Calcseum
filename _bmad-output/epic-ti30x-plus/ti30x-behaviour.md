@@ -215,6 +215,8 @@ The first three lines use the normal font. The fourth holds 25 characters and so
 
 The screen stays until the user presses clear (D2, 2026-12-29).
 
+Decision of 2026-12-29: Calcseum shows `(C)2026 CALCSEUM` in the fourth line instead of the name of the manufacturer. With 16 characters, it uses the normal font.
+
 ## Own choices of story 1
 
 What no source shows, the build of story 1 chose as follows. A test that relies on one names it as `Own choice`.
