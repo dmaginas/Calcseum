@@ -41,7 +41,7 @@ Square roots and multiples of π come out exactly, as `2√2` or `144π`, and th
 | --- | --- | --- | --- |
 | REQ-12, 13 | Every row of Examples | The listed entry and result | Automated test |
 | REQ-08 | π e i ; π e i π e i ; π e i ▶ π e i | `π` ; `e` ; `ππ`, as D25 states | Automated test |
-| REQ-12 | The roots of D20, D20b, and D23 | The forms of D20 and D23 | Automated test |
+| REQ-12 | The roots of D20 to D20c and D23 | The forms of D20 and D23 | Automated test |
 | REQ-12 | The sums and products of D21 and D22 | The exact or decimal forms of D21 and D22 | Automated test |
 | REQ-12 | n/d 5 EE 3 ▼ 2 EE 4 enter ; 1 EE 0 + n/d 1 ▼ 2 enter | 1 over 4 ; 3 over 2 (D17) | Automated test |
 | REQ-12 | 2nd [√] 8 enter, 2nd [answer] x² enter | The result of D24 | Automated test |
@@ -63,4 +63,4 @@ Verify: The user types π × 12 x² enter, sees `144π`, presses ◂▸≈, and 
 - Risk: high, because the exact values change the evaluation of story 1 and every later story uses them.
 - Decision: 2026-12-29, Story 2 is split in three; the variables are story 10, the MODE menu and Classic story 11.
 - Decision: 2026-12-29, E does not make a number decimal (p. 18, D17); story 2 changes the own choice of story 1.
-- Unknown: the readings D20b to D25 are open. The story stays unrefined until they are entered in ti30x-behaviour.md.
+- Unknown: the readings D20c to D25 are open. The story stays unrefined until they are entered in ti30x-behaviour.md.
