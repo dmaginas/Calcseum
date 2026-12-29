@@ -260,7 +260,10 @@ What no source shows, the build of story 1 chose as follows. A test that relies 
 
 - ◂▸≈ on an empty line takes the last result as it is shown, puts a small ◂▸ behind it, and shows at once its other form at the right, in the same line or the next one; the guidebook lists no enter (p. 8, 20).
 - It works also after clear: clear removes only the entry (p. 27).
-- What a second ◂▸≈, a ◂▸≈ in the middle of an entry, or on a whole number does, the guidebook does not say; the readings D18 and D19 settle it.
+- Each further ◂▸≈ adds a new line with the shown result and ◂▸, and switches back: `2.828427125◂▸` gives `2√2` (D18).
+- enter on the empty line after it repeats the last line, `2.828427125◂▸`, and shows the decimal number (D18).
+- A whole number stays: 5 gives `5`. A decimal number becomes a fraction, as with f◂▸d: 1.5 gives 3/2; a fraction becomes decimal: 1/4 gives `0.25` (D18).
+- What ◂▸≈ in the middle of an entry does, the reading D19 settles.
 
 ## Examples of the guidebook for story 2
 
@@ -310,7 +313,7 @@ Each reading starts with clear and the default settings. Until a reading is ente
 | D15 | 12345 enter, ▲ ▲ enter ◀ ◀ 9 | 2026-12-29: 12395; the 9 replaces the 4 |
 | D16 | 2 xⁿ 3 ▶ xⁿ 2 enter | 2026-12-29: 64; two templates side by side go from left to right |
 | D17 | n/d 5 EE 3 ▼ 2 EE 4 enter ; 1 EE 0 + n/d 1 ▼ 2 enter | 2026-12-29: the fraction 1/4 ; the fraction 3/2. E does not make a number decimal, as p. 18 shows |
-| D18 | 2nd [√] 8 enter ◂▸≈ ; then ◂▸≈ again ; then enter. Also n/d 1 ▼ 4 enter ◂▸≈ ; 5 enter ◂▸≈ ; 1.5 enter ◂▸≈ | open: does ◂▸≈ show the decimal without enter? what does the second press and enter do? whole and decimal results? |
+| D18 | 2nd [√] 8 enter ◂▸≈ ; then ◂▸≈ again ; then enter. Also n/d 1 ▼ 4 enter ◂▸≈ ; 5 enter ◂▸≈ ; 1.5 enter ◂▸≈ | 2026-12-29: without enter, a new line `2√2◂▸` with `2.828427125` at the right of the next line ; a new line `2.828427125◂▸` with `2√2` ; enter gives a new line `2.828427125◂▸` with the decimal number. 1/4 gives `0.25` ; 5 gives `5` ; 1.5 gives the fraction 3/2 |
 | D19 | 2nd [√] 8 ◂▸≈ enter ; 2nd [√] 8 enter ◂▸≈, then × 1 enter ; then ▲ ▲ | open: ◂▸≈ inside an entry; is the toggled value `ans`? is the ◂▸ line in the history? |
 | D20 | 2nd [√] 12 ; √50 ; √1000000 ; √999999 ; √2000 ; √ n/d 1 ▼ 2 ; n/d 1 ▼ 2nd [√] 2 | open: which roots are simplified, up to which size, and is 1/√2 shown as √2/2? |
 | D21 | √2 ▶ × √3 ; √2 ▶ + √2 ; 1 + √2 ; √2 ▶ + √3 ; √2 ▶ x² ; √2 ▶ × π | open: which sums and products stay exact |
