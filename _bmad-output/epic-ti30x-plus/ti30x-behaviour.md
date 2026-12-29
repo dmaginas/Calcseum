@@ -58,6 +58,25 @@ The guidebook warns that the real screen can differ slightly from its pictures (
 | 2nd [reset] | menu; 2 resets the calculator |
 | on | switches on |
 
+### Keyboard (D1, photo of the device, 2026-12-29)
+
+Five columns, from the top. The arrow pad takes the columns 4 and 5 of the first two rows. A key face with several labels carries them all on the face; a second function in [ ] is printed above the key. ¹ marks a small label that the photo does not show sharply.
+
+| Row | Column 1 | Column 2 | Column 3 | Column 4 | Column 5 |
+|---|---|---|---|---|---|
+| 1 | 2nd | mode [quit] | delete [insert] | arrow pad | arrow pad |
+| 2 | ln log | math | data [stat-reg/distr] | arrow pad | arrow pad |
+| 3 | e□ 10□ | EE | ! nCr nPr [random] | table [expr-eval] | clear |
+| 4 | π e i [complex] | sin sin⁻¹ | cos cos⁻¹ | tan tan⁻¹ | ÷ [%] |
+| 5 | x□ [ⁿ√] | n/d [1/x]¹ | ( [constants] | ) [op] | × [set op] |
+| 6 | x² [√] | 7 [U n/d]¹ | 8 [convert] | 9 [base n] | − [◂◐] |
+| 7 | x with abcd, yzt [clear var] | 4 [D] | 5 [E] | 6 [F] | + [◑▸] |
+| 8 | sto→ [recall] | 1 [A] | 2 [B] | 3 [C] | ◂▸≈ [f◂▸d] |
+| 9 | on [off] | 0 [reset] | . [,] | (−) [answer] | enter |
+
+- The key xⁿ of this document is printed x□; the toggle key is printed ◂▸≈.
+- 2nd is light blue, ÷ × − + ◂▸≈ and enter are grey, the digits and the point are white, all other keys are dark. The colours and measures are the matter of story 7.
+
 - 2nd pressed again takes 2nd back (p. 2).
 - All other keys do nothing until their story is built.
 
@@ -172,7 +191,7 @@ Each reading starts with clear. Until a reading is entered here, no test may sta
 
 | No. | Keys | To read |
 |---|---|---|
-| D1 | none | place, label, and second function of all keys (photo) |
+| D1 | none | entered 2026-12-29 under Keyboard; the labels marked ¹ are to be confirmed |
 | D2 | 2nd [reset], then 2 (clears all variables and lists of the device) | the menu, and the screen after it |
 | D3 | 1234567890 again and again | the number of digits until the chequered cursor |
 | D4 | 1 enter, + 1 enter, then enter 150 times, then ▲ to the top | the oldest entry that is left |
