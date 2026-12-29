@@ -17,7 +17,7 @@ internal static class Screens
     /// <param name="marked">The marked pair, counted from the first one shown, and whether its entry is marked.</param>
     public static Ti30xScreen Home(
         Picture picture, IReadOnlyList<HistoryPair> pairs, bool hasHiddenPairs, Entry entry, (int Pair, bool IsEntry)? marked, bool second,
-        bool cursorFull)
+        bool cursorFull, bool multiTap)
     {
         var lines = new List<Line>();
         for (var i = 0; i < pairs.Count; i++)
@@ -62,7 +62,7 @@ internal static class Screens
         var cursor = marked is null && layout.CursorArea is { } cursorArea ? CreateCursor(cursorArea, layout.CursorForm) : null;
         return new Ti30xScreen(
             picture.Dots, texts, cursor, second, Deg: true, MoreAbove: scroll > 0 || hasHiddenPairs, MoreBelow: scroll + Ti30xScreen.Height < total,
-            cursorFull);
+            cursorFull, multiTap);
     }
 
     /// <summary>The message fills the screen, centred; line 1 is Error, inverted (D9).</summary>

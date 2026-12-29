@@ -6,8 +6,9 @@ using Avalonia.Threading;
 namespace Calcseum.Ti30xPlus.Plugin;
 
 /// <summary>
-/// The display of 192 × 72 dots: the status line with 2ND, DEG, ▲, and ▼ as text, and the dots of the engine with the
-/// cursor over them. A chequered cursor stays for about two seconds (own choice; the engine has no clock).
+/// The display of 192 × 72 dots: the status line with 2ND, DEG, ▸ of the multi-tap, ▲, and ▼ as text, and the dots
+/// of the engine with the cursor over them. A chequered cursor stays for about two seconds (own choice; the engine has
+/// no clock).
 /// </summary>
 public sealed class DotDisplay : Control
 {
@@ -80,7 +81,8 @@ public sealed class DotDisplay : Control
 
         (bool IsShown, string Label, double X)[] signs =
         [
-            (screen.Second, "2ND", 30), (screen.Deg, "DEG", 100), (screen.MoreAbove, "▲", 540), (screen.MoreBelow, "▼", 570),
+            (screen.Second, "2ND", 30), (screen.Deg, "DEG", 100), (screen.MultiTap, "▸", 510), (screen.MoreAbove, "▲", 540),
+            (screen.MoreBelow, "▼", 570),
         ];
         foreach (var (_, label, x) in signs.Where(sign => sign.IsShown))
         {

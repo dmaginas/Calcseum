@@ -1,9 +1,10 @@
 namespace Calcseum.Ti30xPlus;
 
 /// <summary>
-/// The TI-30X Plus MathPrint after its guidebook and the readings of the device (ti30x-behaviour.md), as far as story 1
-/// of its epic goes: the entry in MathPrint, the order of operations, the history, fractions, powers, and roots. The keys
-/// of later stories do nothing. It has no clock and no state outside itself (INV-3).
+/// The TI-30X Plus MathPrint after its guidebook and the readings of the device (ti30x-behaviour.md), as far as the
+/// stories 1 and 2 of its epic go: the entry in MathPrint, the order of operations, the history, fractions, powers, and
+/// roots, exact roots and multiples of π, and the toggle ◂▸≈. The keys of later stories do nothing. It has no clock and
+/// no state outside itself (INV-3).
 /// </summary>
 public sealed class Ti30xCalculator
 {
@@ -24,6 +25,12 @@ public sealed class Ti30xCalculator
 
     private Value _answer = Value.Exact(Rational.Zero);
 
+    /// <summary>The last result as it is shown, for ◂▸≈; null before the first one and after <c>i</c>.</summary>
+    private Ti30xResult? _last;
+
+    /// <summary>The multi-tap of π e i lasts: the next press of the key changes the constant just typed.</summary>
+    private bool _multiTap;
+
     public Ti30xCalculator() => Screen = BuildScreen();
 
     private enum Mode
@@ -42,6 +49,10 @@ public sealed class Ti30xCalculator
         _cursorFull = false;
         var isSecond = _second;
         _second = false;
+
+        // Any key ends the multi-tap; the key of π e i goes on with it.
+        var isTapping = _multiTap;
+        _multiTap = false;
         if (key == Ti30xKey.Second && _mode != Mode.MemoryCleared)
         {
             // 2nd pressed again takes 2nd back (p. 2).
@@ -51,6 +62,12 @@ public sealed class Ti30xCalculator
         {
             switch (_mode)
             {
+                case Mode.Home when isTapping && !isSecond && key == Ti30xKey.Right:
+                    // ▶ only ends the multi-tap and keeps the constant (p. 6, D25).
+                    break;
+                case Mode.Home when isTapping && !isSecond && key == Ti30xKey.Pi:
+                    TapConstant();
+                    break;
                 case Mode.Home:
                     PressAtHome(key, isSecond);
                     break;
@@ -135,6 +152,21 @@ public sealed class Ti30xCalculator
                 break;
             case Ti30xKey.Fraction:
                 Refuse(_entry.InsertFraction());
+                break;
+            case Ti30xKey.Pi:
+                Type(Symbol.Pi);
+                _multiTap = !_cursorFull;
+                break;
+            case Ti30xKey.Toggle:
+                if (_entry.IsEmpty)
+                {
+                    ToggleLast();
+                }
+                else
+                {
+                    Type(Symbol.Toggle);
+                }
+
                 break;
             case Ti30xKey.Enter:
                 _entry.IsInserting = false;
@@ -317,6 +349,7 @@ public sealed class Ti30xCalculator
         _history.Clear();
         _shownFrom = 0;
         _answer = Value.Exact(Rational.Zero);
+        _last = null;
         _mode = Mode.MemoryCleared;
     }
 
@@ -369,24 +402,65 @@ public sealed class Ti30xCalculator
         }
     }
 
-    /// <summary>A result is pasted as it is shown (own choice): a fraction as a template.</summary>
-    private static Row ResultAsEntry(Ti30xResult result)
-    {
-        var row = new Row();
-        if (result.Fraction is { } fraction)
-        {
-            if (fraction.Sign < 0)
-            {
-                row.Add(new Symbol(Symbol.Negative));
-            }
+    /// <summary>A result is pasted as it is shown (own choice): a fraction, a root, or π as in the entry.</summary>
+    private static Row ResultAsEntry(Ti30xResult result) => result.Shown.Clone();
 
-            row.Add(new FractionTemplate(Digits($"{System.Numerics.BigInteger.Abs(fraction.Numerator)}"), Digits($"{fraction.Denominator}")));
-            return row;
+    /// <summary>
+    /// The multi-tap of π e i: the key again puts the next constant in the place of the one just typed, π → e → i → π
+    /// (p. 6, 20, 29, D25).
+    /// </summary>
+    private void TapConstant()
+    {
+        if (_entry.Before is not Symbol { Text: Symbol.Pi or Symbol.Euler or Symbol.Imaginary } typed)
+        {
+            PressAtHome(Ti30xKey.Pi, isSecond: false);
+            return;
         }
 
-        return Digits(result.Text.Replace("-", Symbol.Negative));
+        _entry.ReplaceBefore(typed.Text switch
+        {
+            Symbol.Pi => Symbol.Euler,
+            Symbol.Euler => Symbol.Imaginary,
+            _ => Symbol.Pi,
+        });
+        _multiTap = true;
+    }
 
-        static Row Digits(string text) => new(text.Select(character => new Symbol(character.ToString())));
+    /// <summary>
+    /// ◂▸≈ on an empty line: a new line with the last result as it is shown and ◂▸, and its other form as the result,
+    /// which becomes <c>ans</c> (p. 8, D18, D19). Before the first result and after <c>i</c> it does nothing (own choice).
+    /// </summary>
+    private void ToggleLast()
+    {
+        if (_last is not { CanToggle: true } last)
+        {
+            return;
+        }
+
+        try
+        {
+            var toggled = Ti30xResult.Toggle(last);
+            var entry = last.Shown.Clone();
+            entry.Add(new Symbol(Symbol.Toggle));
+            AddToHistory(new HistoryPair(entry, toggled));
+        }
+        catch (Ti30xException exception)
+        {
+            ShowError(exception.Error);
+        }
+    }
+
+    private void AddToHistory(HistoryPair pair)
+    {
+        _history.Add(pair);
+        if (_history.Count > HistoryLength)
+        {
+            _history.RemoveAt(0);
+            _shownFrom = Math.Max(0, _shownFrom - 1);
+        }
+
+        _answer = pair.Result.Answer;
+        _last = pair.Result.CanToggle ? pair.Result : null;
     }
 
     /// <summary>enter evaluates the entry; on an empty line, the last entry again (p. 18).</summary>
@@ -405,14 +479,7 @@ public sealed class Ti30xCalculator
         try
         {
             var result = Evaluator.Evaluate(_entry.Top, _answer);
-            _history.Add(new HistoryPair(WithParentheses(_entry.Top.Clone()), result));
-            if (_history.Count > HistoryLength)
-            {
-                _history.RemoveAt(0);
-                _shownFrom = Math.Max(0, _shownFrom - 1);
-            }
-
-            _answer = result.Answer;
+            AddToHistory(new HistoryPair(WithParentheses(_entry.Top.Clone()), result));
             _entry.Clear();
         }
         catch (Ti30xException exception)
@@ -468,7 +535,7 @@ public sealed class Ti30xCalculator
             _ => Screens.Home(
                 picture, _history.Skip(_shownFrom).ToList(), _shownFrom > 0, _entry,
                 _mode == Mode.History ? (_history.Count - 1 - _shownFrom - (_marked / 2), IsEntryMarked) : null,
-                _second, _cursorFull),
+                _second, _cursorFull, _multiTap),
         };
     }
 }

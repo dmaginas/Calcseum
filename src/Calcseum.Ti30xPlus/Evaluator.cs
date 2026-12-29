@@ -4,10 +4,16 @@ namespace Calcseum.Ti30xPlus;
 
 /// <summary>
 /// Evaluates the entry tree in the order of the section Order of operations of ti30x-behaviour.md: parentheses and
-/// templates, then x², xⁿ, and % from left to right, negation, ×, ÷, and implied multiplication, then + and −.
+/// templates, then x², xⁿ, and % from left to right, negation, ×, ÷, and implied multiplication, then + and −. Each
+/// step keeps the exact form where the section Exact results allows it (<see cref="Arithmetic"/>).
 /// </summary>
 internal sealed class Evaluator
 {
+    /// <summary>e with 40 places; 13 digits give 2.718281828459 (p. 29).</summary>
+    private static readonly Rational Euler = Rational.Create(
+        BigInteger.Parse("27182818284590452353602874713526624977572", System.Globalization.CultureInfo.InvariantCulture),
+        BigInteger.Pow(10, 40));
+
     private readonly IReadOnlyList<Item> _items;
     private readonly Value _answer;
     private int _place;
@@ -23,24 +29,35 @@ internal sealed class Evaluator
     public static Ti30xResult Evaluate(Row entry, Value answer)
     {
         var items = entry.Items;
-        var converts = false;
-        foreach (var conversion in entry.Descendants().OfType<Symbol>().Where(symbol => symbol.Text == Symbol.Convert))
+        var all = entry.Descendants().ToList();
+
+        // Until story 5, i alone gives i, and any other entry with i is a syntax error (decision of 2026-12-29).
+        if (all.Any(item => item is Symbol { Text: Symbol.Imaginary }))
         {
-            // A conversion stands only at the end of the entry (section Order of operations, level 12).
-            if (conversion != items[^1] || converts)
+            return items is [Symbol { Text: Symbol.Imaginary }]
+                ? Ti30xResult.Imaginary(answer)
+                : throw new Ti30xException(Ti30xError.Syntax);
+        }
+
+        string? conversion = null;
+        foreach (var symbol in all.OfType<Symbol>().Where(symbol => symbol.Text is Symbol.Convert or Symbol.Toggle))
+        {
+            // A conversion stands only at the end of the entry (section Order of operations, level 12); typed inside
+            // a root, ▸f◂▸d and ◂▸ are syntax errors (D19, D24).
+            if (symbol != items[^1] || conversion is not null)
             {
                 throw new Ti30xException(Ti30xError.Syntax);
             }
 
-            converts = true;
+            conversion = symbol.Text;
         }
 
-        var row = converts ? new Row(items.Take(items.Count - 1).Select(item => item.Clone())) : entry;
+        var row = conversion is not null ? new Row(items.Take(items.Count - 1).Select(item => item.Clone())) : entry;
         var value = EvaluateRow(row, answer);
-        var all = entry.Descendants().ToList();
         var hasDivision = all.OfType<Symbol>().Any(symbol => symbol.Text is Symbol.Divide or Symbol.Percent);
         var hasFraction = all.Any(item => item is FractionTemplate or MixedTemplate or ReciprocalTemplate);
-        return Ti30xResult.Choose(value, mayBeFraction: !hasDivision || hasFraction, converts);
+        var result = Ti30xResult.Choose(value, mayBeFraction: !hasDivision || hasFraction, converts: conversion == Symbol.Convert);
+        return conversion == Symbol.Toggle ? Ti30xResult.Toggle(result) : result;
     }
 
     private static Value EvaluateRow(Row row, Value answer)
@@ -71,12 +88,12 @@ internal sealed class Evaluator
             if (NextIs(Symbol.Add))
             {
                 _place++;
-                value = Combine(value, Product(), (a, b) => a + b);
+                value = Arithmetic.Add(value, Product());
             }
             else if (NextIs(Symbol.Subtract))
             {
                 _place++;
-                value = Combine(value, Product(), (a, b) => a - b);
+                value = Arithmetic.Subtract(value, Product());
             }
             else
             {
@@ -94,16 +111,16 @@ internal sealed class Evaluator
             if (NextIs(Symbol.Multiply))
             {
                 _place++;
-                value = Combine(value, Negation(), (a, b) => a * b);
+                value = Arithmetic.Multiply(value, Negation());
             }
             else if (NextIs(Symbol.Divide))
             {
                 _place++;
-                value = Combine(value, Negation(), (a, b) => a / b);
+                value = Arithmetic.Divide(value, Negation());
             }
             else if (StartsOperand(Next))
             {
-                value = Combine(value, Negation(), (a, b) => a * b);
+                value = Arithmetic.Multiply(value, Negation());
             }
             else
             {
@@ -114,7 +131,7 @@ internal sealed class Evaluator
 
     private static bool StartsOperand(Item? item) => item switch
     {
-        Symbol symbol => symbol.IsDigit || symbol.Text is Symbol.Point or Symbol.Answer or Symbol.Open or Symbol.Negative,
+        Symbol symbol => symbol.IsDigit || symbol.IsConstant || symbol.Text is Symbol.Point or Symbol.Open or Symbol.Negative,
         PowerTemplate => false,
         Template => true,
         _ => false,
@@ -129,8 +146,7 @@ internal sealed class Evaluator
         }
 
         _place++;
-        var value = Negation();
-        return value with { Number = -value.Number };
+        return Arithmetic.Negate(Negation());
     }
 
     /// <summary>Level 3 and 4: x², xⁿ, and % after their argument, from left to right.</summary>
@@ -151,7 +167,7 @@ internal sealed class Evaluator
                     break;
                 case Symbol { Text: Symbol.Percent }:
                     _place++;
-                    value = Value.Of(value.Number / Rational.FromInteger(100), value.IsDecimal);
+                    value = Arithmetic.Divide(value, Value.Exact(Rational.FromInteger(100)));
                     break;
                 default:
                     return value;
@@ -159,7 +175,7 @@ internal sealed class Evaluator
         }
     }
 
-    /// <summary>Level 1: numbers, ans, parentheses, and the templates before their argument.</summary>
+    /// <summary>Level 1: numbers, ans, π and e, parentheses, and the templates before their argument.</summary>
     private Value Primary()
     {
         var item = Next ?? throw new Ti30xException(Ti30xError.Syntax);
@@ -170,6 +186,13 @@ internal sealed class Evaluator
             case Symbol { Text: Symbol.Answer }:
                 _place++;
                 return _answer;
+            case Symbol { Text: Symbol.Pi }:
+                _place++;
+                return Value.OfPi(Rational.One);
+            case Symbol { Text: Symbol.Euler }:
+                // e is never exact (D25).
+                _place++;
+                return Value.Decimal(Euler);
             case Symbol { Text: Symbol.Open }:
                 _place++;
                 var value = Sum();
@@ -194,11 +217,12 @@ internal sealed class Evaluator
                 var part = Divide(Field(mixed.Numerator, _answer), Field(mixed.Denominator, _answer));
 
                 // The sign of the whole number belongs to the whole mixed number (own choice).
-                return Combine(whole, part, (a, b) => a.Sign < 0 ? a - b : a + b);
+                return whole.Number.Sign < 0 ? Arithmetic.Subtract(whole, part) : Arithmetic.Add(whole, part);
             case RootTemplate root:
                 _place++;
-                var index = root.Index is null ? Value.Exact(Rational.FromInteger(2)) : Field(root.Index, _answer);
-                return Powers.Root(index, Field(root.Radicand, _answer));
+                return root.Index is null
+                    ? Powers.SquareRoot(Field(root.Radicand, _answer))
+                    : Powers.Root(Field(root.Index, _answer), Field(root.Radicand, _answer));
             case ReciprocalTemplate reciprocal:
                 _place++;
                 return Divide(Value.Exact(Rational.One), Field(reciprocal.Denominator, _answer));
@@ -207,7 +231,7 @@ internal sealed class Evaluator
         }
     }
 
-    private static Value Divide(Value numerator, Value denominator) => Combine(numerator, denominator, (a, b) => a / b);
+    private static Value Divide(Value numerator, Value denominator) => Arithmetic.Divide(numerator, denominator);
 
     /// <summary>A number of digits, a point, and an exponent after E with its negative sign.</summary>
     private Value Number()
@@ -241,8 +265,7 @@ internal sealed class Evaluator
         }
 
         var exponent = 0;
-        var hasExponent = NextIs(Symbol.Exponent);
-        if (hasExponent)
+        if (NextIs(Symbol.Exponent))
         {
             _place++;
             var isNegative = NextIs(Symbol.Negative);
@@ -272,7 +295,7 @@ internal sealed class Evaluator
 
         if (mantissa.IsZero)
         {
-            return Value.Of(Rational.Zero, hasPoint || hasExponent);
+            return Value.Of(Rational.Zero, hasPoint);
         }
 
         var power = exponent - places;
@@ -281,12 +304,9 @@ internal sealed class Evaluator
             throw new Ti30xException(Ti30xError.Overflow);
         }
 
-        // A decimal number makes the result decimal (section Fractions); E counts as one (own choice).
+        // A point makes the number decimal (section Fractions); E does not (D17).
         return power + Rational.CountDigits(mantissa) < -Ti30xNumber.MaxExponent - 1
             ? Value.Decimal(Rational.Zero)
-            : Value.Of(Rational.FromInteger(mantissa) * Rational.PowerOfTen(power), hasPoint || hasExponent);
+            : Value.Of(Rational.FromInteger(mantissa) * Rational.PowerOfTen(power), hasPoint);
     }
-
-    private static Value Combine(Value left, Value right, Func<Rational, Rational, Rational> operation) =>
-        Value.Of(operation(left.Number, right.Number), left.IsDecimal || right.IsDecimal);
 }

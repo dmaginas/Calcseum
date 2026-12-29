@@ -7,9 +7,10 @@ namespace Calcseum.Ti30xPlus;
 /// <param name="Dots">Rows, then columns; true is a dark dot.</param>
 /// <param name="Lines">A text form of the visible lines, for tests: a line with a result is <c>entry|result</c>, a
 /// result in a line of its own <c>|result</c>, and the entry line holds the entry.</param>
+/// <param name="MultiTap">The multi-tap of π e i lasts: a small ▸ at the right of the status line (p. 2, 6).</param>
 public sealed record Ti30xScreen(
     bool[,] Dots, IReadOnlyList<string> Lines, Ti30xCursor? Cursor, bool Second, bool Deg, bool MoreAbove, bool MoreBelow,
-    bool CursorFull)
+    bool CursorFull, bool MultiTap = false)
 {
     /// <summary>Dots of a row.</summary>
     public const int Width = 192;

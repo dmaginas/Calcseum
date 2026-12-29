@@ -11,6 +11,9 @@ public class SharedCaseTests
     /// <summary>The 35 rows of the table Examples are in the file, some of them together in one case.</summary>
     private const int ExampleCases = 30;
 
+    /// <summary>The 11 rows of the table Examples of the guidebook for story 2, each with its toggle in one case.</summary>
+    private const int ExampleCasesOfStory2 = 6;
+
     [Theory]
     [MemberData(nameof(ReadCases))]
     public void ShowsTheScreensOfTheCases(string group, string source, string steps) =>
@@ -19,7 +22,10 @@ public class SharedCaseTests
     public static IEnumerable<TheoryDataRow<string, string, string>> ReadCases() =>
         SharedCase.ReadAll(Cases).Select(row => new TheoryDataRow<string, string, string>(row.Group, row.Source, row.Steps));
 
-    /// <summary>INV-2: each case names its group and its source; the examples of the guidebook are all there.</summary>
+    /// <summary>
+    /// INV-2: each case names its group and its source; the examples of the guidebook for the stories 1 and 2 are all
+    /// there.
+    /// </summary>
     [Fact]
     public void CasesAreCompleteAndNamed()
     {
@@ -28,6 +34,7 @@ public class SharedCaseTests
         Assert.All(cases, row => Assert.False(string.IsNullOrWhiteSpace(row.Group), $"{row} has no group"));
         Assert.All(cases, row => Assert.Matches(@"^(G p\. \d|G [A-Z]|D\d|Own choice: )", row.Source));
         Assert.True(cases.Count(row => row.Group == "REQ-02, 03, 05, 09, 12 Examples") >= ExampleCases);
+        Assert.True(cases.Count(row => row.Group == "REQ-12, 13 Examples") >= ExampleCasesOfStory2);
     }
 
     /// <summary>INV-2: a case without a source, or with another field missing or added, fails while the file is read.</summary>

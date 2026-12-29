@@ -22,7 +22,7 @@ The guidebook warns that the real screen can differ slightly from its pictures (
 | Sign | Meaning |
 |---|---|
 | 2ND | 2nd was pressed |
-| DEG | angle mode, always shown; RAD and GRAD come with story 2 |
+| DEG | angle mode, always shown; RAD and GRAD come with story 11 |
 | ▲ ▼ | an entry of the history lies before or after the visible part |
 | filled block | normal cursor; the next key replaces the character under it |
 | chequered block | the entry is full |
@@ -232,7 +232,7 @@ What no source shows, the build of story 1 chose as follows. A test that relies 
 - **History:** the first ▲ marks the newest result, the next one its entry, and so on up. The marked entry or result is inverted and kept in view; ▼ below the newest result, clear, or 2nd [quit] go back to the entry, and any other key leaves the history and works as usual. A result is pasted as it is shown, a fraction as a template. A paste that needs a fifth level is refused with the chequered cursor; one that makes the entry too long shows Expression is too long. An entry with an error does not go into the history.
 - **Screen:** clear on an empty line clears the screen; ▲ shows the history again. 2nd [quit] on the home screen does nothing, after an error it leaves an empty entry, and in the menu RESET it leaves the menu like 1. In the menu, ▲ and ▼ choose the item and enter takes it; clear leaves it. Keys that story 1 does not build, also after 2nd, do nothing.
 - **Mixed number:** after enter, a mixed number that has something before it in its row stands in parentheses (p. 16 shows one after +, p. 5 one at the start, p. 16 one before ▸f◂▸d). The sign of a negative whole number belongs to the whole mixed number.
-- **Values:** E made a number decimal, like a point; D17 showed otherwise, and story 2 changes it (section Fractions). % counts like ÷ for the rule of the section Fractions, because 200 + 10% gives 200.1 (D12). A whole result keeps all its digits in `ans` if it has at most 13; a decimal result keeps 13. An exact step whose denominator gets more than 300 digits, or a power whose exact value would take too long, goes on as a decimal number. Implied multiplication also stands before a negative sign and before a template.
+- **Values:** a point makes a number decimal; E does not (D17, section Fractions; story 2 changed the first choice, under which E counted like a point). % counts like ÷ for the rule of the section Fractions, because 200 + 10% gives 200.1 (D12). A whole result keeps all its digits in `ans` if it has at most 13; a decimal result keeps 13. An exact step whose denominator gets more than 300 digits, or a power whose exact value would take too long, goes on as a decimal number. Implied multiplication also stands before a negative sign and before a template.
 - **Range:** from 1E100 on, a value is an overflow, also in the middle of an entry; a decimal number below 1E-99 is 0.
 - **Digits:** 13 and 10 digits are rounded with ties away from zero. A number that would show only zeros in normal notation, so below 0.0000000005, is shown in scientific notation, with up to 10 digits before the E.
 - **f◂▸d:** a decimal number becomes the simplest fraction with a denominator of at most 1000 whose 13 digits are the same, if it fits the format; else it stays decimal.
@@ -296,6 +296,23 @@ Default settings. Each row starts with clear unless it says "then".
 | 2nd [√] 3 x² + 7 x² enter | √(3²+7²) | √58 | 28 |
 
 The examples with FIX, SCI, ENG, and Classic belong to story 11, those with sin, tan⁻¹, abs, and prod to story 9, and those with sto→ and recall to story 10.
+
+## Own choices of story 2
+
+What no source shows, the build of story 2 chose as follows. A test that relies on one names it as `Own choice`.
+
+- **Multi-tap:** the key π e i puts the next constant in the place of the one just typed while the multi-tap lasts. ▶ only ends it; any other key, also 2nd, ends it and then works as usual: π 2 gives `π2`.
+- **i:** until story 5, i alone gives `i`, and any other entry with i gives Syntax (decision of 2026-12-29). After `i`, `ans` keeps its value, and ◂▸≈ does nothing.
+- **Which steps stay exact:** sums, differences, and products of roots; a quotient by a root of one term, whose root moves into the numerator; whole powers of roots up to the exponent 1000. A divisor of two or more roots makes the step decimal. A multiple of π stays exact with + and − of another multiple of π, with × and ÷ by a rational, and π ÷ π gives a rational; π¹ stays, every other power of π is decimal. Only the template √ is exact: an n-th root that is not rational is decimal, also with the index 2.
+- **Size:** a radicand or a coefficient with more than 300 digits makes a step decimal, as for the denominator of a fraction. Square factors are searched by trial division up to 10000; a rest above 10001³ that is no square and has no factor up to there makes the root decimal.
+- **Limits of a result:** at most two terms, the rational part counted; a common denominator of at most 1000; a rational part with at most 10 digits. A factor of π with more than 10 digits is decimal: 12345678901π gives `3.878509414E10`. With ÷ and without a fraction template, a coefficient that is no whole number makes the result decimal, as for a fraction: √2 ÷ 2 gives `0.707106781`, √8 ÷ 2 gives `√2`.
+- **Form of a result:** a sum with a denominator is one fraction over it: (1+√2)/2 is shown as 1+√2 over 2. The sign of a single term stands before the fraction, as for a fraction; in a sum, the signs stay in the numerator. A negative root is `-2√2`, a difference `1-2√2`.
+- **f◂▸d:** on an exact root or a multiple of π, ▸f◂▸d changes nothing (D24, D24b); if it does not fit the limits, the result is decimal as without ▸f◂▸d.
+- **Toggle:** a decimal result that has an exact value within the limits shows it; else the fraction that f◂▸d finds; else it stays: 225 ÷ 4 gives `56.25`, ◂▸≈ then 225 over 4; √1001 stays `31.63858404`. An exact toggled value becomes `ans` exactly, a decimal one with 13 digits. ◂▸≈ before the first result does nothing.
+- **◂▸ in an entry:** typed at the end of an entry, ◂▸ toggles its result: 1.5◂▸ gives 3 over 2. Anywhere else, also after a template, it gives Syntax, as D19 shows inside a root. ▸f◂▸d and ◂▸ together give Syntax.
+- **What a template takes:** n/d, 2nd [U n/d], 2nd [ⁿ√], and 2nd [1/x] take π, e, and i before the cursor like `ans` (Own choices of story 1): π 2nd [1/x] gives 1 over π.
+- **1/x:** D22 typed 2nd [1/x] π after clear; Calcseum puts `ans` before 1/x on an empty line (Own choices of story 1), so its case types the reading as π 2nd [1/x] and as n/d 1 ▼ π.
+- **Digits:** π and e are kept with 50 and 40 places, and a root with at least 60, before they are rounded to 13 digits; a decimal step with π or a root uses these 13 digits.
 
 ## Readings of the device
 

@@ -113,11 +113,48 @@ public class LayoutTests
         Assert.False(menu.Dots[0, Ti30xScreen.Width / 2]);
     }
 
-    private static int LongestRun(bool[,] dots, int row)
+    /// <summary>
+    /// REQ-13, D18, p. 8: ◂▸ takes two places of the normal font, so the result of 2√2◂▸ stands in the next line, while
+    /// that of 2π◂▸ stays beside it (p. 20).
+    /// </summary>
+    [Fact]
+    public void ToggleSignTakesTwoPlaces()
+    {
+        var root = Keys.Check("D18", "2nd √ 8 enter ◂▸≈ [2√{2}◂▸|2.828427125]").Screen;
+        Assert.Equal(["√{8}|2√{2}", "2√{2}◂▸", "|2.828427125", ""], root.Lines);
+
+        // 2 (12 dots), the root of 2 (20 dots), and ◂▸ (24 dots): nothing to the right of 56 in the line of the entry.
+        var line = Enumerable.Range(Ti30xScreen.LineHeight, Ti30xScreen.LineHeight).ToList();
+        Assert.Contains(line, row => Enumerable.Range(44, 12).Any(column => root.Dots[row, column]));
+        Assert.DoesNotContain(line, row => Enumerable.Range(56, Ti30xScreen.Width - 56).Any(column => root.Dots[row, column]));
+
+        var pi = Keys.Check("G p. 20", "2 × π enter ◂▸≈ [2π◂▸|6.283185307]").Screen;
+        Assert.Equal(["2*π|2π", "2π◂▸|6.283185307", ""], pi.Lines);
+    }
+
+    /// <summary>D20: √2 over 2 as a result: a root bar above a longer fraction bar, at the right of its line.</summary>
+    [Fact]
+    public void RootOverTwoIsAFraction()
+    {
+        var screen = Keys.Check("D20", "n/d 1 ▼ 2nd √ 2 enter [{1/√{2}}|{√{2}/2}]").Screen;
+
+        // Runs of more than 6 dots in the right 30 columns, where only the result stands.
+        var bars = Enumerable.Range(0, Ti30xScreen.Height)
+            .Select(row => (Row: row, Length: LongestRun(screen.Dots, row, Ti30xScreen.Width - 30)))
+            .Where(bar => bar.Length > 6)
+            .ToList();
+        Assert.Equal(2, bars.Count);
+        Assert.True(bars[0].Row < bars[1].Row && bars[0].Length < bars[1].Length, string.Join(' ', bars));
+
+        // The line is higher than one of the normal font.
+        Assert.True(bars[1].Row > Ti30xScreen.LineHeight / 2);
+    }
+
+    private static int LongestRun(bool[,] dots, int row, int from = 0)
     {
         var longest = 0;
         var run = 0;
-        for (var column = 0; column < dots.GetLength(1); column++)
+        for (var column = from; column < dots.GetLength(1); column++)
         {
             run = dots[row, column] ? run + 1 : 0;
             longest = Math.Max(longest, run);

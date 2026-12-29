@@ -14,7 +14,7 @@ internal abstract class Item
 
 /// <summary>
 /// One character or word of the entry. <see cref="Text"/> is one of the constants: digits, the point, the operators,
-/// the parentheses, and the postfix signs.
+/// the parentheses, the postfix signs, the constants π, e, and i, and the conversions at the end.
 /// </summary>
 internal sealed class Symbol(string text) : Item
 {
@@ -31,6 +31,10 @@ internal sealed class Symbol(string text) : Item
     public const string Square = "²";
     public const string Answer = "ans";
     public const string Convert = "▸f◂▸d";
+    public const string Pi = "π";
+    public const string Euler = "e";
+    public const string Imaginary = "i";
+    public const string Toggle = "◂▸";
 
     public string Text { get; } = text;
 
@@ -38,6 +42,9 @@ internal sealed class Symbol(string text) : Item
 
     /// <summary>A digit, the point, or E: a part of a number.</summary>
     public bool IsNumberPart => IsDigit || Text is Point or Exponent;
+
+    /// <summary>π, e, or i of the multi-tap key, or ans: a value of one symbol.</summary>
+    public bool IsConstant => Text is Pi or Euler or Imaginary or Answer;
 
     public override Item Clone() => new Symbol(Text);
 

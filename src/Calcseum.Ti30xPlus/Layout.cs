@@ -114,19 +114,8 @@ internal sealed class Layout(Row? cursorRow = null, int cursorPlace = 0, bool is
         text.Length * font.Width, font.Up, font.Down,
         (picture, left, middle) => font.DrawText(picture, text, left, middle - font.Up));
 
-    /// <summary>A result: a decimal number, or a fraction in textbook form.</summary>
-    public static Box Result(Ti30xResult result)
-    {
-        if (result.Fraction is not { } fraction)
-        {
-            return Text(result.Text.Replace('-', '⁻').Replace('E', 'ᴇ'), DotFont.Large);
-        }
-
-        var bar = Fraction(
-            Text($"{System.Numerics.BigInteger.Abs(fraction.Numerator)}", DotFont.Small),
-            Text($"{fraction.Denominator}", DotFont.Small));
-        return fraction.Sign < 0 ? Join(Text("⁻", DotFont.Large), bar) : bar;
-    }
+    /// <summary>A result, laid out as a row of the entry: a decimal number, or a fraction, a root, or π in textbook form.</summary>
+    public static Box Result(Ti30xResult result) => new Layout().Row(result.Shown, DotFont.Large);
 
     /// <summary>Boxes beside each other, on one middle line.</summary>
     public static Box Join(params Box[] boxes) => new(

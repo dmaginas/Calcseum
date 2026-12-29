@@ -22,6 +22,9 @@ internal sealed class Entry
     /// <summary>The place of the cursor in its row.</summary>
     public int Place { get; private set; }
 
+    /// <summary>The item just before the cursor, or null at the start of its row.</summary>
+    public Item? Before => Place > 0 ? Row[Place - 1] : null;
+
     /// <summary>After 2nd [insert], a character is put before the one under the cursor.</summary>
     public bool IsInserting { get; set; }
 
@@ -68,6 +71,9 @@ internal sealed class Entry
         Row.Insert(Place++, symbol);
         return true;
     }
+
+    /// <summary>Puts another symbol in the place of the one just before the cursor (the multi-tap of π e i).</summary>
+    public void ReplaceBefore(string text) => Row.Replace(Place - 1, new Symbol(text));
 
     /// <summary>n/d: a number before the cursor becomes the numerator (p. 16, D13).</summary>
     public bool InsertFraction() => InsertTaking(
@@ -267,8 +273,9 @@ internal sealed class Entry
         Top.Size < LargestSize && Row.Level + 1 + depthOfTaken <= LargestLevel;
 
     /// <summary>
-    /// The items before the place that a template takes: a number, <c>ans</c>, a parenthesis with its contents, or a
-    /// template, each with the powers and percent signs after it (D13; the rest is an own choice).
+    /// The items before the place that a template takes: a number, <c>ans</c> or a constant such as π, a parenthesis
+    /// with its contents, or a template, each with the powers and percent signs after it (D13; the rest is an own
+    /// choice).
     /// </summary>
     internal static int CountOperand(Row row, int place)
     {
@@ -305,7 +312,7 @@ internal sealed class Entry
                 }
 
                 return count;
-            case Symbol { Text: Symbol.Answer }:
+            case Symbol { IsConstant: true }:
             case Template:
                 return 1;
             default:

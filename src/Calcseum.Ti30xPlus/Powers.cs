@@ -4,7 +4,8 @@ namespace Calcseum.Ti30xPlus;
 
 /// <summary>
 /// Powers and roots (section Order of operations, level 4, and section Errors). They stay exact where the result is
-/// rational; else they are calculated with far more than 13 digits on whole numbers and then rounded.
+/// rational, a square root of a rational, or a whole power of a sum of roots (section Exact results); else they are
+/// calculated with far more than 13 digits on whole numbers and then rounded.
 /// </summary>
 internal static class Powers
 {
@@ -19,9 +20,22 @@ internal static class Powers
     /// <summary>e^231 is above 1E100, so a larger exponent always overflows, and one below -231 always gives 0.</summary>
     private static readonly Rational LargestNaturalExponent = Rational.FromInteger(231);
 
+    /// <summary>Above this exponent, a power of a root is decimal (own choice), so that no step takes long.</summary>
+    private const int LargestExactExponent = 1000;
+
     /// <exception cref="Ti30xException">Domain, Division by 0, or Overflow.</exception>
     public static Value Power(Value @base, Value exponent)
     {
+        if (@base.Form is not null && exponent.IsRational)
+        {
+            return IrrationalPower(@base, exponent.Number);
+        }
+
+        if (@base.Form is not null || exponent.Form is not null)
+        {
+            return Power(@base.ToDecimal(), exponent.ToDecimal());
+        }
+
         var isDecimal = @base.IsDecimal || exponent.IsDecimal;
         var b = @base.Number;
         var e = exponent.Number;
@@ -63,10 +77,30 @@ internal static class Powers
         return Value.Decimal(isNegative ? -power : power);
     }
 
-    /// <summary>The n-th root (section Errors: Domain).</summary>
+    /// <summary>
+    /// The square root: of an exact rational it is a simplified root (D20); of an irrational it is decimal (D23).
+    /// </summary>
+    /// <exception cref="Ti30xException">Domain or Overflow.</exception>
+    public static Value SquareRoot(Value radicand)
+    {
+        var two = Value.Exact(Rational.FromInteger(2));
+        if (!radicand.IsRational || radicand.Number.Sign < 0)
+        {
+            return Root(two, radicand.ToDecimal());
+        }
+
+        return Surd.SquareRoot(radicand.Number) is { } root ? Value.Of(root) : Root(two, radicand.ToDecimal());
+    }
+
+    /// <summary>The n-th root (section Errors: Domain); exact only where it is rational (D23).</summary>
     /// <exception cref="Ti30xException">Domain, Division by 0, or Overflow.</exception>
     public static Value Root(Value index, Value radicand)
     {
+        if (!index.IsRational || !radicand.IsRational)
+        {
+            (index, radicand) = (index.ToDecimal(), radicand.ToDecimal());
+        }
+
         var n = index.Number;
         var y = radicand.Number;
         if (n.IsZero)
@@ -100,10 +134,41 @@ internal static class Powers
 
         if (y.Sign < 0)
         {
-            root = root with { Number = -root.Number };
+            root = Arithmetic.Negate(root);
         }
 
         return n.Sign < 0 ? Value.Of(Rational.One / root.Number, root.IsDecimal) : root;
+    }
+
+    /// <summary>
+    /// A whole power of a sum of roots is multiplied out: (√2)² = 2 (D21). Any other power of an irrational is decimal,
+    /// also π² (D22); π¹ stays.
+    /// </summary>
+    private static Value IrrationalPower(Value @base, Rational exponent)
+    {
+        if (exponent == Rational.One)
+        {
+            return @base;
+        }
+
+        if (@base.Form is not Surd surd || !exponent.IsWhole || BigInteger.Abs(exponent.Numerator) > LargestExactExponent)
+        {
+            return Power(@base.ToDecimal(), Value.Exact(exponent));
+        }
+
+        var count = (int)BigInteger.Abs(exponent.Numerator);
+        var power = Surd.Of(Rational.One);
+        for (var i = 0; i < count; i++)
+        {
+            power = Surd.Multiply(power, surd);
+            if (power.IsTooLong)
+            {
+                return Power(@base.ToDecimal(), Value.Exact(exponent));
+            }
+        }
+
+        var value = Value.Of(power);
+        return exponent.Sign < 0 ? Arithmetic.Divide(Value.Exact(Rational.One), value) : value;
     }
 
     private static Value WholePower(Rational b, BigInteger exponent, bool isDecimal)
@@ -152,7 +217,7 @@ internal static class Powers
     }
 
     /// <summary>The largest whole number whose power does not exceed the value (Newton's method).</summary>
-    private static BigInteger IntegerRoot(BigInteger value, int degree)
+    internal static BigInteger IntegerRoot(BigInteger value, int degree)
     {
         if (value.Sign <= 0 || degree == 1)
         {

@@ -123,6 +123,21 @@ public class Ti30xWindowTests
         Assert.False(Display(window).IsChequered);
     }
 
+    /// <summary>REQ-08, p. 2, 6: while the multi-tap of π e i lasts, ▸ stands in the status line; ▶ ends it.</summary>
+    [AvaloniaFact]
+    public void MultiTapShowsItsSign()
+    {
+        var window = Open();
+        Click(window, Ti30xKey.Pi);
+        Assert.True(Screen(window).MultiTap);
+        var tapping = CapturePixels(window);
+
+        Click(window, Ti30xKey.Right);
+        Assert.False(Screen(window).MultiTap);
+        Assert.Equal("π", Screen(window).Lines[^1]);
+        Assert.NotEqual(tapping, CapturePixels(window));
+    }
+
     /// <summary>Each kind of screen is drawn; a character without a drawing would end the app.</summary>
     [AvaloniaFact]
     public void EachScreenCanBeDrawn()
@@ -137,6 +152,8 @@ public class Ti30xWindowTests
             [Ti30xKey.Second],
             [Ti30xKey.Fraction, Ti30xKey.Second, Ti30xKey.Square, Ti30xKey.Second, Ti30xKey.Power],
             [Ti30xKey.Digit7, Ti30xKey.Exponent, Ti30xKey.Negative, Ti30xKey.Digit2, Ti30xKey.Second, Ti30xKey.Toggle, Ti30xKey.Enter],
+            [Ti30xKey.Pi, Ti30xKey.Fraction, Ti30xKey.Digit6, Ti30xKey.Enter],
+            [Ti30xKey.Second, Ti30xKey.Square, Ti30xKey.Digit8, Ti30xKey.Enter, Ti30xKey.Toggle],
         ];
         var images = new HashSet<string>();
         foreach (var keys in sequences)
