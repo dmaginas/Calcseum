@@ -128,7 +128,7 @@ Equal levels go from left to right. Implied multiplication has the level of ×.
 
 - A result is a fraction if it fits the format of the calculator and the entry holds no decimal number. It is reduced and improper.
 - The format (D5 to D5f): the reduced denominator is at most 1000, and the value is below 1000. 1/1000, 2/2000, 9999/1000, and 6999/7 stay fractions; 1/1001, 7001/7, and 2999/2 become decimal. Whether a negative value has the same limit is not known.
-- A decimal number anywhere in the entry makes the result decimal.
+- A decimal number anywhere in the entry makes the result decimal. A number with E but without a point is not decimal: n/d 5E3 ▼ 2E4 gives 1/4, and 1E0 + n/d 1 ▼ 2 gives 3/2 (p. 18, D17).
 - ÷ gives a decimal number: 225 ÷ 4 = 56.25 (p. 13), while n/d gives a fraction.
 - ÷ keeps the exact value: 1 ÷ 2 + n/d 1 ▼ 4 gives the fraction 3/4 (D6). So a result is a fraction if the entry holds a fraction template and no decimal number, also beside ÷; an entry with ÷ and without a template gives a decimal number.
 
@@ -232,7 +232,7 @@ What no source shows, the build of story 1 chose as follows. A test that relies 
 - **History:** the first ▲ marks the newest result, the next one its entry, and so on up. The marked entry or result is inverted and kept in view; ▼ below the newest result, clear, or 2nd [quit] go back to the entry, and any other key leaves the history and works as usual. A result is pasted as it is shown, a fraction as a template. A paste that needs a fifth level is refused with the chequered cursor; one that makes the entry too long shows Expression is too long. An entry with an error does not go into the history.
 - **Screen:** clear on an empty line clears the screen; ▲ shows the history again. 2nd [quit] on the home screen does nothing, after an error it leaves an empty entry, and in the menu RESET it leaves the menu like 1. In the menu, ▲ and ▼ choose the item and enter takes it; clear leaves it. Keys that story 1 does not build, also after 2nd, do nothing.
 - **Mixed number:** after enter, a mixed number that has something before it in its row stands in parentheses (p. 16 shows one after +, p. 5 one at the start, p. 16 one before ▸f◂▸d). The sign of a negative whole number belongs to the whole mixed number.
-- **Values:** E makes a number decimal, like a point. % counts like ÷ for the rule of the section Fractions, because 200 + 10% gives 200.1 (D12). A whole result keeps all its digits in `ans` if it has at most 13; a decimal result keeps 13. An exact step whose denominator gets more than 300 digits, or a power whose exact value would take too long, goes on as a decimal number. Implied multiplication also stands before a negative sign and before a template.
+- **Values:** E made a number decimal, like a point; D17 showed otherwise, and story 2 changes it (section Fractions). % counts like ÷ for the rule of the section Fractions, because 200 + 10% gives 200.1 (D12). A whole result keeps all its digits in `ans` if it has at most 13; a decimal result keeps 13. An exact step whose denominator gets more than 300 digits, or a power whose exact value would take too long, goes on as a decimal number. Implied multiplication also stands before a negative sign and before a template.
 - **Range:** from 1E100 on, a value is an overflow, also in the middle of an entry; a decimal number below 1E-99 is 0.
 - **Digits:** 13 and 10 digits are rounded with ties away from zero. A number that would show only zeros in normal notation, so below 0.0000000005, is shown in scientific notation, with up to 10 digits before the E.
 - **f◂▸d:** a decimal number becomes the simplest fraction with a denominator of at most 1000 whose 13 digits are the same, if it fits the format; else it stays decimal.
@@ -284,7 +284,7 @@ The examples with FIX, SCI, ENG, and Classic belong to story 11, those with sin,
 
 ## Readings of the device
 
-Each reading starts with clear and the default settings. Until a reading is entered here, no test may state its result. All readings for story 1 were entered on 2026-12-29; those for story 2 are open.
+Each reading starts with clear and the default settings. Until a reading is entered here, no test may state its result. All readings for story 1 were entered on 2026-12-29; those for story 2 from 2026-12-29 on.
 
 | No. | Keys | To read |
 |---|---|---|
@@ -309,7 +309,7 @@ Each reading starts with clear and the default settings. Until a reading is ente
 | D14 | 2 xⁿ 2 xⁿ 2 xⁿ 2 xⁿ 2 | 2026-12-29: the fourth xⁿ still raises the 2 one level; enter gives Overflow (2^65536). A fifth xⁿ makes the cursor chequered for a few seconds and adds no level |
 | D15 | 12345 enter, ▲ ▲ enter ◀ ◀ 9 | 2026-12-29: 12395; the 9 replaces the 4 |
 | D16 | 2 xⁿ 3 ▶ xⁿ 2 enter | 2026-12-29: 64; two templates side by side go from left to right |
-| D17 | n/d 5 EE 3 ▼ 2 EE 4 enter ; 1 EE 0 + n/d 1 ▼ 2 enter | open: a fraction (p. 18 shows 1/4 in SCI) or a decimal number? The build of story 1 chose decimal |
+| D17 | n/d 5 EE 3 ▼ 2 EE 4 enter ; 1 EE 0 + n/d 1 ▼ 2 enter | 2026-12-29: the fraction 1/4 ; the fraction 3/2. E does not make a number decimal, as p. 18 shows |
 | D18 | 2nd [√] 8 enter ◂▸≈ ; then ◂▸≈ again ; then enter. Also n/d 1 ▼ 4 enter ◂▸≈ ; 5 enter ◂▸≈ ; 1.5 enter ◂▸≈ | open: does ◂▸≈ show the decimal without enter? what does the second press and enter do? whole and decimal results? |
 | D19 | 2nd [√] 8 ◂▸≈ enter ; 2nd [√] 8 enter ◂▸≈, then × 1 enter ; then ▲ ▲ | open: ◂▸≈ inside an entry; is the toggled value `ans`? is the ◂▸ line in the history? |
 | D20 | 2nd [√] 12 ; √50 ; √1000000 ; √999999 ; √2000 ; √ n/d 1 ▼ 2 ; n/d 1 ▼ 2nd [√] 2 | open: which roots are simplified, up to which size, and is 1/√2 shown as √2/2? |
