@@ -257,6 +257,7 @@ What no source shows, the build of story 1 chose as follows. A test that relies 
 - A root in a denominator is moved into the numerator: √(1/2) and 1/√2 both give √2 over 2 (D20).
 - A root with a large radicand or factor is decimal: √999999 = 3√111111 gives `999.9995` (D20), √1009 `31.76476035`, √8000000 = 2000√2 `2828.427125` (D20b). The simplified radicand may be at most 1000: √997 stays, √1000 gives `10√10`, √1001 `31.63858404` (D20c). The factor 999 is too large: √1996002 = 999√2 gives `1412.799349` (D20c); the factor may be at most 99: √19602 gives `99√2`, √20000 = 100√2 `141.4213562` (D20d).
 - A multiple of π is shown without a sign between: 2 × π gives `2π`, π × 12² gives `144π` (p. 20). The entry keeps its `*`.
+- Only a rational multiple of π stays exact: π/2 + π/3 gives 5π over 6, `1000π` and `1001π` stay, π/1000 stays a fraction, π/1001 gives `0.003138454` (D22). π + 1, π², and 1/π are decimal; so is π × 0.5, because of the point (D22). The limit of the factor is the matter of D22b.
 - The guidebook pictures of the stories 9 and 11 show further forms: `π/4` and `5√2/2` as fractions with π or a root in the numerator (p. 27), and exact results that FIX and SCI leave alone (p. 5, 18, 24, 28).
 - Which terms stay exact, their limits, and when a result becomes decimal, the guidebook does not say; the readings D20 to D24 settle it.
 
@@ -326,7 +327,8 @@ Each reading starts with clear and the default settings. Until a reading is ente
 | D20c | 2nd [√] 997 ; √1000 ; √1001 ; √1996002 ; √2000000 | 2026-12-29: `√997` ; `10√10` ; `31.63858404` ; `1412.799349` ; `1414.213562`. The simplified radicand may be up to 1000; the factor 999 is already too large; see D20d |
 | D20d | 2nd [√] 19602 ; √20000 ; √20402 ; √80000 ; √500000 | 2026-12-29: `99√2` ; `141.4213562` ; `142.8355698` ; `282.8427125` ; `707.1067812`. The factor may be at most 99 |
 | D21 | 2nd [√] 9771597 ; √2 ▶ × √3 ; √2 ▶ + √2 ; 1 + √2 ; √2 ▶ + √3 ; √2 ▶ x² ; √2 ▶ × π | 2026-12-29: `99√997` ; `√6` ; `2√2` ; `1+√2` ; `√3+√2` ; `2` ; `4.442882938` |
-| D22 | π + 1 ; π x² ; 2nd [1/x] π ; n/d π ▼ 2 ▶ + n/d π ▼ 3 ; 1000 π ; 1001 π ; n/d π ▼ 1000 ; n/d π ▼ 1001 ; π × 0.5 | open: which forms of π stay exact, and their limits |
+| D22 | π + 1 ; π x² ; 2nd [1/x] π ; n/d π ▼ 2 ▶ + n/d π ▼ 3 ; 1000 π ; 1001 π ; n/d π ▼ 1000 ; n/d π ▼ 1001 ; π × 0.5 | 2026-12-29: `4.141592654` ; `9.869604401` ; `0.318309886` ; 5π over 6 ; `1000π` ; `1001π` ; π over 1000 ; `0.003138454` ; `1.570796327`. See D22b |
+| D22b | 9999 π ; 999999 π ; 9999999999 π ; n/d 999 π ▼ 1000 ; n/d 1001 π ▼ 1000 | open: the limit of the factor of π, alone and over a denominator |
 | D23 | 3 2nd [ⁿ√] 16 ; 3 2nd [ⁿ√] 2 ; 2nd [√] 8. (with a point) ; 2nd [√] 2 ▶ + 0.5 | open: are other roots exact? does a point make a root decimal? |
 | D24 | 2nd [√] 8 enter, then 2nd [answer] x² enter ; 2nd [√] 8 2nd [f◂▸d] enter ; 2 π 2nd [f◂▸d] enter | open: does `ans` keep the exact value (8)? what does f◂▸d do to roots and π? |
 | D25 | π e i once, twice, three and four times, each with enter ; π ▶ π e i enter | open: does it wrap after i? how is e shown in the entry and as a result? is e exact like π? |
