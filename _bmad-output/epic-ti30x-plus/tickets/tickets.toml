@@ -104,7 +104,7 @@ after = [1]
 hitl = true
 risk = "medium"
 refine = true
-notes = ["The look document ti30x-look.md is written while this story is refined."]
+notes = ["The look document ti30x-look.md is written while this story is refined.", "The status line has fixed indicators (2ND, FIX, HYP, SCI, ENG, DEG, ...), faintly visible when off (photo of D2, 2026-12-29)."]
 
 [[entry]]
 id = 8
