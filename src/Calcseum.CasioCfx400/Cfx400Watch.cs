@@ -5,8 +5,8 @@ namespace Calcseum.CasioCfx400;
 /// <summary>
 /// The watch with its time mode, its two calculator modes, its alarm mode, and its stopwatch, without a user interface, a
 /// clock, a file, or a sound device (cfx400-behaviour.md, Modes, Time and calendar, Alarm and sounds, and Stopwatch and
-/// light). C steps through the modes in the order time, scientific, base-n, alarm, stopwatch, and back to the time; in a
-/// calculator mode only when the display is cleared. The plugin passes the computer's local time with
+/// light). C steps through the modes in the order time, scientific, base-n, alarm, stopwatch, and back to the time, but
+/// after an operation in a mode it goes straight to the time (p. 2); in a calculator mode only when the display is cleared. The plugin passes the computer's local time with
 /// <see cref="SetComputerTime"/> and the running time with <see cref="SetRunningTime"/>, calls <see cref="Hold"/> when B was held 2 s and <see cref="Release"/> when a key goes
 /// up, plays the tones of <see cref="ToneChanged"/>, ends <c>C1</c> and <c>C2</c> after 1 s with
 /// <see cref="EndModeName"/>, and keeps <see cref="Kept"/> in a file.
@@ -34,6 +34,12 @@ public sealed class Cfx400Watch
     private Cfx400BaseNCalculator _baseN = new();
     private Mode _mode = Mode.Time;
     private string _modeName = "";
+
+    /// <summary>
+    /// A key other than C was pressed since the watch entered the mode, so that C leaves it for the time (p. 2). A key that
+    /// only ends the alarm does not count (decided 2026-12-29).
+    /// </summary>
+    private bool _isUsed;
 
     private DateTime _computerTime;
     private TimeSpan _difference;
@@ -207,10 +213,15 @@ public sealed class Cfx400Watch
         EndDemonstration();
         _modeName = "";
         var canHold = false;
+        var mode = _mode;
         switch (_mode)
         {
             case Mode.Time:
                 canHold = PressInTime(key);
+                break;
+            case Mode.Scientific or Mode.BaseN when _isUsed && key == Cfx400Key.C
+                && (_mode == Mode.Scientific ? _scientific.IsCleared : _baseN.IsCleared):
+                _mode = Mode.Time;
                 break;
             case Mode.Scientific when key == Cfx400Key.C && _scientific.IsCleared:
                 _mode = Mode.BaseN;
@@ -234,6 +245,7 @@ public sealed class Cfx400Watch
                 break;
         }
 
+        _isUsed = _mode == mode && (_isUsed || key != Cfx400Key.C);
         _canHold = canHold;
         _isLit &= _mode == Mode.Time;
         _lastKeyMinute = MinuteOf(Shown);
@@ -335,7 +347,7 @@ public sealed class Cfx400Watch
 
     /// <summary>
     /// A key in the alarm mode (p. 5): B starts and ends the setting at once, L steps through the states, a held A
-    /// sounds the alarm, and C goes on to the stopwatch. In the setting, A and C change between hour and minute, the digits
+    /// sounds the alarm, and C goes on to the stopwatch, or after an operation to the time. In the setting, A and C change between hour and minute, the digits
     /// enter as in the setting of the time, and L does nothing (decided 2026-12-29).
     /// </summary>
     private void PressInAlarm(Cfx400Key key)
@@ -364,7 +376,7 @@ public sealed class Cfx400Watch
                 _setting = Cfx400TimePart.Hour;
                 break;
             case Cfx400Key.C:
-                _mode = Mode.Stopwatch;
+                _mode = _isUsed ? Mode.Time : Mode.Stopwatch;
                 break;
             case Cfx400Key.L:
                 // Both on, both off, only the alarm, only the signal, and back to both on.

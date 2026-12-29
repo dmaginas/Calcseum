@@ -91,7 +91,7 @@ public sealed class SoundWindowTests
         AssertAlarm(model.Tones[0]);
         AssertAlarm(model.Tones[1]);
         Assert.Same(Tone.Silence, model.Tones[2]);
-        Click(window, "CC");
+        Click(window, "C");
         Assert.Equal("TU 6-30 10:00 25 AM", Display(window).Text); // Still 12 hours
     }
 
@@ -188,7 +188,7 @@ public sealed class SoundWindowTests
         {
             var displays = new List<string>();
             Wait(window, model, 1);
-            foreach (var keys in new[] { "A", "A", "C=", "5", "CCC", "A", "L", "B7", "BC" })
+            foreach (var keys in new[] { "A", "A", "C=", "5", "CCCCC", "A", "L", "B7", "BC" })
             {
                 Click(window, keys);
                 displays.Add($"{Display(window).Text} {State(window)}");
@@ -196,6 +196,7 @@ public sealed class SoundWindowTests
 
             Assert.StartsWith("TU 6-30 6:45 00 AM", displays[0]);
             Assert.StartsWith("TU 6-30 6:45 00 Cfx", displays[1]);
+            Assert.StartsWith("AL 6:45", displays[5]);
             return displays;
         }
     }

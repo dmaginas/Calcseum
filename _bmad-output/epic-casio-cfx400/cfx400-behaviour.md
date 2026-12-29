@@ -25,7 +25,7 @@ Both are scans without a text layer. They were read from page images, enlarged w
 | Position | Button | Time | Scientific and base-n | Alarm | Stopwatch |
 |---|---|---|---|---|---|
 | upper left | B | held a few seconds: setting | clears the entry | starts and ends the setting | — |
-| lower left | C | next mode | clears all but the memory, ends an error; next mode when the display is cleared | next mode | next mode |
+| lower left | C | next mode | clears all but the memory, ends an error; next mode when the display is cleared, or the time after an operation | next mode, or the time after an operation | the time |
 | upper right | L | light | F1 (scientific only) | alarm and signal on/off | split, split release, reset |
 | lower right | A | 12/24 hours | F2; INV in base-n | held: sound demonstration | start, stop |
 
@@ -104,7 +104,8 @@ C steps through five modes, in this order, and from the last back to the first:
 4. Daily alarm: mode indicator `AL`.
 5. Stopwatch: mode indicator `ST`.
 
-- In both calculator modes, C goes on to the next mode only when the display is cleared; else it clears (p. 7, p. 11).
+- "Reversion to regular timekeeping": "The watch reverts to regular timekeeping when the C button is pressed after operation, regardless of the mode" (p. 2). So C steps on only in a mode in which nothing was operated.
+- In both calculator modes, C moves to another mode only when the display is cleared; else it clears (p. 7, p. 11).
 - "Auto-retrieve": a calculator display left unused returns to the time in 5 or 6 minutes, the alarm display in 2 or 3 minutes (p. 2).
 - The marks of the alarm and the hourly signal are shown in the top row in every mode (drawings on p. 2, p. 3, p. 7, p. 11).
 
@@ -198,7 +199,7 @@ Notes on the examples:
 
 - Base-n and logical calculations belong in this mode; arithmetic and scientific ones in the scientific mode (p. 11).
 - Display: the number at the right, the base (`DEC`, `HEX`, …; drawing `1F.` with `HEX`) in the place of the angle unit (decided 2026-12-28, cfx400-look.md), `K` at the left, the key indicator. No angle unit and no exponent.
-- Keys: B clears the entry; C clears all but the memory, ends an overflow or an error, and goes to the next mode when the display is cleared. A switches between the home position and INV (p. 11).
+- Keys: B clears the entry; C clears all but the memory, ends an overflow or an error, and goes to another mode when the display is cleared (see Modes). A switches between the home position and INV (p. 11).
 - Home position: 0 to 9, ., =, + − × ÷. INV: DEC, BIN, OCT, HEX, the digits A to F, AND, OR, XOR, NEG, EXP, and = (table on p. 11).
 - As in the scientific mode, each INV key needs its own A (examples on p. 12, p. 13).
 - Operations: base conversions, the four operations, constants for + − × ÷, AND, OR, XOR, NEG (p. 17).
@@ -307,7 +308,7 @@ The manual does not settle these cases. Each is a proposal, **not from the manua
 - Division cuts the result to an integer. A result outside the range of the base is an error.
 - **Decimal range (decided 2026-12-28):** the display has 8 digits, so a decimal result beyond −99999999 or 99999999 is an error, although the figure reaches ±2147483647. HEX, OCT, and BIN keep 32, 24, and 8 bits. A conversion that does not fit its base is an error.
 - **Priority (decided 2026-12-28):** × ÷ before + −, these before AND, AND before OR and XOR; equal ones from left to right. Constants only for + − × ÷.
-- **Reaching the mode (decided 2026-12-28):** C with a cleared display in the scientific mode shows `C2`, then `0.` with `DEC`; C with a cleared display in the base-n mode goes on to the alarm mode. The base-n mode starts in DEC; the memory and the angle unit stay.
+- **Reaching the mode (decided 2026-12-28):** C with a cleared display in the scientific mode shows `C2`, then `0.` with `DEC`; C with a cleared display in the base-n mode goes on to the alarm mode; both only without an operation in the mode (see Time and modes). The base-n mode starts in DEC; the memory and the angle unit stay.
 - Negative numbers show with a minus sign in DEC and as the two's complement in the other bases.
 - **Cleared display (own choice of the build):** the display is cleared at the start, after C, and on entering a mode, until a key other than L or A. In both modes, a key that does nothing leaves it cleared: `)` without an open bracket and % outside a × b or a ÷ b in the scientific mode, a digit of no base, the point, and EXP in base-n. B ends it.
 - **The name of the mode (own choice of the build):** a key during `C1` or `C2` ends the name and then acts as usual; so C C in a cleared scientific mode goes to base-n and on to the alarm mode, a third C to the stopwatch, and a fourth to the time. The plugin ends the name after 1 s.
@@ -333,6 +334,7 @@ The manual does not settle these cases. Each is a proposal, **not from the manua
 - In the 12-hour system, `AM` or `PM` shows in the time and the alarm mode. The 12/24 choice also applies to the alarm and the setting.
 - C leaves the alarm and the stopwatch modes at once; only the calculator modes need a cleared display.
 - **Mode order (decided 2026-12-28):** C steps through time, scientific, base-n, alarm, stopwatch, and back to the time, as the manual says.
+- **What counts as an operation (decided 2026-12-29):** the manual does not say it. Every key but C counts, also L or A alone and a key that does nothing. A key that only ends the sounding alarm does not count. C that clears a calculator does not undo it: after a calculation, the first C clears and the second goes to the time. The count starts anew on entering a mode. In the setting of the alarm, C only moves the position.
 - **Opening (decided 2026-12-28):** the watch opens in the time mode. It keeps only the memory, the angle unit, the 12/24 choice, the difference to the computer's time, and the alarm (see Alarm and sounds); a calculation in progress is not kept.
 - **Digits in the setting (decided 2026-12-28):** a digit enters from the right into the two digits of the position (hour 10, then `2` `3`: `2`, `23`); if the two digits are beyond the range, the digit alone is taken (`2` `5`: `2`, `5`); if that is beyond the range too, the position stays (month 6, then `0`: `6`). The hour is typed in 24 hours and shown in the system set. Digits other than 0 do nothing while the seconds flash. The time runs on during the setting.
 - **Year in the setting (decided 2026-12-28):** while the year flashes, the lower row shows its four digits (`2026`) in place of hours and minutes, and the seconds are dark; the upper row stays.

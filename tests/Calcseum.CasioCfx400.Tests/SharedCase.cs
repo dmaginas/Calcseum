@@ -27,6 +27,8 @@ namespace Calcseum.CasioCfx400.Tests;
 /// and more cases of Modes, AlarmStop, and Signal. The cases that go from the alarm mode to the time changed with it: the
 /// stopwatch mode is between. Three cases of Modes, Time, and Setting that press L in the time mode got a <c>U</c> after
 /// it, because L lights the display while it is held.</item>
+/// <item>Decided on 2026-12-29: Reversion, C after an operation goes to the time, REQ-07, manual A p. 2. The cases that leave
+/// a mode after an operation changed with it.</item>
 /// </list>
 /// </summary>
 /// <param name="Group">What the case is about, see above.</param>

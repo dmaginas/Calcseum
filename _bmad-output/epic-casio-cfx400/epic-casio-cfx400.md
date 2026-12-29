@@ -37,7 +37,7 @@ The user calculates and tells the time on the CFX-400, on the desktop and in the
 - **REQ-04 — Display:** The CFX-400 shall show numbers with a sign, at most 8 digits of mantissa, and an exponent of 2 digits with its sign.
 - **REQ-05 — Error:** IF an argument or a result lies outside the ranges of the manual, THEN the CFX-400 shall show the error of the manual.
 - **REQ-06 — Base-n:** WHEN the user presses keys in the base-n mode, the CFX-400 shall calculate in BIN, OCT, DEC, and HEX as the behaviour document describes.
-- **REQ-07 — Modes:** WHEN the user presses C with a cleared display, the CFX-400 shall go to the next mode, in the order of the manual.
+- **REQ-07 — Modes:** WHEN the user presses C with a cleared display, the CFX-400 shall go to the next mode, in the order of the manual, or to the time if the user operated something in the mode (p. 2; changed 2026-12-29).
 - **REQ-08 — Back to the time:** WHEN no key was pressed in a calculator or the alarm mode for the time of the manual, the CFX-400 shall show the time.
 - **REQ-09 — Time:** The CFX-400 shall show the local time and date of the computer, with the day of the week, in 12 or 24 hours.
 - **REQ-10 — Setting:** WHEN the user sets the time or the date with the buttons, the CFX-400 shall show the set value and keep its difference to the computer.
@@ -106,5 +106,6 @@ The user calculates and tells the time on the CFX-400, on the desktop and in the
 - Assumption: The manual names 5 to 6 minutes for the return from the calculator and 2 to 3 from the alarm mode; the behaviour document fixes one value each as an own choice.
 - Decision: 2026-12-29, The stopwatch starts at zero when the CFX-400 is opened; it does not run on while the app is closed.
 - Decision: 2026-12-29, Story 4 keeps the alarm, the signal, and the sound; the stopwatch and the light are story 7.
+- Decision: 2026-12-29, C goes to the time after an operation in a mode, as p. 2 of the manual says; the behaviour document names what counts as an operation. Built without a story, before the web model.
 - From the research: the scan is a single image, read in parts. Checked on 2026-12-28 while story 1 was refined: the table on p. 8 prints x! on 8 and x² on 9 clearly in both scans.
 - The sound and the kept state of a web model come from epic-web-version and from story 8 of epic-hp-48gx; story 6 waits on what they provide.

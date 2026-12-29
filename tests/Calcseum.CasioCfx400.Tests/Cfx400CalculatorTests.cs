@@ -27,7 +27,7 @@ public partial class Cfx400CalculatorTests
     {
         var cases = SharedCase.ReadAll();
 
-        Assert.True(cases.Length >= 485, $"Only {cases.Length} cases");
+        Assert.True(cases.Length >= 500, $"Only {cases.Length} cases");
         Assert.All(cases, row => Assert.Matches(Source(), row.Source));
         Assert.DoesNotContain(cases, row => string.IsNullOrWhiteSpace(row.Group));
         Assert.Equal(cases.Length, cases.Select(row => row.Steps).Distinct().Count());
@@ -145,8 +145,7 @@ public partial class Cfx400CalculatorTests
     [Fact]
     public void ModeNameEndsWhenThePluginSays()
     {
-        var watch = Keys.Press("5L×C");
-        watch.Press(Cfx400Key.C);
+        var watch = Keys.Press("5L×CCCC"); // After an operation, C goes to the time first.
         Assert.Equal(
             new Cfx400Display("0.", "", false, false, false, Cfx400AngleUnit.Deg, Cfx400KeyPosition.Home, Cfx400Base.Dec, "C2"),
             watch.Display);

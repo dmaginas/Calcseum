@@ -178,6 +178,8 @@ public sealed class Cfx400WindowTests
         {
             if (isBaseN)
             {
+                Step(Cfx400Key.C); // Clears
+                Step(Cfx400Key.C); // Goes to the time after an operation
                 Step(Cfx400Key.C);
                 Step(Cfx400Key.C);
                 Assert.Equal(Cfx400Base.Dec, State(window).Base);
@@ -209,7 +211,7 @@ public sealed class Cfx400WindowTests
         Assert.Equal("4.", Display(window).Text);
         Click(window, "C12B");
         Assert.Equal("0.", Display(window).Text);
-        Click(window, "CC2A+5A×3=");
+        Click(window, "CCCC2A+5A×3="); // Through the time to base-n
         Assert.Equal("3.", Display(window).Text);
         Assert.Equal(Cfx400Base.Dec, State(window).Base);
     }
@@ -227,6 +229,8 @@ public sealed class Cfx400WindowTests
         Assert.Equal("0.", Display(window).Text);
 
         Click(window, "C");
+        Assert.Equal("TU 6-30 10:58 51 PM", Display(window).Text); // After an operation (manual A p. 2)
+        Click(window, "CC");
         Assert.Equal("C2", Display(window).Text);
         model.PassTime(TimeSpan.FromMilliseconds(999));
         AdvanceTime(window);
@@ -251,7 +255,7 @@ public sealed class Cfx400WindowTests
         Assert.True(State(window).HasMemory);
         Assert.Equal(Cfx400AngleUnit.Rad, State(window).Unit);
 
-        Click(window, "CC");
+        Click(window, "CCCC");
         Assert.Equal("C2", Display(window).Text);
         Click(window, "7");
         Assert.Equal("7.", Display(window).Text);
@@ -308,7 +312,7 @@ public sealed class Cfx400WindowTests
             return pixels;
         }
 
-        Assert.Equal(Pixels("C="), Pixels("5L×A×CC="));
+        Assert.Equal(Pixels("C="), Pixels("5L×A×CCCC="));
     }
 
     /// <summary>
@@ -327,7 +331,7 @@ public sealed class Cfx400WindowTests
             for (var state = 0; state < 4; state++)
             {
                 var opened = Open(new TestedModel());
-                Click(opened, "CCC" + new string('L', state) + "CC" + toMode);
+                Click(opened, "CCC" + new string('L', state) + (state == 0 ? "CC" : "C") + toMode);
                 Add(opened, $"{state} L, then {toMode}");
                 opened.Close();
             }
@@ -362,7 +366,7 @@ public sealed class Cfx400WindowTests
         Click(window, "CL÷");
         Assert.Equal("5.", Display(window).Text);
         Assert.Equal(Cfx400AngleUnit.Rad, State(window).Unit);
-        Click(window, "CCC");
+        Click(window, "CCCCC");
         Assert.Equal("AL 22:59 0:00", Display(window).Text);
         Assert.False(State(window).IsAlarmOn || State(window).IsSignalOn);
 

@@ -204,13 +204,16 @@ public sealed class StopwatchWindowTests
         Assert.False(State(window).IsLit);
         window.KeyRelease(Key.L, RawInputModifiers.None, PhysicalKey.L, "l");
 
+        Click(window, "CCCC");
         for (var mode = 1; mode < 5; mode++)
         {
+            Assert.NotNull(State(window).Time);
+            Click(window, new string('C', mode));
             Assert.Null(State(window).Time);
             window.KeyPress(Key.L, RawInputModifiers.None, PhysicalKey.L, "l");
             Assert.False(State(window).IsLit);
             window.KeyRelease(Key.L, RawInputModifiers.None, PhysicalKey.L, "l");
-            Click(window, "C");
+            Click(window, "C"); // After an operation, C goes to the time.
         }
 
         Assert.NotNull(State(window).Time);
