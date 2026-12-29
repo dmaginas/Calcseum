@@ -1,6 +1,6 @@
 # Behaviour of the TI-30X Plus MathPrint
 
-As of 2026-12-29. This document covers the stories 1 and 2; each later story adds its sections. The user owns a device. What no source shows yet is listed under Readings of the device.
+As of 2026-12-29. This document covers the stories 1, 2, and 10; each later story adds its sections. The user owns a device. What no source shows yet is listed under Readings of the device.
 
 ## Sources, in the order of their rank
 
@@ -314,9 +314,54 @@ What no source shows, the build of story 2 chose as follows. A test that relies 
 - **1/x:** 2nd [1/x] on an empty line puts `ans` before it also after clear (D26): 3 enter clear 2nd [1/x] π gives π over 3. D22 typed 2nd [1/x] π after π x², so it gave 1/π² × π = 1/π.
 - **Digits:** π and e are kept with 50 and 40 places, and a root with at least 60, before they are rounded to 13 digits; a decimal step with π or a root uses these 13 digits.
 
+## Keys of story 10
+
+| Key | Function |
+|---|---|
+| sto→ | types `→`; the variable after it gets the value of the entry (p. 11, 12) |
+| x (with abcd, yzt) | multi-tap: one press gives x, then y, z, t, a, b, c, d, and x again (p. 6, 12, 54, D27) |
+| 2nd [recall] | menu RECALL VAR; enter pastes the value of the chosen variable (p. 6, 12) |
+| 2nd [clear var] | menu CLEAR VAR; 1:Yes sets all eight variables to 0 (p. 12) |
+
+- ▶ ends a multi-tap of x, as for π e i; to type two variables in a row, ▶ stands between them (p. 6, 12). While it lasts, the small ▸ stands at the right of the status line (p. 13).
+
+## Variables (p. 1, 6, 10, 11 to 14)
+
+- There are eight variables: x, y, z, t, a, b, c, d. Each is 0 after a reset (p. 6: RECALL VAR shows `1:x=0` to `8:d=0`).
+- sto→ stores the value of the whole entry before it and replaces the old value: → has level 13, after all operations (p. 10, 13). The line shows the entry with `→x` and the stored value as its result: 15 sto→ x enter gives `15→x` and `15` (p. 12).
+- sto→ on an empty line puts `ans` before it: sto→ x x gives `ans→y` (p. 13); before the first result `ans` is 0 (D30).
+- →x must end the entry: sto→ without a variable, anything after the variable, → inside parentheses, and a second → give Syntax (D30). In a field of a template, sto→ types nothing (D30b).
+- x right after a result starts a new entry; `ans` is not put before it (D27).
+- A variable in an entry stands for its value when enter evaluates it: `y` gives `225` (p. 13), `150*y` gives the product (p. 14).
+- 2nd [recall] shows the menu RECALL VAR: the title inverted, then three items `1:x=15`, `2:y=0`, `3:z=0`, with `↓` in place of the colon of the last visible item when more follow (p. 12). The number of the chosen item is inverted. enter pastes the value, not the name: recall x, then x² gives `15²` (p. 12) and `150*196000` (p. 13).
+- A variable keeps an exact result exactly; the menu shows it in its exact form, and recall pastes this form: √8 stored gives `1:x=2√2`, and enter pastes `2√2` (D28). A fraction stands in one line, `2:y=1/3`; a decimal number with the digits of a result, `1:x=0.666666667` (D28, D29).
+- In RECALL VAR, the number of an item pastes its value at once, without enter (D29); clear goes back to the home screen as it was (D29).
+- In RECALL VAR, ◀ and ▶ do nothing; 2nd [quit] goes back to the home screen as it was (D32).
+- Menus: ▲ and ▼ or the number of an item choose it; clear goes back without choosing; 2nd [quit] goes to the home screen (p. 6).
+- 2nd [clear var] shows the menu CLEAR VAR with `1:Yes` and `2:No`; 1 sets all eight variables to 0 (p. 12). Both go back to the home screen as it was, with the entry; `ans` stays (D31).
+- 2nd [reset] 2 clears the variables too (p. 11).
+- The variables stay after the calculator is switched off (p. 1); this is the matter of story 6.
+- Which value the statistics, the table, and the expression evaluator write into the variables (p. 29, 45, 54) is the matter of the stories 3 and 4. Storing into rand (p. 43) is the matter of story 9.
+
+## Examples of the guidebook for story 10
+
+Default settings. Each row starts with clear unless it says "then".
+
+| Keys | Entry on the screen | Result | Page |
+|---|---|---|---|
+| 2nd [clear var] | menu CLEAR VAR, 1:Yes and 2:No | none | 12 |
+| then 1, 15 sto→ x enter | 15→x | 15 | 12 |
+| then 2nd [recall] | menu RECALL VAR: 1:x=15, 2:y=0, 3↓z=0 | none | 12 |
+| then enter x² enter | 15² | 225 | 12 |
+| then sto→ x x enter | ans→y | 225 | 13 |
+| then x x enter | y | 225 | 13 |
+| then ÷ 4 enter | ans/4 | 56.25 | 13 |
+
+The examples of p. 13 and 14 with 350 × 560 and 340 × 610 use ENG and belong to story 11; p. 22 with iPart and fPart to story 9.
+
 ## Readings of the device
 
-Each reading starts with clear and the default settings. Until a reading is entered here, no test may state its result. All readings for story 1 were entered on 2026-12-29; those for story 2 also on 2026-12-29.
+Each reading starts with clear and the default settings. Until a reading is entered here, no test may state its result. All readings for story 1 were entered on 2026-12-29; those for story 2 also on 2026-12-29. D27 to D32 for story 10 were entered on 2026-12-29; the owner ended the readings there, and what they leave open is an own choice of story 10.
 
 | No. | Keys | To read |
 |---|---|---|
@@ -356,3 +401,10 @@ Each reading starts with clear and the default settings. Until a reading is ente
 | D24b | 2nd [√] 8 ▶ 2nd [f◂▸d] enter | 2026-12-29: `2√2`; f◂▸d leaves an exact root as it is |
 | D25 | π e i once, twice, three and four times, each with enter ; π ▶ π e i enter | 2026-12-29: `π` ; `2.718281828` ; `i` ; π again after i ; `9.869604401` ; `5.436563657`. e is always decimal |
 | D26 | 3 enter, clear, 2nd [1/x] π enter | 2026-12-29: π over 3; 1/x on an empty line puts `ans` before it also after clear |
+| D27 | x pressed 1 to 9 times, each with enter ; 5 sto→ x enter, 2 enter, then x enter ; x ▶ x x enter | 2026-12-29: x, y, z, t, a, b, c, d, and x again after d; each gives 0 (`0E0` while ENG was set) ; after a result, x starts a new entry: `x` gives 5 ; `xy` gives 0 |
+| D28 | 2nd [√] 8 ▶ sto→ x enter ; then 2nd [recall] ; then enter enter. Also n/d 1 ▼ 3 ▶ sto→ y enter, 2nd [recall] ▼, enter enter ; π sto→ z enter, 2nd [recall] ▼ ▼, enter enter | 2026-12-29: `√8→x` with `2√2` ; the menu shows `1:x=2√2` ; enter pastes `2√2`, and enter gives `2√2`. `1/3→y` with 1/3 ; `2:y=1/3` in one line, not stacked ; pastes 1/3, gives 1/3. `π→z` with `π` ; `3↓z=π` ; pastes `π`, gives `π`. A variable keeps the exact form, and recall pastes it |
+| D29 | 2 ÷ 3 sto→ x enter ; 1 EE 50 sto→ y enter ; then 2nd [recall], then ▼ seven times, then clear ; 2nd [recall] 8 | 2026-12-29: the menu shows `1:x=0.666666667` and `2:y=1E50` ; after seven ▼ the item `8:d=0` is chosen ; clear goes back to the home screen with its lines ; 8 pastes the value of d at once, without enter |
+| D30 | 2nd [reset] 2 clear, then sto→ x enter ; 2 sto→ enter ; 2 sto→ x + 1 enter ; ( 2 sto→ x ) enter ; n/d 2 sto→ x ▼ 3 enter ; 2 sto→ x sto→ y enter | 2026-12-29: `ans→x` with `0` ; Syntax ; Syntax ; Syntax ; `0`, see D30b ; Syntax |
+| D30b | n/d 2 sto→ x ▼ 3 enter | 2026-12-29: sto→ in the numerator types nothing; the entry is 2x over 3, the result `0`, and x stays 0 |
+| D31 | 5 sto→ x enter, 7 +, 2nd [clear var] 1 ; then 2nd [recall] ; then clear, 2nd [answer] enter. Also 2nd [clear var] 2 | 2026-12-29: the menu is `CLEAR VAR`, `1:Yes`, `2:No` ; after 1 the home screen is back with `7+` still in the entry ; `1:x=0` ; `ans` is still 5 ; 2 goes back to the home screen as it was |
+| D32 | 2 sto→ x enter, then 2nd [recall] 2nd [quit] ; then 2nd [recall] ◀ ▶ clear ; then 2 x enter ; then x x² enter ; then x enter ◂▸≈ | 2026-12-29: quit goes back to the home screen with `2→x` and `2` and an empty entry ; ◀ and ▶ do nothing in the menu ; 2x not read (the owner stopped the readings; the build chooses) ; `4` ; `2◂▸` with `2` |
