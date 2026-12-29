@@ -3,14 +3,14 @@ title: 'Users stop the time on a Casio CFX-400'
 type: feature
 ticket: '7'
 created: '2026-12-29'
-status: ready-for-dev
-baseline_revision: ''
+status: built
+baseline_revision: '3450efe1c48579ae9ba4be9fc9f3b0f9d64e0bda'
 route: 'full'
 route_source: 'auto'
 risk: 'low'
-review: ''
-review_source: ''
-lenses_ran: []
+review: 'quick'
+review_source: 'pinned'
+lenses_ran: ['quick']
 review_loop_iteration: 0
 context: ['_bmad-output/epic-casio-cfx400/cfx400-behaviour.md', '_bmad-output/epic-casio-cfx400/cfx400-look.md', '_bmad-output/epic-casio-cfx400/tickets/story-users-stop-the-time-on-a-casio-cfx-400.md']
 ---
@@ -74,11 +74,11 @@ context: ['_bmad-output/epic-casio-cfx400/cfx400-behaviour.md', '_bmad-output/ep
 ## Tasks & Acceptance
 
 **Execution:**
-- [ ] `src/Calcseum.CasioCfx400/` -- `Cfx400Stopwatch` (start, stop, split, release, reset, end of the range), `Cfx400Watch.SetRunningTime(TimeSpan)`, the mode, the beep, the light -- the engine
-- [ ] `tests/cases/cfx-400.json`, `tests/Calcseum.CasioCfx400.Tests/` -- each matrix row but the plugin ones, with source; notation below -- proof
-- [ ] `src/Calcseum.CasioCfx400.Plugin/` -- running time, faster timer, stopwatch, SPLIT, lit LCD -- the plugin
-- [ ] `tests/Calcseum.CasioCfx400.Plugin.Tests/` -- computer time set meanwhile, light by mouse, key, and lost focus, places of SPLIT and the digits, reopened, mute -- proof
-- [ ] `README.md`, `cfx400-behaviour.md`, `cfx400-look.md` -- stopwatch and light; the model is complete on the desktop, the web model is missing; mode order; colour of the light and the own choices below -- documentation
+- [x] `src/Calcseum.CasioCfx400/` -- `Cfx400Stopwatch` (start, stop, split, release, reset, end of the range), `Cfx400Watch.SetRunningTime(TimeSpan)`, the mode, the beep, the light -- the engine
+- [x] `tests/cases/cfx-400.json`, `tests/Calcseum.CasioCfx400.Tests/` -- each matrix row but the plugin ones, with source; notation below -- proof
+- [x] `src/Calcseum.CasioCfx400.Plugin/` -- running time, faster timer, stopwatch, SPLIT, lit LCD -- the plugin
+- [x] `tests/Calcseum.CasioCfx400.Plugin.Tests/` -- computer time set meanwhile, light by mouse, key, and lost focus, places of SPLIT and the digits, reopened, mute -- proof
+- [x] `README.md`, `cfx400-behaviour.md`, `cfx400-look.md` -- stopwatch and light; the model is complete on the desktop, the web model is missing; mode order; colour of the light and the own choices below -- documentation
 
 **Acceptance Criteria:**
 - INV-4: The folders `src/Calcseum.App`, `src/Calcseum.Plugins`, and `src/Calcseum.Sound` shall have no change.
@@ -86,9 +86,18 @@ context: ['_bmad-output/epic-casio-cfx400/cfx400-behaviour.md', '_bmad-output/ep
 
 ## Implementation Notes
 
+- Three earlier cases that never reach the alarm mode changed too, against the second acceptance criterion: `L1+.=B`, `123+=L.×`, and `HL1+.=×` press L in the time mode without letting it go, so REQ-16 now lights the display. They got `U` after the L; their expected displays are the same.
+
 ## Plan Change Log
 
 ## Review Triage Log
+
+| Finding | Verdict | Route | Evidence |
+|---|---|---|---|
+| Three cases outside alarm-to-time changed, and nothing records it | low | patch | True and a result of REQ-16: only `U` was added. Recorded above and in the summary of `SharedCase.cs`. |
+| `Cfx400Model.cs` still says "For now its time mode, ..." | low | patch | The summary names no stopwatch. |
+| The stopwatch does not count the sleep of the computer on Linux and macOS | medium | patch | .NET reads a clock there that stands during the sleep; on Windows it runs on. The plan sets this clock; the documents did not say it. Not tested. |
+| 16 ms do not give 60 ticks a second on Windows | medium | patch | Measured with Avalonia 12.2.2: 16 ms give about 36 ticks a second, 15 ms about 56. |
 
 ## Design Notes
 

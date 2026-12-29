@@ -91,7 +91,7 @@ public sealed class SoundWindowTests
         AssertAlarm(model.Tones[0]);
         AssertAlarm(model.Tones[1]);
         Assert.Same(Tone.Silence, model.Tones[2]);
-        Click(window, "C");
+        Click(window, "CC");
         Assert.Equal("TU 6-30 10:00 25 AM", Display(window).Text); // Still 12 hours
     }
 

@@ -296,7 +296,7 @@ The manual does not settle these cases. Each is a proposal, **not from the manua
 - **F1 and F2:** a function key brings the indicator home; a digit, an operation key, or B also does. C sets it home.
 - **Entry:** further digits beyond 8 do nothing; a second point does nothing; +/− after EXP changes the sign of the exponent. A digit after a result starts a new number, and a third exponent digit pushes out the first (both decided 2026-12-28). EXP without a typed number takes 1, as on other Casio calculators. A typed number shows its zeros at the end until a key takes it. B also after a result: the number shown becomes 0, and the calculation stays. DEG, RAD, and GRA change only the unit; a number being typed goes on.
 - **C1 and C2 (decided 2026-12-28):** shown for 1 s on entering the mode, then `0.`; any key ends it early.
-- **Reaching the mode (decided 2026-12-28):** the watch opens in the time mode; C there shows `C1` and then `0.`. Until story 7, the mode order is time, scientific, base-n, alarm, and back to the time (see Time and modes).
+- **Reaching the mode (decided 2026-12-28):** the watch opens in the time mode; C there shows `C1` and then `0.`. For the mode order, see Time and modes.
 - **Leaving a calculator mode:** when the watch returns to the time by itself, the calculation is cleared; the memory and the angle unit stay. The angle unit is DEG after a new battery.
 
 ### Base-n
@@ -310,7 +310,7 @@ The manual does not settle these cases. Each is a proposal, **not from the manua
 - **Reaching the mode (decided 2026-12-28):** C with a cleared display in the scientific mode shows `C2`, then `0.` with `DEC`; C with a cleared display in the base-n mode goes on to the alarm mode. The base-n mode starts in DEC; the memory and the angle unit stay.
 - Negative numbers show with a minus sign in DEC and as the two's complement in the other bases.
 - **Cleared display (own choice of the build):** the display is cleared at the start, after C, and on entering a mode, until a key other than L or A. In both modes, a key that does nothing leaves it cleared: `)` without an open bracket and % outside a × b or a ÷ b in the scientific mode, a digit of no base, the point, and EXP in base-n. B ends it.
-- **The name of the mode (own choice of the build):** a key during `C1` or `C2` ends the name and then acts as usual; so C C in a cleared scientific mode goes to base-n and on to the alarm mode, and a third C to the time. The plugin ends the name after 1 s.
+- **The name of the mode (own choice of the build):** a key during `C1` or `C2` ends the name and then acts as usual; so C C in a cleared scientific mode goes to base-n and on to the alarm mode, a third C to the stopwatch, and a fourth to the time. The plugin ends the name after 1 s.
 - **Entering (own choice of the build):** the base-n mode starts anew each time, in DEC and at home; the scientific mode comes back with `0.`, at home, with its memory and angle unit.
 - **Memory and unit (own choice of the build):** `M` and the angle unit are not shown in base-n; the memory stays.
 - **Keys that do nothing (own choice of the build):** a digit of no base, the point, and EXP in INV change nothing, not even the indicator: INV stays lit. Every other key in INV brings the indicator home.
@@ -332,7 +332,7 @@ The manual does not settle these cases. Each is a proposal, **not from the manua
 - A date that does not exist after the setting (30 February) becomes the last day of the month. Digits beyond the range of a position (hour 25) do nothing.
 - In the 12-hour system, `AM` or `PM` shows in the time and the alarm mode. The 12/24 choice also applies to the alarm and the setting.
 - C leaves the alarm and the stopwatch modes at once; only the calculator modes need a cleared display.
-- **Mode order (decided 2026-12-28):** since story 4, C steps through time, scientific, base-n, alarm, and back to the time; story 7 puts the stopwatch after the alarm.
+- **Mode order (decided 2026-12-28):** C steps through time, scientific, base-n, alarm, stopwatch, and back to the time, as the manual says.
 - **Opening (decided 2026-12-28):** the watch opens in the time mode. It keeps only the memory, the angle unit, the 12/24 choice, the difference to the computer's time, and the alarm (see Alarm and sounds); a calculation in progress is not kept.
 - **Digits in the setting (decided 2026-12-28):** a digit enters from the right into the two digits of the position (hour 10, then `2` `3`: `2`, `23`); if the two digits are beyond the range, the digit alone is taken (`2` `5`: `2`, `5`); if that is beyond the range too, the position stays (month 6, then `0`: `6`). The hour is typed in 24 hours and shown in the system set. Digits other than 0 do nothing while the seconds flash. The time runs on during the setting.
 - **Year in the setting (decided 2026-12-28):** while the year flashes, the lower row shows its four digits (`2026`) in place of hours and minutes, and the seconds are dark; the upper row stays.
@@ -371,3 +371,12 @@ Own choices of the build:
 - At 23:59:59.99 it stops; A does nothing until L resets it.
 - A restart while `SPLIT` is lit keeps the split time shown. L at zero does nothing. The stopwatch mode does not return to the time by itself.
 - L lights the display only in the time mode, as long as it is held.
+
+Own choices of the build:
+
+- **Running time:** the stopwatch measures the time that has passed since the watch was opened, which no setting of the computer's clock changes. A key counts at its press. The measured time is cut to 1/100 s in the display, not rounded; a restart goes on from the exact time. On Windows the stopwatch counts the sleep of the computer, on Linux and macOS it does not; this follows from the clock of .NET and is not tested.
+- **Keys without effect:** B, the digits, the point, and the operations do nothing in the stopwatch mode.
+- **End of the range:** the stop at 23:59:59.99 makes no beep, and neither does A after it. A split time that is shown then stays until L.
+- **Beep:** a key that stops the alarm does not start or stop the stopwatch, and makes no beep. With the sound off, the beep is silent and does not come back.
+- **Light:** it also works in the setting of the time. Another key keeps it on as long as the time mode stays; C to the scientific mode ends it, also while L is still held. The L that stops the alarm does not light. When the window loses the focus, an L held on the computer keyboard counts as let go.
+- **Speed of the display:** while the 1/100 s run on the display, the plugin looks at its clock about 60 times a second, else 20 times.

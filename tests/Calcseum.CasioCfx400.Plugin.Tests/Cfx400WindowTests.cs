@@ -215,8 +215,8 @@ public sealed class Cfx400WindowTests
     }
 
     /// <summary>
-    /// REQ-06, decided 2026-12-28: C on a cleared display goes to base-n, and REQ-07 on to the alarm mode, to the time, and
-    /// to the scientific mode; <c>C2</c> and <c>C1</c> stay for 1 s or until the next key. The memory and the angle unit stay.
+    /// REQ-06, decided 2026-12-28: C on a cleared display goes to base-n, and REQ-07 on to the alarm mode, to the stopwatch,
+    /// to the time, and to the scientific mode; <c>C2</c> and <c>C1</c> stay for 1 s or until the next key. The memory and the angle unit stay.
     /// </summary>
     [AvaloniaFact]
     public void CSwitchesTheModeAndTheNameEndsAfterOneSecond()
@@ -239,6 +239,8 @@ public sealed class Cfx400WindowTests
 
         Click(window, "C");
         Assert.Equal("AL 10:58 12:00 AM", Display(window).Text);
+        Click(window, "C");
+        Assert.Equal("ST 00 0:00 00", Display(window).Text);
         Click(window, "C");
         Assert.Equal("TU 6-30 10:58 52 PM", Display(window).Text);
         Click(window, "C");
@@ -285,7 +287,7 @@ public sealed class Cfx400WindowTests
         string[] cases =
         [
             "", "L", "A", "5L×C", "12++", "A×", "A−", "99999999+1=", "1÷1000=", "1÷0=", "12.5125", "12.5125A0",
-            "5L7", "5", "8", "C", "CC", "CCLL", "CCCC", "C=", "C=A", "C=A÷", "C=A8", "C=A9", "C=12++", "C=1÷0=", "C=A÷A0A1A2A3A4A5",
+            "5L7", "5", "8", "C", "CC", "CCLL", "CCC", "CCCAL", "CCCC", "CCCCC", "C=", "C=A", "C=A÷", "C=A8", "C=A9", "C=12++", "C=1÷0=", "C=A÷A0A1A2A3A4A5",
         ];
         var images = new HashSet<string>();
         foreach (var keys in cases)
@@ -320,12 +322,12 @@ public sealed class Cfx400WindowTests
         void Add(MainWindow window, string name) =>
             Assert.True(images.Add(ReadDisplayPixels(window)), $"{name} looks like an earlier case");
 
-        foreach (var toMode in new[] { "", "C", "CC", "CC=", "CCC", "C=" })
+        foreach (var toMode in new[] { "", "C", "CC", "CC=", "CCC", "CCCC", "C=" })
         {
             for (var state = 0; state < 4; state++)
             {
                 var opened = Open(new TestedModel());
-                Click(opened, "CCC" + new string('L', state) + "C" + toMode);
+                Click(opened, "CCC" + new string('L', state) + "CC" + toMode);
                 Add(opened, $"{state} L, then {toMode}");
                 opened.Close();
             }

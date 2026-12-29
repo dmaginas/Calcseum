@@ -28,6 +28,13 @@ namespace Calcseum.CasioCfx400.Tests;
 /// <c>&lt;Alarm&gt;</c>, the whole alarm of 20 s; <c>&lt;Signal&gt;</c>; <c>&lt;End&gt;</c>, silence; more than one with
 /// spaces; and <c>&lt;&gt;</c> for none. An alarm that runs to its end reports nothing. <c>U</c> lets go the last key.
 /// </para>
+/// <para>
+/// The stopwatch mode shows the 1/100 s, hours, minutes, and seconds, and the sign of a split time:
+/// <c>[ST 34 0:00 12:Split]</c>. A number in round brackets lets the computer time and the running time go on by so many
+/// seconds, <c>(2.34)</c>, in steps of at most 5 s, so that an alarm between sounds; braces set only the computer time, as
+/// a person who sets the computer's clock. <c>&lt;Beep&gt;</c> is the start or the stop. <c>Light</c> is the last sign of
+/// all, while the display is lit.
+/// </para>
 /// </summary>
 internal static partial class Keys
 {
@@ -48,6 +55,9 @@ internal static partial class Keys
     /// <summary>The computer time of steps that do not name one.</summary>
     private static readonly DateTime Start = new(2026, 6, 30, 12, 0, 0);
 
+    /// <summary>A longer step of the computer time is a jump for the watch (cfx400-behaviour.md, own choice).</summary>
+    private static readonly TimeSpan LongestStep = TimeSpan.FromSeconds(5);
+
     /// <summary>Presses the keys on a new watch and checks each display in brackets.</summary>
     /// <param name="name">Names the case in the message of a failure, together with the steps.</param>
     public static void AssertDisplays(string name, string steps)
@@ -57,6 +67,7 @@ internal static partial class Keys
             : (DateTime?)null;
         var calculator = start is { } startTime ? new Cfx400Watch(startTime, null) : NewCalculator();
         var now = start ?? Start;
+        var runningTime = TimeSpan.Zero;
         var tones = new List<string>();
         calculator.ToneChanged += tone => tones.Add(Name(tone));
         var lastKey = Cfx400Key.C;
@@ -78,6 +89,20 @@ internal static partial class Keys
                 if (!isFirst)
                 {
                     now = ReadTime(time.Value, now);
+                    calculator.SetComputerTime(now);
+                }
+            }
+            else if (step.Groups["wait"] is { Success: true } wait)
+            {
+                var seconds = decimal.Parse(wait.Value, CultureInfo.InvariantCulture);
+                var rest = TimeSpan.FromTicks((long)(seconds * TimeSpan.TicksPerSecond));
+                while (rest > TimeSpan.Zero)
+                {
+                    var length = rest < LongestStep ? rest : LongestStep;
+                    rest -= length;
+                    runningTime += length;
+                    now += length;
+                    calculator.SetRunningTime(runningTime);
                     calculator.SetComputerTime(now);
                 }
             }
@@ -110,14 +135,15 @@ internal static partial class Keys
     }
 
     /// <summary>
-    /// The name of a tone in the notation, or its length if it is none of the three (decided 2026-12-29): the alarm has 80
-    /// beeps of 0.125 s with equal gaps, the signal one beep of 0.1 s, all with 2048 Hz.
+    /// The name of a tone in the notation, or its length if it is none of the four (decided 2026-12-29): the alarm has 80
+    /// beeps of 0.125 s with equal gaps, the signal one beep of 0.1 s, the stopwatch one of 0.05 s, all with 2048 Hz.
     /// </summary>
     public static string Name(Tone tone)
     {
         var beep = new TonePart(2048, 2048, 1, TimeSpan.FromSeconds(0.125));
         return tone.Parts.Count == 0 ? "End"
             : tone.Parts.SequenceEqual([beep with { Length = TimeSpan.FromSeconds(0.1) }]) ? "Signal"
+            : tone.Parts.SequenceEqual([beep with { Length = TimeSpan.FromSeconds(0.05) }]) ? "Beep"
             : tone.Parts.SequenceEqual(Enumerable.Range(0, 160).Select(i => beep with { Volume = 1 - (i % 2) })) ? "Alarm"
             : $"{tone.Parts.Count} parts";
     }
@@ -160,6 +186,11 @@ internal static partial class Keys
             signs.Add("Signal");
         }
 
+        if (display.IsLit)
+        {
+            signs.Add("Light");
+        }
+
         return text + (signs.Count > 0 ? ":" + string.Join(' ', signs) : "");
     }
 
@@ -178,6 +209,11 @@ internal static partial class Keys
         if (display.Alarm is { } alarm)
         {
             return ($"AL {alarm.Now} {alarm.Clock}", Lit(alarm.Half, alarm.Setting));
+        }
+
+        if (display.Stopwatch is { } stopwatch)
+        {
+            return ($"ST {stopwatch.Hundredths} {stopwatch.Clock} {stopwatch.Seconds}", stopwatch.IsSplit ? ["Split"] : []);
         }
 
         if (display.ModeName.Length > 0)
@@ -219,6 +255,6 @@ internal static partial class Keys
         ? date.Date + TimeSpan.ParseExact(text, @"hh\:mm\:ss", CultureInfo.InvariantCulture)
         : DateTime.ParseExact(text, "yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture);
 
-    [GeneratedRegex(@"\[(?<display>[^\]]+)\]|\{(?<time>[^}]+)\}|<(?<tones>[^>]*)>|[0-9.+−×÷=BCLAHU]")]
+    [GeneratedRegex(@"\[(?<display>[^\]]+)\]|\{(?<time>[^}]+)\}|\((?<wait>[0-9.]+)\)|<(?<tones>[^>]*)>|[0-9.+−×÷=BCLAHU]")]
     private static partial Regex Step();
 }

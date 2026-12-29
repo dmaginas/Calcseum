@@ -4,8 +4,8 @@ namespace Calcseum.CasioCfx400.Tests;
 
 /// <summary>
 /// The time mode, the hold of B, and the kept state, from the story "Users tell the time on a Casio CFX-400"; the rest of
-/// a tone and the kept alarm, from the story "Users wake to the alarm of a Casio CFX-400". The cases of the time and the
-/// alarm in the file are in the groups named in <see cref="SharedCase"/>.
+/// a tone and the kept alarm, from the story "Users wake to the alarm of a Casio CFX-400". The cases of the time, the
+/// alarm, and the stopwatch in the file are in the groups named in <see cref="SharedCase"/>.
 /// </summary>
 public class Cfx400WatchTests
 {
@@ -228,6 +228,22 @@ public class Cfx400WatchTests
         watch.SetComputerTime(hour);
         Assert.Equal("Signal", Keys.Name(Assert.Single(tones)));
         Assert.Same(Tone.Silence, watch.CurrentTone);
+    }
+
+    /// <summary>
+    /// REQ-14, REQ-17, decided 2026-12-29: the stopwatch is not kept, and a beep does not come back when the sound is
+    /// turned on.
+    /// </summary>
+    [Fact]
+    public void StopwatchIsNotKept()
+    {
+        var watch = new Cfx400Watch(Tuesday, null);
+        Press(watch, Cfx400Key.C, Cfx400Key.C, Cfx400Key.C, Cfx400Key.C, Cfx400Key.A);
+        Assert.Same(Tone.Silence, watch.CurrentTone);
+        Assert.True(watch.ShowsCountingStopwatch);
+        watch.SetRunningTime(TimeSpan.FromSeconds(5));
+        Assert.Equal("ST 00 0:00 05", Keys.Read(watch.Display));
+        Assert.Equal(Cfx400KeptState.New, watch.Kept);
     }
 
     /// <summary>Own choice of the build: other values are ignored, so that a later story may add some.</summary>

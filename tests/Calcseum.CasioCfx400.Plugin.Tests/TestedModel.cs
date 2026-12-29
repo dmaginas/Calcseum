@@ -58,10 +58,14 @@ internal sealed class TestedModel : ICalculatorModel
 
     public void PassTime(TimeSpan time) => _clock.Advance(time);
 
+    /// <summary>A person sets the computer's clock on or back; the running time does not change.</summary>
+    public void SetComputerClock(TimeSpan change) => _clock.SetLocalTime(change);
+
     /// <summary>The local time is the time in UTC, so that the tests do not depend on the zone of the computer.</summary>
     private sealed class ManualClock(DateTime start) : TimeProvider
     {
         private long _ticks;
+        private TimeSpan _change;
 
         public override long TimestampFrequency => TimeSpan.TicksPerSecond;
 
@@ -70,8 +74,10 @@ internal sealed class TestedModel : ICalculatorModel
         public override long GetTimestamp() => _ticks;
 
         public override DateTimeOffset GetUtcNow() =>
-            new DateTimeOffset(DateTime.SpecifyKind(start, DateTimeKind.Utc)).AddTicks(_ticks);
+            new DateTimeOffset(DateTime.SpecifyKind(start, DateTimeKind.Utc)).AddTicks(_ticks) + _change;
 
         public void Advance(TimeSpan time) => _ticks += time.Ticks;
+
+        public void SetLocalTime(TimeSpan change) => _change += change;
     }
 }

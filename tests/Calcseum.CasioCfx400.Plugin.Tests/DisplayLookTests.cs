@@ -185,12 +185,69 @@ public sealed class DisplayLookTests
     }
 
     /// <summary>
+    /// REQ-14: ST at the places of the day, the 1/100 s at those of the day digits of the date, the time at the places of
+    /// the time, and SPLIT in the indicator row (cfx400-look.md, Display, after M p. 6).
+    /// </summary>
+    [AvaloniaFact]
+    public void StopwatchLightsItsPlaces()
+    {
+        var frame = Show(Stopwatch(new Cfx400StopwatchTime("88", "88:88", "88", IsSplit: true)));
+        Assert.All(DateCenters[2..], center => Assert.Equal(
+            "abcdefg", string.Concat(LitSegments(frame, new Rect(center - 7, Upper, 14, UpperHeight), 1))));
+        Assert.All(DateCenters[..2], center => Assert.Empty(
+            LitSegments(frame, new Rect(center - 7, Upper, 14, UpperHeight), 1)));
+        Assert.All(TimeCenters, center => Assert.Equal(
+            "abcdefg", string.Concat(LitSegments(frame, new Rect(center - 8, 106.5, 16, 37.5), 1.5))));
+        Assert.False(frame.IsDark(229.5, 82)); // No dash
+        Assert.True(frame.IsDark(137, 116));
+        Assert.True(frame.IsDark(137, 133));
+        Assert.Equal("acdf", string.Concat(LitSegments(frame, DayFields[0], 1))); // S, whose middle has a gap
+        AssertWord(frame, 203, "SPLIT");
+
+        frame = Show(Stopwatch(new Cfx400StopwatchTime("01", "0:00", "00", IsSplit: false)));
+        Assert.Equal("abcdef", string.Concat(LitSegments(frame, new Rect(DateCenters[2] - 7, Upper, 14, UpperHeight), 1)));
+        Assert.Equal("bc", string.Concat(LitSegments(frame, new Rect(DateCenters[3] - 7, Upper, 14, UpperHeight), 1)));
+        Assert.Empty(LitSegments(frame, new Rect(TimeCenters[0] - 8, 106.5, 16, 37.5), 1.5));
+        Assert.Equal(default, frame.FindDrawing(new Rect(80, 42, 142, 16), 60)); // An empty indicator row
+    }
+
+    /// <summary>
+    /// REQ-16, own choice: the light turns the pane and the indicator row yellow, and the segments stay as they are.
+    /// </summary>
+    [AvaloniaFact]
+    public void LightTurnsThePaneYellow()
+    {
+        var time = Time(new Cfx400Time("SU", "6-30", "10:58", "50", "PM", null));
+        var area = LiquidCrystalDisplay.Pane.Deflate(1);
+        var dark = Show(time);
+        var (pane, row, segments) = (dark.At(65, 100), dark.At(65, 50), dark.FindDark(area).ToList());
+        Assert.Equal(Color.Parse("#DADBC8"), pane);
+        Assert.Equal(Color.Parse("#CFCDB4"), row);
+
+        var lit = Show(time with { IsLit = true });
+        Assert.Equal(Color.Parse("#F5DC82"), lit.At(65, 100));
+        Assert.Equal(Color.Parse("#EACB68"), lit.At(65, 50));
+        Assert.Equal(dark.At(137, 116), lit.At(137, 116)); // The colon
+        Assert.NotEmpty(segments);
+
+        // The edges of the segments are mixed with the pane, so only the middle of each is compared.
+        foreach (var center in TimeCenters)
+        {
+            var box = new Rect(center - 8, 106.5, 16, 37.5);
+            Assert.Equal(LitSegments(dark, box, 1.5), LitSegments(lit, box, 1.5));
+        }
+
+        Assert.Equal(pane, Show(time).At(65, 100));
+    }
+
+    /// <summary>
     /// REQ-11, REQ-12: the bell of the signal at the left, then the five bars of the alarm, together x 232 to 260 around
     /// y 50 (cfx400-look.md, Display, after M p. 5, p. 7), in every mode.
     /// </summary>
     [AvaloniaTheory]
     [InlineData("time")]
     [InlineData("alarm")]
+    [InlineData("stopwatch")]
     [InlineData("scientific")]
     [InlineData("C1")]
     public void MarksStandAtTheirPlaces(string display)
@@ -199,6 +256,7 @@ public sealed class DisplayLookTests
         {
             "time" => Time(new Cfx400Time("SU", "1-1", "1:11", "11", "PM", null)),
             "alarm" => Calculator("") with { Alarm = new Cfx400Alarm("1:11", "1:11", "AM", null) },
+            "stopwatch" => Stopwatch(new Cfx400StopwatchTime("11", "1:11", "11", IsSplit: true)),
             "scientific" => Calculator("0."),
             _ => Calculator("") with { ModeName = "C1" },
         };
@@ -227,10 +285,12 @@ public sealed class DisplayLookTests
     {
         var images = new HashSet<string>();
         var area = new Rect(60, 64, 90, 36);
-        foreach (var name in new[] { "SU", "MO", "TU", "WE", "TH", "FR", "SA", "C1", "C2", "AL" })
+        foreach (var name in new[] { "SU", "MO", "TU", "WE", "TH", "FR", "SA", "C1", "C2", "AL", "ST" })
         {
             var state = name == "AL"
                 ? Calculator("") with { Alarm = new Cfx400Alarm("1:11", "1:11", "", null) }
+                : name == "ST"
+                ? Stopwatch(new Cfx400StopwatchTime("11", "1:11", "11", IsSplit: false))
                 : name.StartsWith('C')
                 ? Calculator("") with { ModeName = name }
                 : Time(new Cfx400Time(name, "1-1", "1:11", "11", "", null)); // The date and the clock lie outside the area.
@@ -257,6 +317,7 @@ public sealed class DisplayLookTests
     [InlineData("error")]
     [InlineData("C1")]
     [InlineData("alarm")]
+    [InlineData("stopwatch")]
     public void SegmentsAreLitOnlyAtTheirPlaces(string display)
     {
         var state = display switch
@@ -266,6 +327,7 @@ public sealed class DisplayLookTests
             "base-n" => new Cfx400Display("88888888.", "", false, true, true, Cfx400AngleUnit.Deg, Cfx400KeyPosition.Inv, Cfx400Base.Hex),
             "error" => Calculator("0.") with { IsError = true },
             "alarm" => Calculator("") with { Alarm = new Cfx400Alarm("18:88", "18:88", "AM", null) },
+            "stopwatch" => Stopwatch(new Cfx400StopwatchTime("88", "18:88", "88", IsSplit: true)),
             _ => Calculator("") with { ModeName = "C1" },
         };
         state = state with { IsAlarmOn = true, IsSignalOn = true };
@@ -280,6 +342,7 @@ public sealed class DisplayLookTests
             new(135.25, 114.25, 3.5, 3.5), new(135.25, 131.25, 3.5, 3.5), // Colon
             new(86, 47, 20, 6), // PM, AM
             new(112, 47, 30, 6), // Unit or base
+            new(190, 47, 26, 6), // SPLIT
             new(75, 69, 5, 7), new(75, 82, 5, 6), // M, K
             new(154, 68, 29, 15), new(154, 86, 29, 5), // KEY
             new(72, 115, 7, 4), // Minus
@@ -298,6 +361,8 @@ public sealed class DisplayLookTests
         new(digits, "", false, false, false, Cfx400AngleUnit.Deg, Cfx400KeyPosition.Home);
 
     private static Cfx400Display Time(Cfx400Time time) => Calculator("") with { Time = time };
+
+    private static Cfx400Display Stopwatch(Cfx400StopwatchTime stopwatch) => Calculator("") with { Stopwatch = stopwatch };
 
     /// <summary>A word of the indicator row around its centre, 6 high.</summary>
     private static void AssertWord(Pixels frame, double centerX, string word)

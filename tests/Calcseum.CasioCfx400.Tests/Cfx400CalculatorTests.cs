@@ -27,7 +27,7 @@ public partial class Cfx400CalculatorTests
     {
         var cases = SharedCase.ReadAll();
 
-        Assert.True(cases.Length >= 445, $"Only {cases.Length} cases");
+        Assert.True(cases.Length >= 485, $"Only {cases.Length} cases");
         Assert.All(cases, row => Assert.Matches(Source(), row.Source));
         Assert.DoesNotContain(cases, row => string.IsNullOrWhiteSpace(row.Group));
         Assert.Equal(cases.Length, cases.Select(row => row.Steps).Distinct().Count());
@@ -41,6 +41,9 @@ public partial class Cfx400CalculatorTests
     [InlineData("4−6=", "no display")]
     [InlineData("{2026-06-30 10:00:00}CCCA<Signal>", "sounds <Alarm>")]
     [InlineData("{2026-06-30 10:00:00}CCCA<>", "sounds <Alarm>")]
+    [InlineData("{2026-06-30 10:00:00}CCCCA(1.5)[ST 00 0:00 01]", "shows ST 50 0:00 01")]
+    [InlineData("{2026-06-30 10:00:00}L[TU 6-30 10:00 00:AM]", "shows TU 6-30 10:00 00:AM Light")]
+    [InlineData("{2026-06-30 10:00:00}CCCCA(1[ST 00 0:00 01]", "unknown key")]
     public void BrokenCaseFailsAndIsNamed(string steps, string problem)
     {
         var failure = Assert.ThrowsAny<Xunit.Sdk.XunitException>(() => Keys.AssertDisplays("Group, source", steps));
@@ -137,7 +140,7 @@ public partial class Cfx400CalculatorTests
 
     /// <summary>
     /// REQ-06, decided 2026-12-28: <c>C2</c> and <c>C1</c> stay until the plugin ends them after 1 s. REQ-07: C on a
-    /// cleared base-n display goes to the alarm mode, and there to the time.
+    /// cleared base-n display goes to the alarm mode, there to the stopwatch, and there to the time.
     /// </summary>
     [Fact]
     public void ModeNameEndsWhenThePluginSays()
@@ -155,6 +158,8 @@ public partial class Cfx400CalculatorTests
 
         watch.Press(Cfx400Key.C);
         Assert.Equal("AL 12:00 12:00:AM", Keys.Read(watch.Display));
+        watch.Press(Cfx400Key.C);
+        Assert.Equal("ST 00 0:00 00", Keys.Read(watch.Display));
         watch.Press(Cfx400Key.C);
         Assert.Equal("TU 6-30 12:00 00:PM", Keys.Read(watch.Display));
         watch.Press(Cfx400Key.C);

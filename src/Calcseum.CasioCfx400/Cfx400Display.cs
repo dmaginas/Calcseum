@@ -58,6 +58,8 @@ public enum Cfx400Base
 /// <param name="Alarm">The alarm mode, or null in another mode. The other fields are as with the time.</param>
 /// <param name="IsAlarmOn">The alarm mark, five bars, in every mode (p. 5).</param>
 /// <param name="IsSignalOn">The time-signal mark, a bell, in every mode (p. 5).</param>
+/// <param name="Stopwatch">The stopwatch mode, or null in another mode. The other fields are as with the time.</param>
+/// <param name="IsLit">The light, while L is held in the time mode (p. 2).</param>
 public sealed record Cfx400Display(
     string Digits,
     string Exponent,
@@ -71,7 +73,9 @@ public sealed record Cfx400Display(
     Cfx400Time? Time = null,
     Cfx400Alarm? Alarm = null,
     bool IsAlarmOn = false,
-    bool IsSignalOn = false);
+    bool IsSignalOn = false,
+    Cfx400StopwatchTime? Stopwatch = null,
+    bool IsLit = false);
 
 /// <summary>The positions of the setting, in the order of A (p. 4).</summary>
 public enum Cfx400TimePart
@@ -108,3 +112,10 @@ public sealed record Cfx400Time(
 /// <param name="Half"><c>AM</c> or <c>PM</c> of the alarm time in the 12-hour system; <c>""</c> in the 24-hour system.</param>
 /// <param name="Setting">The position that flashes in the setting, hour or minute, or null outside the setting.</param>
 public sealed record Cfx400Alarm(string Now, string Clock, string Half, Cfx400TimePart? Setting);
+
+/// <summary>What the display shows in the stopwatch mode (p. 3, p. 6): <c>ST 99</c> and <c>23:59 59</c>.</summary>
+/// <param name="Hundredths">The 1/100 s at the right of the upper row, two digits, cut and not rounded: <c>99</c>.</param>
+/// <param name="Clock">Hours and minutes in the lower row, the hour without a leading zero: <c>0:00</c>.</param>
+/// <param name="Seconds">The seconds at the right of the lower row: <c>59</c>.</param>
+/// <param name="IsSplit">The sign <c>SPLIT</c>: the time shown is a split time.</param>
+public sealed record Cfx400StopwatchTime(string Hundredths, string Clock, string Seconds, bool IsSplit);

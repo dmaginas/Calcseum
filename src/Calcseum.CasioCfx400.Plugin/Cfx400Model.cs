@@ -7,7 +7,8 @@ namespace Calcseum.CasioCfx400.Plugin;
 
 /// <summary>
 /// The Casio CFX-400, a watch with a scientific calculator, module 463: the watch head without the bracelet,
-/// 34 × 42.5 mm (cfx400-look.md). For now its time mode, its two calculator modes, and its alarm mode.
+/// 34 × 42.5 mm (cfx400-look.md). It has the time, the scientific, the base-n, the alarm,
+/// and the stopwatch mode, and the light.
 /// </summary>
 public sealed class Cfx400Model : ICalculatorModel
 {

@@ -23,6 +23,10 @@ namespace Calcseum.CasioCfx400.Tests;
 /// <item>From the story "Users wake to the alarm of a Casio CFX-400": AlarmDisplay, AlarmSetting, AlarmStates, Alarm,
 /// AlarmStop: REQ-11; Signal: REQ-12; Jump: REQ-13; Demonstration: REQ-15; and more cases of Modes and Return. The cases
 /// of Modes from base-n to the time changed with it: the alarm mode is between.</item>
+/// <item>From the story "Users stop the time on a Casio CFX-400": Stopwatch, REQ-14; StopwatchBeep, REQ-15; Light, REQ-16;
+/// and more cases of Modes, AlarmStop, and Signal. The cases that go from the alarm mode to the time changed with it: the
+/// stopwatch mode is between. Three cases of Modes, Time, and Setting that press L in the time mode got a <c>U</c> after
+/// it, because L lights the display while it is held.</item>
 /// </list>
 /// </summary>
 /// <param name="Group">What the case is about, see above.</param>

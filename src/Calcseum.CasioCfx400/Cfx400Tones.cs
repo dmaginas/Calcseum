@@ -19,6 +19,9 @@ internal static class Cfx400Tones
     /// <summary>The hourly signal: one beep of 0.1 s.</summary>
     public static Tone Signal { get; } = Tone.Steady(Frequency, 0.1);
 
+    /// <summary>The start and the stop of the stopwatch: one beep of 0.05 s.</summary>
+    public static Tone Beep { get; } = Tone.Steady(Frequency, 0.05);
+
     /// <summary>The alarm from the time given after its start on: 4 beeps a second with equal gaps.</summary>
     public static Tone Alarm(TimeSpan elapsed = default)
     {

@@ -124,7 +124,7 @@ All places from W unless noted; the calculator places from M p. 7, scaled to the
   - Two characters at the left for the day (WE, FR) and for C1, C2, AL, ST: x 80–97 and 113–124 (W). They need more than seven segments (W, R); W and L are too small to show them.
     - Own choice: both fields are 17 wide, as the W at x 80–97; the second is centred on x 118.5, where W shows the narrower E (113–124), so it spans 110–127. Their segments are 2.2 wide.
   - Date at the right: month digits at about x 191–205 (inferred, blank in W) and 207–222; a short dash x 227–234 at y 82; day digits 234–246 and 252–265 (W).
-  - Alarm (M p. 5): the current time at the places of the date, with a colon in place of the dash; its dots 2.6 wide at y 77 and 87 (own choice). Stopwatch (M p. 6): the 1/100 s at the places of the day digits.
+  - Alarm (M p. 5): the current time at the places of the date, with a colon in place of the dash; its dots 2.6 wide at y 77 and 87 (own choice). Stopwatch (M p. 6): the 1/100 s at the places of the day digits, no dash and no colon; its hours, minutes, and seconds at the places of the time.
   - Calculator: M and K one above the other at the left, x 75–80, y 69–76 and 82–88 (M). The KEY box, x 154–183, y 68–83, four quarters, with the word KEY below it, y 86–91 (M). The exponent `-99` at x 222–261, y 69–89 (M); this matches the day digits and the dash of W, so own choice: the exponent uses those places.
 - Lower row:
   - Time (W): digits 16 wide, y 106.5–144 (37.5 high), stroke 4.5, upright, segments with cut ends. Hour digits x 76–92 and 108–123; colon x 135–139, dots 3.5, at y 116 and 133; minute digits x 152–167 and 183–198; second digits x 229–244 and 256–272.
@@ -145,7 +145,9 @@ W is overexposed on the right and warm; L has neutral light. The values are corr
 | Thin silver line | `#D8D8D0` |
 | LCD | `#DADBC8` (W lighter, L greyer) |
 | Indicator row shade | `#CFCDB4` (own choice) |
-| Lit segment | `#3A3B33` |
+| LCD while the light is on | `#F5DC82`, a warm yellow (own choice: no source shows it) |
+| Indicator row shade while the light is on | `#EACB68` (own choice) |
+| Lit segment | `#3A3B33`, also while the light is on |
 | White labels and squares | `#F2F2EE` |
 | CFX-400 | `#C9B26A` |
 | SCIENTIFIC CALCULATOR | `#D9CBA2` (W) |

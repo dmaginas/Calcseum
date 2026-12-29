@@ -3,11 +3,11 @@ using Calcseum.Sound;
 namespace Calcseum.CasioCfx400;
 
 /// <summary>
-/// The watch with its time mode, its two calculator modes, and its alarm mode, without a user interface, a clock, a file,
-/// or a sound device (cfx400-behaviour.md, Modes, Time and calendar, and Alarm and sounds). C steps through the modes in
-/// the order time, scientific, base-n, alarm, and back to the time (story 7 puts the stopwatch after the alarm); in a
+/// The watch with its time mode, its two calculator modes, its alarm mode, and its stopwatch, without a user interface, a
+/// clock, a file, or a sound device (cfx400-behaviour.md, Modes, Time and calendar, Alarm and sounds, and Stopwatch and
+/// light). C steps through the modes in the order time, scientific, base-n, alarm, stopwatch, and back to the time; in a
 /// calculator mode only when the display is cleared. The plugin passes the computer's local time with
-/// <see cref="SetComputerTime"/>, calls <see cref="Hold"/> when B was held 2 s and <see cref="Release"/> when a key goes
+/// <see cref="SetComputerTime"/> and the running time with <see cref="SetRunningTime"/>, calls <see cref="Hold"/> when B was held 2 s and <see cref="Release"/> when a key goes
 /// up, plays the tones of <see cref="ToneChanged"/>, ends <c>C1</c> and <c>C2</c> after 1 s with
 /// <see cref="EndModeName"/>, and keeps <see cref="Kept"/> in a file.
 /// </summary>
@@ -30,6 +30,7 @@ public sealed class Cfx400Watch
     private const string DayNames = "SUMOTUWETHFRSA";
 
     private readonly Cfx400Calculator _scientific;
+    private readonly Cfx400Stopwatch _stopwatch = new();
     private Cfx400BaseNCalculator _baseN = new();
     private Mode _mode = Mode.Time;
     private string _modeName = "";
@@ -58,6 +59,9 @@ public sealed class Cfx400Watch
 
     /// <summary>The last key was a B in the time mode outside the setting, so that holding it starts the setting.</summary>
     private bool _canHold;
+
+    /// <summary>L is held since it was pressed in the time mode, and the watch is still in that mode.</summary>
+    private bool _isLit;
 
     /// <summary>The minute of the shown time at the last key, counted from year 1.</summary>
     private long _lastKeyMinute;
@@ -89,6 +93,7 @@ public sealed class Cfx400Watch
         Scientific,
         BaseN,
         Alarm,
+        Stopwatch,
     }
 
     /// <summary>
@@ -114,11 +119,18 @@ public sealed class Cfx400Watch
                 Mode.BaseN => _baseN.Display,
                 _ => new Cfx400Display(
                     "", "", false, false, false, _scientific.Unit, Cfx400KeyPosition.Home,
-                    Time: _mode == Mode.Time ? ShowTime() : null, Alarm: _mode == Mode.Alarm ? ShowAlarm() : null),
+                    Time: _mode == Mode.Time ? ShowTime() : null, Alarm: _mode == Mode.Alarm ? ShowAlarm() : null,
+                    Stopwatch: _mode == Mode.Stopwatch ? ShowStopwatch() : null),
             };
-            return display with { ModeName = _modeName, IsAlarmOn = _isAlarmOn, IsSignalOn = _isSignalOn };
+            return display with
+            {
+                ModeName = _modeName, IsAlarmOn = _isAlarmOn, IsSignalOn = _isSignalOn, IsLit = _isLit,
+            };
         }
     }
+
+    /// <summary>The display shows a stopwatch that counts, so that its 1/100 s change all the time.</summary>
+    public bool ShowsCountingStopwatch => _mode == Mode.Stopwatch && _stopwatch is { IsRunning: true, IsSplit: false };
 
     /// <summary>
     /// The rest of the alarm or of the demonstration that sounds now, for a listener who turns the sound on meanwhile; else
@@ -130,9 +142,15 @@ public sealed class Cfx400Watch
     /// <summary>The time shown: the computer's time and the difference.</summary>
     private DateTime Shown => _computerTime + _difference;
 
+    /// <summary>The stopwatch runs on in every mode.</summary>
+    /// <param name="runningTime">
+    /// The time since the watch was opened. It never goes back, and setting the computer's clock does not change it.
+    /// </param>
+    public void SetRunningTime(TimeSpan runningTime) => _stopwatch.Advance(runningTime);
+
     /// <summary>
     /// The time runs on; a calculator mode left alone returns to the time at the 6th change of the minute after the last
-    /// key, the alarm mode at the 3rd. If the time goes back, the minutes count from the new minute (own choice of the
+    /// key, the alarm mode at the 3rd, the stopwatch mode never (decided 2026-12-29). If the time goes back, the minutes count from the new minute (own choice of the
     /// build). A time that runs into the alarm minute or a full hour sounds, a time that jumps does not.
     /// </summary>
     public void SetComputerTime(DateTime computerTime)
@@ -153,7 +171,8 @@ public sealed class Cfx400Watch
             _lastKeyMinute = minute;
         }
 
-        if (_mode != Mode.Time && minute - _lastKeyMinute >= (_mode == Mode.Alarm ? AlarmReturnMinutes : ReturnMinutes))
+        if (_mode is not (Mode.Time or Mode.Stopwatch)
+            && minute - _lastKeyMinute >= (_mode == Mode.Alarm ? AlarmReturnMinutes : ReturnMinutes))
         {
             // The calculation is cleared on the way: entering the scientific mode presses C, and base-n starts anew.
             _mode = Mode.Time;
@@ -210,9 +229,13 @@ public sealed class Cfx400Watch
             case Mode.Alarm:
                 PressInAlarm(key);
                 break;
+            case Mode.Stopwatch:
+                PressInStopwatch(key);
+                break;
         }
 
         _canHold = canHold;
+        _isLit &= _mode == Mode.Time;
         _lastKeyMinute = MinuteOf(Shown);
     }
 
@@ -229,12 +252,18 @@ public sealed class Cfx400Watch
         }
     }
 
-    /// <summary>The plugin tells that the key goes up. A that goes up ends the demonstration.</summary>
+    /// <summary>
+    /// The plugin tells that the key goes up. A that goes up ends the demonstration, and L the light.
+    /// </summary>
     public void Release(Cfx400Key key)
     {
         if (key == Cfx400Key.A)
         {
             EndDemonstration();
+        }
+        else if (key == Cfx400Key.L)
+        {
+            _isLit = false;
         }
     }
 
@@ -306,7 +335,7 @@ public sealed class Cfx400Watch
 
     /// <summary>
     /// A key in the alarm mode (p. 5): B starts and ends the setting at once, L steps through the states, a held A
-    /// sounds the alarm, and C goes on to the time. In the setting, A and C change between hour and minute, the digits
+    /// sounds the alarm, and C goes on to the stopwatch. In the setting, A and C change between hour and minute, the digits
     /// enter as in the setting of the time, and L does nothing (decided 2026-12-29).
     /// </summary>
     private void PressInAlarm(Cfx400Key key)
@@ -335,7 +364,7 @@ public sealed class Cfx400Watch
                 _setting = Cfx400TimePart.Hour;
                 break;
             case Cfx400Key.C:
-                _mode = Mode.Time;
+                _mode = Mode.Stopwatch;
                 break;
             case Cfx400Key.L:
                 // Both on, both off, only the alarm, only the signal, and back to both on.
@@ -350,6 +379,30 @@ public sealed class Cfx400Watch
             case Cfx400Key.A:
                 _demonstrationStart = _computerTime;
                 Report(Cfx400Tones.Alarm());
+                break;
+        }
+    }
+
+    /// <summary>
+    /// A key in the stopwatch mode (p. 6): A starts and stops with a beep, L takes and releases a split time and resets,
+    /// and C goes on to the time. Other keys do nothing (own choice).
+    /// </summary>
+    private void PressInStopwatch(Cfx400Key key)
+    {
+        switch (key)
+        {
+            case Cfx400Key.A:
+                if (_stopwatch.StartOrStop())
+                {
+                    Report(Cfx400Tones.Beep);
+                }
+
+                break;
+            case Cfx400Key.L:
+                _stopwatch.SplitOrReset();
+                break;
+            case Cfx400Key.C:
+                _mode = Mode.Time;
                 break;
         }
     }
@@ -369,9 +422,13 @@ public sealed class Cfx400Watch
         _alarmMinute = (hour * 60) + minute;
     }
 
-    /// <summary>A key in the time mode. True for a B that may be held to start the setting.</summary>
+    /// <summary>
+    /// A key in the time mode. L lights the display, also in the setting (own choice of the build). True for a B that may
+    /// be held to start the setting.
+    /// </summary>
     private bool PressInTime(Cfx400Key key)
     {
+        _isLit |= key == Cfx400Key.L;
         if (_setting is not { } setting)
         {
             switch (key)
@@ -490,6 +547,13 @@ public sealed class Cfx400Watch
         var shown = Shown;
         var (hour, minute) = (_alarmMinute / 60, _alarmMinute % 60);
         return new Cfx400Alarm(ShowClock(shown.Hour, shown.Minute), ShowClock(hour, minute), ShowHalf(hour), _setting);
+    }
+
+    private Cfx400StopwatchTime ShowStopwatch()
+    {
+        var shown = _stopwatch.Shown; // Below 24 hours, and each part is cut.
+        return new Cfx400StopwatchTime(
+            $"{shown.Milliseconds / 10:00}", $"{shown.Hours}:{shown.Minutes:00}", $"{shown.Seconds:00}", _stopwatch.IsSplit);
     }
 
     /// <summary>Hours and minutes in the system set, the hour without a leading zero.</summary>

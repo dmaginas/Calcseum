@@ -11,7 +11,8 @@ namespace Calcseum.CasioCfx400.Plugin;
 /// signal and the five bars of the alarm. The upper row shows the two characters of the day or of the mode name at the
 /// left, the date, the current time in the alarm mode, or the exponent at the right, and <c>M</c>, <c>K</c>, and the key function
 /// indicator <c>KEY</c> in a calculator mode. The lower row shows the time or the alarm time, or the minus sign, the 8 digits with their
-/// point, and <c>E</c> after an error. In the setting, the flashing position is dark while <see cref="HidesSetting"/> is
+/// point, and <c>E</c> after an error. The stopwatch mode shows <c>ST</c> and the 1/100 s in the upper row, its time in
+/// the lower row, and <c>SPLIT</c> in the indicator row. While the light is on, the pane is yellow. In the setting, the flashing position is dark while <see cref="HidesSetting"/> is
 /// true. All places are in the units of cfx400-look.md.
 /// </summary>
 public sealed class LiquidCrystalDisplay : Control
@@ -38,6 +39,9 @@ public sealed class LiquidCrystalDisplay : Control
     internal static readonly Point HalfCenter = new(96, 50);
 
     internal static readonly Point UnitCenter = new(127, 50);
+
+    /// <summary>The centre of <c>SPLIT</c> in the indicator row (M p. 6).</summary>
+    internal static readonly Point SplitCenter = new(203, 50);
 
     /// <summary>
     /// The marks: the bell at the left, then the bars, together x 232–260 around y 50 (M p. 5, p. 7). How the room is
@@ -84,12 +88,19 @@ public sealed class LiquidCrystalDisplay : Control
 
     private const double PointSize = 3;
     private const string AlarmName = "AL";
+    private const string StopwatchName = "ST";
+    private const string SplitWord = "SPLIT";
     private const double PointDistance = 11;
     private const double ColonX = 137;
     private const double ColonSize = 3.5;
 
     private static readonly IBrush PaneBrush = Paint.Solid("#DADBC8");
     private static readonly IBrush ShadeBrush = Paint.Solid("#CFCDB4");
+
+    /// <summary>Pane and indicator row while the light is on: a warm yellow, own choice, as no source shows it.</summary>
+    private static readonly IBrush LitPaneBrush = Paint.Solid("#F5DC82");
+    private static readonly IBrush LitShadeBrush = Paint.Solid("#EACB68");
+
     private static readonly IBrush SegmentBrush = Paint.Solid("#3A3B33");
     private static readonly IPen FramePen = Paint.Line(SegmentBrush, 0.8);
     private static readonly IPen MarkPen = Paint.Line(SegmentBrush, 1);
@@ -99,9 +110,9 @@ public sealed class LiquidCrystalDisplay : Control
     private static readonly Geometry ShadeShape = Paint.RoundedRect(IndicatorRow, 2, 0);
 
     private static readonly Dictionary<string, Label> Words = new[]
-        { "PM", "AM", "DEG", "RAD", "GRA", "DEC", "BIN", "OCT", "HEX" }
+        { "PM", "AM", "DEG", "RAD", "GRA", "DEC", "BIN", "OCT", "HEX", SplitWord }
         .ToDictionary(word => word, word => new Label(SegmentBrush, LabelPart.Write(
-            word is "PM" or "AM" ? HalfCenter.X : UnitCenter.X, HalfCenter.Y + 3, 6, 30, new Run(word, Letters))));
+            (word is "PM" or "AM" ? HalfCenter : word == SplitWord ? SplitCenter : UnitCenter).X, HalfCenter.Y + 3, 6, 30, new Run(word, Letters))));
 
     /// <summary>The bell of our own drawing: its body with the rim, and the clapper below.</summary>
     private static readonly Label SignalMark = new(
@@ -145,12 +156,14 @@ public sealed class LiquidCrystalDisplay : Control
     /// <summary>
     /// The digits as the display shows them, for tests: <c>E 0.</c> after an error, the name of a mode, or the time:
     /// <c>TU 6-30 10:58 50 PM</c>, while the year flashes <c>TU 6-30 2026 PM</c>, and in the alarm mode
-    /// <c>AL 10:58 6:45 AM</c>.
+    /// <c>AL 10:58 6:45 AM</c>, in the stopwatch mode <c>ST 34 0:00 12 SPLIT</c>.
     /// </summary>
     public string Text => State is not { } state ? ""
         : state.Time is { } time ? string.Join(' ', new[] { time.Day, time.Date, time.Clock, time.Seconds, time.Half }
             .Where(part => part.Length > 0))
         : state.Alarm is { } alarm ? $"{AlarmName} {alarm.Now} {alarm.Clock} {alarm.Half}".TrimEnd()
+        : state.Stopwatch is { } stopwatch
+            ? $"{StopwatchName} {stopwatch.Hundredths} {stopwatch.Clock} {stopwatch.Seconds}{(stopwatch.IsSplit ? " " + SplitWord : "")}"
         : state.ModeName.Length > 0 ? state.ModeName
         : (state.IsError ? "E " : "") + state.Digits;
 
@@ -176,8 +189,9 @@ public sealed class LiquidCrystalDisplay : Control
     public override void Render(DrawingContext context)
     {
         using var places = context.PushTransform(Matrix.CreateTranslation(-Pane.X, -Pane.Y));
-        context.DrawRectangle(PaneBrush, null, Pane, 2, 2);
-        context.DrawGeometry(ShadeBrush, null, ShadeShape);
+        var isLit = State is { IsLit: true };
+        context.DrawRectangle(isLit ? LitPaneBrush : PaneBrush, null, Pane, 2, 2);
+        context.DrawGeometry(isLit ? LitShadeBrush : ShadeBrush, null, ShadeShape);
         if (State is not { } state)
         {
             return;
@@ -202,6 +216,12 @@ public sealed class LiquidCrystalDisplay : Control
         if (state.Alarm is { } alarm)
         {
             DrawAlarm(context, alarm, HidesSetting ? alarm.Setting : null);
+            return;
+        }
+
+        if (state.Stopwatch is { } stopwatch)
+        {
+            DrawStopwatch(context, stopwatch);
             return;
         }
 
@@ -358,6 +378,23 @@ public sealed class LiquidCrystalDisplay : Control
         }
 
         DrawClock(context, alarm.Clock, hidden);
+    }
+
+    /// <summary>
+    /// The stopwatch mode (M p. 6): <c>ST</c>, the 1/100 s at the places of the day digits, and hours, minutes, and seconds
+    /// at those of the time.
+    /// </summary>
+    private static void DrawStopwatch(DrawingContext context, Cfx400StopwatchTime stopwatch)
+    {
+        DrawDay(context, StopwatchName);
+        DrawDigits(context, stopwatch.Hundredths, DateDigits[2..]);
+        if (stopwatch.IsSplit)
+        {
+            Words[SplitWord].Draw(context);
+        }
+
+        DrawClock(context, stopwatch.Clock, null);
+        DrawDigits(context, stopwatch.Seconds, TimeDigits[4..]);
     }
 
     /// <summary>Hours and minutes in the lower row; the hidden one, if any, is left dark.</summary>

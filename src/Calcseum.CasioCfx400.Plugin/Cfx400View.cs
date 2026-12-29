@@ -7,8 +7,8 @@ using Calcseum.Sound;
 namespace Calcseum.CasioCfx400.Plugin;
 
 /// <summary>
-/// The CFX-400: passes the computer's local time, the clicks on the keys and the buttons, and the computer keyboard to
-/// the watch, and shows its display. It ends the name of a mode, <c>C1</c> or <c>C2</c>, after 1 s, tells the watch when B has been held
+/// The CFX-400: passes the computer's local time, the time since it was opened, the clicks on the keys and the buttons,
+/// and the computer keyboard to the watch, and shows its display. It ends the name of a mode, <c>C1</c> or <c>C2</c>, after 1 s, tells the watch when B has been held
 /// 2 s and when a key goes up, and flashes the position of the setting at 1 Hz (decided 2026-12-28). It plays the tones
 /// of the watch while the sound is on in the menu. After a key that changes what the watch keeps, it writes the state
 /// file.
@@ -26,7 +26,16 @@ public sealed class Cfx400View : CalculatorView, ISoundSource
     /// <summary>The time, the name, and the hold are checked about 20 times per second.</summary>
     private static readonly TimeSpan TickTime = TimeSpan.FromMilliseconds(50);
 
+    /// <summary>
+    /// While the 1/100 s of the stopwatch run on the display: about 60 times per second. The system timer of Windows has
+    /// steps of about 15.6 ms, so 16 ms would often wait for two of them and give only about 36 ticks per second.
+    /// </summary>
+    private static readonly TimeSpan FastTickTime = TimeSpan.FromMilliseconds(15);
+
     private readonly TimeProvider _clock;
+
+    /// <summary>The stopwatch counts from here on, so that setting the computer's clock does not change it.</summary>
+    private readonly long _openedAt;
 
     private readonly Action<Tone> _play;
 
@@ -60,6 +69,7 @@ public sealed class Cfx400View : CalculatorView, ISoundSource
     public Cfx400View(string folder, TimeProvider clock, Action<Tone> play)
     {
         _clock = clock;
+        _openedAt = clock.GetTimestamp();
         _play = play;
         _file = new StateFile(folder);
         _watch = new Cfx400Watch(LocalTime, _file.Read());
@@ -71,7 +81,7 @@ public sealed class Cfx400View : CalculatorView, ISoundSource
         {
             var key = new CalculatorKey(place);
             key.Click += (_, _) => Press(place.Key);
-            key.Released += () => _watch.Release(place.Key);
+            key.Released += () => Release(place.Key);
             _keys.Add(place.Key, key);
             Children.Add(key);
         }
@@ -102,6 +112,9 @@ public sealed class Cfx400View : CalculatorView, ISoundSource
             _play(value ? _watch.CurrentTone : Tone.Silence);
         }
     }
+
+    /// <summary>How often the view looks at its clock now, for tests.</summary>
+    internal TimeSpan TickInterval => _timer.Interval;
 
     private DateTime LocalTime => _clock.GetLocalNow().DateTime;
 
@@ -145,7 +158,7 @@ public sealed class Cfx400View : CalculatorView, ISoundSource
     /// </summary>
     internal void AdvanceTime()
     {
-        _watch.SetComputerTime(LocalTime);
+        PassTime();
         if (_watch.Display.ModeName.Length > 0 && _clock.GetElapsedTime(_modeNameShownAt) >= ModeNameTime)
         {
             _watch.EndModeName();
@@ -194,9 +207,23 @@ public sealed class Cfx400View : CalculatorView, ISoundSource
         }
     }
 
+    private void PassTime()
+    {
+        _watch.SetRunningTime(_clock.GetElapsedTime(_openedAt));
+        _watch.SetComputerTime(LocalTime);
+    }
+
+    /// <summary>The light goes out at once.</summary>
+    private void Release(Cfx400Key key)
+    {
+        _watch.Release(key);
+        ShowState();
+    }
+
+    /// <summary>The key counts at its press, not at the next tick.</summary>
     private void Press(Cfx400Key key)
     {
-        _watch.SetComputerTime(LocalTime);
+        PassTime();
         var modeName = _watch.Display.ModeName;
         _watch.Press(key);
         var now = _clock.GetTimestamp();
@@ -222,5 +249,10 @@ public sealed class Cfx400View : CalculatorView, ISoundSource
         _display.State = state;
         _display.HidesSetting = (state.Time?.Setting ?? state.Alarm?.Setting) is not null
             && _clock.GetElapsedTime(_flashStartedAt).Ticks % FlashTime.Ticks >= FlashTime.Ticks / 2;
+        var tickTime = _watch.ShowsCountingStopwatch ? FastTickTime : TickTime;
+        if (_timer.Interval != tickTime)
+        {
+            _timer.Interval = tickTime;
+        }
     }
 }
