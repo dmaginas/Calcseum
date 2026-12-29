@@ -6,7 +6,7 @@ Every operating system brings a calculator app, but it is always the same calcul
 
 **[Download for Windows](https://github.com/dmaginas/Calcseum/releases/latest)**: unpack `Calcseum-win-x64.zip` and start `Calcseum.exe`. Nothing has to be installed.
 
-> Status: version 1.0.0. All four models are complete, with all of their keys and switches: the HP-35, the Texas Instruments Datamath II, the Casio MG-880, and the Sharp EL-531TH. The Casio CFX-400 is complete in the desktop app too; its web model has no sound yet.
+> Status: version 1.0.0. All four models are complete, with all of their keys and switches: the HP-35, the Texas Instruments Datamath II, the Casio MG-880, and the Sharp EL-531TH. The Casio CFX-400 is complete too, in the desktop app and in the web version.
 
 The HP-35 from 1972 is a simulator. It behaves like the original (stack, keys, display format, errors) but calculates with modern mathematics, so the last digits can differ. If you supply [a ROM file](#rom-file), an emulator of the original processor runs the original program at its original speed instead. The Datamath II (TI-2500 II) from 1974 is a simulator too, with 8 digits that are cut and not rounded, constants, and percent. The MG-880 from 1980 is a simulator too, with 8 digits, constants, percent, a memory, the game Digital Invader, and a melody mode. Its tones are calculated; there is no recording. The EL-531TH, a scientific school calculator of the 2010s, is a simulator too. It calculates with 14 digits and shows 10. The [HP 48GX](#hp-48gx) from 1993 is in work: it is an emulator that needs a ROM file of yours. It calculates, beeps, loads and saves objects as files, and takes memory cards. The [Casio CFX-400](#casio-cfx-400), a watch of the 1980s with a scientific calculator, is a simulator with the time, an alarm, a stopwatch, a scientific mode that calculates with 12 digits and shows 8, and a mode for other number bases. More models follow later. This repository contains no ROMs.
 
@@ -351,7 +351,7 @@ The HP 48GX keeps its memory when you close it or choose another model: programs
 
 ### Casio CFX-400
 
-The CFX-400 has the time, two calculator modes, an alarm, and a stopwatch. The drawing shows the watch head without the bracelet, and "Calcseum" stands in the place of the logo. The [web version](#web-version) has it too, without sound for now.
+The CFX-400 has the time, two calculator modes, an alarm, and a stopwatch. The drawing shows the watch head without the bracelet, and "Calcseum" stands in the place of the logo. The [web version](#web-version) has it too, with [sound](#sound-in-the-web-version).
 
 The watch has four buttons at its sides and 16 keys below the display. The mouse presses all of them. The manual names the buttons B, C, L, and A; the watch prints what they do:
 
@@ -399,7 +399,7 @@ The web EL-531TH calculates with equations, functions, fractions, times, number 
 
 The web HP 48GX runs the original program as in the desktop app, with a ROM file that you choose in its menu. Calcseum contains no ROM, and you need the right to use the one that you choose. Without one, its display shows `ROM FILE MISSING`. The [README of the model](https://github.com/dmaginas/calcseum-models/blob/main/models/hp-48gx/README.md#rom-file) describes the file and the lines of the menu. The browser keeps the file for your next visit, as for the [HP-35](#rom-file-in-the-web-version). It also keeps the memory of the calculator on your device, one for each ROM: programs, variables, stack, settings, and memory cards are there at your next visit, and the clock gets the time of the device. `Remove ROM file` keeps this memory. ON-A-F and then NO clears it as on the original, with Esc, A, and F on the computer keyboard, and the browser deletes it when you clear the data of the site or close a private window. [More about the kept memory](https://github.com/dmaginas/calcseum-models/blob/main/models/hp-48gx/README.md#kept-memory) is in the README of the model. Its beeper [sounds](#sound-in-the-web-version) as in the desktop app. It [loads and saves objects as files](#objects-as-files) and takes [memory cards](#memory-cards); a message over the calculator says why a file or a card was refused, and its button, Enter, or Esc closes it. Its drawing and its [computer keyboard](#computer-keyboard) are those of the desktop app, so `4.7`, Enter, `2.1`, W shows `25.7872779682` there too. While the page is hidden, it stands still, and at the return its clock gets the missed time.
 
-The web CFX-400 has all five modes, the drawing, and the [computer keyboard](#casio-cfx-400) of the desktop app, but no sound yet: the alarm, the hourly signal, and the beeps of the stopwatch are silent, and a key during the 20 seconds of the alarm only ends it. It shows the time of the device. The browser keeps the memory, the angle unit, the choice of 12 or 24 hours, the difference to the time of the device, and the alarm for your next visit. While the page is hidden, no alarm begins; at the return, the time and the stopwatch are right. Whether the stopwatch counts the sleep of the computer depends on the browser. A finger may also touch the case around the small button C/ADJ. [More about it](https://github.com/dmaginas/calcseum-models/blob/main/models/cfx-400/README.md) is in the README of the model.
+The web CFX-400 has all five modes, the drawing, and the [computer keyboard](#casio-cfx-400) of the desktop app, and the [sound](#sound-in-the-web-version) of the alarm, the hourly signal, and the stopwatch. It shows the time of the device. The browser keeps the memory, the angle unit, the choice of 12 or 24 hours, the difference to the time of the device, and the alarm for your next visit. While the page is hidden, no alarm begins, and none is made up later; at the return, the time and the stopwatch are right. Whether the stopwatch counts the sleep of the computer depends on the browser. A finger may also touch the case around the small button C/ADJ. [More about it](https://github.com/dmaginas/calcseum-models/blob/main/models/cfx-400/README.md) is in the README of the model.
 
 - Press the keys with the mouse or a finger. A key counts when it goes down. On the HP-35 and the HP 48GX, a finger may also touch the gap beside a key: the nearer key counts.
 - `Menu` at the top left shows the models and marks the current one. Choose another one to switch to it; it is then switched on and has no earlier numbers, except the HP 48GX, which goes on where it was. The grey line below the models names the engine that calculates. `Licences` opens the licences of the parts inside.
@@ -411,12 +411,14 @@ The web CFX-400 has all five modes, the drawing, and the [computer keyboard](#ca
 
 ### Sound in the web version
 
-The MG-880 plays its tones and its song in the browser too, and the HP 48GX the tones of its beeper: `BEEP`, the error beep, and the alarms. They are calculated; there is no recording.
+The MG-880 plays its tones and its song in the browser too, and the HP 48GX the tones of its beeper: `BEEP`, the error beep, and the alarms. The CFX-400 sounds its alarm, its hourly signal, and the beeps of its stopwatch. All tones are calculated; there is no recording.
 
 - `Sound` in the menu turns the sound off and on. The browser keeps the choice, and it counts for all models with sound from [calcseum-models](https://github.com/dmaginas/calcseum-models). If the browser refuses to store it, it counts until you close the page or choose another model.
 - An iPhone that is set to silent stays silent. Turn the silent mode off to hear the calculators.
 - A browser allows sound only after a click, a touch, or a key. If it stays silent when you use only the computer keyboard, click once on the calculator.
-- While the page is hidden, both are silent. A tone of the HP 48GX does not go on at the return, and an alarm of this time sounds only then.
+- The alarm of the CFX-400 comes without a key. So click or touch the watch once after the page has loaded; before that, it can stay silent, without a message. If the browser allows the sound during an alarm, you hear the rest of its 20 seconds.
+- While the page is hidden, all are silent. A tone of the HP 48GX does not go on at the return, and an alarm of this time sounds only then. The CFX-400 sounds no alarm of this time; of an alarm that began before, you hear the rest if you return within its 20 seconds.
+- A phone with its screen off, and a window that the browser counts as hidden, sound nothing.
 - If the browser cannot play sound, everything else works.
 
 ### ROM file in the web version

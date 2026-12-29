@@ -385,9 +385,11 @@ Own choices of the build:
 
 ### Web version
 
-Where the web version differs from the desktop app. It has no sound yet: an alarm runs without being heard, and a key then only ends it.
+Where the web version differs from the desktop app. The tones are the same.
 
 - **Hidden page (decided 2026-12-29):** a hidden page counts as not shown. An alarm or a signal of this time does not sound, and none is made up later. The time and the stopwatch are right at the return.
+- **Return during an alarm (decided 2026-12-29):** at the return to the page within the 20 s of an alarm that began before, its rest is heard.
+- **Sound that the browser refuses (decided 2026-12-29):** a browser allows sound only after an action of the user. An alarm that it keeps silent shows no message; only the documents explain it.
 - **Kept state (decided 2026-12-29):** the browser keeps the same values under the name `cfx-400.state`, with the same rules for a damaged state. If it refuses, the values stay until the page is closed, without a message.
 - **Touch (decided 2026-12-29):** for a finger, the area of B is as large as that of C, 42 × 38 units, because the pusher is tiny on a phone.
 
@@ -400,3 +402,7 @@ Own choices of the build:
 - **Speed of the display:** the time, the name of the mode, the hold, and the flashing follow the frames of the browser. A key passes the time first, so it counts at its press.
 - **Area of B:** x −20 to 22, y 41 to 79 of cfx400-look.md, under the other buttons and keys, and only for a finger. The mouse and a pen need the 30 × 24 units of the desktop.
 - **Held finger:** a small move of the finger or a long press does not end the hold of a key.
+- **Opening the sound output:** each click, touch, and key on the watch opens it, also without a tone and on the free case, so that the browser allows an alarm that comes later without a key. It pauses after 30 s of silence, and the next tone opens it again.
+- **Late sound:** if the browser allows the sound within 0.5 s after the start of the alarm or of the demonstration, it is heard from its start, because opening the device takes a moment; later, only the rest is heard. The same counts when the browser interrupts the sound, as for a call. Nothing is heard of an alarm that is over or that a key ended. A signal or a beep is heard up to 1 s after its end, else not at all.
+- **Sound off, hidden page:** both end a tone at once. When the sound is on and the page visible again, the rest of the alarm or of the demonstration is heard, not a signal or a beep. The choice `Sound` is common to all models of calcseum-models.
+- **Limits:** after loading, the watch can be silent until the first click, touch, or key on it. A phone with its screen off, and a window that the browser counts as hidden, sound nothing. An iPhone that is set to silent stays silent.
