@@ -36,9 +36,12 @@ internal static class WindowDriver
     }
 
     /// <summary>The window shows the first model, and the menu offers all of them.</summary>
-    public static MainWindow Open(params ICalculatorModel[] models)
+    public static MainWindow Open(params ICalculatorModel[] models) => Open(null, models);
+
+    /// <param name="sound">A test that changes the sound uses its own file.</param>
+    public static MainWindow Open(SoundFile? sound, params ICalculatorModel[] models)
     {
-        var window = new MainWindow(models, models[0], LastModel, SoundSetting, new StorageFileChooser());
+        var window = new MainWindow(models, models[0], LastModel, sound ?? SoundSetting, new StorageFileChooser());
         window.Show();
         Dispatcher.UIThread.RunJobs(); // The keys get their final places.
         return window;
@@ -81,6 +84,14 @@ internal static class WindowDriver
     {
         window.ContextMenu!.Items.OfType<MenuItem>().Single(item => name.Equals(item.Header))
             .RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+        Dispatcher.UIThread.RunJobs();
+    }
+
+    public static MenuItem SoundItem(Window window) => window.FindControl<MenuItem>("SoundItem")!;
+
+    public static void ChooseSound(Window window)
+    {
+        SoundItem(window).RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
         Dispatcher.UIThread.RunJobs();
     }
 

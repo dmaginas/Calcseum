@@ -20,6 +20,9 @@ namespace Calcseum.CasioCfx400.Tests;
 /// <item>From the story "Users tell the time on a Casio CFX-400": Modes, REQ-07, with the cases of BaseNSwitch and
 /// BaseNError that now reach the time; Return, REQ-08; Time, REQ-09; Setting, REQ-10. These steps begin with a computer
 /// time.</item>
+/// <item>From the story "Users wake to the alarm of a Casio CFX-400": AlarmDisplay, AlarmSetting, AlarmStates, Alarm,
+/// AlarmStop: REQ-11; Signal: REQ-12; Jump: REQ-13; Demonstration: REQ-15; and more cases of Modes and Return. The cases
+/// of Modes from base-n to the time changed with it: the alarm mode is between.</item>
 /// </list>
 /// </summary>
 /// <param name="Group">What the case is about, see above.</param>

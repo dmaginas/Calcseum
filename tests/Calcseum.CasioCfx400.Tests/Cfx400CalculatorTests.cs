@@ -1,4 +1,6 @@
 using System.Reflection;
+using System.Reflection.Metadata;
+using System.Reflection.PortableExecutable;
 using System.Text.RegularExpressions;
 
 namespace Calcseum.CasioCfx400.Tests;
@@ -25,18 +27,20 @@ public partial class Cfx400CalculatorTests
     {
         var cases = SharedCase.ReadAll();
 
-        Assert.True(cases.Length >= 320, $"Only {cases.Length} cases");
+        Assert.True(cases.Length >= 445, $"Only {cases.Length} cases");
         Assert.All(cases, row => Assert.Matches(Source(), row.Source));
         Assert.DoesNotContain(cases, row => string.IsNullOrWhiteSpace(row.Group));
         Assert.Equal(cases.Length, cases.Select(row => row.Steps).Distinct().Count());
     }
 
-    /// <summary>Invented broken cases: a wrong display, an unknown key, and no display.</summary>
+    /// <summary>Invented broken cases: a wrong display, an unknown key, no display, and a wrong tone.</summary>
     [Theory]
     [InlineData("4−6=[-3.]", "shows -2.")]
     [InlineData("4X6=[-2.]", "unknown key")]
     [InlineData("4−6=[-2.]X", "unknown key")]
     [InlineData("4−6=", "no display")]
+    [InlineData("{2026-06-30 10:00:00}CCCA<Signal>", "sounds <Alarm>")]
+    [InlineData("{2026-06-30 10:00:00}CCCA<>", "sounds <Alarm>")]
     public void BrokenCaseFailsAndIsNamed(string steps, string problem)
     {
         var failure = Assert.ThrowsAny<Xunit.Sdk.XunitException>(() => Keys.AssertDisplays("Group, source", steps));
@@ -133,7 +137,7 @@ public partial class Cfx400CalculatorTests
 
     /// <summary>
     /// REQ-06, decided 2026-12-28: <c>C2</c> and <c>C1</c> stay until the plugin ends them after 1 s. REQ-07: C on a
-    /// cleared base-n display goes to the time.
+    /// cleared base-n display goes to the alarm mode, and there to the time.
     /// </summary>
     [Fact]
     public void ModeNameEndsWhenThePluginSays()
@@ -149,6 +153,8 @@ public partial class Cfx400CalculatorTests
         watch.EndModeName();
         Assert.Equal("0.:DEC", Keys.Read(watch.Display));
 
+        watch.Press(Cfx400Key.C);
+        Assert.Equal("AL 12:00 12:00:AM", Keys.Read(watch.Display));
         watch.Press(Cfx400Key.C);
         Assert.Equal("TU 6-30 12:00 00:PM", Keys.Read(watch.Display));
         watch.Press(Cfx400Key.C);
@@ -260,7 +266,7 @@ public partial class Cfx400CalculatorTests
         }
     }
 
-    /// <summary>INV-3: the engine has no user interface, no clock, no sound, and no static state that changes.</summary>
+    /// <summary>INV-3: the engine has no user interface, no clock, no sound device, and no static state that changes.</summary>
     [Fact]
     public void EngineHasNoStateOfItsOwnBeyondEachCalculator()
     {
@@ -268,7 +274,15 @@ public partial class Cfx400CalculatorTests
         Assert.DoesNotContain(
             engine.GetReferencedAssemblies(),
             reference => reference.Name!.StartsWith("Avalonia", StringComparison.Ordinal)
-                || reference.Name.StartsWith("Calcseum", StringComparison.Ordinal));
+                || (reference.Name.StartsWith("Calcseum", StringComparison.Ordinal) && reference.Name != "Calcseum.Sound"));
+
+        // Of the sound library, only the description of a tone.
+        using var file = new PEReader(File.OpenRead(engine.Location));
+        var metadata = file.GetMetadataReader();
+        Assert.Equal(["Tone", "TonePart"], metadata.TypeReferences.Select(metadata.GetTypeReference)
+            .Where(type => metadata.GetString(type.Namespace) == "Calcseum.Sound")
+            .Select(type => metadata.GetString(type.Name)).Order());
+
         var staticFields = engine.GetTypes()
             .Where(type => !type.Name.Contains('<')) // Generated code, as of GeneratedRegex.
             .SelectMany(type => type.GetFields(BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic))

@@ -2,16 +2,18 @@ using Avalonia;
 using Avalonia.Input;
 using Avalonia.Threading;
 using Calcseum.Plugins;
+using Calcseum.Sound;
 
 namespace Calcseum.CasioCfx400.Plugin;
 
 /// <summary>
 /// The CFX-400: passes the computer's local time, the clicks on the keys and the buttons, and the computer keyboard to
 /// the watch, and shows its display. It ends the name of a mode, <c>C1</c> or <c>C2</c>, after 1 s, tells the watch when B has been held
-/// 2 s, and flashes the position of the setting at 1 Hz (decided 2026-12-28). After a key that changes what the watch
-/// keeps, it writes the state file.
+/// 2 s and when a key goes up, and flashes the position of the setting at 1 Hz (decided 2026-12-28). It plays the tones
+/// of the watch while the sound is on in the menu. After a key that changes what the watch keeps, it writes the state
+/// file.
 /// </summary>
-public sealed class Cfx400View : CalculatorView
+public sealed class Cfx400View : CalculatorView, ISoundSource
 {
     private static readonly TimeSpan ModeNameTime = TimeSpan.FromSeconds(1);
 
@@ -25,6 +27,8 @@ public sealed class Cfx400View : CalculatorView
     private static readonly TimeSpan TickTime = TimeSpan.FromMilliseconds(50);
 
     private readonly TimeProvider _clock;
+
+    private readonly Action<Tone> _play;
 
     private readonly StateFile _file;
 
@@ -48,20 +52,26 @@ public sealed class Cfx400View : CalculatorView
 
     private long _flashStartedAt;
 
+    private bool _isSoundOn = true;
+
     /// <param name="folder">Where the state file is kept.</param>
     /// <param name="clock">Tells the local time and how much time has passed.</param>
-    public Cfx400View(string folder, TimeProvider clock)
+    /// <param name="play">Plays a tone instead of the one before. It must return at once.</param>
+    public Cfx400View(string folder, TimeProvider clock, Action<Tone> play)
     {
         _clock = clock;
+        _play = play;
         _file = new StateFile(folder);
         _watch = new Cfx400Watch(LocalTime, _file.Read());
         _written = _watch.Kept;
+        _watch.ToneChanged += PlayIfOn;
         Children.Add(new CaseDrawing());
         Children.Add(_display);
         foreach (var place in KeyPlace.Keys.Concat(KeyPlace.Buttons))
         {
             var key = new CalculatorKey(place);
             key.Click += (_, _) => Press(place.Key);
+            key.Released += () => _watch.Release(place.Key);
             _keys.Add(place.Key, key);
             Children.Add(key);
         }
@@ -71,6 +81,27 @@ public sealed class Cfx400View : CalculatorView
     }
 
     public override string EngineLine => "Simulator";
+
+    /// <summary>The alarm goes on without sound, so the rest of it is heard when the sound comes back.</summary>
+    public bool IsSoundOn
+    {
+        get => _isSoundOn;
+        set
+        {
+            if (value == _isSoundOn)
+            {
+                return;
+            }
+
+            if (value)
+            {
+                AdvanceTime(); // Still silent: the rest of the alarm counts from now.
+            }
+
+            _isSoundOn = value;
+            _play(value ? _watch.CurrentTone : Tone.Silence);
+        }
+    }
 
     private DateTime LocalTime => _clock.GetLocalNow().DateTime;
 
@@ -148,20 +179,30 @@ public sealed class Cfx400View : CalculatorView
     {
         base.OnDetachedFromVisualTree(e);
         _timer.Stop();
+        _play(Tone.Silence); // Another model, or the app closes.
     }
 
     /// <summary>The place of the key stays the same when Shift changes meanwhile. Virtual keyboards have no places.</summary>
     private static Enum IdentifyKey(KeyEventArgs e) =>
         e.PhysicalKey != PhysicalKey.None ? e.PhysicalKey : e.Key;
 
+    private void PlayIfOn(Tone tone)
+    {
+        if (_isSoundOn)
+        {
+            _play(tone);
+        }
+    }
+
     private void Press(Cfx400Key key)
     {
         _watch.SetComputerTime(LocalTime);
+        var modeName = _watch.Display.ModeName;
         _watch.Press(key);
         var now = _clock.GetTimestamp();
         _bPressedAt = key == Cfx400Key.B ? now : null;
         _flashStartedAt = now;
-        if (_watch.Display.ModeName.Length > 0)
+        if (_watch.Display.ModeName != modeName) // The key that stops the alarm leaves the name as it was.
         {
             _modeNameShownAt = now;
         }
@@ -179,7 +220,7 @@ public sealed class Cfx400View : CalculatorView
     {
         var state = _watch.Display;
         _display.State = state;
-        _display.HidesSetting = state.Time?.Setting is not null
+        _display.HidesSetting = (state.Time?.Setting ?? state.Alarm?.Setting) is not null
             && _clock.GetElapsedTime(_flashStartedAt).Ticks % FlashTime.Ticks >= FlashTime.Ticks / 2;
     }
 }

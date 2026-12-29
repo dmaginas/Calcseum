@@ -48,13 +48,16 @@ public enum Cfx400Base
 /// base, with the hex digits <c>A b C d E F</c>, and no exponent, angle unit, or <c>M</c> is shown.
 /// </param>
 /// <param name="ModeName">
-/// <c>C1</c> or <c>C2</c> on entering a mode, or <c>""</c>. While it is shown, the display shows only the name and the
-/// key function indicator.
+/// <c>C1</c> or <c>C2</c> on entering a mode, or <c>""</c>. While it is shown, the display shows only the name, the key
+/// function indicator, and the marks.
 /// </param>
 /// <param name="Time">
-/// The time mode, or null in a calculator mode. With the time, the display shows only the time: the fields of the
-/// calculator are empty, without signs, and the unit is the kept one, which is not shown.
+/// The time mode, or null in another mode. With the time, the display shows only the time and the marks: the fields of
+/// the calculator are empty, without signs, and the unit is the kept one, which is not shown.
 /// </param>
+/// <param name="Alarm">The alarm mode, or null in another mode. The other fields are as with the time.</param>
+/// <param name="IsAlarmOn">The alarm mark, five bars, in every mode (p. 5).</param>
+/// <param name="IsSignalOn">The time-signal mark, a bell, in every mode (p. 5).</param>
 public sealed record Cfx400Display(
     string Digits,
     string Exponent,
@@ -65,7 +68,10 @@ public sealed record Cfx400Display(
     Cfx400KeyPosition Position,
     Cfx400Base? Base = null,
     string ModeName = "",
-    Cfx400Time? Time = null);
+    Cfx400Time? Time = null,
+    Cfx400Alarm? Alarm = null,
+    bool IsAlarmOn = false,
+    bool IsSignalOn = false);
 
 /// <summary>The positions of the setting, in the order of A (p. 4).</summary>
 public enum Cfx400TimePart
@@ -95,3 +101,10 @@ public sealed record Cfx400Time(
     string Seconds,
     string Half,
     Cfx400TimePart? Setting);
+
+/// <summary>What the display shows in the alarm mode (p. 5): <c>AL 10:58</c> and <c>6:45</c> with <c>AM</c>.</summary>
+/// <param name="Now">The time shown by the watch, small in the upper row, in the system set, without its half.</param>
+/// <param name="Clock">The alarm time in the lower row, the hour without a leading zero: <c>6:45</c>.</param>
+/// <param name="Half"><c>AM</c> or <c>PM</c> of the alarm time in the 12-hour system; <c>""</c> in the 24-hour system.</param>
+/// <param name="Setting">The position that flashes in the setting, hour or minute, or null outside the setting.</param>
+public sealed record Cfx400Alarm(string Now, string Clock, string Half, Cfx400TimePart? Setting);

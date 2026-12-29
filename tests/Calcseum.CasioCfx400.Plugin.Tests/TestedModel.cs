@@ -1,6 +1,7 @@
 using Avalonia;
 using Avalonia.Media;
 using Calcseum.Plugins;
+using Calcseum.Sound;
 
 namespace Calcseum.CasioCfx400.Plugin.Tests;
 
@@ -8,7 +9,7 @@ namespace Calcseum.CasioCfx400.Plugin.Tests;
 /// The CFX-400 with a clock that moves only when a test says so, and a folder of its own for the state file, which
 /// does not exist until the view writes into it. It never reads or writes the profile of the user; only
 /// AppFindsAndStartsTheModel starts the real model, which reads the user's state file and, with no key pressed, never
-/// writes it.
+/// writes it; its sound is off. No other test can open a sound device.
 /// </summary>
 internal sealed class TestedModel : ICalculatorModel
 {
@@ -28,6 +29,12 @@ internal sealed class TestedModel : ICalculatorModel
 
     public string Folder { get; }
 
+    /// <summary>The tones that the view plays. No test opens a sound device.</summary>
+    public List<Tone> Tones { get; } = [];
+
+    /// <summary>What plays the tones instead of <see cref="Tones"/>.</summary>
+    public Action<Tone>? Play { get; init; }
+
     public string StatePath => Path.Combine(Folder, StateFile.Name);
 
     public string Name => _model.Name;
@@ -41,7 +48,7 @@ internal sealed class TestedModel : ICalculatorModel
     /// <summary>The computer's local time now.</summary>
     public DateTime Now => _clock.GetLocalNow().DateTime;
 
-    public CalculatorView CreateView() => new Cfx400View(Folder, _clock);
+    public CalculatorView CreateView() => new Cfx400View(Folder, _clock, Play ?? Tones.Add);
 
     public void WriteState(string text)
     {

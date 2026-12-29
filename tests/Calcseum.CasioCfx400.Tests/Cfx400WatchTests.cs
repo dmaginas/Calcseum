@@ -1,8 +1,11 @@
+using Calcseum.Sound;
+
 namespace Calcseum.CasioCfx400.Tests;
 
 /// <summary>
-/// The time mode, the hold of B, and the kept state, from the story "Users tell the time on a Casio CFX-400". The cases
-/// of the time in the file are in the groups Modes, Return, Time, and Setting, see <see cref="SharedCase"/>.
+/// The time mode, the hold of B, and the kept state, from the story "Users tell the time on a Casio CFX-400"; the rest of
+/// a tone and the kept alarm, from the story "Users wake to the alarm of a Casio CFX-400". The cases of the time and the
+/// alarm in the file are in the groups named in <see cref="SharedCase"/>.
 /// </summary>
 public class Cfx400WatchTests
 {
@@ -79,7 +82,7 @@ public class Cfx400WatchTests
         Assert.True(kept.Is24Hour);
         Assert.Equal(Cfx400AngleUnit.Rad, kept.Unit);
         var text = kept.ToText();
-        Assert.Equal("""{"difference": -33000000000, "is24Hour": true, "unit": "Rad", "memory": "5E0"}""", text);
+        Assert.Equal("""{"difference": -33000000000, "is24Hour": true, "unit": "Rad", "memory": "5E0", "alarm": 0, "isAlarmOn": false, "isSignalOn": false}""", text);
         Assert.Equal(kept, Cfx400KeptState.FromText(text));
 
         var again = new Cfx400Watch(Tuesday.AddHours(1), Cfx400KeptState.FromText(text));
@@ -96,7 +99,7 @@ public class Cfx400WatchTests
     [InlineData("1E-99")]
     public void MemoryTextComesBack(string memory)
     {
-        var text = $$"""{"difference": 0, "is24Hour": false, "unit": "Gra", "memory": "{{memory}}"}""";
+        var text = $$"""{"difference": 0, "is24Hour": false, "unit": "Gra", "memory": "{{memory}}", "alarm": 0, "isAlarmOn": false, "isSignalOn": false}""";
         var kept = Cfx400KeptState.FromText(text);
 
         Assert.NotNull(kept);
@@ -127,6 +130,14 @@ public class Cfx400WatchTests
     [InlineData("""{"difference": 0, "is24Hour": true, "unit": "Rad", "memory": "5-E0"}""")]
     [InlineData("""{"difference": 0, "is24Hour": true, "unit": "Rad", "memory": " 5E0"}""")]
     [InlineData("""{"difference": 0, "is24Hour": true, "unit": "Rad", "memory": "5E99999999999"}""")]
+    [InlineData("""{"difference": 0, "is24Hour": true, "unit": "Rad", "memory": "5E0", "alarm": -1}""")]
+    [InlineData("""{"difference": 0, "is24Hour": true, "unit": "Rad", "memory": "5E0", "alarm": 1440}""")]
+    [InlineData("""{"difference": 0, "is24Hour": true, "unit": "Rad", "memory": "5E0", "alarm": 7.5}""")]
+    [InlineData("""{"difference": 0, "is24Hour": true, "unit": "Rad", "memory": "5E0", "alarm": "6:45"}""")]
+    [InlineData("""{"difference": 0, "is24Hour": true, "unit": "Rad", "memory": "5E0", "alarm": null}""")]
+    [InlineData("""{"difference": 0, "is24Hour": true, "unit": "Rad", "memory": "5E0", "isAlarmOn": 1}""")]
+    [InlineData("""{"difference": 0, "is24Hour": true, "unit": "Rad", "memory": "5E0", "isAlarmOn": null}""")]
+    [InlineData("""{"difference": 0, "is24Hour": true, "unit": "Rad", "memory": "5E0", "isSignalOn": "true"}""")]
     [InlineData("{\"difference\": 0, \"is24Hour\": true, \"unit\": \"Rad\", \"memory\": \"5E0\"")]
     public void DamagedTextIsNoState(string text)
     {
@@ -134,12 +145,97 @@ public class Cfx400WatchTests
         Assert.Equal(new Cfx400Watch(Tuesday, null).Display, new Cfx400Watch(Tuesday, Cfx400KeptState.FromText(text)).Display);
     }
 
-    /// <summary>Own choice of the build: values beside the four are ignored, so that a later story may add some.</summary>
+    /// <summary>REQ-17, own choice: the alarm time and both states come back, and the marks with them.</summary>
+    [Fact]
+    public void AlarmComesBack()
+    {
+        var watch = new Cfx400Watch(Tuesday, null);
+        Press(watch, Cfx400Key.C, Cfx400Key.C, Cfx400Key.C, Cfx400Key.B, Cfx400Key.Digit7, Cfx400Key.A);
+        Press(watch, Cfx400Key.Digit3, Cfx400Key.Digit0, Cfx400Key.B, Cfx400Key.L);
+        var text = watch.Kept.ToText();
+        Assert.Equal(
+            """{"difference": 0, "is24Hour": false, "unit": "Deg", "memory": "0E0", "alarm": 450, "isAlarmOn": true, "isSignalOn": false}""",
+            text);
+
+        var again = new Cfx400Watch(Tuesday, Cfx400KeptState.FromText(text));
+        Assert.Equal(watch.Kept, again.Kept);
+        Press(again, Cfx400Key.C, Cfx400Key.C, Cfx400Key.C);
+        Assert.Equal("AL 10:58 7:30:AM Alarm", Keys.Read(again.Display));
+        Press(again, Cfx400Key.L);
+        Assert.Equal("AL 10:58 7:30:AM Signal", Keys.Read(Reopen(again)));
+
+        static Cfx400Display Reopen(Cfx400Watch watch)
+        {
+            var next = new Cfx400Watch(Tuesday, Cfx400KeptState.FromText(watch.Kept.ToText()));
+            Press(next, Cfx400Key.C, Cfx400Key.C, Cfx400Key.C);
+            return next.Display;
+        }
+    }
+
+    /// <summary>REQ-17, own choice: a state from before the alarm mode keeps its values and gets the alarm of a new watch.</summary>
+    [Fact]
+    public void StateWithoutTheAlarmIsNotDamaged()
+    {
+        var kept = Cfx400KeptState.FromText(
+            """{"difference": 600000000, "is24Hour": true, "unit": "Rad", "memory": "5E0"}""");
+
+        Assert.NotNull(kept);
+        Assert.Equal(TimeSpan.FromMinutes(1), kept.Difference);
+        Assert.True(kept.Is24Hour);
+        Assert.Equal(Cfx400AngleUnit.Rad, kept.Unit);
+        Assert.Equal((0, false, false), (kept.AlarmMinute, kept.IsAlarmOn, kept.IsSignalOn));
+        var watch = new Cfx400Watch(Tuesday, kept);
+        Press(watch, Cfx400Key.C, Cfx400Key.L, Cfx400Key.Divide);
+        Assert.Equal("5.:M RAD", Keys.Read(watch.Display));
+    }
+
+    /// <summary>
+    /// REQ-19, own choice: for a listener who turns the sound on meanwhile, the rest of the alarm of 20 s, and of the
+    /// demonstration; a signal does not come back.
+    /// </summary>
+    [Fact]
+    public void CurrentToneIsTheRestOfTheAlarm()
+    {
+        var start = new DateTime(2026, 6, 30, 6, 44, 59);
+        var kept = Cfx400KeptState.FromText(
+            """{"difference": 0, "is24Hour": true, "unit": "Deg", "memory": "0E0", "alarm": 405, "isAlarmOn": true, "isSignalOn": true}""");
+        var watch = new Cfx400Watch(start, kept);
+        Assert.Same(Tone.Silence, watch.CurrentTone);
+        watch.SetComputerTime(start.AddSeconds(1));
+        Assert.Equal("Alarm", Keys.Name(watch.CurrentTone));
+
+        watch.SetComputerTime(start.AddSeconds(1 + 5.05)); // 0.075 s of a beep are left.
+        var rest = watch.CurrentTone.Parts;
+        Assert.Equal(0.075, rest[0].Length!.Value.TotalSeconds, 6);
+        Assert.Equal(1, rest[0].Volume);
+        Assert.Equal(0.125, rest[1].Length!.Value.TotalSeconds, 6);
+        Assert.Equal(0, rest[1].Volume);
+        Assert.Equal(20 - 5.05, rest.Sum(part => part.Length!.Value.TotalSeconds), 6);
+
+        watch.SetComputerTime(start.AddSeconds(21));
+        Assert.Same(Tone.Silence, watch.CurrentTone);
+
+        Press(watch, Cfx400Key.C, Cfx400Key.C, Cfx400Key.C, Cfx400Key.A);
+        watch.SetComputerTime(start.AddSeconds(23));
+        Assert.Equal(18, watch.CurrentTone.Parts.Sum(part => part.Length!.Value.TotalSeconds), 6);
+        watch.Release(Cfx400Key.A);
+        Assert.Same(Tone.Silence, watch.CurrentTone);
+
+        var hour = new DateTime(2026, 6, 30, 10, 0, 0);
+        watch.SetComputerTime(hour.AddSeconds(-1));
+        var tones = new List<Tone>();
+        watch.ToneChanged += tones.Add;
+        watch.SetComputerTime(hour);
+        Assert.Equal("Signal", Keys.Name(Assert.Single(tones)));
+        Assert.Same(Tone.Silence, watch.CurrentTone);
+    }
+
+    /// <summary>Own choice of the build: other values are ignored, so that a later story may add some.</summary>
     [Fact]
     public void OtherValuesAreIgnored()
     {
         var kept = Cfx400KeptState.FromText(
-            """{"alarm": "6:45", "difference": 600000000, "is24Hour": true, "unit": "Deg", "memory": "25E-1"}""");
+            """{"stopwatch": "6:45", "difference": 600000000, "is24Hour": true, "unit": "Deg", "memory": "25E-1"}""");
 
         Assert.NotNull(kept);
         Assert.Equal(TimeSpan.FromMinutes(1), kept.Difference);

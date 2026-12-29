@@ -296,7 +296,7 @@ The manual does not settle these cases. Each is a proposal, **not from the manua
 - **F1 and F2:** a function key brings the indicator home; a digit, an operation key, or B also does. C sets it home.
 - **Entry:** further digits beyond 8 do nothing; a second point does nothing; +/− after EXP changes the sign of the exponent. A digit after a result starts a new number, and a third exponent digit pushes out the first (both decided 2026-12-28). EXP without a typed number takes 1, as on other Casio calculators. A typed number shows its zeros at the end until a key takes it. B also after a result: the number shown becomes 0, and the calculation stays. DEG, RAD, and GRA change only the unit; a number being typed goes on.
 - **C1 and C2 (decided 2026-12-28):** shown for 1 s on entering the mode, then `0.`; any key ends it early.
-- **Reaching the mode (decided 2026-12-28):** the watch opens in the time mode; C there shows `C1` and then `0.`. Until story 4, the mode order is time, scientific, base-n, and back to the time (see Time and modes).
+- **Reaching the mode (decided 2026-12-28):** the watch opens in the time mode; C there shows `C1` and then `0.`. Until story 7, the mode order is time, scientific, base-n, alarm, and back to the time (see Time and modes).
 - **Leaving a calculator mode:** when the watch returns to the time by itself, the calculation is cleared; the memory and the angle unit stay. The angle unit is DEG after a new battery.
 
 ### Base-n
@@ -307,10 +307,10 @@ The manual does not settle these cases. Each is a proposal, **not from the manua
 - Division cuts the result to an integer. A result outside the range of the base is an error.
 - **Decimal range (decided 2026-12-28):** the display has 8 digits, so a decimal result beyond −99999999 or 99999999 is an error, although the figure reaches ±2147483647. HEX, OCT, and BIN keep 32, 24, and 8 bits. A conversion that does not fit its base is an error.
 - **Priority (decided 2026-12-28):** × ÷ before + −, these before AND, AND before OR and XOR; equal ones from left to right. Constants only for + − × ÷.
-- **Reaching the mode (decided 2026-12-28):** C with a cleared display in the scientific mode shows `C2`, then `0.` with `DEC`; C with a cleared display in the base-n mode goes on to the time. The base-n mode starts in DEC; the memory and the angle unit stay.
+- **Reaching the mode (decided 2026-12-28):** C with a cleared display in the scientific mode shows `C2`, then `0.` with `DEC`; C with a cleared display in the base-n mode goes on to the alarm mode. The base-n mode starts in DEC; the memory and the angle unit stay.
 - Negative numbers show with a minus sign in DEC and as the two's complement in the other bases.
 - **Cleared display (own choice of the build):** the display is cleared at the start, after C, and on entering a mode, until a key other than L or A. In both modes, a key that does nothing leaves it cleared: `)` without an open bracket and % outside a × b or a ÷ b in the scientific mode, a digit of no base, the point, and EXP in base-n. B ends it.
-- **The name of the mode (own choice of the build):** a key during `C1` or `C2` ends the name and then acts as usual; so C C in a cleared scientific mode goes to base-n and on to the time, and a third C to the scientific mode again. The plugin ends the name after 1 s.
+- **The name of the mode (own choice of the build):** a key during `C1` or `C2` ends the name and then acts as usual; so C C in a cleared scientific mode goes to base-n and on to the alarm mode, and a third C to the time. The plugin ends the name after 1 s.
 - **Entering (own choice of the build):** the base-n mode starts anew each time, in DEC and at home; the scientific mode comes back with `0.`, at home, with its memory and angle unit.
 - **Memory and unit (own choice of the build):** `M` and the angle unit are not shown in base-n; the memory stays.
 - **Keys that do nothing (own choice of the build):** a digit of no base, the point, and EXP in INV change nothing, not even the indicator: INV stays lit. Every other key in INV brings the indicator home.
@@ -332,19 +332,19 @@ The manual does not settle these cases. Each is a proposal, **not from the manua
 - A date that does not exist after the setting (30 February) becomes the last day of the month. Digits beyond the range of a position (hour 25) do nothing.
 - In the 12-hour system, `AM` or `PM` shows in the time and the alarm mode. The 12/24 choice also applies to the alarm and the setting.
 - C leaves the alarm and the stopwatch modes at once; only the calculator modes need a cleared display.
-- **Mode order, story 3 (decided 2026-12-28):** until story 4, C steps through time, scientific, base-n, and back to the time; story 4 puts the alarm after base-n, and story 7 the stopwatch after the alarm.
-- **Opening (decided 2026-12-28):** the watch opens in the time mode. It keeps only the memory, the angle unit, the 12/24 choice, and the difference to the computer's time; a calculation in progress is not kept.
+- **Mode order (decided 2026-12-28):** since story 4, C steps through time, scientific, base-n, alarm, and back to the time; story 7 puts the stopwatch after the alarm.
+- **Opening (decided 2026-12-28):** the watch opens in the time mode. It keeps only the memory, the angle unit, the 12/24 choice, the difference to the computer's time, and the alarm (see Alarm and sounds); a calculation in progress is not kept.
 - **Digits in the setting (decided 2026-12-28):** a digit enters from the right into the two digits of the position (hour 10, then `2` `3`: `2`, `23`); if the two digits are beyond the range, the digit alone is taken (`2` `5`: `2`, `5`); if that is beyond the range too, the position stays (month 6, then `0`: `6`). The hour is typed in 24 hours and shown in the system set. Digits other than 0 do nothing while the seconds flash. The time runs on during the setting.
 - **Year in the setting (decided 2026-12-28):** while the year flashes, the lower row shows its four digits (`2026`) in place of hours and minutes, and the seconds are dark; the upper row stays.
 
 Own choices of the build:
 
 - **Holding B:** the hold counts only for a B pressed in the time mode outside the setting, with no key since; a B that ends the setting and is held starts nothing. A B held in a calculator mode only clears the entry.
-- **Return:** the return counts the minutes of the shown time from the minute of the last key; if the time goes back, it counts from the new minute. The setting has no return. A key during `C1` or `C2` counts as a key.
+- **Return:** the return counts the minutes of the shown time from the minute of the last key; if the time goes back, it counts from the new minute. The setting of the time has no return. A key during `C1` or `C2` counts as a key.
 - **Setting:** setting the seconds also sets the parts of a second to 0. Each digit changes the difference at once. The date takes 1 to 31 in every month: a typed date that the month does not have (`31` in June) is shown as typed until B or until the date changes by itself, and counts as the last day of the month; the day of the week is that of the last day. A month or a year typed after it keeps the typed date: 31 May, month `6`, shows `6-31` and counts as 30 June; then `7` gives 31 July.
 - **Flashing:** the flashing position is shown in the first half and dark in the second half of each second, counted from the last key, so that a key shows its digit at once.
 - **Display of the time:** the hour has no leading zero, also in 24 hours (`0:05`), and neither have month and date (`7-4`). The upper row shows the day of the week at the left and the date at the right; the lower row the hours and minutes, the seconds at their right in the size of the hours, as photo W of cfx400-look.md shows, and `AM` or `PM` at its left. The key function indicator, `M`, and the angle unit are not shown in the time mode.
-- **Kept state:** JSON in the file `casio-cfx-400-state.json` in the folder `Calcseum` of the local application data: `{"difference": ticks, "is24Hour": true, "unit": "Rad", "memory": "5E0"}`, the memory with all its 12 digits. It is damaged when it is not JSON, a value is missing or of the wrong kind, the unit is unknown, the memory has more than 12 digits or is beyond the range, or the difference is over 36 600 days; other values are ignored. The plugin writes it after each key that changes it, in one step through a temporary file; a failed write goes unnoticed, and the next change tries again. A damaged file is replaced at the next change.
+- **Kept state:** JSON in the file `casio-cfx-400-state.json` in the folder `Calcseum` of the local application data: `{"difference": ticks, "is24Hour": true, "unit": "Rad", "memory": "5E0", "alarm": minutes of the day, "isAlarmOn": true, "isSignalOn": false}`, the memory with all its 12 digits. The three values of the alarm may each be missing. It is damaged when it is not JSON, a value is missing or of the wrong kind, the unit is unknown, the memory has more than 12 digits or is beyond the range, the difference is over 36 600 days, or the alarm is not a whole number from 0 to 1439; other values are ignored. The plugin writes it after each key that changes it, in one step through a temporary file; a failed write goes unnoticed, and the next change tries again. A damaged file is replaced at the next change.
 
 ### Alarm and sounds
 
@@ -355,6 +355,15 @@ Own choices of the build:
 - **Return:** without a key, the alarm mode returns to the time at the 3rd change of the minute, also out of its setting; the set value stays.
 - **When it sounds:** when the shown time runs into the alarm minute or a full hour, in every mode, also while the watch is minimized. A time that jumps past it, by setting or because the computer slept, sounds nothing. If both fall together, only the alarm sounds.
 - **Kept state:** the alarm time and the on or off state of alarm and signal are kept. A state file without them is not damaged: they are those of a new watch.
+
+Own choices of the build:
+
+- **Running and jumping:** a step of the computer's time of more than 0 and at most 5 s is running; a longer or a negative one is a jump. So a short stall of the app loses no alarm. A change of the time by the keys is never running.
+- **Length:** the alarm sounds while the computer's time lies within 20 s after its start; a jump out of these 20 s ends it at once. The 80 beeps last 0.125 s each, with equal gaps.
+- **Stopping:** the key that stops the alarm counts as a key for the return. It leaves `C1` and `C2` as they are, starts no demonstration, and a B that is held after it starts no setting. A key during an alarm that is not heard, because the sound is off or there is no device, also only ends it.
+- **Demonstration:** it lasts as long as A is held, and starts anew each 20 s. In the setting, A only moves the position. Another key ends the demonstration and then acts as usual, and so does the return to the time, which counts from the press of A. An alarm that falls into it starts anew and goes on when A goes up. The hourly signal does not sound during it.
+- **Sound off and on:** "sound on" brings back the rest of the alarm or of the demonstration, not a signal.
+- **Display:** the current time in the upper row has no `AM` or `PM`; the one shown belongs to the alarm time. The marks also show with `C1` and `C2`. The flashing is as in the setting of the time.
 
 ### Stopwatch and light
 

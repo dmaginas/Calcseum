@@ -31,6 +31,7 @@ public class StartTests
         Assert.Equal(
             [
                 "casio-cfx-400/Calcseum.CasioCfx400.Plugin.dll", "casio-cfx-400/Calcseum.CasioCfx400.dll",
+                "casio-cfx-400/Calcseum.Sound.dll",
                 "casio-mg-880/Calcseum.CasioMg880.Plugin.dll", "casio-mg-880/Calcseum.CasioMg880.dll",
                 "casio-mg-880/Calcseum.Sound.dll",
                 "hp-35/Calcseum.Hp35.Plugin.dll", "hp-35/Calcseum.Hp35.dll",

@@ -1,4 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
+  <!-- Only for Tone and TonePart: the engine opens no sound device. -->
+  <ItemGroup>
+    <ProjectReference Include="..\Calcseum.Sound\Calcseum.Sound.csproj" />
+  </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="Calcseum.CasioCfx400.Tests" />
   </ItemGroup>

@@ -21,24 +21,28 @@ public sealed class Cfx400WindowTests
         Assert.Contains("Casio CFX-400", PluginFolder.LoadModels(PluginFolder.DefaultPath).Select(model => model.Name));
         Assert.True(File.Exists(Path.Combine(PluginFolder.DefaultPath, "casio-cfx-400", "Calcseum.CasioCfx400.dll")));
 
+        // The real model could sound the user's alarm, so the sound is off, and the window closes at the end.
+        var silent = new SoundFile(Path.Combine(AppContext.BaseDirectory, "profile", "silent"));
+        silent.Write(isOn: false);
         var window = Assert.IsType<MainWindow>(
-            StartWindow.Create(["--model", "Casio CFX-400"], PluginFolder.DefaultPath, LastModel, SoundSetting));
+            StartWindow.Create(["--model", "Casio CFX-400"], PluginFolder.DefaultPath, LastModel, silent));
         window.Show();
         Dispatcher.UIThread.RunJobs();
 
         Assert.IsType<Cfx400View>(View(window));
         Assert.NotNull(State(window).Time);
         Assert.Null(State(window).Time!.Setting);
+        window.Close();
     }
 
-    /// <summary>The view has no sound and no entries of its own in the menu yet (sound: story 4).</summary>
+    /// <summary>The view has sound, and no entries of its own in the menu.</summary>
     [AvaloniaFact]
-    public void ViewOffersNoMenuEntriesAndNoSound()
+    public void ViewOffersTheSoundAndNoOtherMenuEntries()
     {
         var view = new TestedModel().CreateView();
 
         Assert.IsNotAssignableFrom<IMenuEntrySource>(view);
-        Assert.IsNotAssignableFrom<ISoundSource>(view);
+        Assert.True(Assert.IsAssignableFrom<ISoundSource>(view).IsSoundOn);
         Assert.Equal("Simulator", view.EngineLine);
     }
 
@@ -211,8 +215,8 @@ public sealed class Cfx400WindowTests
     }
 
     /// <summary>
-    /// REQ-06, decided 2026-12-28: C on a cleared display goes to base-n, and REQ-07 on to the time and to the scientific
-    /// mode; <c>C2</c> and <c>C1</c> stay for 1 s or until the next key. The memory and the angle unit stay.
+    /// REQ-06, decided 2026-12-28: C on a cleared display goes to base-n, and REQ-07 on to the alarm mode, to the time, and
+    /// to the scientific mode; <c>C2</c> and <c>C1</c> stay for 1 s or until the next key. The memory and the angle unit stay.
     /// </summary>
     [AvaloniaFact]
     public void CSwitchesTheModeAndTheNameEndsAfterOneSecond()
@@ -233,6 +237,8 @@ public sealed class Cfx400WindowTests
         Assert.Equal(Cfx400Base.Dec, State(window).Base);
         Assert.False(State(window).HasMemory);
 
+        Click(window, "C");
+        Assert.Equal("AL 10:58 12:00 AM", Display(window).Text);
         Click(window, "C");
         Assert.Equal("TU 6-30 10:58 52 PM", Display(window).Text);
         Click(window, "C");
@@ -279,7 +285,7 @@ public sealed class Cfx400WindowTests
         string[] cases =
         [
             "", "L", "A", "5L×C", "12++", "A×", "A−", "99999999+1=", "1÷1000=", "1÷0=", "12.5125", "12.5125A0",
-            "5L7", "5", "8", "C", "CCC", "C=", "C=A", "C=A÷", "C=A8", "C=A9", "C=12++", "C=1÷0=", "C=A÷A0A1A2A3A4A5",
+            "5L7", "5", "8", "C", "CC", "CCLL", "CCCC", "C=", "C=A", "C=A÷", "C=A8", "C=A9", "C=12++", "C=1÷0=", "C=A÷A0A1A2A3A4A5",
         ];
         var images = new HashSet<string>();
         foreach (var keys in cases)
@@ -301,6 +307,70 @@ public sealed class Cfx400WindowTests
         }
 
         Assert.Equal(Pixels("C="), Pixels("5L×A×CC="));
+    }
+
+    /// <summary>
+    /// REQ-11, REQ-12 (manual A p. 3, p. 5): the four states of the marks look different in every mode; in the setting of
+    /// the alarm, the hour and the minute are dark in their turn.
+    /// </summary>
+    [AvaloniaFact]
+    public void DisplayDrawsTheAlarmAndItsMarks()
+    {
+        var images = new HashSet<string>();
+        void Add(MainWindow window, string name) =>
+            Assert.True(images.Add(ReadDisplayPixels(window)), $"{name} looks like an earlier case");
+
+        foreach (var toMode in new[] { "", "C", "CC", "CC=", "CCC", "C=" })
+        {
+            for (var state = 0; state < 4; state++)
+            {
+                var opened = Open(new TestedModel());
+                Click(opened, "CCC" + new string('L', state) + "C" + toMode);
+                Add(opened, $"{state} L, then {toMode}");
+                opened.Close();
+            }
+        }
+
+        var model = new TestedModel();
+        var window = Open(model);
+        Click(window, "CCCB");
+        Assert.False(Display(window).HidesSetting);
+        model.PassTime(TimeSpan.FromMilliseconds(500));
+        AdvanceTime(window);
+        Assert.True(Display(window).HidesSetting);
+        Add(window, "Hour dark");
+        Click(window, "A");
+        Assert.False(Display(window).HidesSetting);
+        model.PassTime(TimeSpan.FromMilliseconds(500));
+        AdvanceTime(window);
+        Add(window, "Minute dark");
+    }
+
+    /// <summary>
+    /// REQ-17, own choice: the alarm time and the state come back. A file from before the alarm mode keeps its values and
+    /// gets the alarm of a new watch.
+    /// </summary>
+    [AvaloniaFact]
+    public void AlarmComesBackAfterARestart()
+    {
+        var model = new TestedModel();
+        model.WriteState("""{"difference": 600000000, "is24Hour": true, "unit": "Rad", "memory": "5E0"}""");
+        var window = Open(model);
+        Assert.Equal("TU 6-30 22:59 50", Display(window).Text);
+        Click(window, "CL÷");
+        Assert.Equal("5.", Display(window).Text);
+        Assert.Equal(Cfx400AngleUnit.Rad, State(window).Unit);
+        Click(window, "CCC");
+        Assert.Equal("AL 22:59 0:00", Display(window).Text);
+        Assert.False(State(window).IsAlarmOn || State(window).IsSignalOn);
+
+        Click(window, "B7A30BL");
+        window.Close();
+        window = Open(new TestedModel(model.Folder));
+        Assert.True(State(window).IsAlarmOn);
+        Assert.False(State(window).IsSignalOn);
+        Click(window, "CCC");
+        Assert.Equal("AL 22:59 7:30", Display(window).Text);
     }
 
     /// <summary>REQ-09, REQ-17: the watch opens in the time mode with the computer's local time, which runs on.</summary>

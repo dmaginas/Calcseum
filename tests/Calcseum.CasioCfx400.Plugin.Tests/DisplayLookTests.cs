@@ -158,6 +158,67 @@ public sealed class DisplayLookTests
     }
 
     /// <summary>
+    /// REQ-11: AL and the alarm time stand at the places of the day and the hours, the current time at those of the date,
+    /// with a colon for the dash (cfx400-look.md, Display, after M p. 5).
+    /// </summary>
+    [AvaloniaFact]
+    public void AlarmLightsItsPlaces()
+    {
+        var frame = Show(Calculator("") with { Alarm = new Cfx400Alarm("88:88", "88:88", "AM", null) });
+        Assert.All(DateCenters, center => Assert.Equal(
+            "abcdefg", string.Concat(LitSegments(frame, new Rect(center - 7, Upper, 14, UpperHeight), 1))));
+        Assert.All(TimeCenters[..4], center => Assert.Equal(
+            "abcdefg", string.Concat(LitSegments(frame, new Rect(center - 8, 106.5, 16, 37.5), 1.5))));
+        Assert.All(TimeCenters[4..], center => Assert.Empty(LitSegments(frame, new Rect(center - 8, 106.5, 16, 37.5), 1.5)));
+        Assert.False(frame.IsDark(229.5, 82)); // No dash
+        Assert.True(frame.IsDark(229.5, 77));
+        Assert.True(frame.IsDark(229.5, 87));
+        Assert.True(frame.IsDark(137, 116));
+        Assert.True(frame.IsDark(137, 133));
+        Assert.Equal("def", string.Concat(LitSegments(frame, DayFields[1], 1))); // L
+        AssertWord(frame, 96, "AM");
+
+        frame = Show(Calculator("") with { Alarm = new Cfx400Alarm("8:11", "8:11", "", null) });
+        Assert.Empty(LitSegments(frame, new Rect(DateCenters[0] - 7, Upper, 14, UpperHeight), 1));
+        Assert.Empty(LitSegments(frame, new Rect(TimeCenters[0] - 8, 106.5, 16, 37.5), 1.5));
+        Assert.Equal(default, frame.FindDrawing(new Rect(80, 42, 30, 16), 60)); // No AM in 24 hours
+    }
+
+    /// <summary>
+    /// REQ-11, REQ-12: the bell of the signal at the left, then the five bars of the alarm, together x 232 to 260 around
+    /// y 50 (cfx400-look.md, Display, after M p. 5, p. 7), in every mode.
+    /// </summary>
+    [AvaloniaTheory]
+    [InlineData("time")]
+    [InlineData("alarm")]
+    [InlineData("scientific")]
+    [InlineData("C1")]
+    public void MarksStandAtTheirPlaces(string display)
+    {
+        var state = display switch
+        {
+            "time" => Time(new Cfx400Time("SU", "1-1", "1:11", "11", "PM", null)),
+            "alarm" => Calculator("") with { Alarm = new Cfx400Alarm("1:11", "1:11", "AM", null) },
+            "scientific" => Calculator("0."),
+            _ => Calculator("") with { ModeName = "C1" },
+        };
+        var (bell, bars) = (new Rect(222, 41, 19.5, 18), new Rect(241.5, 41, 30, 18));
+        var frame = Show(state);
+        Assert.Equal(default, frame.FindDrawing(bell, 60));
+        Assert.Equal(default, frame.FindDrawing(bars, 60));
+
+        frame = Show(state with { IsSignalOn = true });
+        AssertNear(new Rect(232, 45.5, 8, 9), frame.FindDrawing(bell, 60), "Bell");
+        Assert.Equal(default, frame.FindDrawing(bars, 60));
+
+        frame = Show(state with { IsAlarmOn = true });
+        AssertNear(new Rect(242.5, 45.5, 17.5, 9), frame.FindDrawing(bars, 60), "Bars");
+        Assert.Equal(default, frame.FindDrawing(bell, 60));
+        var row = Enumerable.Range(0, 60).Select(i => frame.IsDark(241.5 + (i / 3.0), 50)).ToList();
+        Assert.Equal(5, row.Zip(row.Skip(1)).Count(pair => !pair.First && pair.Second));
+    }
+
+    /// <summary>
     /// Own choice: the two characters of the day and of the mode name have 14 segments, so that each of them reads
     /// differently, and stay in their fields (x 80–97 and 110–127).
     /// </summary>
@@ -166,9 +227,11 @@ public sealed class DisplayLookTests
     {
         var images = new HashSet<string>();
         var area = new Rect(60, 64, 90, 36);
-        foreach (var name in new[] { "SU", "MO", "TU", "WE", "TH", "FR", "SA", "C1", "C2" })
+        foreach (var name in new[] { "SU", "MO", "TU", "WE", "TH", "FR", "SA", "C1", "C2", "AL" })
         {
-            var state = name.StartsWith('C')
+            var state = name == "AL"
+                ? Calculator("") with { Alarm = new Cfx400Alarm("1:11", "1:11", "", null) }
+                : name.StartsWith('C')
                 ? Calculator("") with { ModeName = name }
                 : Time(new Cfx400Time(name, "1-1", "1:11", "11", "", null)); // The date and the clock lie outside the area.
             var frame = Show(state);
@@ -193,6 +256,7 @@ public sealed class DisplayLookTests
     [InlineData("base-n")]
     [InlineData("error")]
     [InlineData("C1")]
+    [InlineData("alarm")]
     public void SegmentsAreLitOnlyAtTheirPlaces(string display)
     {
         var state = display switch
@@ -201,13 +265,17 @@ public sealed class DisplayLookTests
             "scientific" => new Cfx400Display("-8.8888888", "-88", false, true, true, Cfx400AngleUnit.Gra, Cfx400KeyPosition.F2),
             "base-n" => new Cfx400Display("88888888.", "", false, true, true, Cfx400AngleUnit.Deg, Cfx400KeyPosition.Inv, Cfx400Base.Hex),
             "error" => Calculator("0.") with { IsError = true },
+            "alarm" => Calculator("") with { Alarm = new Cfx400Alarm("18:88", "18:88", "AM", null) },
             _ => Calculator("") with { ModeName = "C1" },
         };
+        state = state with { IsAlarmOn = true, IsSignalOn = true };
         Rect[] places =
         [
             .. DayFields,
             .. DateCenters.Select(center => new Rect(center - 7, Upper, 14, UpperHeight)),
             new(226, 80, 7, 4), // Dash
+            new(228.2, 75.7, 2.6, 2.6), new(228.2, 85.7, 2.6, 2.6), // Colon of the current time in the alarm mode
+            new(232, 45.5, 8, 9), new(242.5, 45.5, 17.5, 9), // Bell and bars
             .. TimeCenters.Select(center => new Rect(center - 8, 106.5, 16, 37.5)),
             new(135.25, 114.25, 3.5, 3.5), new(135.25, 131.25, 3.5, 3.5), // Colon
             new(86, 47, 20, 6), // PM, AM

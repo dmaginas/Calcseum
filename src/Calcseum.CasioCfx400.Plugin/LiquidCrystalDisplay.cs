@@ -7,9 +7,10 @@ namespace Calcseum.CasioCfx400.Plugin;
 /// <summary>
 /// The LCD with its own segments (cfx400-look.md, Display); unlit segments are invisible. It draws only what
 /// <see cref="Cfx400Display"/> holds. The indicator row at the top shows <c>PM</c> or <c>AM</c>, and the angle unit, or
-/// in the base-n mode the base in its place (decided 2026-12-28). The upper row shows the two characters of the day or
-/// of the mode name at the left, the date or the exponent at the right, and <c>M</c>, <c>K</c>, and the key function
-/// indicator <c>KEY</c> in a calculator mode. The lower row shows the time, or the minus sign, the 8 digits with their
+/// in the base-n mode the base in its place (decided 2026-12-28); at its right, in every mode, the bell of the hourly
+/// signal and the five bars of the alarm. The upper row shows the two characters of the day or of the mode name at the
+/// left, the date, the current time in the alarm mode, or the exponent at the right, and <c>M</c>, <c>K</c>, and the key function
+/// indicator <c>KEY</c> in a calculator mode. The lower row shows the time or the alarm time, or the minus sign, the 8 digits with their
 /// point, and <c>E</c> after an error. In the setting, the flashing position is dark while <see cref="HidesSetting"/> is
 /// true. All places are in the units of cfx400-look.md.
 /// </summary>
@@ -38,7 +39,15 @@ public sealed class LiquidCrystalDisplay : Control
 
     internal static readonly Point UnitCenter = new(127, 50);
 
-    /// <summary>The two characters of the day and of <c>C1</c>, <c>C2</c> (cfx400-look.md, Display: own choice, both 17 wide, the second centred on x 118.5).</summary>
+    /// <summary>
+    /// The marks: the bell at the left, then the bars, together x 232–260 around y 50 (M p. 5, p. 7). How the room is
+    /// shared, and the height of 9: own choice.
+    /// </summary>
+    internal static readonly Rect SignalBox = new(232, 45.5, 8, 9);
+
+    internal static readonly Rect AlarmBox = new(242.5, 45.5, 17.5, 9);
+
+    /// <summary>The two characters of the day and of <c>C1</c>, <c>C2</c>, <c>AL</c> (cfx400-look.md, Display: own choice, both 17 wide, the second centred on x 118.5).</summary>
     internal static readonly SegmentCharacter[] DayCharacters =
         [new(new Rect(80, 70.5, 17, 23), 2.2, hasFourteen: true), new(new Rect(110, 70.5, 17, 23), 2.2, hasFourteen: true)];
 
@@ -67,7 +76,14 @@ public sealed class LiquidCrystalDisplay : Control
     /// <summary>The minus left of the digits (M p. 7).</summary>
     internal static readonly Geometry Minus = SegmentCharacter.Across(72, 79, 117, 3.5);
 
+    /// <summary>
+    /// The colon of the current time in the alarm mode, in the place of the dash: its height and the size of its dots are
+    /// our own choice.
+    /// </summary>
+    internal static readonly Rect[] SmallColon = [new(228.2, 75.7, 2.6, 2.6), new(228.2, 85.7, 2.6, 2.6)];
+
     private const double PointSize = 3;
+    private const string AlarmName = "AL";
     private const double PointDistance = 11;
     private const double ColonX = 137;
     private const double ColonSize = 3.5;
@@ -86,6 +102,16 @@ public sealed class LiquidCrystalDisplay : Control
         { "PM", "AM", "DEG", "RAD", "GRA", "DEC", "BIN", "OCT", "HEX" }
         .ToDictionary(word => word, word => new Label(SegmentBrush, LabelPart.Write(
             word is "PM" or "AM" ? HalfCenter.X : UnitCenter.X, HalfCenter.Y + 3, 6, 30, new Run(word, Letters))));
+
+    /// <summary>The bell of our own drawing: its body with the rim, and the clapper below.</summary>
+    private static readonly Label SignalMark = new(
+        SegmentBrush,
+        new LabelPart(Geometry.Parse("M 232,52.7 L 233.2,51.2 V 48.3 A 2.8,2.8 0 0 1 238.8,48.3 V 51.2 L 240,52.7 Z")),
+        LabelPart.Dot(236, 53.5, 2));
+
+    /// <summary>The five bars, each a little bent as in <c>)))))</c>.</summary>
+    private static readonly Label AlarmMark = new(SegmentBrush, [.. Enumerable.Range(0, 5).Select(i => new LabelPart(
+        Geometry.Parse(FormattableString.Invariant($"M {243.2 + (3.7 * i)},45.5 q 2.4,4.5 0,9")), 1.2, IsFilled: false))]);
 
     private static readonly Label MemorySign = new(SegmentBrush, LabelPart.Text("M", Letters, MemoryBox));
     private static readonly Label ConstantSign = new(SegmentBrush, LabelPart.Text("K", Letters, ConstantBox));
@@ -118,11 +144,13 @@ public sealed class LiquidCrystalDisplay : Control
 
     /// <summary>
     /// The digits as the display shows them, for tests: <c>E 0.</c> after an error, the name of a mode, or the time:
-    /// <c>TU 6-30 10:58 50 PM</c>, and while the year flashes <c>TU 6-30 2026 PM</c>.
+    /// <c>TU 6-30 10:58 50 PM</c>, while the year flashes <c>TU 6-30 2026 PM</c>, and in the alarm mode
+    /// <c>AL 10:58 6:45 AM</c>.
     /// </summary>
     public string Text => State is not { } state ? ""
         : state.Time is { } time ? string.Join(' ', new[] { time.Day, time.Date, time.Clock, time.Seconds, time.Half }
             .Where(part => part.Length > 0))
+        : state.Alarm is { } alarm ? $"{AlarmName} {alarm.Now} {alarm.Clock} {alarm.Half}".TrimEnd()
         : state.ModeName.Length > 0 ? state.ModeName
         : (state.IsError ? "E " : "") + state.Digits;
 
@@ -155,9 +183,25 @@ public sealed class LiquidCrystalDisplay : Control
             return;
         }
 
+        if (state.IsSignalOn)
+        {
+            SignalMark.Draw(context);
+        }
+
+        if (state.IsAlarmOn)
+        {
+            AlarmMark.Draw(context);
+        }
+
         if (state.Time is { } time)
         {
             DrawTime(context, time, HidesSetting ? time.Setting : null);
+            return;
+        }
+
+        if (state.Alarm is { } alarm)
+        {
+            DrawAlarm(context, alarm, HidesSetting ? alarm.Setting : null);
             return;
         }
 
@@ -281,14 +325,7 @@ public sealed class LiquidCrystalDisplay : Control
             return;
         }
 
-        var clock = time.Clock.Split(':');
-        DrawPart(clock[0], TimeDigits[..2], Cfx400TimePart.Hour);
-        foreach (var y in new[] { 116.0, 133.0 })
-        {
-            context.DrawRectangle(SegmentBrush, null, new Rect(ColonX - (ColonSize / 2), y - (ColonSize / 2), ColonSize, ColonSize));
-        }
-
-        DrawPart(clock[1], TimeDigits[2..4], Cfx400TimePart.Minute);
+        DrawClock(context, time.Clock, hidden);
         DrawPart(time.Seconds, TimeDigits[4..], Cfx400TimePart.Second);
 
         void DrawPart(string digits, SegmentCharacter[] places, Cfx400TimePart part)
@@ -297,6 +334,49 @@ public sealed class LiquidCrystalDisplay : Control
             {
                 DrawDigits(context, digits, places);
             }
+        }
+    }
+
+    /// <summary>
+    /// The alarm mode (M p. 5): <c>AL</c>, the current time at the places of the date with a colon for the dash, and the
+    /// alarm time at the places of the hours and minutes.
+    /// </summary>
+    private static void DrawAlarm(DrawingContext context, Cfx400Alarm alarm, Cfx400TimePart? hidden)
+    {
+        DrawDay(context, AlarmName);
+        var now = alarm.Now.Split(':');
+        DrawDigits(context, now[0], DateDigits[..2]);
+        foreach (var dot in SmallColon)
+        {
+            context.DrawRectangle(SegmentBrush, null, dot);
+        }
+
+        DrawDigits(context, now[1], DateDigits[2..]);
+        if (alarm.Half.Length > 0)
+        {
+            Words[alarm.Half].Draw(context);
+        }
+
+        DrawClock(context, alarm.Clock, hidden);
+    }
+
+    /// <summary>Hours and minutes in the lower row; the hidden one, if any, is left dark.</summary>
+    private static void DrawClock(DrawingContext context, string text, Cfx400TimePart? hidden)
+    {
+        var clock = text.Split(':');
+        if (hidden != Cfx400TimePart.Hour)
+        {
+            DrawDigits(context, clock[0], TimeDigits[..2]);
+        }
+
+        foreach (var y in new[] { 116.0, 133.0 })
+        {
+            context.DrawRectangle(SegmentBrush, null, new Rect(ColonX - (ColonSize / 2), y - (ColonSize / 2), ColonSize, ColonSize));
+        }
+
+        if (hidden != Cfx400TimePart.Minute)
+        {
+            DrawDigits(context, clock[1], TimeDigits[2..4]);
         }
     }
 

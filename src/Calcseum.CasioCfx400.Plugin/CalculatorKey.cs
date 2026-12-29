@@ -44,6 +44,9 @@ public sealed class CalculatorKey : Button
         Canvas.SetTop(this, place.Area.Y);
     }
 
+    /// <summary>The key goes up: neither the mouse nor the computer keyboard holds it any more.</summary>
+    public event Action? Released;
+
     public KeyPlace Place => _place;
 
     public bool IsHeld
@@ -82,6 +85,15 @@ public sealed class CalculatorKey : Button
         foreach (var label in _labels)
         {
             label.Draw(context);
+        }
+    }
+
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+        if ((change.Property == IsPressedProperty || change.Property == IsHeldProperty) && !IsDown)
+        {
+            Released?.Invoke();
         }
     }
 
