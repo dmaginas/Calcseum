@@ -84,6 +84,6 @@ Verify: The user types the quadratic formula of page 17 as a stacked fraction wi
 
 - Risk: high, because every later story builds on the MathPrint editor, its layout, and the history.
 - Decision: 2026-12-29, The story is split; story 9 takes the scientific functions, probability, and the MATH menus.
-- Unknown: The readings D1 to D15 of the device in ti30x-behaviour.md are open. The story is refined when they are entered.
+- Decision: 2026-12-29, the readings D1 to D15 of the device are entered in ti30x-behaviour.md. Where the device differs from the guidebook (the cursor after an error), the reading applies.
 - Assumption: The entry is full above 300 digits; the device showed no limit up to 300 (D3). The exact limit is an own choice and no test states it.
 - Assumption: Until story 2, a root that is not rational is shown as a decimal number.

@@ -82,7 +82,7 @@ Five columns, from the top. The arrow pad takes the columns 4 and 5 of the first
 
 ## Entry (p. 1, 7, 11, 15, 16)
 
-- ◀ and ▶ move the cursor in the entry. A character typed in the middle replaces the one under the cursor; after 2nd [insert], it is put before it.
+- ◀ and ▶ move the cursor in the entry. A character typed in the middle replaces the one under the cursor (D15: 12345, ◀ ◀ 9 gives 12395); after 2nd [insert], it is put before it.
 - delete removes the character under the cursor; at the end of the entry, the one before it.
 - The entry takes at least 300 digits (D3). The guidebook shows the chequered cursor when it is full (p. 2), but names no limit.
 - clear removes the entry. The history stays and can be reached with ▲ (p. 12).
@@ -93,7 +93,7 @@ Five columns, from the top. The arrow pad takes the columns 4 and 5 of the first
 - In a numerator, ▼ goes to the denominator, and ▲ in the denominator back. For the history, 2nd ▲ is needed there.
 - n/d after a number takes this number as the numerator: 9 n/d 2 gives 9/2 (p. 16). The cursor then stands in the denominator. After 1 + 2, only the 2 is taken; after a `)`, the whole parenthesis (D13).
 - ▶ leaves a template.
-- Templates nest up to four levels: fractions, roots, xⁿ, ⁿ√, eⁿ, and 10ⁿ (p. 1).
+- Templates nest up to four levels: fractions, roots, xⁿ, ⁿ√, eⁿ, and 10ⁿ (p. 1). A key for a fifth level makes the cursor chequered for a few seconds and does nothing else (D14).
 - After enter, the calculator can add parentheses that show how it read the entry, for example around a mixed number (p. 16).
 
 ## Order of operations (p. 9, 10)
@@ -217,7 +217,7 @@ The screen stays until the user presses clear (D2, 2026-12-29).
 
 ## Readings of the device
 
-Each reading starts with clear. Until a reading is entered here, no test may state its result.
+Each reading starts with clear. Until a reading is entered here, no test may state its result. All readings for story 1 were entered on 2026-12-29.
 
 | No. | Keys | To read |
 |---|---|---|
@@ -239,5 +239,5 @@ Each reading starts with clear. Until a reading is entered here, no test may sta
 | D11 | 4 × ( 2 + 3 enter | 2026-12-29: 20; enter closes open parentheses |
 | D12 | 200 + 10 2nd [%] enter | 2026-12-29: 200.1; % divides by 100 and does not refer to the sum |
 | D13 | 1 + 2 n/d 3 ; ( 1 + 2 ) n/d 3 | 2026-12-29: n/d takes only the 2 as numerator and puts the cursor into the denominator; 1+2/3 = 5/3 ; (1+2)/3 = 1 |
-| D14 | 2 xⁿ 2 xⁿ 2 xⁿ 2 xⁿ 2 | what happens at the fifth level |
-| D15 | 12345 enter, ▲ ▲ enter ◀ ◀ 9 | whether 9 replaces the 4 |
+| D14 | 2 xⁿ 2 xⁿ 2 xⁿ 2 xⁿ 2 | 2026-12-29: the fourth xⁿ still raises the 2 one level; enter gives Overflow (2^65536). A fifth xⁿ makes the cursor chequered for a few seconds and adds no level |
+| D15 | 12345 enter, ▲ ▲ enter ◀ ◀ 9 | 2026-12-29: 12395; the 9 replaces the 4 |
