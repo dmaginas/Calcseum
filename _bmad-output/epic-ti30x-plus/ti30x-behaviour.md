@@ -253,7 +253,7 @@ What no source shows, the build of story 1 chose as follows. A test that relies 
 - ◂▸≈ switches a result, where possible, between a fraction and a decimal number, an exact root and a decimal number, and an exact multiple of π and a decimal number (p. 8).
 - A square root is simplified: √8 gives `2√2` (p. 8), √12 `2√3`, √50 `5√2`, √2000 `20√5`, √1000000 `1000` (D20). A root that is not simplified stays: `√37` (p. 8), `√58` (p. 28).
 - A root in a denominator is moved into the numerator: √(1/2) and 1/√2 both give √2 over 2 (D20).
-- A root with a large radicand or factor is decimal: √999999 = 3√111111 gives `999.9995` (D20), √1009 `31.76476035`, √8000000 = 2000√2 `2828.427125` (D20b). The simplified radicand may be at most 1000: √997 stays, √1000 gives `10√10`, √1001 `31.63858404` (D20c). The factor 999 is too large: √1996002 = 999√2 gives `1412.799349` (D20c); its limit is the matter of D20d.
+- A root with a large radicand or factor is decimal: √999999 = 3√111111 gives `999.9995` (D20), √1009 `31.76476035`, √8000000 = 2000√2 `2828.427125` (D20b). The simplified radicand may be at most 1000: √997 stays, √1000 gives `10√10`, √1001 `31.63858404` (D20c). The factor 999 is too large: √1996002 = 999√2 gives `1412.799349` (D20c); the factor may be at most 99: √19602 gives `99√2`, √20000 = 100√2 `141.4213562` (D20d).
 - A multiple of π is shown without a sign between: 2 × π gives `2π`, π × 12² gives `144π` (p. 20). The entry keeps its `*`.
 - The guidebook pictures of the stories 9 and 11 show further forms: `π/4` and `5√2/2` as fractions with π or a root in the numerator (p. 27), and exact results that FIX and SCI leave alone (p. 5, 18, 24, 28).
 - Which terms stay exact, their limits, and when a result becomes decimal, the guidebook does not say; the readings D20 to D24 settle it.
@@ -322,8 +322,8 @@ Each reading starts with clear and the default settings. Until a reading is ente
 | D20 | 2nd [√] 12 ; √50 ; √1000000 ; √999999 ; √2000 ; √ n/d 1 ▼ 2 ; n/d 1 ▼ 2nd [√] 2 | 2026-12-29: `2√3` ; `5√2` ; `1000` ; `999.9995` ; `20√5` ; √2 over 2 ; √2 over 2. √999999 = 3√111111 stays decimal, so a limit lies between; see D20b |
 | D20b | 2nd [√] 1009 ; √10007 ; √100003 ; √99999 ; √8000000 | 2026-12-29: all decimal: `31.76476035` ; `100.0349939` ; `316.2325094` ; `316.2261849` ; `2828.427125`. The radicand 1009 is already too large, and so is the factor 2000; see D20c |
 | D20c | 2nd [√] 997 ; √1000 ; √1001 ; √1996002 ; √2000000 | 2026-12-29: `√997` ; `10√10` ; `31.63858404` ; `1412.799349` ; `1414.213562`. The simplified radicand may be up to 1000; the factor 999 is already too large; see D20d |
-| D20d | 2nd [√] 19602 ; √20000 ; √20402 ; √80000 ; √500000 | open: the limit of the factor: 99√2 ; 100√2 ; 101√2 ; 200√2 ; 500√2 |
-| D21 | √2 ▶ × √3 ; √2 ▶ + √2 ; 1 + √2 ; √2 ▶ + √3 ; √2 ▶ x² ; √2 ▶ × π | open: which sums and products stay exact |
+| D20d | 2nd [√] 19602 ; √20000 ; √20402 ; √80000 ; √500000 | 2026-12-29: `99√2` ; `141.4213562` ; `142.8355698` ; `282.8427125` ; `707.1067812`. The factor may be at most 99 |
+| D21 | 2nd [√] 9771597 ; √2 ▶ × √3 ; √2 ▶ + √2 ; 1 + √2 ; √2 ▶ + √3 ; √2 ▶ x² ; √2 ▶ × π | open: are both limits together kept (99√997)? which sums and products stay exact |
 | D22 | π + 1 ; π x² ; 2nd [1/x] π ; n/d π ▼ 2 ▶ + n/d π ▼ 3 ; 1000 π ; 1001 π ; n/d π ▼ 1000 ; n/d π ▼ 1001 ; π × 0.5 | open: which forms of π stay exact, and their limits |
 | D23 | 3 2nd [ⁿ√] 16 ; 3 2nd [ⁿ√] 2 ; 2nd [√] 8. (with a point) ; 2nd [√] 2 ▶ + 0.5 | open: are other roots exact? does a point make a root decimal? |
 | D24 | 2nd [√] 8 enter, then 2nd [answer] x² enter ; 2nd [√] 8 2nd [f◂▸d] enter ; 2 π 2nd [f◂▸d] enter | open: does `ans` keep the exact value (8)? what does f◂▸d do to roots and π? |
