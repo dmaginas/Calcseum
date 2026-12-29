@@ -52,7 +52,7 @@ The TI-30X Plus is the seventh plugin, with a plain drawing. The user types frac
 | REQ-02, 03, 05, 09, 12 | Every row of Examples | The listed entry and result | Automated test |
 | REQ-02 | 3%*5000, then + 2.3%*7300, then × 280 | Four full lines; 317.9 stands in a line of its own | Automated test |
 | REQ-02 | An overwritten, an inserted, and a deleted character | The entry as D15 and the section Entry state | Automated test |
-| REQ-02 | Digits until the entry is full | The chequered cursor after the number of D3 | Automated test |
+| REQ-02 | 300 digits | All are in the entry, no chequered cursor (D3) | Automated test |
 | REQ-02 | 2nd [reset] 2 | The screen of D2; history and `ans` are empty | Automated test |
 | REQ-03 | A fraction in a root in a fraction | Its textbook form, in the dots of the display | Automated test |
 | REQ-03 | A fifth level | As D14 | Automated test |
@@ -85,4 +85,5 @@ Verify: The user types the quadratic formula of page 17 as a stacked fraction wi
 - Risk: high, because every later story builds on the MathPrint editor, its layout, and the history.
 - Decision: 2026-12-29, The story is split; story 9 takes the scientific functions, probability, and the MATH menus.
 - Unknown: The readings D1 to D15 of the device in ti30x-behaviour.md are open. The story is refined when they are entered.
+- Assumption: The entry is full above 300 digits; the device showed no limit up to 300 (D3). The exact limit is an own choice and no test states it.
 - Assumption: Until story 2, a root that is not rational is shown as a decimal number.

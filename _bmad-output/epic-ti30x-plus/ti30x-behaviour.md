@@ -84,6 +84,7 @@ Five columns, from the top. The arrow pad takes the columns 4 and 5 of the first
 
 - ◀ and ▶ move the cursor in the entry. A character typed in the middle replaces the one under the cursor; after 2nd [insert], it is put before it.
 - delete removes the character under the cursor; at the end of the entry, the one before it.
+- The entry takes at least 300 digits (D3). The guidebook shows the chequered cursor when it is full (p. 2), but names no limit.
 - clear removes the entry. The history stays and can be reached with ▲ (p. 12).
 - enter on an empty line evaluates the last entry again (p. 18: clear enter after 2E5).
 - An operator at the start of an entry puts `ans` before it (p. 8).
@@ -185,6 +186,29 @@ The message fills the screen. clear puts the cursor at or near the place of the 
 
 2nd [reset] 2 sets the default settings and clears variables, pending operations, history, statistics, the stored operation, and `ans`.
 
+2nd [reset] shows this menu (D2, 2026-12-29), at the left, with only DEG in the status line:
+
+```
+RESET
+1:No
+2:Yes
+```
+
+The title RESET is inverted, and so is the number `1:` of the chosen item; the fourth line is empty.
+
+After 2, the device shows (D2, 2026-12-29), centred, with only DEG in the status line:
+
+```
+MEMORY CLEARED
+TI-30X Plus MP
+v1.0.1.21
+(C)2018 TEXAS INSTRUMENTS
+```
+
+The first three lines use the normal font. The fourth holds 25 characters and so uses a smaller font. The version is that of the device of the user; the guidebook describes software 1.0.
+
+The screen stays until the user presses clear (D2, 2026-12-29).
+
 ## Readings of the device
 
 Each reading starts with clear. Until a reading is entered here, no test may state its result.
@@ -192,8 +216,8 @@ Each reading starts with clear. Until a reading is entered here, no test may sta
 | No. | Keys | To read |
 |---|---|---|
 | D1 | none | entered 2026-12-29 under Keyboard |
-| D2 | 2nd [reset], then 2 (clears all variables and lists of the device) | the menu, and the screen after it |
-| D3 | 1234567890 again and again | the number of digits until the chequered cursor |
+| D2 | 2nd [reset], then 2 (clears all variables and lists of the device) | the menu and the screen after it: entered under Clearing |
+| D3 | 1234567890 again and again | 2026-12-29: no limit up to 300 digits; no chequered cursor appeared |
 | D4 | 1 enter, + 1 enter, then enter 150 times, then ▲ to the top | the oldest entry that is left |
 | D5 | n/d 1 ▼ 9999 ; 1 ▼ 10000 ; 123456 ▼ 7 ; 12345678 ▼ 7 | fraction or decimal |
 | D6 | 1 ÷ 2 + n/d 1 ▼ 2 enter | 1 or a decimal; and 1 ÷ 2 + n/d 1 ▼ 4 |
