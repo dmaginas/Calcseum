@@ -88,6 +88,7 @@ Five columns, from the top. The arrow pad takes the columns 4 and 5 of the first
 - clear removes the entry. The history stays and can be reached with ▲ (p. 12).
 - enter on an empty line evaluates the last entry again (p. 18: clear enter after 2E5).
 - An operator at the start of an entry puts `ans` before it (p. 8).
+- The history holds 37 entries of `ans+1`; older ones are gone (D4). Whether longer entries make it hold fewer is not known.
 - ▲ moves from the entry into the history; enter pastes the marked entry or result at the cursor.
 - In a numerator, ▼ goes to the denominator, and ▲ in the denominator back. For the history, 2nd ▲ is needed there.
 - n/d after a number takes this number as the numerator: 9 n/d 2 gives 9/2 (p. 16).
@@ -123,6 +124,7 @@ Equal levels go from left to right. Implied multiplication has the level of ×.
 ## Fractions (p. 15, 16)
 
 - A result is a fraction if it fits the format of the calculator and the entry holds no decimal number. It is reduced and improper.
+- The format (D5 to D5f): the reduced denominator is at most 1000, and the value is below 1000. 1/1000, 2/2000, 9999/1000, and 6999/7 stay fractions; 1/1001, 7001/7, and 2999/2 become decimal. Whether a negative value has the same limit is not known.
 - A decimal number anywhere in the entry makes the result decimal.
 - ÷ gives a decimal number: 225 ÷ 4 = 56.25 (p. 13), while n/d gives a fraction.
 
@@ -218,8 +220,13 @@ Each reading starts with clear. Until a reading is entered here, no test may sta
 | D1 | none | entered 2026-12-29 under Keyboard |
 | D2 | 2nd [reset], then 2 (clears all variables and lists of the device) | the menu and the screen after it: entered under Clearing |
 | D3 | 1234567890 again and again | 2026-12-29: no limit up to 300 digits; no chequered cursor appeared |
-| D4 | 1 enter, + 1 enter, then enter 150 times, then ▲ to the top | the oldest entry that is left |
-| D5 | n/d 1 ▼ 9999 ; 1 ▼ 10000 ; 123456 ▼ 7 ; 12345678 ▼ 7 | fraction or decimal |
+| D4 | 1 enter, + 1 enter, then enter 150 times, then ▲ to the top | 2026-12-29: the top is `ans+1` with 116, the last result is 152; the history holds 37 entries |
+| D5 | n/d 1 ▼ 9999 ; 1 ▼ 10000 ; 123456 ▼ 7 ; 12345678 ▼ 7 | 2026-12-29: all decimal: 0.00010001 ; 0.0001 ; 17636.57143 ; 1763668.286. The limit of fractions lies lower; see D5b |
+| D5b | n/d 1 ▼ 999 ; 1 ▼ 1000 ; 999 ▼ 7 ; 1000 ▼ 7 | 2026-12-29: all fractions |
+| D5c | n/d 1 ▼ 1001 ; 1 ▼ 5000 ; 9999 ▼ 7 ; 10000 ▼ 7 | 2026-12-29: all decimal |
+| D5d | n/d 1001 ▼ 7 ; 1001 ▼ 1000 ; 2 ▼ 2000 | 2026-12-29: 143 (1001/7 is a whole number) ; fraction ; fraction 1/1000, so the reduced fraction counts |
+| D5e | n/d 1002 ▼ 7 ; 9997 ▼ 1000 ; 2000 ▼ 3 | 2026-12-29: all fractions |
+| D5f | n/d 9999 ▼ 1000 ; 2999 ▼ 2 ; 6999 ▼ 7 ; 7001 ▼ 7 | 2026-12-29: fraction ; 1499.5 ; fraction ; 1000.142857 |
 | D6 | 1 ÷ 2 + n/d 1 ▼ 2 enter | 1 or a decimal; and 1 ÷ 2 + n/d 1 ▼ 4 |
 | D7 | 9999999999 + 1 ; 1 ÷ 1000 ; 1 ÷ 3000 ; 1 ÷ 30000 | the notation |
 | D8 | 2 ÷ 3 enter, − .6666666666 enter | the hidden digits |

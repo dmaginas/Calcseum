@@ -62,7 +62,7 @@ The TI-30X Plus is the seventh plugin, with a plain drawing. The user types frac
 | REQ-06 | Large and small results | The notation of D7 | Automated test |
 | REQ-07 | 7²−4(3)(1), then 2nd [√] ▲ ▲ enter enter | The pasted entry under the root, and 6.08276253 | Automated test |
 | REQ-07 | 2nd ▲ in a denominator, then enter | The chosen entry stands in the denominator | Automated test |
-| REQ-07 | More entries than the history holds | The oldest ones are gone, as D4 | Automated test |
+| REQ-07 | 1 enter, + 1 enter, then 150 × enter, then ▲ to the top | The top is `ans+1` with 116; 37 entries are left (D4) | Automated test |
 | REQ-08 | 2nd ; 2nd again | 2ND appears ; 2ND goes, and the next key has its first function | Automated test |
 | REQ-10 | Each message of the section Errors for story 1 | The message, and after clear the cursor as D9 | Automated test |
 | REQ-10 | 2nd [quit] after an error | The home screen with an empty entry | Automated test |
