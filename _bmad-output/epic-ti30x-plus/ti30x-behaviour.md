@@ -242,10 +242,11 @@ What no source shows, the build of story 1 chose as follows. A test that relies 
 
 | Key | Function |
 |---|---|
-| π e i | multi-tap: one press gives π, two give e (p. 6, 20, 29); the third, i, comes with story 5 |
+| π e i | multi-tap: one press gives π, two give e, three give i, four π again (p. 6, 20, 29, D25); calculating with i comes with story 5 |
 | ◂▸≈ | toggle: shows the last result in its other form (p. 8) |
 
 - ▶ ends a multi-tap; while it lasts, a small ▸ stands at the right of the status line (p. 2, 6).
+- π alone gives `π`; e is never exact: e gives `2.718281828`, 2e `5.436563657`; π ▶ π gives `9.869604401` (D25).
 - π is 3.14159265359 for the calculation and `3.141592654` on the display; e is 2.718281828459 and `2.718281828` (p. 20, 29).
 
 ## Exact results (p. 8, 15, 20, 28)
@@ -263,7 +264,7 @@ What no source shows, the build of story 1 chose as follows. A test that relies 
 - A multiple of π is shown without a sign between: 2 × π gives `2π`, π × 12² gives `144π` (p. 20). The entry keeps its `*`.
 - Only a rational multiple of π stays exact: π/2 + π/3 gives 5π over 6, `1000π` and `1001π` stay, π/1000 stays a fraction, π/1001 gives `0.003138454` (D22). π + 1, π², and 1/π are decimal; so is π × 0.5, because of the point (D22). The factor has no limit up to 10 digits: `9999999999π`; 999π/1000 and 1001π/1000 stay fractions (D22b). Unlike a fraction alone, the value may be 1000 or more.
 - The guidebook pictures of the stories 9 and 11 show further forms: `π/4` and `5√2/2` as fractions with π or a root in the numerator (p. 27), and exact results that FIX and SCI leave alone (p. 5, 18, 24, 28).
-- Which terms stay exact, their limits, and when a result becomes decimal, the guidebook does not say; the readings D20 to D24 settle it.
+- Which terms stay exact, their limits, and when a result becomes decimal, the guidebook does not say; the readings D20 to D24b settle it, as the lines above state.
 
 ## Toggle (p. 5, 8, 20, 27)
 
@@ -298,7 +299,7 @@ The examples with FIX, SCI, ENG, and Classic belong to story 11, those with sin,
 
 ## Readings of the device
 
-Each reading starts with clear and the default settings. Until a reading is entered here, no test may state its result. All readings for story 1 were entered on 2026-12-29; those for story 2 from 2026-12-29 on.
+Each reading starts with clear and the default settings. Until a reading is entered here, no test may state its result. All readings for story 1 were entered on 2026-12-29; those for story 2 also on 2026-12-29.
 
 | No. | Keys | To read |
 |---|---|---|
@@ -336,4 +337,4 @@ Each reading starts with clear and the default settings. Until a reading is ente
 | D23 | 3 2nd [ⁿ√] 16 ; 3 2nd [ⁿ√] 2 ; 2nd [√] 8. (with a point) ; 2nd [√] 2 ▶ + 0.5 | 2026-12-29: `2.5198421` ; `1.25992105` (read again; the first try gave Syntax by a wrong key) ; `2.828427125` ; `1.914213562`. Only square roots are exact; a point makes a root decimal |
 | D24 | 2nd [√] 8 enter, then 2nd [answer] x² enter ; 2nd [√] 8 2nd [f◂▸d] enter ; 2 π 2nd [f◂▸d] enter | 2026-12-29: `8` ; Syntax (f◂▸d typed in the root) ; `2π`. See D24b |
 | D24b | 2nd [√] 8 ▶ 2nd [f◂▸d] enter | 2026-12-29: `2√2`; f◂▸d leaves an exact root as it is |
-| D25 | π e i once, twice, three and four times, each with enter ; π ▶ π e i enter | open: does it wrap after i? how is e shown in the entry and as a result? is e exact like π? |
+| D25 | π e i once, twice, three and four times, each with enter ; π ▶ π e i enter | 2026-12-29: `π` ; `2.718281828` ; `i` ; π again after i ; `9.869604401` ; `5.436563657`. e is always decimal |
