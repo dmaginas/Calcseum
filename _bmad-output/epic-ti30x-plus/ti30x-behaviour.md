@@ -120,6 +120,8 @@ Equal levels go from left to right. Implied multiplication has the level of ×.
 - The TI-30X Plus calculates with 13 digits and shows up to 10, plus sign and point. `ans` keeps 13 digits.
 - Zeros at the end are left out: √37 = 6.082762530 shows `6.08276253` (p. 8).
 - A number below 1 has a 0 before the point: `0.625`.
+- Small numbers stay in normal notation and are cut to 10 digits, the 0 before the point counted: 1 ÷ 3000 = `0.000333333`, 1 ÷ 30000 = `0.000033333` (D7).
+- A result with more than 10 digits before the point switches to scientific notation: 9999999999 + 1 = `1E10` (D7).
 
 ## Fractions (p. 15, 16)
 
@@ -127,6 +129,7 @@ Equal levels go from left to right. Implied multiplication has the level of ×.
 - The format (D5 to D5f): the reduced denominator is at most 1000, and the value is below 1000. 1/1000, 2/2000, 9999/1000, and 6999/7 stay fractions; 1/1001, 7001/7, and 2999/2 become decimal. Whether a negative value has the same limit is not known.
 - A decimal number anywhere in the entry makes the result decimal.
 - ÷ gives a decimal number: 225 ÷ 4 = 56.25 (p. 13), while n/d gives a fraction.
+- ÷ keeps the exact value: 1 ÷ 2 + n/d 1 ▼ 4 gives the fraction 3/4 (D6). So a result is a fraction if the entry holds a fraction template and no decimal number, also beside ÷; an entry with ÷ and without a template gives a decimal number.
 
 ## Examples of the guidebook for story 1
 
@@ -227,8 +230,8 @@ Each reading starts with clear. Until a reading is entered here, no test may sta
 | D5d | n/d 1001 ▼ 7 ; 1001 ▼ 1000 ; 2 ▼ 2000 | 2026-12-29: 143 (1001/7 is a whole number) ; fraction ; fraction 1/1000, so the reduced fraction counts |
 | D5e | n/d 1002 ▼ 7 ; 9997 ▼ 1000 ; 2000 ▼ 3 | 2026-12-29: all fractions |
 | D5f | n/d 9999 ▼ 1000 ; 2999 ▼ 2 ; 6999 ▼ 7 ; 7001 ▼ 7 | 2026-12-29: fraction ; 1499.5 ; fraction ; 1000.142857 |
-| D6 | 1 ÷ 2 + n/d 1 ▼ 2 enter | 1 or a decimal; and 1 ÷ 2 + n/d 1 ▼ 4 |
-| D7 | 9999999999 + 1 ; 1 ÷ 1000 ; 1 ÷ 3000 ; 1 ÷ 30000 | the notation |
+| D6 | 1 ÷ 2 + n/d 1 ▼ 2 enter | 2026-12-29: 1; and 1 ÷ 2 + n/d 1 ▼ 4 gives the fraction 3/4 |
+| D7 | 9999999999 + 1 ; 1 ÷ 1000 ; 1 ÷ 3000 ; 1 ÷ 30000 | 2026-12-29: 1 ÷ 1000 = 0.001 ; 0.000333333 ; 0.000033333; 9999999999 + 1 = 1E10 |
 | D8 | 2 ÷ 3 enter, − .6666666666 enter | the hidden digits |
 | D9 | 1 ÷ 0 ; 2 + ) ; 2nd [√] (−) 4 ; 10 xⁿ 100 | the message, and the place of the cursor after clear |
 | D10 | 1 EE (−) 99 ÷ 10 | 0 or an error |
