@@ -16,6 +16,8 @@
     <Project Path="src/Calcseum.SharpEl531th.Plugin/Calcseum.SharpEl531th.Plugin.csproj" />
     <Project Path="src/Calcseum.SharpEl531th/Calcseum.SharpEl531th.csproj" />
     <Project Path="src/Calcseum.Sound/Calcseum.Sound.csproj" />
+    <Project Path="src/Calcseum.Ti30xPlus.Plugin/Calcseum.Ti30xPlus.Plugin.csproj" />
+    <Project Path="src/Calcseum.Ti30xPlus/Calcseum.Ti30xPlus.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Calcseum.App.Tests/Calcseum.App.Tests.csproj" />
@@ -34,5 +36,7 @@
     <Project Path="tests/Calcseum.SharpEl531th.Tests/Calcseum.SharpEl531th.Tests.csproj" />
     <Project Path="tests/Calcseum.Sound.Tests/Calcseum.Sound.Tests.csproj" />
     <Project Path="tests/Calcseum.Test.Plugin/Calcseum.Test.Plugin.csproj" />
+    <Project Path="tests/Calcseum.Ti30xPlus.Plugin.Tests/Calcseum.Ti30xPlus.Plugin.Tests.csproj" />
+    <Project Path="tests/Calcseum.Ti30xPlus.Tests/Calcseum.Ti30xPlus.Tests.csproj" />
   </Folder>
 </Solution>

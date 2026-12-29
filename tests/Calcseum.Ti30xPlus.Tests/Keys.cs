@@ -1,0 +1,154 @@
+using System.Text.RegularExpressions;
+
+namespace Calcseum.Ti30xPlus.Tests;
+
+/// <summary>
+/// Presses keys that are written as in ti30x-behaviour.md; <c>−</c> is the subtraction and <c>(−)</c> the negative
+/// sign. A second label names its key, so 2nd is written before it: <c>2nd √</c>, <c>2nd U</c> for U n/d. Spaces
+/// between the keys do not count. Checks in the steps:
+/// <list type="bullet">
+/// <item><c>[entry|result]</c>: the newest pair of the history; a result in a line of its own counts too.</item>
+/// <item><c>[entry]</c>: the entry line.</item>
+/// <item><c>&lt;line; line&gt;</c>: all visible lines, see <see cref="Ti30xScreen.Lines"/>.</item>
+/// <item><c>{2ND DEG ▲ ▼ FULL}</c>: the signs of the status line, and FULL for the chequered cursor.</item>
+/// </list>
+/// The text form of the entry is that of the plan of story 1: <c>{a/b}</c>, <c>w{a/b}</c>, <c>√{x}</c>,
+/// <c>{n}√{x}</c>, <c>^{n}</c>; × is <c>*</c>, ÷ <c>/</c>, − <c>-</c>, and the negative sign <c>⁻</c>.
+/// </summary>
+internal static class Keys
+{
+    private static readonly Dictionary<string, Ti30xKey> Names = new()
+    {
+        ["2nd"] = Ti30xKey.Second,
+        ["mode"] = Ti30xKey.Mode,
+        ["quit"] = Ti30xKey.Mode,
+        ["delete"] = Ti30xKey.Delete,
+        ["insert"] = Ti30xKey.Delete,
+        ["◀"] = Ti30xKey.Left,
+        ["▶"] = Ti30xKey.Right,
+        ["▲"] = Ti30xKey.Up,
+        ["▼"] = Ti30xKey.Down,
+        ["ln"] = Ti30xKey.Logarithm,
+        ["math"] = Ti30xKey.Math,
+        ["data"] = Ti30xKey.Data,
+        ["e□"] = Ti30xKey.PowerOfE,
+        ["EE"] = Ti30xKey.Exponent,
+        ["prb"] = Ti30xKey.Probability,
+        ["table"] = Ti30xKey.Table,
+        ["clear"] = Ti30xKey.Clear,
+        ["π"] = Ti30xKey.Pi,
+        ["sin"] = Ti30xKey.Sine,
+        ["cos"] = Ti30xKey.Cosine,
+        ["tan"] = Ti30xKey.Tangent,
+        ["÷"] = Ti30xKey.Divide,
+        ["%"] = Ti30xKey.Divide,
+        ["xⁿ"] = Ti30xKey.Power,
+        ["ⁿ√"] = Ti30xKey.Power,
+        ["n/d"] = Ti30xKey.Fraction,
+        ["1/x"] = Ti30xKey.Fraction,
+        ["("] = Ti30xKey.OpenParenthesis,
+        [")"] = Ti30xKey.CloseParenthesis,
+        ["×"] = Ti30xKey.Multiply,
+        ["x²"] = Ti30xKey.Square,
+        ["√"] = Ti30xKey.Square,
+        ["U"] = Ti30xKey.Digit7,
+        ["−"] = Ti30xKey.Subtract,
+        ["x"] = Ti30xKey.Variable,
+        ["+"] = Ti30xKey.Add,
+        ["sto→"] = Ti30xKey.Store,
+        ["◂▸≈"] = Ti30xKey.Toggle,
+        ["f◂▸d"] = Ti30xKey.Toggle,
+        ["on"] = Ti30xKey.On,
+        ["reset"] = Ti30xKey.Digit0,
+        ["."] = Ti30xKey.DecimalPoint,
+        ["(−)"] = Ti30xKey.Negative,
+        ["answer"] = Ti30xKey.Negative,
+        ["enter"] = Ti30xKey.Enter,
+        ["0"] = Ti30xKey.Digit0,
+        ["1"] = Ti30xKey.Digit1,
+        ["2"] = Ti30xKey.Digit2,
+        ["3"] = Ti30xKey.Digit3,
+        ["4"] = Ti30xKey.Digit4,
+        ["5"] = Ti30xKey.Digit5,
+        ["6"] = Ti30xKey.Digit6,
+        ["7"] = Ti30xKey.Digit7,
+        ["8"] = Ti30xKey.Digit8,
+        ["9"] = Ti30xKey.Digit9,
+    };
+
+    /// <summary>A check in brackets, angle brackets, or braces, or a key; the longest name counts.</summary>
+    private static readonly Regex Step = new(
+        @"\[[^\]]*\]|<[^>]*>|\{[^}]*\}|"
+        + string.Join('|', Names.Keys.OrderByDescending(name => name.Length).Select(Regex.Escape)));
+
+    /// <summary>Presses the keys on a new calculator, checks the screens, and returns the calculator.</summary>
+    public static Ti30xCalculator Check(string name, string steps)
+    {
+        var calculator = new Ti30xCalculator();
+        Check(calculator, name, steps);
+        return calculator;
+    }
+
+    /// <param name="name">Names the case in the message of a failure, together with the whole steps.</param>
+    public static void Check(Ti30xCalculator calculator, string name, string steps)
+    {
+        var end = 0;
+        var checks = 0;
+        foreach (Match step in Step.Matches(steps))
+        {
+            Assert.True(string.IsNullOrWhiteSpace(steps[end..step.Index]), $"{name}: {steps} has an unknown key");
+            end = step.Index + step.Length;
+            var expected = step.Value.Length > 1 ? step.Value[1..^1] : "";
+            var actual = step.Value[0] switch
+            {
+                '[' when expected.Contains('|') => ReadNewestPair(calculator.Screen),
+                '[' => calculator.Screen.Lines[^1],
+                '<' => string.Join("; ", calculator.Screen.Lines),
+                '{' => ReadSigns(calculator.Screen),
+                _ => null,
+            };
+            if (actual is not null)
+            {
+                Assert.True(expected == actual, $"{name}: {steps} shows {actual} after {steps[..end]}");
+                checks++;
+                continue;
+            }
+
+            calculator.Press(Names[step.Value]);
+        }
+
+        Assert.True(string.IsNullOrWhiteSpace(steps[end..]), $"{name}: {steps} has an unknown key at the end");
+        Assert.True(checks > 0, $"{name}: {steps} has no check");
+    }
+
+    /// <summary>Presses keys without a check between them.</summary>
+    public static void Press(Ti30xCalculator calculator, string keys)
+    {
+        foreach (Match step in Step.Matches(keys))
+        {
+            calculator.Press(Names[step.Value]);
+        }
+    }
+
+    /// <summary>The line above the entry line, joined with the one above it if it holds only the result.</summary>
+    public static string ReadNewestPair(Ti30xScreen screen)
+    {
+        var lines = screen.Lines;
+        if (lines.Count < 2)
+        {
+            return "no pair";
+        }
+
+        return lines[^2].StartsWith('|') && lines.Count >= 3 ? lines[^3] + lines[^2] : lines[^2];
+    }
+
+    public static string ReadSigns(Ti30xScreen screen)
+    {
+        (bool IsShown, string Text)[] signs =
+        [
+            (screen.Second, "2ND"), (screen.Deg, "DEG"), (screen.MoreAbove, "▲"), (screen.MoreBelow, "▼"),
+            (screen.CursorFull, "FULL"),
+        ];
+        return string.Join(' ', signs.Where(sign => sign.IsShown).Select(sign => sign.Text));
+    }
+}

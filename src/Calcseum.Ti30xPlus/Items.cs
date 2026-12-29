@@ -1,0 +1,249 @@
+namespace Calcseum.Ti30xPlus;
+
+/// <summary>A part of a row of the entry: a symbol or a template.</summary>
+internal abstract class Item
+{
+    /// <summary>The row that holds the item.</summary>
+    public Row? Container { get; set; }
+
+    public abstract Item Clone();
+
+    /// <summary>The text form for tests (Design Notes of the plan of story 1).</summary>
+    public abstract string ToText();
+}
+
+/// <summary>
+/// One character or word of the entry. <see cref="Text"/> is one of the constants: digits, the point, the operators,
+/// the parentheses, and the postfix signs.
+/// </summary>
+internal sealed class Symbol(string text) : Item
+{
+    public const string Point = ".";
+    public const string Exponent = "E";
+    public const string Add = "+";
+    public const string Subtract = "−";
+    public const string Multiply = "×";
+    public const string Divide = "÷";
+    public const string Negative = "⁻";
+    public const string Open = "(";
+    public const string Close = ")";
+    public const string Percent = "%";
+    public const string Square = "²";
+    public const string Answer = "ans";
+    public const string Convert = "▸f◂▸d";
+
+    public string Text { get; } = text;
+
+    public bool IsDigit => Text.Length == 1 && char.IsAsciiDigit(Text[0]);
+
+    /// <summary>A digit, the point, or E: a part of a number.</summary>
+    public bool IsNumberPart => IsDigit || Text is Point or Exponent;
+
+    public override Item Clone() => new Symbol(Text);
+
+    /// <summary>× is shown as <c>*</c>, ÷ as <c>/</c>, and − as <c>-</c> (section Display).</summary>
+    public override string ToText() => Text switch
+    {
+        Multiply => "*",
+        Divide => "/",
+        Subtract => "-",
+        _ => Text,
+    };
+}
+
+/// <summary>A row: a list of items, the whole entry or a field of a template.</summary>
+internal sealed class Row
+{
+    private readonly List<Item> _items = [];
+
+    public Row(params IEnumerable<Item> items)
+    {
+        foreach (var item in items)
+        {
+            Add(item);
+        }
+    }
+
+    /// <summary>The template whose field this row is; null for the entry itself.</summary>
+    public Template? Owner { get; set; }
+
+    public IReadOnlyList<Item> Items => _items;
+
+    public int Count => _items.Count;
+
+    public Item this[int index] => _items[index];
+
+    /// <summary>0 for the entry, 1 for a field of a template in it, and so on (section Entry: four levels).</summary>
+    public int Level => Owner is null ? 0 : (Owner.Container?.Level ?? 0) + 1;
+
+    /// <summary>The number of symbols and templates in the row and in all its fields.</summary>
+    public int Size => _items.Sum(item => item is Template template ? 1 + template.Fields.Sum(part => part.Size) : 1);
+
+    /// <summary>The deepest level below this row: 0 without templates.</summary>
+    public int Depth => _items.OfType<Template>().Select(template => 1 + template.Fields.Max(part => part.Depth))
+        .DefaultIfEmpty(0).Max();
+
+    public void Add(Item item) => Insert(_items.Count, item);
+
+    public void Insert(int index, Item item)
+    {
+        item.Container = this;
+        _items.Insert(index, item);
+    }
+
+    public void RemoveAt(int index)
+    {
+        _items[index].Container = null;
+        _items.RemoveAt(index);
+    }
+
+    public void Replace(int index, Item item)
+    {
+        RemoveAt(index);
+        Insert(index, item);
+    }
+
+    /// <summary>Takes the items out of the row.</summary>
+    public List<Item> Cut(int start, int count)
+    {
+        var cut = _items.GetRange(start, count);
+        for (var i = 0; i < count; i++)
+        {
+            RemoveAt(start);
+        }
+
+        return cut;
+    }
+
+    public int IndexOf(Item item) => _items.IndexOf(item);
+
+    public Row Clone() => new(_items.Select(item => item.Clone()));
+
+    public string ToText() => string.Concat(_items.Select(item => item.ToText()));
+
+    /// <summary>All items of the row and its fields.</summary>
+    public IEnumerable<Item> Descendants() =>
+        _items.SelectMany(item => item is Template template
+            ? template.Fields.SelectMany(field => field.Descendants()).Prepend(item)
+            : [item]);
+}
+
+/// <summary>A template of MathPrint with its fields.</summary>
+internal abstract class Template : Item
+{
+    /// <summary>The fields in the order of ▶.</summary>
+    public abstract IReadOnlyList<Row> Fields { get; }
+
+    protected void Own()
+    {
+        foreach (var field in Fields)
+        {
+            field.Owner = this;
+        }
+    }
+}
+
+/// <summary>n/d: a fraction, <c>{a/b}</c>.</summary>
+internal sealed class FractionTemplate : Template
+{
+    public FractionTemplate(Row numerator, Row denominator)
+    {
+        Numerator = numerator;
+        Denominator = denominator;
+        Own();
+    }
+
+    public Row Numerator { get; }
+
+    public Row Denominator { get; }
+
+    public override IReadOnlyList<Row> Fields => [Numerator, Denominator];
+
+    public override Item Clone() => new FractionTemplate(Numerator.Clone(), Denominator.Clone());
+
+    public override string ToText() => $"{{{Numerator.ToText()}/{Denominator.ToText()}}}";
+}
+
+/// <summary>U n/d: a mixed number, <c>w{a/b}</c>.</summary>
+internal sealed class MixedTemplate : Template
+{
+    public MixedTemplate(Row whole, Row numerator, Row denominator)
+    {
+        Whole = whole;
+        Numerator = numerator;
+        Denominator = denominator;
+        Own();
+    }
+
+    public Row Whole { get; }
+
+    public Row Numerator { get; }
+
+    public Row Denominator { get; }
+
+    public override IReadOnlyList<Row> Fields => [Whole, Numerator, Denominator];
+
+    public override Item Clone() => new MixedTemplate(Whole.Clone(), Numerator.Clone(), Denominator.Clone());
+
+    public override string ToText() => $"{Whole.ToText()}{{{Numerator.ToText()}/{Denominator.ToText()}}}";
+}
+
+/// <summary>√ or ⁿ√: <c>√{x}</c> or <c>{n}√{x}</c>.</summary>
+internal sealed class RootTemplate : Template
+{
+    public RootTemplate(Row? index, Row radicand)
+    {
+        Index = index;
+        Radicand = radicand;
+        Own();
+    }
+
+    /// <summary>Null for the square root.</summary>
+    public Row? Index { get; }
+
+    public Row Radicand { get; }
+
+    public override IReadOnlyList<Row> Fields => Index is null ? [Radicand] : [Index, Radicand];
+
+    public override Item Clone() => new RootTemplate(Index?.Clone(), Radicand.Clone());
+
+    public override string ToText() => Index is null
+        ? $"√{{{Radicand.ToText()}}}"
+        : $"{{{Index.ToText()}}}√{{{Radicand.ToText()}}}";
+}
+
+/// <summary>xⁿ: the raised exponent after its base, <c>^{n}</c>.</summary>
+internal sealed class PowerTemplate : Template
+{
+    public PowerTemplate(Row exponent)
+    {
+        Exponent = exponent;
+        Own();
+    }
+
+    public Row Exponent { get; }
+
+    public override IReadOnlyList<Row> Fields => [Exponent];
+
+    public override Item Clone() => new PowerTemplate(Exponent.Clone());
+
+    public override string ToText() => $"^{{{Exponent.ToText()}}}";
+}
+
+/// <summary>1/x: shown as a fraction with 1 above, <c>{1/x}</c>.</summary>
+internal sealed class ReciprocalTemplate : Template
+{
+    public ReciprocalTemplate(Row denominator)
+    {
+        Denominator = denominator;
+        Own();
+    }
+
+    public Row Denominator { get; }
+
+    public override IReadOnlyList<Row> Fields => [Denominator];
+
+    public override Item Clone() => new ReciprocalTemplate(Denominator.Clone());
+
+    public override string ToText() => $"{{1/{Denominator.ToText()}}}";
+}

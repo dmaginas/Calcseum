@@ -6,9 +6,9 @@ Every operating system brings a calculator app, but it is always the same calcul
 
 **[Download for Windows](https://github.com/dmaginas/Calcseum/releases/latest)**: unpack `Calcseum-win-x64.zip` and start `Calcseum.exe`. Nothing has to be installed.
 
-> Status: version 1.0.0. All four models are complete, with all of their keys and switches: the HP-35, the Texas Instruments Datamath II, the Casio MG-880, and the Sharp EL-531TH. The Casio CFX-400 is complete too, in the desktop app and in the web version.
+> Status: version 1.0.0. All four models are complete, with all of their keys and switches: the HP-35, the Texas Instruments Datamath II, the Casio MG-880, and the Sharp EL-531TH. The Casio CFX-400 is complete too, in the desktop app and in the web version. The TI-30X Plus MathPrint is in work.
 
-The HP-35 from 1972 is a simulator. It behaves like the original (stack, keys, display format, errors) but calculates with modern mathematics, so the last digits can differ. If you supply [a ROM file](#rom-file), an emulator of the original processor runs the original program at its original speed instead. The Datamath II (TI-2500 II) from 1974 is a simulator too, with 8 digits that are cut and not rounded, constants, and percent. The MG-880 from 1980 is a simulator too, with 8 digits, constants, percent, a memory, the game Digital Invader, and a melody mode. Its tones are calculated; there is no recording. The EL-531TH, a scientific school calculator of the 2010s, is a simulator too. It calculates with 14 digits and shows 10. The [HP 48GX](#hp-48gx) from 1993 is in work: it is an emulator that needs a ROM file of yours. It calculates, beeps, loads and saves objects as files, and takes memory cards. The [Casio CFX-400](#casio-cfx-400), a watch of the 1980s with a scientific calculator, is a simulator with the time, an alarm, a stopwatch, a scientific mode that calculates with 12 digits and shows 8, and a mode for other number bases. More models follow later. This repository contains no ROMs.
+The HP-35 from 1972 is a simulator. It behaves like the original (stack, keys, display format, errors) but calculates with modern mathematics, so the last digits can differ. If you supply [a ROM file](#rom-file), an emulator of the original processor runs the original program at its original speed instead. The Datamath II (TI-2500 II) from 1974 is a simulator too, with 8 digits that are cut and not rounded, constants, and percent. The MG-880 from 1980 is a simulator too, with 8 digits, constants, percent, a memory, the game Digital Invader, and a melody mode. Its tones are calculated; there is no recording. The EL-531TH, a scientific school calculator of the 2010s, is a simulator too. It calculates with 14 digits and shows 10. The [HP 48GX](#hp-48gx) from 1993 is in work: it is an emulator that needs a ROM file of yours. It calculates, beeps, loads and saves objects as files, and takes memory cards. The [Casio CFX-400](#casio-cfx-400), a watch of the 1980s with a scientific calculator, is a simulator with the time, an alarm, a stopwatch, a scientific mode that calculates with 12 digits and shows 8, and a mode for other number bases. The [TI-30X Plus MathPrint](#ti-30x-plus-mathprint) of 2018 is in work: a simulator that shows fractions, roots, and powers as in a textbook and calculates with 13 digits. More models follow later. This repository contains no ROMs.
 
 A [web version](#web-version) for computers and phones has all four models too.
 
@@ -28,6 +28,8 @@ A [web version](#web-version) for computers and phones has all four models too.
 | [src/Calcseum.Hp48gx](src/Calcseum.Hp48gx) | The engine of the HP 48GX, an emulator without a ROM or a user interface: memory, hardware registers, timers, display, and keys around the Saturn processor. [Its document](_bmad-output/epic-hp-48gx/hp48gx-hardware.md) has the rules and their sources |
 | [src/Calcseum.CasioCfx400.Plugin](src/Calcseum.CasioCfx400.Plugin) | The CFX-400 as a plugin: drawing, keys, buttons, computer keyboard, the tones of its alarm and its stopwatch, and the file with what the watch keeps |
 | [src/Calcseum.CasioCfx400](src/Calcseum.CasioCfx400) | The engine of the CFX-400, time, scientific, base-n, alarm, and stopwatch mode, without a user interface; it reports its tones |
+| [src/Calcseum.Ti30xPlus.Plugin](src/Calcseum.Ti30xPlus.Plugin) | The TI-30X Plus as a plugin, in work: a plain drawing, its keys, and its display of dots |
+| [src/Calcseum.Ti30xPlus](src/Calcseum.Ti30xPlus) | The engine of the TI-30X Plus without a user interface: the entry in MathPrint, its layout in our own dot font, and exact fractions. [Its document](_bmad-output/epic-ti30x-plus/ti30x-behaviour.md) has the rules and their sources |
 | [src/Calcseum.Sound](src/Calcseum.Sound) | The sound output that the plugins share: tones of a square wave, and the sound libraries of Windows, Linux, and macOS. The MG-880, the HP 48GX, and the CFX-400 use it |
 | [src/Calcseum.Saturn](src/Calcseum.Saturn) | The Saturn processor of several HP calculators, without a memory, a ROM, or a user interface. The HP 48GX uses it. [Its document](_bmad-output/epic-hp-48gx/hp48gx-processor.md) has the instructions and their sources |
 | [web](web) | The web version: the app in `src`, and the built-in TI-Datamath with its engine and its drawing in `models`. All other web models, also the HP-35, the MG-880, the EL-531TH, and the CFX-400, are in the repository [calcseum-models](https://github.com/dmaginas/calcseum-models) |
@@ -62,6 +64,7 @@ Calcseum.exe --model "Casio MG-880"
 Calcseum.exe --model "Sharp EL-531TH"
 Calcseum.exe --model "HP 48GX"
 Calcseum.exe --model "Casio CFX-400"
+Calcseum.exe --model "TI-30X Plus MathPrint"
 ```
 
 If there is no model with this name, a message lists the available ones.
@@ -387,6 +390,19 @@ Upper and lower case are the same. A key that you hold down counts once; held C/
 
 The watch keeps the memory, the angle unit, the choice of 12 or 24 hours, the difference to the computer's time, and the alarm time with the states of alarm and signal in the file `%LOCALAPPDATA%\Calcseum\casio-cfx-400-state.json`; a calculation in progress and the stopwatch are not kept. Delete the file while the app is closed to start with a new watch. A damaged file gives a new watch too.
 
+### TI-30X Plus MathPrint
+
+The TI-30X Plus MathPrint is in work, and so far it has a plain drawing. It shows the entry in four lines of dots as in a textbook: fractions, mixed numbers, powers, and roots, nested up to four levels. The mouse presses all 45 keys; the computer keyboard follows later.
+
+- **Entry:** ◀ and ▶ move the cursor, also through the fields of a template; a digit typed in the middle replaces the one under the cursor, and after 2nd [insert] it is put before it. delete removes a character, clear the entry, and clear on an empty line the screen. ▼ goes from a numerator to its denominator, ▲ back. An operator at the start of an entry puts `ans` before it.
+- **Templates:** n/d, 2nd [U n/d], xⁿ, x², 2nd [√], 2nd [ⁿ√], and 2nd [1/x]. A number before n/d, U n/d, or ⁿ√ becomes its first part. A key for a fifth level makes the cursor chequered for about two seconds.
+- **Results:** 13 digits, of which up to 10 are shown. A result is a reduced fraction if the entry holds a fraction and no decimal number, its denominator is at most 1000, and its value below 1000; 2nd [f◂▸d] at the end of the entry changes between fraction and decimal. Percent, EE, and the order of operations are those of the guidebook.
+- **History:** ▲ marks the earlier entries and results, enter pastes the marked one at the cursor; 2nd ▲ does it from a denominator. The history keeps 37 entries.
+- **Errors:** Division by 0, Domain, Overflow, Syntax, and Expression is too long fill the screen; clear brings the entry back with the cursor at its end, 2nd [quit] an empty entry.
+- **Reset:** 2nd [reset] shows the menu RESET; 2 clears the history and `ans`.
+
+The other keys do nothing yet: exact roots and π, the modes, variables, the scientific functions, statistics, and the kept state follow in later stories of [its epic](_bmad-output/epic-ti30x-plus/epic-ti30x-plus.md). It is not in the web version yet.
+
 ## Web version
 
 The web version shows a calculator in a museum showcase, in the current versions of Chrome, Edge, Firefox, and Safari, also on Android and iOS. It is at [emaginasion.com/products/calcseum](https://emaginasion.com/products/calcseum/). [BUILD.md](BUILD.md#web-version) shows how to build it, try it on a phone, and upload it.
@@ -460,7 +476,7 @@ The list has the HP-35, the MG-880, the HP 48GX, the EL-531TH, and the CFX-400. 
 
 The package is the zip file `Calcseum-win-x64.zip` of the [latest release](https://github.com/dmaginas/Calcseum/releases/latest); [BUILD.md](BUILD.md#package-for-windows) shows how to create it. It contains `Calcseum.exe`, the folder `plugins` with one subfolder for each model, the folder `plugin-interface` for authors of plugins, the licences of the parts inside, and `NOTICE.txt` with the last two paragraphs of this README. `plugin-interface` holds `Calcseum.Plugins.dll` with its documentation and the [plugin guide](docs/plugin-guide.md) as Markdown and PDF; the app does not need it. The app runs on Windows x64 without an installed .NET. Keep `plugins` beside `Calcseum.exe`: the app looks for its models only there. `Calcseum.exe` is not signed, so Windows can show a warning at the first start.
 
-All files of a model are in its subfolder: `plugins/hp-35`, `plugins/ti-datamath`, `plugins/casio-mg-880`, `plugins/sharp-el-531th`, `plugins/hp-48gx`, or `plugins/casio-cfx-400`. To remove a model, close the app and delete its subfolder. To add one, put its subfolder into `plugins`. You can rename a subfolder; the name in the menu comes from the plugin. The app ignores libraries that are directly in `plugins` or deeper than one subfolder.
+All files of a model are in its subfolder: `plugins/hp-35`, `plugins/ti-datamath`, `plugins/casio-mg-880`, `plugins/sharp-el-531th`, `plugins/hp-48gx`, `plugins/casio-cfx-400`, or `plugins/ti-30x-plus`. To remove a model, close the app and delete its subfolder. To add one, put its subfolder into `plugins`. You can rename a subfolder; the name in the menu comes from the plugin. The app ignores libraries that are directly in `plugins` or deeper than one subfolder.
 
 Plugins are programs that run with the same rights as the app. Put only plugins that you trust into the folder. The [plugin guide](docs/plugin-guide.md) shows how to write one.
 

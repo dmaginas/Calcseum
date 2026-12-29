@@ -47,6 +47,7 @@ This takes a few minutes, because the tests of the plugins and of the app open w
 | Casio MG-880 | `dotnet test tests/Calcseum.CasioMg880.Tests` | `dotnet test tests/Calcseum.CasioMg880.Plugin.Tests` |
 | Sharp EL-531TH | `dotnet test tests/Calcseum.SharpEl531th.Tests` | `dotnet test tests/Calcseum.SharpEl531th.Plugin.Tests` |
 | HP 48GX | `dotnet test tests/Calcseum.Hp48gx.Tests` | `dotnet test tests/Calcseum.Hp48gx.Plugin.Tests` |
+| TI-30X Plus MathPrint | `dotnet test tests/Calcseum.Ti30xPlus.Tests` | `dotnet test tests/Calcseum.Ti30xPlus.Plugin.Tests` |
 | Saturn processor | `dotnet test tests/Calcseum.Saturn.Tests` | |
 | App and plugin guide | | `dotnet test tests/Calcseum.App.Tests` |
 
@@ -62,6 +63,7 @@ Some tests read their keys and expected displays from files in `tests/cases`. Th
 | `el-531th.json` | Sharp EL-531TH: keys with the expected displays in brackets, both lines as `[equation\|number]`, and the lit signs in braces |
 | `el-531th-bases.json` | Sharp EL-531TH: the cases in the form of `el-531th.json` that press ▶BIN, ▶PEN, ▶OCT, ▶HEX, or ▶DEC |
 | `el-531th-statistics.json` | Sharp EL-531TH: the cases in the form of `el-531th.json` that choose STAT in the menu MODE |
+| `ti-30x-plus.json` | TI-30X Plus MathPrint: keys with checks, `[entry\|result]` for the newest pair of the history, `[entry]` for the entry line, `<line; line>` for all visible lines, and the signs in braces; the web model of a later story is to read it too |
 | `hp-48gx.json` | HP 48GX with the original program: keys and the text of the display after them |
 | `saturn.json` | Saturn processor: the code of an instruction, the state before it, and everything that it changes, with its time |
 

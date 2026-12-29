@@ -215,6 +215,27 @@ The first three lines use the normal font. The fourth holds 25 characters and so
 
 The screen stays until the user presses clear (D2, 2026-12-29).
 
+## Own choices of story 1
+
+What no source shows, the build of story 1 chose as follows. A test that relies on one names it as `Own choice`.
+
+- **Size of the entry:** the entry is full at 300 symbols; a template counts as one, and so does `ans`. A further key is refused with the chequered cursor.
+- **Dot font and measures:** our own characters of 5 × 7 dots. The normal font draws each dot as 2 × 2 dots in a place of 12 × 16, the small one as 1 dot in a place of 6 × 8. A fraction bar has one free column at each side, one free row above and below it; an exponent ends 3 rows above the middle of a normal character, 1 above a small one; the root sign is 7 columns wide, 5 in the small font. The cursor does not blink.
+- **Result beside its entry:** if one place of 12 dots stays free between them; else the result stands at the right of the next line.
+- **Cursor:** typed over a template, a character is put before it, and the cursor is then an underline. At the end of a field of a template it is a block with ▸. insert lasts until the cursor moves, enter, or clear.
+- **Moving:** ▶ at the end of a field goes to the next field of its template, after the last one behind the template; ◀ goes the same way back, and ◀ after a template goes to the end of its last field. ▼ and ▲ also work from a template deeper inside a numerator or a denominator; elsewhere ▼ does nothing. 2nd ◀ and 2nd ▶ go to the start and the end of the whole entry.
+- **delete:** a template under the cursor, or before it at the end of a row, is removed whole; in an empty field, delete does nothing.
+- **What a template takes:** n/d, 2nd [U n/d], 2nd [ⁿ√], and 2nd [1/x] take the number before the cursor (digits, point, and E with its negative sign), `ans`, a parenthesis, or a template, each with the x², xⁿ, and % after it. A negative sign is not taken. Without such a part, the cursor goes into the first field; 1/x then into its denominator.
+- **ans before an operator:** + − × ÷, x², xⁿ, 2nd [%], 2nd [1/x], and 2nd [f◂▸d] on an empty entry. `ans` is 0 at the start and after a reset.
+- **History:** the first ▲ marks the newest result, the next one its entry, and so on up. The marked entry or result is inverted and kept in view; ▼ below the newest result, clear, or 2nd [quit] go back to the entry, and any other key leaves the history and works as usual. A result is pasted as it is shown, a fraction as a template. A paste that needs a fifth level is refused with the chequered cursor; one that makes the entry too long shows Expression is too long. An entry with an error does not go into the history.
+- **Screen:** clear on an empty line clears the screen; ▲ shows the history again. 2nd [quit] on the home screen does nothing, after an error it leaves an empty entry, and in the menu RESET it leaves the menu like 1. In the menu, ▲ and ▼ choose the item and enter takes it; clear leaves it. Keys that story 1 does not build, also after 2nd, do nothing.
+- **Mixed number:** after enter, a mixed number that has something before it in its row stands in parentheses (p. 16 shows one after +, p. 5 one at the start, p. 16 one before ▸f◂▸d). The sign of a negative whole number belongs to the whole mixed number.
+- **Values:** E makes a number decimal, like a point. % counts like ÷ for the rule of the section Fractions, because 200 + 10% gives 200.1 (D12). A whole result keeps all its digits in `ans` if it has at most 13; a decimal result keeps 13. An exact step whose denominator gets more than 300 digits, or a power whose exact value would take too long, goes on as a decimal number. Implied multiplication also stands before a negative sign and before a template.
+- **Range:** from 1E100 on, a value is an overflow, also in the middle of an entry; a decimal number below 1E-99 is 0.
+- **Digits:** 13 and 10 digits are rounded with ties away from zero. A number that would show only zeros in normal notation, so below 0.0000000005, is shown in scientific notation, with up to 10 digits before the E.
+- **f◂▸d:** a decimal number becomes the simplest fraction with a denominator of at most 1000 whose 13 digits are the same, if it fits the format; else it stays decimal.
+- **Chequered cursor:** the engine marks the refused key, and the view shows the chequered cursor for 2 seconds or until the next key.
+
 ## Readings of the device
 
 Each reading starts with clear. Until a reading is entered here, no test may state its result. All readings for story 1 were entered on 2026-12-29.

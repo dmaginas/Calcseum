@@ -1,0 +1,55 @@
+using System.Text;
+using System.Text.Json;
+
+namespace Calcseum.Ti30xPlus.Tests;
+
+/// <summary>The cases of <c>tests/cases/ti-30x-plus.json</c>, see <see cref="SharedCase"/>.</summary>
+public class SharedCaseTests
+{
+    private const string Cases = "ti-30x-plus.json";
+
+    /// <summary>The 35 rows of the table Examples are in the file, some of them together in one case.</summary>
+    private const int ExampleCases = 30;
+
+    [Theory]
+    [MemberData(nameof(ReadCases))]
+    public void ShowsTheScreensOfTheCases(string group, string source, string steps) =>
+        Keys.Check($"{group}, {source}", steps);
+
+    public static IEnumerable<TheoryDataRow<string, string, string>> ReadCases() =>
+        SharedCase.ReadAll(Cases).Select(row => new TheoryDataRow<string, string, string>(row.Group, row.Source, row.Steps));
+
+    /// <summary>INV-2: each case names its group and its source; the examples of the guidebook are all there.</summary>
+    [Fact]
+    public void CasesAreCompleteAndNamed()
+    {
+        var cases = SharedCase.ReadAll(Cases);
+
+        Assert.All(cases, row => Assert.False(string.IsNullOrWhiteSpace(row.Group), $"{row} has no group"));
+        Assert.All(cases, row => Assert.Matches(@"^(G p\. \d|G [A-Z]|D\d|Own choice: )", row.Source));
+        Assert.True(cases.Count(row => row.Group == "REQ-02, 03, 05, 09, 12 Examples") >= ExampleCases);
+    }
+
+    /// <summary>INV-2: a case without a source, or with another field missing or added, fails while the file is read.</summary>
+    [Theory]
+    [InlineData("""[{ "group": "Group", "steps": "1 enter [1|1]" }]""")]
+    [InlineData("""[{ "group": "Group", "source": null, "steps": "1 enter [1|1]" }]""")]
+    [InlineData("""[{ "source": "D1", "steps": "1 enter [1|1]" }]""")]
+    [InlineData("""[{ "group": "Group", "source": "D1", "steps": "1 enter [1|1]", "expected": "1" }]""")]
+    public void CaseWithAMissingFieldIsNotRead(string json) =>
+        Assert.ThrowsAny<JsonException>(() => SharedCase.Read(new MemoryStream(Encoding.UTF8.GetBytes(json))));
+
+    /// <summary>Invented broken cases: a wrong result, an unknown key, and no check.</summary>
+    [Theory]
+    [InlineData("1 + 2 enter [1+2|4]", "shows 1+2|3")]
+    [InlineData("1 ? 2 enter [1+2|3]", "unknown key")]
+    [InlineData("1 + 2 enter [1+2|3] ?", "unknown key")]
+    [InlineData("1 + 2 enter", "no check")]
+    public void BrokenCaseFailsAndIsNamed(string steps, string problem)
+    {
+        var failure = Assert.ThrowsAny<Xunit.Sdk.XunitException>(() => Keys.Check("Group, source", steps));
+
+        Assert.Contains($"Group, source: {steps}", failure.Message);
+        Assert.Contains(problem, failure.Message);
+    }
+}

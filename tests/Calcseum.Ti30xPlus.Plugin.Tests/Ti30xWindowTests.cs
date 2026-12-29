@@ -1,0 +1,160 @@
+using Avalonia.Controls;
+using Avalonia.Headless.XUnit;
+using Avalonia.Threading;
+using Calcseum.App;
+using static Calcseum.Ti30xPlus.Plugin.Tests.WindowDriver;
+
+namespace Calcseum.Ti30xPlus.Plugin.Tests;
+
+/// <summary>Clicks the keys in a window without a screen and reads the display. "G p." is a page of the guidebook and "Dn" a reading, both in ti30x-behaviour.md.</summary>
+public class Ti30xWindowTests
+{
+    /// <summary>This view offers no entries of its own, so the menu stays as before.</summary>
+    [AvaloniaFact]
+    public void ViewOffersNoMenuEntries() =>
+        Assert.IsNotAssignableFrom<Calcseum.Plugins.IMenuEntrySource>(new Ti30xModel().CreateView());
+
+    /// <summary>REQ-01: the build puts the model beside the app, and <c>--model</c> finds it with 45 keys (D1).</summary>
+    [AvaloniaFact]
+    public void AppFindsAndStartsTheModel()
+    {
+        Assert.True(File.Exists(Path.Combine(PluginFolder.DefaultPath, "ti-30x-plus", "Calcseum.Ti30xPlus.dll")));
+
+        var window = Assert.IsType<MainWindow>(
+            StartWindow.Create(["--model", "TI-30X Plus MathPrint"], PluginFolder.DefaultPath, LastModel, Sound));
+        window.Show();
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.IsType<Ti30xView>(window.FindControl<Viewbox>("Drawing")!.Child);
+        var screen = Screen(window);
+        Assert.Equal([""], screen.Lines); // An empty line with the cursor, and DEG.
+        Assert.NotNull(screen.Cursor);
+        Assert.True(screen.Deg);
+        Assert.Equal(45, Keys(window).Count);
+        Assert.Equal(Enum.GetNames<Ti30xKey>().Order(), Keys(window).Select(key => key.Name!).Order());
+    }
+
+    /// <summary>The second functions printed above the keys (D1).</summary>
+    [Fact]
+    public void KeysHaveTheirSecondLabels()
+    {
+        var labels = KeyPlace.All.Where(place => place.Second.Length > 0).Select(place => place.Second);
+
+        Assert.Equal(
+            "quit insert stat-reg/distr random expr-eval complex % ⁿ√ 1/□ constants op set op √ U □/□ convert base n ◂◐ "
+            + "clear var D E F ◑▸ recall A B C f◂▸d off reset , answer",
+            string.Join(' ', labels));
+        Assert.Equal(45, KeyPlace.All.Select(place => place.Key).Distinct().Count());
+    }
+
+    /// <summary>REQ-02: from a click to the dots; the examples of G p. 5 and p. 17.</summary>
+    [AvaloniaFact]
+    public void ClicksCalculate()
+    {
+        var window = Open();
+        var empty = CapturePixels(window);
+        Click(window, Ti30xKey.Digit2, Ti30xKey.Add, Ti30xKey.Digit3);
+        Assert.Equal("2+3", Screen(window).Lines[^1]);
+        Assert.NotEqual(empty, CapturePixels(window));
+        Click(window, Ti30xKey.Enter);
+        Assert.Equal(["2+3|5", ""], Screen(window).Lines);
+
+        Click(window, Ti30xKey.Digit4, Ti30xKey.Second, Ti30xKey.Digit7, Ti30xKey.Digit5, Ti30xKey.Down, Ti30xKey.Digit9);
+        Click(window, Ti30xKey.Enter);
+        Assert.Equal("4{5/9}|{41/9}", Screen(window).Lines[^2]);
+
+        Click(window, Ti30xKey.Second);
+        Assert.True(Screen(window).Second);
+        Click(window, Ti30xKey.Second);
+        Assert.False(Screen(window).Second);
+    }
+
+    /// <summary>The window shows the same as an engine that gets the same keys.</summary>
+    [AvaloniaFact]
+    public void EachButtonSendsItsKey()
+    {
+        foreach (var key in Enum.GetValues<Ti30xKey>())
+        {
+            var window = Open();
+            var engine = new Ti30xCalculator();
+
+            // The first entry gives a history, the key works on 8 − 2 with and without 2nd, and the keys after it show what it did.
+            Ti30xKey[] keys =
+            [
+                Ti30xKey.Digit1, Ti30xKey.Add, Ti30xKey.Digit1, Ti30xKey.Enter,
+                Ti30xKey.Digit8, Ti30xKey.Subtract, Ti30xKey.Digit2, key, Ti30xKey.Second, key, Ti30xKey.Digit3, Ti30xKey.Enter,
+            ];
+            foreach (var next in keys)
+            {
+                Click(window, next);
+                engine.Press(next);
+                Assert.True(engine.Screen.Shows(Screen(window)), $"{key}: the window differs after {next}");
+            }
+
+            window.Close();
+        }
+    }
+
+    /// <summary>D14: a fifth level makes the cursor chequered; the view keeps it for about two seconds, or until the next key.</summary>
+    [AvaloniaFact]
+    public void RefusedKeyMakesTheCursorChequered()
+    {
+        var window = Open();
+        for (var i = 0; i < 4; i++)
+        {
+            Click(window, Ti30xKey.Digit2, Ti30xKey.Power);
+        }
+
+        Click(window, Ti30xKey.Digit2);
+        var normal = CapturePixels(window);
+        Click(window, Ti30xKey.Power);
+        Assert.True(Display(window).IsChequered);
+        var chequered = CapturePixels(window);
+        Assert.NotEqual(normal, chequered);
+        Assert.Equal(TimeSpan.FromSeconds(2), DotDisplay.ChequeredTime);
+
+        Display(window).EndChequered();
+        Assert.False(Display(window).IsChequered);
+        Assert.Equal(normal, CapturePixels(window));
+
+        Click(window, Ti30xKey.Power);
+        Assert.True(Display(window).IsChequered);
+        Click(window, Ti30xKey.Left);
+        Assert.False(Display(window).IsChequered);
+    }
+
+    /// <summary>Each kind of screen is drawn; a character without a drawing would end the app.</summary>
+    [AvaloniaFact]
+    public void EachScreenCanBeDrawn()
+    {
+        Ti30xKey[][] sequences =
+        [
+            [],
+            [Ti30xKey.Digit1, Ti30xKey.Divide, Ti30xKey.Digit0, Ti30xKey.Enter],
+            [Ti30xKey.Second, Ti30xKey.Digit0],
+            [Ti30xKey.Second, Ti30xKey.Digit0, Ti30xKey.Digit2],
+            [Ti30xKey.Digit1, Ti30xKey.Enter, Ti30xKey.Up],
+            [Ti30xKey.Second],
+            [Ti30xKey.Fraction, Ti30xKey.Second, Ti30xKey.Square, Ti30xKey.Second, Ti30xKey.Power],
+            [Ti30xKey.Digit7, Ti30xKey.Exponent, Ti30xKey.Negative, Ti30xKey.Digit2, Ti30xKey.Second, Ti30xKey.Toggle, Ti30xKey.Enter],
+        ];
+        var images = new HashSet<string>();
+        foreach (var keys in sequences)
+        {
+            var window = Open();
+            Click(window, keys);
+            images.Add(CapturePixels(window));
+            window.Close();
+        }
+
+        Assert.Equal(sequences.Length, images.Count);
+    }
+
+    /// <summary>One line in the menu names the engine, and the model has no sound.</summary>
+    [AvaloniaFact]
+    public void MenuNamesTheSimulatorAndHasNoSound()
+    {
+        Assert.Equal("Simulator", new Ti30xView().EngineLine);
+        Assert.False(Open().FindControl<MenuItem>("SoundItem")!.IsVisible);
+    }
+}

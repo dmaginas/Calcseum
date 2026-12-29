@@ -38,6 +38,7 @@ public class StartTests
                 "hp-48gx/Calcseum.Hp48gx.Plugin.dll", "hp-48gx/Calcseum.Hp48gx.dll", "hp-48gx/Calcseum.Saturn.dll",
                 "hp-48gx/Calcseum.Sound.dll",
                 "sharp-el-531th/Calcseum.SharpEl531th.Plugin.dll", "sharp-el-531th/Calcseum.SharpEl531th.dll",
+                "ti-30x-plus/Calcseum.Ti30xPlus.Plugin.dll", "ti-30x-plus/Calcseum.Ti30xPlus.dll",
                 "ti-datamath/Calcseum.Datamath.Plugin.dll", "ti-datamath/Calcseum.Datamath.dll",
             ],
             files);
