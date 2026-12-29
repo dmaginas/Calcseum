@@ -138,6 +138,23 @@ public class Ti30xWindowTests
         Assert.NotEqual(tapping, CapturePixels(window));
     }
 
+    /// <summary>REQ-14, p. 12: 15 sto→ x enter, then 2nd [recall] enter x² enter, by clicks.</summary>
+    [AvaloniaFact]
+    public void ClicksStoreAndRecall()
+    {
+        var window = Open();
+        Click(window, Ti30xKey.Digit1, Ti30xKey.Digit5, Ti30xKey.Store, Ti30xKey.Variable);
+        Assert.Equal("15→x", Screen(window).Lines[^1]);
+        Assert.True(Screen(window).MultiTap);
+        Click(window, Ti30xKey.Enter);
+        Assert.Equal(["15→x|15", ""], Screen(window).Lines);
+
+        Click(window, Ti30xKey.Second, Ti30xKey.Store);
+        Assert.Equal(["RECALL VAR", "1:x=15", "2:y=0", "3↓z=0"], Screen(window).Lines);
+        Click(window, Ti30xKey.Enter, Ti30xKey.Square, Ti30xKey.Enter);
+        Assert.Equal("15²|225", Screen(window).Lines[^2]);
+    }
+
     /// <summary>Each kind of screen is drawn; a character without a drawing would end the app.</summary>
     [AvaloniaFact]
     public void EachScreenCanBeDrawn()
@@ -154,6 +171,9 @@ public class Ti30xWindowTests
             [Ti30xKey.Digit7, Ti30xKey.Exponent, Ti30xKey.Negative, Ti30xKey.Digit2, Ti30xKey.Second, Ti30xKey.Toggle, Ti30xKey.Enter],
             [Ti30xKey.Pi, Ti30xKey.Fraction, Ti30xKey.Digit6, Ti30xKey.Enter],
             [Ti30xKey.Second, Ti30xKey.Square, Ti30xKey.Digit8, Ti30xKey.Enter, Ti30xKey.Toggle],
+            [Ti30xKey.Digit5, Ti30xKey.Store, Ti30xKey.Variable, Ti30xKey.Variable],
+            [Ti30xKey.Second, Ti30xKey.Store],
+            [Ti30xKey.Second, Ti30xKey.Variable],
         ];
         var images = new HashSet<string>();
         foreach (var keys in sequences)

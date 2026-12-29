@@ -72,7 +72,7 @@ internal sealed class Entry
         return true;
     }
 
-    /// <summary>Puts another symbol in the place of the one just before the cursor (the multi-tap of π e i).</summary>
+    /// <summary>Puts another symbol in the place of the one just before the cursor (the multi-taps of π e i and of x).</summary>
     public void ReplaceBefore(string text) => Row.Replace(Place - 1, new Symbol(text));
 
     /// <summary>n/d: a number before the cursor becomes the numerator (p. 16, D13).</summary>

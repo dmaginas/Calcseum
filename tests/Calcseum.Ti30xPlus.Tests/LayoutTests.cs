@@ -1,6 +1,6 @@
 namespace Calcseum.Ti30xPlus.Tests;
 
-/// <summary>REQ-02 and REQ-03 on the dots of the screen (section Display; the measures are own choices).</summary>
+/// <summary>REQ-02, REQ-03, and REQ-14 on the dots of the screen (section Display; the measures are own choices).</summary>
 public class LayoutTests
 {
     /// <summary>REQ-01: the empty line with the filled cursor at its start.</summary>
@@ -148,6 +148,82 @@ public class LayoutTests
 
         // The line is higher than one of the normal font.
         Assert.True(bars[1].Row > Ti30xScreen.LineHeight / 2);
+    }
+
+    /// <summary>
+    /// REQ-14, D28, p. 12: RECALL VAR at the left with its title inverted and the number of the chosen item inverted;
+    /// 2√2 in one line with the root sign of the font, and ↓ in place of the colon of the last item.
+    /// </summary>
+    [Fact]
+    public void RecallMenuShowsARootInOneLine()
+    {
+        var screen = Keys.Check("D28", "2nd √ 8 ▶ sto→ x enter 2nd recall <RECALL VAR; 1:x=2√2; 2:y=0; 3↓z=0>").Screen;
+
+        Assert.True(Enumerable.Range(0, Ti30xScreen.LineHeight).All(row => screen.Dots[row, 0]));
+        Assert.False(screen.Dots[0, Ti30xScreen.Width - 30]);
+        Assert.True(ShowsGlyph(screen, '1', place: 0, line: 1, isInverted: true));
+        Assert.True(ShowsGlyph(screen, '√', place: 5, line: 1, isInverted: false));
+        Assert.True(ShowsGlyph(screen, '2', place: 6, line: 1, isInverted: false));
+        Assert.True(ShowsGlyph(screen, '2', place: 0, line: 2, isInverted: false));
+        Assert.True(ShowsGlyph(screen, '↓', place: 1, line: 3, isInverted: false));
+        Assert.Null(screen.Cursor);
+    }
+
+    /// <summary>Own choice: ↑ in place of the colon of the first item while items lie above; the chosen one is inverted.</summary>
+    [Fact]
+    public void RecallMenuMarksItemsAboveAndBelow()
+    {
+        var screen = Keys.Check("Own choice: ↑ marks the items above", "2nd recall ▼ ▼ ▼ <RECALL VAR; 2↑y=0; 3:z=0; 4↓t=0>").Screen;
+
+        Assert.True(ShowsGlyph(screen, '↑', place: 1, line: 1, isInverted: false));
+        Assert.True(ShowsGlyph(screen, ':', place: 1, line: 2, isInverted: false));
+        Assert.True(ShowsGlyph(screen, '4', place: 0, line: 3, isInverted: true));
+        Assert.True(ShowsGlyph(screen, '↓', place: 1, line: 3, isInverted: true));
+        Assert.True(ShowsGlyph(screen, 't', place: 2, line: 3, isInverted: false));
+    }
+
+    /// <summary>Own choice: a value too wide for its line of RECALL VAR is cut off with ▸ at the right.</summary>
+    [Fact]
+    public void RecallMenuCutsAWideValue()
+    {
+        var screen = Keys.Check(
+            "Own choice: a wide value is cut off with ▸; digits: own calculation",
+            "(−) 2 ÷ 3 EE (−) 20 sto→ x enter 2nd recall <RECALL VAR; 1:x=-6.666666667E19; 2:y=0; 3↓z=0>").Screen;
+
+        Assert.True(ShowsGlyph(screen, '⁻', place: 4, line: 1, isInverted: false));
+        Assert.True(ShowsGlyph(screen, '6', place: 14, line: 1, isInverted: false));
+        Assert.True(ShowsGlyph(screen, '▸', place: 15, line: 1, isInverted: false));
+    }
+
+    /// <summary>REQ-14: → of sto→ is drawn as a character of the normal font, after the number.</summary>
+    [Fact]
+    public void StoreArrowIsDrawn()
+    {
+        var screen = Keys.Check("G p. 12", "15 sto→ x [15→x]").Screen;
+
+        Assert.True(ShowsGlyph(screen, '→', place: 2, line: 0, isInverted: false));
+        Assert.True(ShowsGlyph(screen, 'x', place: 3, line: 0, isInverted: false));
+    }
+
+    /// <summary>The dots of one place of the normal font in a text line: the character, or its inverse.</summary>
+    private static bool ShowsGlyph(Ti30xScreen screen, char character, int place, int line, bool isInverted)
+    {
+        var font = DotFont.Large;
+        for (var row = 0; row < DotFont.GlyphRows; row++)
+        {
+            for (var column = 0; column < DotFont.GlyphColumns; column++)
+            {
+                var dot = screen.Dots[
+                    (line * Ti30xScreen.LineHeight) + font.GlyphTop + (row * font.Scale),
+                    (place * font.Width) + font.GlyphLeft + (column * font.Scale)];
+                if (dot != (DotFont.IsSet(character, column, row) != isInverted))
+                {
+                    return false;
+                }
+            }
+        }
+
+        return true;
     }
 
     private static int LongestRun(bool[,] dots, int row, int from = 0)

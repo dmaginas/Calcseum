@@ -1,8 +1,14 @@
 namespace Calcseum.Ti30xPlus;
 
-/// <summary>Draws the screens: the home screen with the history, an error, the menu RESET, and MEMORY CLEARED.</summary>
+/// <summary>
+/// Draws the screens: the home screen with the history, an error, the menus RESET, RECALL VAR, and CLEAR VAR, and
+/// MEMORY CLEARED.
+/// </summary>
 internal static class Screens
 {
+    /// <summary>A menu shows its title and three items (D2, p. 12).</summary>
+    public const int MenuItems = 3;
+
     private const int Width = Ti30xScreen.Width;
     private const int LineHeight = Ti30xScreen.LineHeight;
 
@@ -91,18 +97,94 @@ internal static class Screens
         return Fixed(picture, lines, second);
     }
 
-    /// <summary>The menu at the left; the title and the number of the chosen item are inverted (D2).</summary>
-    public static Ti30xScreen ResetMenu(Picture picture, int choice, bool second)
+    /// <summary>The menu RESET (D2).</summary>
+    public static Ti30xScreen ResetMenu(Picture picture, int choice, bool second) =>
+        Menu(picture, "RESET", ["1:No", "2:Yes"], choice, second);
+
+    /// <summary>
+    /// A menu at the left; the title and the number of the chosen item are inverted (D2, D31). The fourth line is
+    /// empty.
+    /// </summary>
+    /// <param name="choice">The chosen item, counted from 0.</param>
+    public static Ti30xScreen Menu(Picture picture, string title, string[] items, int choice, bool second)
     {
-        string[] lines = ["RESET", "1:No", "2:Yes", ""];
+        string[] lines = [title, .. items, ""];
         for (var i = 0; i < lines.Length; i++)
         {
             DotFont.Large.DrawText(picture, lines[i], 0, i * LineHeight);
         }
 
-        picture.Invert(0, 0, lines[0].Length * DotFont.Large.Width, LineHeight);
-        picture.Invert(0, (1 + choice) * LineHeight, 2 * DotFont.Large.Width, LineHeight);
+        picture.Invert(0, 0, title.Length * DotFont.Large.Width, LineHeight);
+        InvertNumber(picture, 1 + choice);
         return Fixed(picture, lines, second);
+    }
+
+    /// <summary>
+    /// RECALL VAR: the title inverted, then three items <c>n:v=value</c>, of which the chosen one has its number
+    /// inverted (p. 12). The colon of the last item shown is ↓ while more follow (p. 12, D28), that of the first one ↑
+    /// while more lie above (own choice). The value stands as it is shown, a fraction in one line (D28); one that is too
+    /// wide is cut off with ▸ at the right, as a long entry of the history (own choice).
+    /// </summary>
+    /// <param name="variables">The results of the eight variables.</param>
+    /// <param name="choice">The chosen variable, counted from 0.</param>
+    /// <param name="top">The first variable shown.</param>
+    public static Ti30xScreen RecallMenu(Picture picture, IReadOnlyList<Ti30xResult> variables, int choice, int top, bool second)
+    {
+        const string title = "RECALL VAR";
+        var font = DotFont.Large;
+        font.DrawText(picture, title, 0, 0);
+        picture.Invert(0, 0, title.Length * font.Width, LineHeight);
+        var texts = new List<string> { title };
+        for (var line = 1; line <= MenuItems; line++)
+        {
+            var item = top + line - 1;
+            var mark = line == 1 && top > 0 ? '↑' : line == MenuItems && item < variables.Count - 1 ? '↓' : ':';
+            var value = OneLine(variables[item].Shown);
+            var shown = $"{item + 1}{mark}{Symbol.Variables[item]}={value}";
+            var lineTop = line * LineHeight;
+            if (shown.Length > Width / font.Width)
+            {
+                font.DrawText(picture, shown[..((Width / font.Width) - 1)], 0, lineTop);
+                font.Draw(picture, '▸', Width - font.Width, lineTop);
+            }
+            else
+            {
+                font.DrawText(picture, shown, 0, lineTop);
+            }
+
+            texts.Add(shown.Replace('⁻', '-').Replace('ᴇ', 'E'));
+            if (item == choice)
+            {
+                InvertNumber(picture, line);
+            }
+        }
+
+        return Fixed(picture, [.. texts], second);
+    }
+
+    /// <summary>Inverts the number of a menu item with the colon after it (D2).</summary>
+    private static void InvertNumber(Picture picture, int line) =>
+        picture.Invert(0, line * LineHeight, 2 * DotFont.Large.Width, LineHeight);
+
+    /// <summary>
+    /// A shown result in one line of the normal font: <c>{1/3}</c> as <c>1/3</c>, <c>{1+√{2}/2}</c> as
+    /// <c>(1+√2)/2</c>, <c>2√{2}</c> as <c>2√2</c> (D28; the parentheses are an own choice).
+    /// </summary>
+    internal static string OneLine(Row row) => string.Concat(row.Items.Select(item => item switch
+    {
+        FractionTemplate fraction => $"{Part(fraction.Numerator)}/{Part(fraction.Denominator)}",
+        RootTemplate { Index: null } root => $"√{Part(root.Radicand)}",
+        Symbol { Text: Symbol.Subtract } => "-",
+        Symbol { Text: Symbol.Exponent } => "ᴇ",
+        Symbol symbol => symbol.Text,
+        _ => throw new ArgumentOutOfRangeException(nameof(row), "A result has no such template."),
+    }));
+
+    /// <summary>A part with a sign between its terms stands in parentheses.</summary>
+    private static string Part(Row row)
+    {
+        var text = OneLine(row);
+        return row.Items.Any(item => item is Symbol { Text: Symbol.Add or Symbol.Subtract }) ? $"({text})" : text;
     }
 
     /// <summary>

@@ -14,7 +14,8 @@ internal abstract class Item
 
 /// <summary>
 /// One character or word of the entry. <see cref="Text"/> is one of the constants: digits, the point, the operators,
-/// the parentheses, the postfix signs, the constants π, e, and i, and the conversions at the end.
+/// the parentheses, the postfix signs, the constants π, e, and i, the conversions at the end, → of sto→, and the eight
+/// variables.
 /// </summary>
 internal sealed class Symbol(string text) : Item
 {
@@ -35,6 +36,10 @@ internal sealed class Symbol(string text) : Item
     public const string Euler = "e";
     public const string Imaginary = "i";
     public const string Toggle = "◂▸";
+    public const string Store = "→";
+
+    /// <summary>The eight variables in the order of the multi-tap of the x key and of RECALL VAR (p. 6, 12, D27).</summary>
+    public const string Variables = "xyztabcd";
 
     public string Text { get; } = text;
 
@@ -43,8 +48,11 @@ internal sealed class Symbol(string text) : Item
     /// <summary>A digit, the point, or E: a part of a number.</summary>
     public bool IsNumberPart => IsDigit || Text is Point or Exponent;
 
-    /// <summary>π, e, or i of the multi-tap key, or ans: a value of one symbol.</summary>
-    public bool IsConstant => Text is Pi or Euler or Imaginary or Answer;
+    /// <summary>One of the eight variables x, y, z, t, a, b, c, d.</summary>
+    public bool IsVariable => Text.Length == 1 && Variables.Contains(Text[0], StringComparison.Ordinal);
+
+    /// <summary>π, e, or i of the multi-tap key, ans, or a variable: a value of one symbol.</summary>
+    public bool IsConstant => Text is Pi or Euler or Imaginary or Answer || IsVariable;
 
     public override Item Clone() => new Symbol(Text);
 

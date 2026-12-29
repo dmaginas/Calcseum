@@ -73,7 +73,7 @@
   { "group": "REQ-07 History", "source": "Own choice: ▼ leaves the history, clear too", "steps": "4 enter 5 ▲ ▼ 6 [56] ▲ ▲ clear 7 [567]" },
 
   { "group": "REQ-08 2nd", "source": "G p. 2", "steps": "2nd {2ND DEG} 2nd {DEG} x² [ans²] clear 2nd {2ND DEG} x² {DEG} [√{}]" },
-  { "group": "REQ-08 2nd", "source": "Own choice: keys of later stories do nothing", "steps": "1 ln math data e□ prb table sin cos tan x sto→ on mode 2nd 8 [1] {DEG}" },
+  { "group": "REQ-08 2nd", "source": "Own choice: keys of later stories do nothing", "steps": "1 ln math data e□ prb table sin cos tan on mode 2nd 8 [1] {DEG}" },
 
   { "group": "REQ-10 Errors", "source": "D9", "steps": "1 ÷ 0 enter <Error; Division; by 0; > 5 <Error; Division; by 0; > clear [1/0] 5 [1/05]" },
   { "group": "REQ-10 Errors", "source": "D9", "steps": "2 + ) enter <Error; ; Syntax; > clear [2+)] 4 [2+)4]" },
@@ -141,5 +141,35 @@
   { "group": "REQ-13 Toggle", "source": "Own choice: ◂▸ typed at the end of an entry toggles its result", "steps": "1.5 ◂▸≈ [1.5◂▸] enter [1.5◂▸|{3/2}] 2nd √ 8 ▶ ◂▸≈ enter [√{8}◂▸|2.828427125]" },
   { "group": "REQ-10 Errors", "source": "D19", "steps": "2nd √ 8 ◂▸≈ enter <Error; ; Syntax; >" },
   { "group": "REQ-10 Errors", "source": "D24", "steps": "2nd √ 8 2nd f◂▸d enter <Error; ; Syntax; >" },
-  { "group": "REQ-10 Errors", "source": "Own choice: ◂▸ before the end of an entry is a syntax error", "steps": "2nd √ 8 ▶ ◂▸≈ + 1 enter <Error; ; Syntax; >" }
+  { "group": "REQ-10 Errors", "source": "Own choice: ◂▸ before the end of an entry is a syntax error", "steps": "2nd √ 8 ▶ ◂▸≈ + 1 enter <Error; ; Syntax; >" },
+
+  { "group": "REQ-14 Examples", "source": "G p. 12", "steps": "2nd clrvar <CLEAR VAR; 1:Yes; 2:No; > 1 <> 15 sto→ x enter [15→x|15] 2nd recall <RECALL VAR; 1:x=15; 2:y=0; 3↓z=0> enter [15] x² enter [15²|225]" },
+  { "group": "REQ-14 Examples", "source": "G p. 12, 13", "steps": "2nd clrvar 1 15 sto→ x enter 2nd recall enter x² enter [15²|225] sto→ x x enter [ans→y|225] x x enter [y|225] ÷ 4 enter [ans/4|56.25]" },
+
+  { "group": "REQ-08 Multi-tap", "source": "D27", "steps": "x [x] enter [x|0] x x enter [y|0] x x x enter [z|0] x x x x enter [t|0] x x x x x enter [a|0] x x x x x x enter [b|0] x x x x x x x enter [c|0] x x x x x x x x enter [d|0] x x x x x x x x x enter [x|0]" },
+  { "group": "REQ-08 Multi-tap", "source": "D27; G p. 6, 13: ▶ ends the multi-tap, and ▸ shows that it lasts", "steps": "5 sto→ x enter [5→x|5] 2 enter [2|2] x enter [x|5] x {DEG ▸} ▶ {DEG} x x enter [xy|0]" },
+  { "group": "REQ-08 Multi-tap", "source": "Own choice: any other key ends the multi-tap of x and works", "steps": "x x 2 [y2] π {DEG ▸} x [y2πx] {DEG ▸} x [y2πy]" },
+
+  { "group": "REQ-14 Variables", "source": "D28", "steps": "2nd √ 8 ▶ sto→ x enter [√{8}→x|2√{2}] 2nd recall <RECALL VAR; 1:x=2√2; 2:y=0; 3↓z=0> enter [2√{2}] enter [2√{2}|2√{2}]" },
+  { "group": "REQ-14 Variables", "source": "D28", "steps": "n/d 1 ▼ 3 ▶ sto→ x x enter [{1/3}→y|{1/3}] 2nd recall ▼ <RECALL VAR; 1:x=0; 2:y=1/3; 3↓z=0> enter [{1/3}] enter [{1/3}|{1/3}]" },
+  { "group": "REQ-14 Variables", "source": "D28", "steps": "π sto→ x x x enter [π→z|π] 2nd recall ▼ ▼ <RECALL VAR; 1:x=0; 2:y=0; 3↓z=π> enter [π] enter [π|π]" },
+  { "group": "REQ-14 Variables", "source": "D29", "steps": "2 ÷ 3 sto→ x enter 1 EE 50 sto→ x x enter 2nd recall <RECALL VAR; 1:x=0.666666667; 2:y=1E50; 3↓z=0> ▼ ▼ ▼ ▼ ▼ ▼ ▼ <RECALL VAR; 6↑b=0; 7:c=0; 8:d=0> clear <2/3→x; |0.666666667; 1E50→y|1E50; > 2nd recall 8 [0]" },
+  { "group": "REQ-14 Variables", "source": "G p. 10, 13: → comes after all operations and replaces the old value", "steps": "1 + 2 sto→ x enter [1+2→x|3] x enter [x|3] 4 sto→ x enter x enter [x|4]" },
+  { "group": "REQ-14 Variables", "source": "D30", "steps": "2nd reset 2 clear sto→ x enter [ans→x|0]" },
+  { "group": "REQ-10 Errors", "source": "D30", "steps": "2 sto→ enter <Error; ; Syntax; > clear clear 2 sto→ x + 1 enter <Error; ; Syntax; > clear clear ( 2 sto→ x ) enter <Error; ; Syntax; > clear clear 2 sto→ x sto→ x x enter <Error; ; Syntax; >" },
+  { "group": "REQ-10 Errors", "source": "D30b", "steps": "n/d 2 sto→ {DEG} [{2/}] x ▼ 3 enter [{2x/3}|0] x enter [x|0]" },
+  { "group": "REQ-10 Errors", "source": "Own choice: → inside open parentheses, without a value before it, or after i is a syntax error", "steps": "( 2 sto→ x enter <Error; ; Syntax; > clear clear sto→ x 2nd ◀ delete [→x] enter <Error; ; Syntax; > clear clear π π π sto→ x enter <Error; ; Syntax; >" },
+  { "group": "REQ-14 Variables", "source": "Own choice: a conversion may stand just before →", "steps": "1.5 ◂▸≈ sto→ x enter [1.5◂▸→x|{3/2}] x enter [x|{3/2}] 0.25 2nd f◂▸d sto→ x enter [0.25▸f◂▸d→x|{1/4}]" },
+  { "group": "REQ-14 Variables", "source": "Own choice: 2x is 2·x, and a template takes a variable", "steps": "5 sto→ x enter 2 x enter [2x|10] x 2 enter [x2|10] x n/d 2 enter [{x/2}|{5/2}] 3 x x² enter [3x²|75]" },
+
+  { "group": "REQ-14 Clear var", "source": "D31", "steps": "5 sto→ x enter 7 + 2nd clrvar <CLEAR VAR; 1:Yes; 2:No; > 1 [7+] 2nd recall <RECALL VAR; 1:x=0; 2:y=0; 3↓z=0> clear [7+] clear 2nd answer enter [ans|5]" },
+  { "group": "REQ-14 Clear var", "source": "D31", "steps": "5 sto→ x enter 7 2nd clrvar 2 <5→x|5; 7> × x enter [7*x|35]" },
+  { "group": "REQ-14 Clear var", "source": "Own choice: ▲, ▼, and enter choose in CLEAR VAR; clear and 2nd [quit] leave it", "steps": "5 sto→ x enter 2nd clrvar ▼ enter 2nd clrvar clear 2nd clrvar 2nd quit 2nd recall <RECALL VAR; 1:x=5; 2:y=0; 3↓z=0> clear 2nd clrvar ▼ ▲ enter 2nd recall <RECALL VAR; 1:x=0; 2:y=0; 3↓z=0>" },
+  { "group": "REQ-14 Clear var", "source": "G p. 11", "steps": "5 sto→ x enter 2nd reset 2 clear 2nd recall <RECALL VAR; 1:x=0; 2:y=0; 3↓z=0>" },
+
+  { "group": "REQ-14 Recall", "source": "D32", "steps": "2 sto→ x enter 2nd recall 2nd quit <2→x|2; > 2nd recall ◀ ▶ <RECALL VAR; 1:x=2; 2:y=0; 3↓z=0> clear <2→x|2; > x x² enter [x²|4] x enter [x|2] ◂▸≈ [2◂▸|2]" },
+  { "group": "REQ-14 Recall", "source": "Own choice: ↑ marks the items above, and ▲ and ▼ stop at the ends", "steps": "4 sto→ x x x x x enter [4→a|4] 2nd recall ▲ <RECALL VAR; 1:x=0; 2:y=0; 3↓z=0> ▼ ▼ ▼ <RECALL VAR; 2↑y=0; 3:z=0; 4↓t=0> ▼ ▼ ▼ ▼ ▼ <RECALL VAR; 6↑b=0; 7:c=0; 8:d=0> ▲ ▲ <RECALL VAR; 6↑b=0; 7:c=0; 8:d=0> ▲ <RECALL VAR; 5↑a=4; 6:b=0; 7↓c=0> enter [4]" },
+  { "group": "REQ-14 Recall", "source": "Own choice: in RECALL VAR, 9, 0, and the other keys do nothing", "steps": "2nd recall 9 0 + sto→ x <RECALL VAR; 1:x=0; 2:y=0; 3↓z=0> 2nd {2ND DEG} 1 <RECALL VAR; 1:x=0; 2:y=0; 3↓z=0> {DEG} 1 [0]" },
+  { "group": "REQ-14 Recall", "source": "Own choice: a decimal value is pasted with its shown digits; digits: own calculation", "steps": "2 ÷ 3 sto→ x enter 2nd recall 1 [0.666666667] × 3 enter [0.666666667*3|2.000000001]" },
+  { "group": "REQ-14 Recall", "source": "Own choice: a paste that needs a fifth level is refused", "steps": "n/d 1 ▼ 3 ▶ sto→ x enter n/d n/d n/d n/d 2nd recall 1 {DEG ▲ FULL} [{{{{/}/}/}/}]" }
 ]

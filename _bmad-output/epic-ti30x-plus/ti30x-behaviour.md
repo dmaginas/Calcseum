@@ -359,6 +359,19 @@ Default settings. Each row starts with clear unless it says "then".
 
 The examples of p. 13 and 14 with 350 × 560 and 340 × 610 use ENG and belong to story 11; p. 22 with iPart and fPart to story 9.
 
+## Own choices of story 10
+
+What no source shows, the build of story 10 chose as follows. A test that relies on one names it as `Own choice`.
+
+- **Store:** a variable keeps the whole result of its line. A later entry uses the value that `ans` would get from it, so an exact result stays exact; RECALL VAR shows, and recall pastes, the result as it is shown, also a decimal one with its 10 digits: 2 ÷ 3 stored and recalled pastes `0.666666667`. enter on the empty line after `15→x` stores again, as it repeats every other entry.
+- **Place of →:** a conversion, ▸f◂▸d or ◂▸, may stand just before `→v`, because it has level 12 and → level 13: `1.5◂▸→x` stores 3/2. → in a parenthesis that enter closes, as in `(2→x`, and → without a value before it give Syntax. Until story 5, storing i gives Syntax, as every entry with i but i alone.
+- **sto→ in a template:** in a field of a template, sto→ does nothing, and the cursor does not become chequered (D30b).
+- **Multi-tap of x:** as that of π e i (Own choices of story 2): any other key, also 2nd, ends it and works; ▶ only ends it.
+- **Variables as operands:** a variable is a value of one symbol like `ans` and π: implied multiplication stands before and after it, 2x is 2·x and x2 is x·2 (D27 shows xy), and n/d, 2nd [U n/d], 2nd [ⁿ√], and 2nd [1/x] take it before the cursor.
+- **RECALL VAR:** the menu opens with x chosen. The colon of the first item shown is `↑` while items lie above. ▲ on x and ▼ on d do nothing; the three items shown move by one. The number of the chosen item is inverted with the place after it, as in the menu RESET. The value stands in one line of the normal font: a fraction as `1/3`, a part with a sign between its terms in parentheses, `(1+√2)/2`, a root with the sign √ of our font, `2√2`, the negative sign short and high, and E small, as in a result. A line wider than 16 places is cut off after 15 with ▸, as a long entry of the history. 9, 0, and all other keys do nothing, also after 2nd, but for 2nd [quit]. A paste that needs a fifth level is refused with the chequered cursor, one that makes the entry too long shows Expression is too long, as for the history.
+- **CLEAR VAR:** the menu opens with 1:Yes chosen; ▲ and ▼ change the choice, and enter takes it; clear and 2nd [quit] leave the menu like 2.
+- **Text form:** for tests, an item of RECALL VAR is written whole, also where the screen cuts it off with ▸, with `-` for the negative sign and `E` for the small E: `1:x=-6.666666667E19`.
+
 ## Readings of the device
 
 Each reading starts with clear and the default settings. Until a reading is entered here, no test may state its result. All readings for story 1 were entered on 2026-12-29; those for story 2 also on 2026-12-29. D27 to D32 for story 10 were entered on 2026-12-29; the owner ended the readings there, and what they leave open is an own choice of story 10.

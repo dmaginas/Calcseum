@@ -3,14 +3,14 @@ title: 'Users keep values in variables on a TI-30X Plus'
 type: feature
 ticket: '10'
 created: '2026-12-29'
-status: ready-for-dev
-baseline_revision: ''
+status: built
+baseline_revision: 'b93c604ef138fd758b7b9e1a183658e3966f8b00'
 route: 'full'
 route_source: 'auto'
 risk: 'medium'
-review: ''
-review_source: ''
-lenses_ran: []
+review: 'quick'
+review_source: 'pinned'
+lenses_ran: ['quick']
 review_loop_iteration: 0
 context: ['_bmad-output/epic-ti30x-plus/ti30x-behaviour.md', '_bmad-output/epic-ti30x-plus/tickets/story-users-keep-values-in-variables-on-a-ti-30x-plus.md']
 ---
@@ -68,12 +68,12 @@ context: ['_bmad-output/epic-ti30x-plus/ti30x-behaviour.md', '_bmad-output/epic-
 ## Tasks & Acceptance
 
 **Execution:**
-- [ ] `src/Calcseum.Ti30xPlus/Items.cs`, `Ti30xCalculator.cs`, `Evaluator.cs`, `DotFont.cs` -- tracer bullet: `15 sto→ x enter` gives `15→x` with `15`, then `x enter` gives 15 -- fixes the variable store and the `→` symbol
-- [ ] `src/Calcseum.Ti30xPlus/Ti30xCalculator.cs`, `Entry.cs` -- multi-tap of x, ans before sto→ on an empty line, sto→ ignored in a template field, the variables in implied multiplication and in what a template takes, reset clears them -- REQ-08, REQ-14
-- [ ] `src/Calcseum.Ti30xPlus/Evaluator.cs` -- `→v` only at the end, one variable, outside parentheses, once; else Syntax -- REQ-10
-- [ ] `src/Calcseum.Ti30xPlus/Ti30xCalculator.cs`, `Screens.cs` -- menus RECALL VAR and CLEAR VAR with keys, scrolling, paste, and leaving -- REQ-14
-- [ ] `tests/cases/ti-30x-plus.json`, `tests/Calcseum.Ti30xPlus.Tests/`, `tests/Calcseum.Ti30xPlus.Plugin.Tests/` -- each row of Examples of story 10 and of Verification of the story, each own choice with its source; layout tests for RECALL VAR with `2√2` and with `↑` `↓`; a click test for sto→ and recall -- proof
-- [ ] `_bmad-output/epic-ti30x-plus/ti30x-behaviour.md`, `CLAUDE.md`, `README.md` -- "Own choices of story 10"; state of the model -- documentation
+- [x] `src/Calcseum.Ti30xPlus/Items.cs`, `Ti30xCalculator.cs`, `Evaluator.cs`, `DotFont.cs` -- tracer bullet: `15 sto→ x enter` gives `15→x` with `15`, then `x enter` gives 15 -- fixes the variable store and the `→` symbol
+- [x] `src/Calcseum.Ti30xPlus/Ti30xCalculator.cs`, `Entry.cs` -- multi-tap of x, ans before sto→ on an empty line, sto→ ignored in a template field, the variables in implied multiplication and in what a template takes, reset clears them -- REQ-08, REQ-14
+- [x] `src/Calcseum.Ti30xPlus/Evaluator.cs` -- `→v` only at the end, one variable, outside parentheses, once; else Syntax -- REQ-10
+- [x] `src/Calcseum.Ti30xPlus/Ti30xCalculator.cs`, `Screens.cs` -- menus RECALL VAR and CLEAR VAR with keys, scrolling, paste, and leaving -- REQ-14
+- [x] `tests/cases/ti-30x-plus.json`, `tests/Calcseum.Ti30xPlus.Tests/`, `tests/Calcseum.Ti30xPlus.Plugin.Tests/` -- each row of Examples of story 10 and of Verification of the story, each own choice with its source; layout tests for RECALL VAR with `2√2` and with `↑` `↓`; a click test for sto→ and recall -- proof
+- [x] `_bmad-output/epic-ti30x-plus/ti30x-behaviour.md`, `CLAUDE.md`, `README.md` -- "Own choices of story 10"; state of the model -- documentation
 
 **Acceptance Criteria:**
 - INV-3: The engine shall have no Avalonia reference, no timer, and no static mutable field.
@@ -82,9 +82,23 @@ context: ['_bmad-output/epic-ti30x-plus/ti30x-behaviour.md', '_bmad-output/epic-
 
 ## Implementation Notes
 
+- `Evaluator.Evaluate` returns the result and the variable of `→v`; `FindStore` checks the place of → (one, at the end, outside open parentheses). The evaluator reads the variables through a `Func<char, Value>` beside `ans`.
+- The multi-tap keeps the key that started it (`Ti30xKey? _multiTap`), and `Tap` cycles `πei` or `xyztabcd` (`Symbol.Variables`, a constant string).
+- `Screens.Menu` draws RESET and CLEAR VAR; `Screens.RecallMenu` draws RECALL VAR, with `Screens.OneLine` for a shown result in one line. New glyphs: `→ ↑ ↓ = √`.
+- Keys of the tests: `2nd recall` and `2nd clrvar`.
+
 ## Plan Change Log
 
 ## Review Triage Log
+
+| Finding | Verdict | Route | Evidence |
+|---|---|---|---|
+| README.md:406 still lists variables (and exact roots and π) as later | low | patch | The line stands right under the new bullet Variables; a doc correction. |
+| Opening RECALL VAR or CLEAR VAR ends 2nd [insert] | low | reject | Every key that does not type ends insert mode in this engine, also 2nd [quit] and 2nd ▲ into the history; "the entry as it was" in D29, D31, D32 means its contents and cursor, which stay. |
+| CLEAR VAR takes 1 and 2 also after 2nd | low | reject | Real, but the menu RESET has the same behaviour from story 1, and 2nd 1 inside the menu is unlikely; the fix adds a guard. |
+| `Screens.OneLine` throws for other templates | false | reject | `Ti30xResult` builds only fractions and square roots without an index today; no stored value can reach the throw, and a loud failure there is intended. |
+| Text form of RECALL VAR holds more than the dots show | low | patch | `texts` keeps the whole item while the dots cut at 15 places; the own choice "Text form" says "as it is shown". Doc correction. |
+| `Entry.ReplaceBefore` comment names only π e i | low | patch | `Tap` uses it for x too; a comment correction. |
 
 ## Design Notes
 

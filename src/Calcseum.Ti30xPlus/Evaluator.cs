@@ -16,35 +16,42 @@ internal sealed class Evaluator
 
     private readonly IReadOnlyList<Item> _items;
     private readonly Value _answer;
+    private readonly Func<char, Value> _variables;
     private int _place;
 
-    private Evaluator(Row row, Value answer)
+    private Evaluator(Row row, Value answer, Func<char, Value> variables)
     {
         _items = row.Items;
         _answer = answer;
+        _variables = variables;
     }
 
     /// <summary>Evaluates the whole entry and chooses the form of its result.</summary>
+    /// <param name="variables">The value of each variable, as its result gave it to <c>ans</c>.</param>
+    /// <returns>The result, and the variable that <c>→v</c> at the end of the entry stores it into, if there is one.</returns>
     /// <exception cref="Ti30xException">The entry cannot be evaluated.</exception>
-    public static Ti30xResult Evaluate(Row entry, Value answer)
+    public static (Ti30xResult Result, char? Store) Evaluate(Row entry, Value answer, Func<char, Value> variables)
     {
-        var items = entry.Items;
         var all = entry.Descendants().ToList();
+        var store = FindStore(entry, all);
+        var items = store is null ? entry.Items : entry.Items.Take(entry.Count - 2).ToList();
 
-        // Until story 5, i alone gives i, and any other entry with i is a syntax error (decision of 2026-12-29).
+        // Until story 5, i alone gives i, and any other entry with i is a syntax error (decision of 2026-12-29); so is
+        // i stored into a variable (own choice).
         if (all.Any(item => item is Symbol { Text: Symbol.Imaginary }))
         {
-            return items is [Symbol { Text: Symbol.Imaginary }]
-                ? Ti30xResult.Imaginary(answer)
+            return store is null && items is [Symbol { Text: Symbol.Imaginary }]
+                ? (Ti30xResult.Imaginary(answer), null)
                 : throw new Ti30xException(Ti30xError.Syntax);
         }
 
         string? conversion = null;
         foreach (var symbol in all.OfType<Symbol>().Where(symbol => symbol.Text is Symbol.Convert or Symbol.Toggle))
         {
-            // A conversion stands only at the end of the entry (section Order of operations, level 12); typed inside
-            // a root, ▸f◂▸d and ◂▸ are syntax errors (D19, D24).
-            if (symbol != items[^1] || conversion is not null)
+            // A conversion stands only at the end of the entry (section Order of operations, level 12), before →v if
+            // there is one (own choice: level 12 before 13); typed inside a root, ▸f◂▸d and ◂▸ are syntax errors (D19,
+            // D24).
+            if (items.Count == 0 || symbol != items[^1] || conversion is not null)
             {
                 throw new Ti30xException(Ti30xError.Syntax);
             }
@@ -52,17 +59,38 @@ internal sealed class Evaluator
             conversion = symbol.Text;
         }
 
-        var row = conversion is not null ? new Row(items.Take(items.Count - 1).Select(item => item.Clone())) : entry;
-        var value = EvaluateRow(row, answer);
+        var row = new Row(items.Take(items.Count - (conversion is null ? 0 : 1)).Select(item => item.Clone()));
+        var value = EvaluateRow(row, answer, variables);
         var hasDivision = all.OfType<Symbol>().Any(symbol => symbol.Text is Symbol.Divide or Symbol.Percent);
         var hasFraction = all.Any(item => item is FractionTemplate or MixedTemplate or ReciprocalTemplate);
         var result = Ti30xResult.Choose(value, mayBeFraction: !hasDivision || hasFraction, converts: conversion == Symbol.Convert);
-        return conversion == Symbol.Toggle ? Ti30xResult.Toggle(result) : result;
+        return (conversion == Symbol.Toggle ? Ti30xResult.Toggle(result) : result, store);
     }
 
-    private static Value EvaluateRow(Row row, Value answer)
+    /// <summary>
+    /// sto→ has level 13, after all operations: → and one variable end the entry, outside of parentheses and
+    /// templates, and only once (p. 10, 12, D30).
+    /// </summary>
+    /// <returns>The variable, or null if the entry has no →.</returns>
+    /// <exception cref="Ti30xException">Syntax: → stands anywhere else.</exception>
+    private static char? FindStore(Row entry, List<Item> all)
     {
-        var evaluator = new Evaluator(row, answer);
+        var arrows = all.Count(item => item is Symbol { Text: Symbol.Store });
+        if (arrows == 0)
+        {
+            return null;
+        }
+
+        var items = entry.Items;
+        var isAtEnd = arrows == 1 && items is [.., Symbol { Text: Symbol.Store }, Symbol { IsVariable: true } variable]
+            && items.Take(items.Count - 2).OfType<Symbol>().Count(symbol => symbol.Text == Symbol.Open)
+                == items.Take(items.Count - 2).OfType<Symbol>().Count(symbol => symbol.Text == Symbol.Close);
+        return isAtEnd ? ((Symbol)items[^1]).Text[0] : throw new Ti30xException(Ti30xError.Syntax);
+    }
+
+    private static Value EvaluateRow(Row row, Value answer, Func<char, Value> variables)
+    {
+        var evaluator = new Evaluator(row, answer, variables);
         var value = evaluator.Sum();
         if (evaluator._place < evaluator._items.Count)
         {
@@ -72,8 +100,8 @@ internal sealed class Evaluator
         return value;
     }
 
-    private static Value Field(Row row, Value answer) =>
-        row.Count == 0 ? throw new Ti30xException(Ti30xError.Syntax) : EvaluateRow(row, answer);
+    private Value Field(Row row) =>
+        row.Count == 0 ? throw new Ti30xException(Ti30xError.Syntax) : EvaluateRow(row, _answer, _variables);
 
     private Item? Next => _place < _items.Count ? _items[_place] : null;
 
@@ -159,7 +187,7 @@ internal sealed class Evaluator
             {
                 case PowerTemplate power:
                     _place++;
-                    value = Powers.Power(value, Field(power.Exponent, _answer));
+                    value = Powers.Power(value, Field(power.Exponent));
                     break;
                 case Symbol { Text: Symbol.Square }:
                     _place++;
@@ -175,7 +203,7 @@ internal sealed class Evaluator
         }
     }
 
-    /// <summary>Level 1: numbers, ans, π and e, parentheses, and the templates before their argument.</summary>
+    /// <summary>Level 1: numbers, ans, π and e, the variables, parentheses, and the templates before their argument.</summary>
     private Value Primary()
     {
         var item = Next ?? throw new Ti30xException(Ti30xError.Syntax);
@@ -186,6 +214,10 @@ internal sealed class Evaluator
             case Symbol { Text: Symbol.Answer }:
                 _place++;
                 return _answer;
+            case Symbol { IsVariable: true } variable:
+                // A variable stands for its value (p. 13, 14).
+                _place++;
+                return _variables(variable.Text[0]);
             case Symbol { Text: Symbol.Pi }:
                 _place++;
                 return Value.OfPi(Rational.One);
@@ -210,22 +242,22 @@ internal sealed class Evaluator
                 return value;
             case FractionTemplate fraction:
                 _place++;
-                return Divide(Field(fraction.Numerator, _answer), Field(fraction.Denominator, _answer));
+                return Divide(Field(fraction.Numerator), Field(fraction.Denominator));
             case MixedTemplate mixed:
                 _place++;
-                var whole = Field(mixed.Whole, _answer);
-                var part = Divide(Field(mixed.Numerator, _answer), Field(mixed.Denominator, _answer));
+                var whole = Field(mixed.Whole);
+                var part = Divide(Field(mixed.Numerator), Field(mixed.Denominator));
 
                 // The sign of the whole number belongs to the whole mixed number (own choice).
                 return whole.Number.Sign < 0 ? Arithmetic.Subtract(whole, part) : Arithmetic.Add(whole, part);
             case RootTemplate root:
                 _place++;
                 return root.Index is null
-                    ? Powers.SquareRoot(Field(root.Radicand, _answer))
-                    : Powers.Root(Field(root.Index, _answer), Field(root.Radicand, _answer));
+                    ? Powers.SquareRoot(Field(root.Radicand))
+                    : Powers.Root(Field(root.Index), Field(root.Radicand));
             case ReciprocalTemplate reciprocal:
                 _place++;
-                return Divide(Value.Exact(Rational.One), Field(reciprocal.Denominator, _answer));
+                return Divide(Value.Exact(Rational.One), Field(reciprocal.Denominator));
             default:
                 throw new Ti30xException(Ti30xError.Syntax);
         }

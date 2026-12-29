@@ -5,7 +5,7 @@ namespace Calcseum.Ti30xPlus.Tests;
 /// <summary>
 /// Presses keys that are written as in ti30x-behaviour.md; <c>−</c> is the subtraction and <c>(−)</c> the negative
 /// sign. A second label names its key, so 2nd is written before it: <c>2nd √</c>, <c>2nd U</c> for U n/d. Spaces
-/// between the keys do not count. Checks in the steps:
+/// between the keys do not count; <c>2nd clrvar</c> is 2nd [clear var]. Checks in the steps:
 /// <list type="bullet">
 /// <item><c>[entry|result]</c>: the newest pair of the history; a result in a line of its own counts too.</item>
 /// <item><c>[entry]</c>: the entry line.</item>
@@ -57,6 +57,8 @@ internal static class Keys
         ["x"] = Ti30xKey.Variable,
         ["+"] = Ti30xKey.Add,
         ["sto→"] = Ti30xKey.Store,
+        ["recall"] = Ti30xKey.Store,
+        ["clrvar"] = Ti30xKey.Variable,
         ["◂▸≈"] = Ti30xKey.Toggle,
         ["f◂▸d"] = Ti30xKey.Toggle,
         ["on"] = Ti30xKey.On,
