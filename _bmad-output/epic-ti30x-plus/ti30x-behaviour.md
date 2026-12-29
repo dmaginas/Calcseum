@@ -1,6 +1,6 @@
 # Behaviour of the TI-30X Plus MathPrint
 
-As of 2026-12-29. This document covers story 1; each later story adds its sections. The user owns a device. What no source shows yet is listed under Readings of the device.
+As of 2026-12-29. This document covers the stories 1 and 2; each later story adds its sections. The user owns a device. What no source shows yet is listed under Readings of the device.
 
 ## Sources, in the order of their rank
 
@@ -238,9 +238,53 @@ What no source shows, the build of story 1 chose as follows. A test that relies 
 - **f◂▸d:** a decimal number becomes the simplest fraction with a denominator of at most 1000 whose 13 digits are the same, if it fits the format; else it stays decimal.
 - **Chequered cursor:** the engine marks the refused key, and the view shows the chequered cursor for 2 seconds or until the next key.
 
+## Keys of story 2
+
+| Key | Function |
+|---|---|
+| π e i | multi-tap: one press gives π, two give e (p. 6, 20, 29); the third, i, comes with story 5 |
+| ◂▸≈ | toggle: shows the last result in its other form (p. 8) |
+
+- ▶ ends a multi-tap; while it lasts, a small ▸ stands at the right of the status line (p. 2, 6).
+- π is 3.14159265359 for the calculation and `3.141592654` on the display; e is 2.718281828459 and `2.718281828` (p. 20, 29).
+
+## Exact results (p. 8, 15, 20, 28)
+
+- ◂▸≈ switches a result, where possible, between a fraction and a decimal number, an exact root and a decimal number, and an exact multiple of π and a decimal number (p. 8).
+- A square root is simplified: √8 gives `2√2` (p. 8). A root that is not simplified stays: `√37` (p. 8), `√58` (p. 28).
+- A multiple of π is shown without a sign between: 2 × π gives `2π`, π × 12² gives `144π` (p. 20). The entry keeps its `*`.
+- The guidebook pictures of the stories 9 and 11 show further forms: `π/4` and `5√2/2` as fractions with π or a root in the numerator (p. 27), and exact results that FIX and SCI leave alone (p. 5, 18, 24, 28).
+- Which terms stay exact, their limits, and when a result becomes decimal, the guidebook does not say; the readings D20 to D24 settle it.
+
+## Toggle (p. 5, 8, 20, 27)
+
+- ◂▸≈ on an empty line takes the last result as it is shown, puts a small ◂▸ behind it, and shows at once its other form at the right, in the same line or the next one; the guidebook lists no enter (p. 8, 20).
+- It works also after clear: clear removes only the entry (p. 27).
+- What a second ◂▸≈, a ◂▸≈ in the middle of an entry, or on a whole number does, the guidebook does not say; the readings D18 and D19 settle it.
+
+## Examples of the guidebook for story 2
+
+Default settings. Each row starts with clear unless it says "then".
+
+| Keys | Entry on the screen | Result | Page |
+|---|---|---|---|
+| 2nd [√] 8 enter | √8 | 2√2 | 8 |
+| then ◂▸≈ | 2√2◂▸ | 2.828427125, in the next line | 8 |
+| 7 x² − 4 ( 3 ) ( 1 ) enter, 2nd [√] ▲ ▲ enter enter | √(7²−4(3)(1)) | √37 | 8 |
+| then ◂▸≈ | √37◂▸ | 6.08276253 | 8 |
+| 2 × π enter | 2*π | 2π | 20 |
+| then ◂▸≈ | 2π◂▸ | 6.283185307 | 20 |
+| π × 12 x² enter | π*12² | 144π | 20 |
+| then ◂▸≈ | 144π◂▸ | 452.3893421, in the next line | 20 |
+| n/d 1 ▼ 8 enter | 1 over 8 | 1 over 8 | 5 |
+| then ◂▸≈ | 1/8◂▸ | 0.125 | 5 |
+| 2nd [√] 3 x² + 7 x² enter | √(3²+7²) | √58 | 28 |
+
+The examples with FIX, SCI, ENG, and Classic belong to story 11, those with sin, tan⁻¹, abs, and prod to story 9, and those with sto→ and recall to story 10.
+
 ## Readings of the device
 
-Each reading starts with clear. Until a reading is entered here, no test may state its result. All readings for story 1 were entered on 2026-12-29.
+Each reading starts with clear and the default settings. Until a reading is entered here, no test may state its result. All readings for story 1 were entered on 2026-12-29; those for story 2 are open.
 
 | No. | Keys | To read |
 |---|---|---|
@@ -265,3 +309,12 @@ Each reading starts with clear. Until a reading is entered here, no test may sta
 | D14 | 2 xⁿ 2 xⁿ 2 xⁿ 2 xⁿ 2 | 2026-12-29: the fourth xⁿ still raises the 2 one level; enter gives Overflow (2^65536). A fifth xⁿ makes the cursor chequered for a few seconds and adds no level |
 | D15 | 12345 enter, ▲ ▲ enter ◀ ◀ 9 | 2026-12-29: 12395; the 9 replaces the 4 |
 | D16 | 2 xⁿ 3 ▶ xⁿ 2 enter | 2026-12-29: 64; two templates side by side go from left to right |
+| D17 | n/d 5 EE 3 ▼ 2 EE 4 enter ; 1 EE 0 + n/d 1 ▼ 2 enter | open: a fraction (p. 18 shows 1/4 in SCI) or a decimal number? The build of story 1 chose decimal |
+| D18 | 2nd [√] 8 enter ◂▸≈ ; then ◂▸≈ again ; then enter. Also n/d 1 ▼ 4 enter ◂▸≈ ; 5 enter ◂▸≈ ; 1.5 enter ◂▸≈ | open: does ◂▸≈ show the decimal without enter? what does the second press and enter do? whole and decimal results? |
+| D19 | 2nd [√] 8 ◂▸≈ enter ; 2nd [√] 8 enter ◂▸≈, then × 1 enter ; then ▲ ▲ | open: ◂▸≈ inside an entry; is the toggled value `ans`? is the ◂▸ line in the history? |
+| D20 | 2nd [√] 12 ; √50 ; √1000000 ; √999999 ; √2000 ; √ n/d 1 ▼ 2 ; n/d 1 ▼ 2nd [√] 2 | open: which roots are simplified, up to which size, and is 1/√2 shown as √2/2? |
+| D21 | √2 ▶ × √3 ; √2 ▶ + √2 ; 1 + √2 ; √2 ▶ + √3 ; √2 ▶ x² ; √2 ▶ × π | open: which sums and products stay exact |
+| D22 | π + 1 ; π x² ; 2nd [1/x] π ; n/d π ▼ 2 ▶ + n/d π ▼ 3 ; 1000 π ; 1001 π ; n/d π ▼ 1000 ; n/d π ▼ 1001 ; π × 0.5 | open: which forms of π stay exact, and their limits |
+| D23 | 3 2nd [ⁿ√] 16 ; 3 2nd [ⁿ√] 2 ; 2nd [√] 8. (with a point) ; 2nd [√] 2 ▶ + 0.5 | open: are other roots exact? does a point make a root decimal? |
+| D24 | 2nd [√] 8 enter, then 2nd [answer] x² enter ; 2nd [√] 8 2nd [f◂▸d] enter ; 2 π 2nd [f◂▸d] enter | open: does `ans` keep the exact value (8)? what does f◂▸d do to roots and π? |
+| D25 | π e i once, twice, three and four times, each with enter ; π ▶ π e i enter | open: does it wrap after i? how is e shown in the entry and as a result? is e exact like π? |
