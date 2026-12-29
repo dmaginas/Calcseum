@@ -255,7 +255,7 @@ What no source shows, the build of story 1 chose as follows. A test that relies 
 - Only square roots are exact: ³√16 = 2∛2 gives `2.5198421` (D23).
 - A point in the entry makes a root decimal: √8. gives `2.828427125`, √2 + 0.5 `1.914213562` (D23).
 - `ans` keeps the exact value: √8, then ans² gives `8` (D24).
-- f◂▸d leaves a multiple of π exact: 2π▸f◂▸d gives `2π`; typed inside a root, it gives Syntax (D24).
+- f◂▸d leaves a multiple of π and a root exact: 2π▸f◂▸d gives `2π` (D24), √8▸f◂▸d `2√2` (D24b); typed inside a root, it gives Syntax (D24).
 - Both limits hold together: √9771597 gives `99√997` (D21).
 - Products and sums of roots stay exact: √2 × √3 gives `√6`, √2 + √2 `2√2`, 1 + √2 `1+√2`, √2 + √3 `√3+√2`, (√2)² `2` (D21). √2 × π is decimal: `4.442882938` (D21).
 - A root in a denominator is moved into the numerator: √(1/2) and 1/√2 both give √2 over 2 (D20).
@@ -335,5 +335,5 @@ Each reading starts with clear and the default settings. Until a reading is ente
 | D22b | 9999 π ; 999999 π ; 9999999999 π ; n/d 999 π ▼ 1000 ; n/d 1001 π ▼ 1000 | 2026-12-29: `9999π` ; `999999π` ; `9999999999π` ; 999π over 1000 ; 1001π over 1000. No limit of the factor up to 10 digits |
 | D23 | 3 2nd [ⁿ√] 16 ; 3 2nd [ⁿ√] 2 ; 2nd [√] 8. (with a point) ; 2nd [√] 2 ▶ + 0.5 | 2026-12-29: `2.5198421` ; `1.25992105` (read again; the first try gave Syntax by a wrong key) ; `2.828427125` ; `1.914213562`. Only square roots are exact; a point makes a root decimal |
 | D24 | 2nd [√] 8 enter, then 2nd [answer] x² enter ; 2nd [√] 8 2nd [f◂▸d] enter ; 2 π 2nd [f◂▸d] enter | 2026-12-29: `8` ; Syntax (f◂▸d typed in the root) ; `2π`. See D24b |
-| D24b | 2nd [√] 8 ▶ 2nd [f◂▸d] enter | open: f◂▸d after a root |
+| D24b | 2nd [√] 8 ▶ 2nd [f◂▸d] enter | 2026-12-29: `2√2`; f◂▸d leaves an exact root as it is |
 | D25 | π e i once, twice, three and four times, each with enter ; π ▶ π e i enter | open: does it wrap after i? how is e shown in the entry and as a result? is e exact like π? |
