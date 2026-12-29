@@ -32,7 +32,7 @@ The TI-30X Plus is the seventh plugin, with a plain drawing. The user types frac
 - **REQ-08 — Second function:** WHEN the user presses 2nd and a key, the TI-30X Plus shall choose the second function of this key.
 - **REQ-09 — Functions (powers, roots, reciprocal, percent, EE):** WHEN the user uses one of these functions, the TI-30X Plus shall give its result.
 - **REQ-10 — Errors:** IF an expression cannot be evaluated, THEN the TI-30X Plus shall show the message of the section Errors.
-- **REQ-10 — Place of the error:** WHEN the user presses clear after an error, the TI-30X Plus shall put the cursor at its place.
+- **REQ-10 — After the error:** WHEN the user presses clear after an error, the TI-30X Plus shall show the entry again with the cursor at its end (D9).
 - **REQ-12 — Exact results (fractions only):** WHEN a result is a fraction, the TI-30X Plus shall show it as the section Fractions describes.
 
 ## Invariants & Boundaries

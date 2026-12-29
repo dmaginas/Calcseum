@@ -118,9 +118,10 @@ Equal levels go from left to right. Implied multiplication has the level of ×.
 ## Digits (p. 4, 9)
 
 - The TI-30X Plus calculates with 13 digits and shows up to 10, plus sign and point. `ans` keeps 13 digits.
+- The display rounds: 2 ÷ 3 = `0.666666667`. `ans` keeps 0.6666666666667, so `ans` − .6666666666 = `6.67E-11` (D8).
 - Zeros at the end are left out: √37 = 6.082762530 shows `6.08276253` (p. 8).
 - A number below 1 has a 0 before the point: `0.625`.
-- Small numbers stay in normal notation and are cut to 10 digits, the 0 before the point counted: 1 ÷ 3000 = `0.000333333`, 1 ÷ 30000 = `0.000033333` (D7).
+- Small numbers stay in normal notation and are rounded to 10 digits, the 0 before the point counted: 1 ÷ 3000 = `0.000333333`, 1 ÷ 30000 = `0.000033333` (D7).
 - A result with more than 10 digits before the point switches to scientific notation: 9999999999 + 1 = `1E10` (D7).
 
 ## Fractions (p. 15, 16)
@@ -177,7 +178,7 @@ The same pages show examples with sto→, the MODE menu, π, and functions. They
 
 ## Errors (p. 62 to 65)
 
-The message fills the screen. clear puts the cursor at or near the place of the error; 2nd [quit] goes to the home screen without correcting. Story 1 needs these; each other story adds its own.
+The message fills the screen, centred (D9, 2026-12-29): line 1 is `Error`, inverted; a message of two words takes the lines 2 and 3 (`Division`, `by 0`), a message of one word stands in line 3 (`Syntax`, `Overflow`). The guidebook says that clear puts the cursor at or near the place of the error (p. 62). The device puts it at the end of the entry, for all four messages of D9; the reading applies. 2nd [quit] goes to the home screen without correcting. Story 1 needs these; each other story adds its own.
 
 | Message | Cause |
 |---|---|
@@ -232,8 +233,8 @@ Each reading starts with clear. Until a reading is entered here, no test may sta
 | D5f | n/d 9999 ▼ 1000 ; 2999 ▼ 2 ; 6999 ▼ 7 ; 7001 ▼ 7 | 2026-12-29: fraction ; 1499.5 ; fraction ; 1000.142857 |
 | D6 | 1 ÷ 2 + n/d 1 ▼ 2 enter | 2026-12-29: 1; and 1 ÷ 2 + n/d 1 ▼ 4 gives the fraction 3/4 |
 | D7 | 9999999999 + 1 ; 1 ÷ 1000 ; 1 ÷ 3000 ; 1 ÷ 30000 | 2026-12-29: 1 ÷ 1000 = 0.001 ; 0.000333333 ; 0.000033333; 9999999999 + 1 = 1E10 |
-| D8 | 2 ÷ 3 enter, − .6666666666 enter | the hidden digits |
-| D9 | 1 ÷ 0 ; 2 + ) ; 2nd [√] (−) 4 ; 10 xⁿ 100 | the message, and the place of the cursor after clear |
+| D8 | 2 ÷ 3 enter, − .6666666666 enter | 2026-12-29: 0.666666667, then 6.67E-11 |
+| D9 | 1 ÷ 0 ; 2 + ) ; 2nd [√] (−) 4 ; 10 xⁿ 100 | 2026-12-29: Division by 0 ; Syntax ; Domain ; Overflow, laid out as Errors states; after clear the cursor stands at the end of the entry |
 | D10 | 1 EE (−) 99 ÷ 10 | 0 or an error |
 | D11 | 4 × ( 2 + 3 enter | 20 or Syntax |
 | D12 | 200 + 10 2nd [%] enter | 200.1 or 220 |
