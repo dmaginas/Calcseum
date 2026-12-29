@@ -3,7 +3,7 @@ title: 'Users stop the time on a Casio CFX-400'
 type: feature
 ticket: '7'
 created: '2026-12-29'
-status: built
+status: done
 baseline_revision: '3450efe1c48579ae9ba4be9fc9f3b0f9d64e0bda'
 route: 'full'
 route_source: 'auto'

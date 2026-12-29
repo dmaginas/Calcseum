@@ -3,7 +3,7 @@ title: 'Users calculate in other number bases on a Casio CFX-400'
 type: feature
 ticket: '2'
 created: '2026-12-28'
-status: built
+status: done
 baseline_revision: 'e4e03cf5140eb251ed117d217f9319afbc8e1a98'
 route: 'full'
 route_source: 'auto'

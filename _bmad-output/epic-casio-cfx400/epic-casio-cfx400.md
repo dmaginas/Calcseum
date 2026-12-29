@@ -1,5 +1,6 @@
 ---
 type: epic
+status: done
 title: "Users calculate and tell the time on a Casio CFX-400"
 okrs: []
 invariants: ["INV-1", "INV-2", "INV-3", "INV-4"]
@@ -110,5 +111,6 @@ The user calculates and tells the time on the CFX-400, on the desktop and in the
 - Decision: 2026-12-29, C goes to the time after an operation in a mode, as p. 2 of the manual says; the behaviour document names what counts as an operation. Built without a story, before the web model.
 - Decision: 2026-12-29, Story 6 brings the whole web watch without sound; the sound is story 8.
 - Decision: 2026-12-29, In the browser, a hidden page (another tab, a minimized window, a locked phone) counts as not shown: no alarm, no signal, and none made up. On the desktop, a minimized watch still sounds.
+- Decision: 2026-12-29, The user heard the web CFX-400 on a laptop and, after the upload, on an iPhone 15 Pro Max, and found everything in order, also the alarm after a minute without a touch. The epic was closed. There was no retrospective.
 - From the research: the scan is a single image, read in parts. Checked on 2026-12-28 while story 1 was refined: the table on p. 8 prints x! on 8 and x² on 9 clearly in both scans.
 - The sound and the kept state of a web model come from epic-web-version and from story 8 of epic-hp-48gx; stories 6 and 8 use what they provide.

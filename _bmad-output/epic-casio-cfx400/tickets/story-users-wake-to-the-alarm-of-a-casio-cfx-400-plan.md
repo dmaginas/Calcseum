@@ -3,7 +3,7 @@ title: 'Users wake to the alarm of a Casio CFX-400'
 type: feature
 ticket: '4'
 created: '2026-12-29'
-status: built
+status: done
 baseline_revision: 'e620cb1b153bf49aaf2f192e5e17a5a0f6d83173'
 route: 'full'
 route_source: 'auto'

@@ -3,7 +3,7 @@ title: 'Users calculate and tell the time on a Casio CFX-400 in the browser'
 type: feature
 ticket: '6'
 created: '2026-12-29'
-status: built
+status: done
 baseline_revision: '791e802f0f39e70580454540b743b2ded518c819'
 route: 'full'
 route_source: 'auto'

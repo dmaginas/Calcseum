@@ -3,7 +3,7 @@ title: 'Users hear a Casio CFX-400 in the browser'
 type: feature
 ticket: '8'
 created: '2026-12-29'
-status: built
+status: done
 baseline_revision: '0e9ff21e3df04d884d9d908b1887af4ddb53374b'
 route: 'full'
 route_source: 'auto'

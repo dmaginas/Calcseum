@@ -3,7 +3,7 @@ title: 'Users calculate on a Casio CFX-400'
 type: feature
 ticket: '1'
 created: '2026-12-28'
-status: built
+status: done
 baseline_revision: 'f76cf7a7d468312a34cf00ad736b946db7684673'
 route: 'full'
 route_source: 'auto'

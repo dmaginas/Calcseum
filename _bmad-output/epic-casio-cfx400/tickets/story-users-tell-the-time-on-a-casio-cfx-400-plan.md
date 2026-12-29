@@ -3,7 +3,7 @@ title: 'Users tell the time on a Casio CFX-400'
 type: feature
 ticket: '3'
 created: '2026-12-28'
-status: built
+status: done
 baseline_revision: 'fb02010ac84cf2c44081d15084e24234546b2fa3'
 route: 'full'
 route_source: 'auto'

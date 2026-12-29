@@ -3,7 +3,7 @@ title: 'Users see a Casio CFX-400 true to the device'
 type: feature
 ticket: '5'
 created: '2026-12-28'
-status: built
+status: done
 baseline_revision: '51b892a77cf07934f8d25685ba2f7ff1bbe3e3e4'
 route: 'full'
 route_source: 'auto'
