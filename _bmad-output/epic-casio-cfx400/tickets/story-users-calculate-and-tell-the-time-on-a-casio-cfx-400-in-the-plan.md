@@ -3,14 +3,14 @@ title: 'Users calculate and tell the time on a Casio CFX-400 in the browser'
 type: feature
 ticket: '6'
 created: '2026-12-29'
-status: ready-for-dev
-baseline_revision: ''
+status: built
+baseline_revision: '791e802f0f39e70580454540b743b2ded518c819'
 route: 'full'
 route_source: 'auto'
 risk: 'medium'
-review: ''
-review_source: ''
-lenses_ran: []
+review: 'quick'
+review_source: 'pinned'
+lenses_ran: ['quick']
 review_loop_iteration: 0
 context: ['_bmad-output/epic-casio-cfx400/cfx400-behaviour.md', '_bmad-output/epic-casio-cfx400/cfx400-look.md', '_bmad-output/epic-casio-cfx400/tickets/story-users-calculate-and-tell-the-time-on-a-casio-cfx-400-in-the.md']
 ---
@@ -80,13 +80,13 @@ context: ['_bmad-output/epic-casio-cfx400/cfx400-behaviour.md', '_bmad-output/ep
 ## Tasks & Acceptance
 
 **Execution** (tasks 2 and 3 at the same time, by two agents, after task 1):
-- [ ] 1. `W/models/cfx-400/{key,display}.ts` -- keys (`Digit0`–`Digit9`, `Point`, `Add`, `Subtract`, `Multiply`, `Divide`, `Equals`, `B`, `C`, `L`, `A`) and the display records of `Cfx400Display.cs` -- what both parts share
-- [ ] 2. `W/models/cfx-400/` engine, `cases/cfx-400.json` (copy), `shared-cases.ts`, `display-text.ts`, `*.test.ts`; `W/tests/shared-cases.test.ts` (name the copy) -- the engine with all cases of `T`
-- [ ] 3. `W/models/cfx-400/` drawing: `extract-glyphs.py`, glyphs with licences, labels, places, segments, `*.svelte` for case, key, and LCD, `computer-keyboard.ts`, unit tests of places, colours, segments, and keys -- the look
-- [ ] 4. `W/models/cfx-400/{Cfx400.svelte,main.ts,index.html,state-store.ts,wall-clock.ts}` -- joins both, with the unit tests of the storage -- the model
-- [ ] 5. `web/public/models.json` -- name, year `1985`, address `…/cfx-400/`, width 384, height 425, startHeight 600 -- the list
-- [ ] 6. `W/models/cfx-400/{page.ts,operation.e2e.ts,look.e2e.ts}` -- the browser rows of the matrix -- proof
-- [ ] 7. READMEs of both repositories and of the model, `BUILD.md`, `cfx400-behaviour.md` (Web version: the own choices below) -- the web CFX-400, without sound for now -- documentation
+- [x] 1. `W/models/cfx-400/{key,display}.ts` -- keys (`Digit0`–`Digit9`, `Point`, `Add`, `Subtract`, `Multiply`, `Divide`, `Equals`, `B`, `C`, `L`, `A`) and the display records of `Cfx400Display.cs` -- what both parts share
+- [x] 2. `W/models/cfx-400/` engine, `cases/cfx-400.json` (copy), `shared-cases.ts`, `display-text.ts`, `*.test.ts`; `W/tests/shared-cases.test.ts` (name the copy) -- the engine with all cases of `T`
+- [x] 3. `W/models/cfx-400/` drawing: `extract-glyphs.py`, glyphs with licences, labels, places, segments, `*.svelte` for case, key, and LCD, `computer-keyboard.ts`, unit tests of places, colours, segments, and keys -- the look
+- [x] 4. `W/models/cfx-400/{Cfx400.svelte,main.ts,index.html,state-store.ts,wall-clock.ts}` -- joins both, with the unit tests of the storage -- the model
+- [x] 5. `web/public/models.json` -- name, year `1985`, address `…/cfx-400/`, width 384, height 425, startHeight 600 -- the list
+- [x] 6. `W/models/cfx-400/{page.ts,operation.e2e.ts,look.e2e.ts}` -- the browser rows of the matrix -- proof
+- [x] 7. READMEs of both repositories and of the model, `BUILD.md`, `cfx400-behaviour.md` (Web version: the own choices below) -- the web CFX-400, without sound for now -- documentation
 
 **Acceptance Criteria:**
 - REQ-25: Each engine case in the test code of `T` shall have a TypeScript test with the same source; only `EngineHasNoStateOfItsOwnBeyondEachCalculator`, which reads .NET types, may become a check of two watches side by side.
@@ -96,9 +96,17 @@ context: ['_bmad-output/epic-casio-cfx400/cfx400-behaviour.md', '_bmad-output/ep
 
 ## Implementation Notes
 
+- Baseline of `calcseum-models`: 6d982dcee3bdcb4262ec4ec3b5ef60462c39af7d.
+
 ## Plan Change Log
 
 ## Review Triage Log
+
+| Finding | Verdict | Route | Evidence |
+|---|---|---|---|
+| Five tests in `operation.e2e.ts` and `state-store.test.ts` name no source | low | patch | Read: three have no comment, two only a requirement number. INV-2 asks for a source; the sources are in `cfx400-behaviour.md`. |
+| `shows each day and each mode name differently` checks no geometry, unlike `DayAndModeNameStayInTheirFields` | low | patch | Read: it compares only segment names; `MO` is in no geometry check, and `adef` for the `C` is missing. The drawing itself equals the C# one. REQ-20. |
+| `tests/guide.test.ts` does not check the links of the new README | low | patch | Read: the list names the README of each other calculator model. No link is broken today. |
 
 ## Design Notes
 

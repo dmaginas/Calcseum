@@ -385,8 +385,18 @@ Own choices of the build:
 
 ### Web version
 
-Where the web version differs from the desktop app:
+Where the web version differs from the desktop app. It has no sound yet: an alarm runs without being heard, and a key then only ends it.
 
 - **Hidden page (decided 2026-12-29):** a hidden page counts as not shown. An alarm or a signal of this time does not sound, and none is made up later. The time and the stopwatch are right at the return.
 - **Kept state (decided 2026-12-29):** the browser keeps the same values under the name `cfx-400.state`, with the same rules for a damaged state. If it refuses, the values stay until the page is closed, without a message.
 - **Touch (decided 2026-12-29):** for a finger, the area of B is as large as that of C, 42 × 38 units, because the pusher is tiny on a phone.
+
+Own choices of the build:
+
+- **Return of a hidden page:** the time of the absence counts as a jump, also when it is shorter than 5 s. An alarm that began before the absence runs on by its 20 s. When the page is hidden, all keys go up, so a held B starts no setting meanwhile.
+- **Kept state:** the JSON has the names and limits of the desktop file, but the difference is in whole milliseconds. It is written after each key that changes it. With two windows, the last change stays (decided 2026-12-29).
+- **Computer time:** the local time of the browser without its time zone. A change to summer time is a jump, as on the desktop.
+- **Running time:** the clock of the browser that no setting changes, rounded to milliseconds. Whether it counts the sleep of the computer is up to the browser and is not tested (decided 2026-12-29).
+- **Speed of the display:** the time, the name of the mode, the hold, and the flashing follow the frames of the browser. A key passes the time first, so it counts at its press.
+- **Area of B:** x −20 to 22, y 41 to 79 of cfx400-look.md, under the other buttons and keys, and only for a finger. The mouse and a pen need the 30 × 24 units of the desktop.
+- **Held finger:** a small move of the finger or a long press does not end the hold of a key.
