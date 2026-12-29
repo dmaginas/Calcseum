@@ -66,7 +66,8 @@ The user calculates and tells the time on the CFX-400, on the desktop and in the
 | **S1** | Desktop: the scientific calculator in a plain drawing | REQ-01, REQ-02, REQ-03, REQ-04, REQ-05 | INV-1, INV-2, INV-3, INV-4 | none |
 | **S2** | Desktop: the base-n mode | REQ-06 | INV-1, INV-2, INV-3 | none |
 | **S3** | Desktop: time, calendar, setting, modes, and the kept state | REQ-07, REQ-08, REQ-09, REQ-10, REQ-17, REQ-18 | INV-1, INV-2, INV-3, INV-4 | none |
-| **S4** | Desktop: alarm, hourly signal, stopwatch, beeps, light, and sound | REQ-11, REQ-12, REQ-13, REQ-14, REQ-15, REQ-16, REQ-19, REQ-26 | INV-1, INV-2, INV-3, INV-4 | none |
+| **S4** | Desktop: alarm, hourly signal, and sound | REQ-11, REQ-12, REQ-13, REQ-15, REQ-19, REQ-26 | INV-1, INV-2, INV-3, INV-4 | none |
+| **S7** | Desktop: stopwatch, its beeps, and the light | REQ-14, REQ-15, REQ-16 | INV-1, INV-2, INV-3, INV-4 | none |
 | **S5** | Desktop: look, computer keyboard, documents, and package | REQ-20, REQ-21, REQ-22, REQ-23, REQ-27 | INV-1, INV-4 | none |
 | **S6** | Web: the CFX-400 in `calcseum-models`, with sound and the kept state | REQ-24, REQ-25, and in the browser REQ-02 to REQ-21 and REQ-26 | INV-1, INV-2, INV-3, INV-4 | none |
 
@@ -103,6 +104,7 @@ The user calculates and tells the time on the CFX-400, on the desktop and in the
 - Assumption: Module 463 is the CFX-400; digital-watch.com and a sales listing say so, the manual prints no model name. The user can check at <https://www.casio.com/intl/support/watches/manual/?module=463>.
 - Decision: 2026-12-28, The manual names no internal digits, only "±1 in the 8th digit". The CFX-400 calculates with 12 digits and shows 8, cut; tests beyond the manual name this own choice.
 - Assumption: The manual names 5 to 6 minutes for the return from the calculator and 2 to 3 from the alarm mode; the behaviour document fixes one value each as an own choice.
-- Open question: Whether a running stopwatch goes on while the app is closed; settled when story 4 is refined.
+- Decision: 2026-12-29, The stopwatch starts at zero when the CFX-400 is opened; it does not run on while the app is closed.
+- Decision: 2026-12-29, Story 4 keeps the alarm, the signal, and the sound; the stopwatch and the light are story 7.
 - From the research: the scan is a single image, read in parts. Checked on 2026-12-28 while story 1 was refined: the table on p. 8 prints x! on 8 and x² on 9 clearly in both scans.
 - The sound and the kept state of a web model come from epic-web-version and from story 8 of epic-hp-48gx; story 6 waits on what they provide.

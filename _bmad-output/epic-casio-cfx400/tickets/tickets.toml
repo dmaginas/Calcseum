@@ -44,16 +44,30 @@ notes = ["Story 2 added Cfx400Watch: C on a cleared display only toggles scienti
 [[entry]]
 id = 4
 type = "story"
-title = "Users set the alarm and stop the time on a Casio CFX-400"
-description = "The alarm and the hourly signal sound while the watch is shown, the stopwatch measures with split times, and the beeps and the light work."
-verify = "A person hears the alarm at its time for 20 s and the signal at the full hour; the stopwatch measures a minute within 1/100 s; muted, everything else works."
-covers = ["REQ-11", "REQ-12", "REQ-13", "REQ-14", "REQ-15", "REQ-16", "REQ-19", "REQ-26"]
+title = "Users wake to the alarm of a Casio CFX-400"
+description = "The daily alarm and the hourly signal are set in the alarm mode and sound while the watch is shown; the menu mutes them."
+verify = "A person hears the alarm at its time for 20 s and the signal at the full hour; muted, everything else works."
+covers = ["REQ-11", "REQ-12", "REQ-13", "REQ-15", "REQ-19", "REQ-26"]
 invariants = ["INV-1", "INV-2", "INV-3", "INV-4"]
 after = [3]
 hitl = true
 risk = "medium"
 refine = true
-notes = ["Story 5 left the alarm bell, the hourly signal mark (x 232–260, y 50 of cfx400-look.md), and SPLIT to this story; draw and test them here in LiquidCrystalDisplay of the plugin. AL and ST already read on the two 14-segment characters of the day."]
+notes = ["Story 5 left the marks to this story: the bell (hourly signal) and the bars (alarm), x 232-260, y 50 of cfx400-look.md. Draw and test them in LiquidCrystalDisplay of the plugin. AL and ST already read on the two characters of the day."]
+
+[[entry]]
+id = 7
+type = "story"
+title = "Users stop the time on a Casio CFX-400"
+description = "The stopwatch measures net, split, and two place times with beeps, and L lights the display."
+verify = "The stopwatch measures a minute within 1/100 s; a person hears the beeps and sees the light."
+covers = ["REQ-14", "REQ-15", "REQ-16"]
+invariants = ["INV-1", "INV-2", "INV-3", "INV-4"]
+after = [4]
+hitl = true
+risk = "low"
+refine = true
+notes = ["Split from story 4 on 2026-12-29. SPLIT is drawn here, at its place in cfx400-look.md."]
 
 [[entry]]
 id = 5
@@ -77,7 +91,7 @@ description = "The engine and the drawing are ported to calcseum-models, with th
 verify = "The shared cases pass in TypeScript; a person uses all modes on a computer and a phone, hears the alarm, and finds the alarm time again after a reload."
 covers = ["REQ-24", "REQ-25"]
 invariants = ["INV-1", "INV-2", "INV-3", "INV-4"]
-after = [2, 4, 5]
+after = [2, 4, 5, 7]
 hitl = true
 risk = "medium"
 refine = true

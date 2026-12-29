@@ -1,6 +1,6 @@
 # Behaviour of the Casio CFX-400
 
-As of 2026-12-28. Module 463. Where the manual does not settle a case, it is listed under own choices.
+As of 2026-12-29. Module 463. Where the manual does not settle a case, it is listed under own choices.
 
 ## Sources, in the order of their rank
 
@@ -331,12 +331,8 @@ The manual does not settle these cases. Each is a proposal, **not from the manua
 - The 0 key on the time signal sets the seconds to 00; with 30 to 59 seconds, the minute goes up by one, as on other Casio watches.
 - A date that does not exist after the setting (30 February) becomes the last day of the month. Digits beyond the range of a position (hour 25) do nothing.
 - In the 12-hour system, `AM` or `PM` shows in the time and the alarm mode. The 12/24 choice also applies to the alarm and the setting.
-- Alarm setting positions: hour and minute; in the 12-hour system the hour carries AM and PM.
-- The stopwatch runs on in other modes.
 - C leaves the alarm and the stopwatch modes at once; only the calculator modes need a cleared display.
-- **(decide) Sounds:** the alarm, the hourly signal, and the beeps are a single tone of 2048 Hz; the hourly signal is one beep of 0.1 s, the start/stop beep 0.05 s; the alarm beeps 4 times a second for 20 s.
-- L lights the display only in the time mode, as long as it is held.
-- **Mode order, story 3 (decided 2026-12-28):** until story 4, C steps through time, scientific, base-n, and back to the time; story 4 puts the alarm and the stopwatch after base-n.
+- **Mode order, story 3 (decided 2026-12-28):** until story 4, C steps through time, scientific, base-n, and back to the time; story 4 puts the alarm after base-n, and story 7 the stopwatch after the alarm.
 - **Opening (decided 2026-12-28):** the watch opens in the time mode. It keeps only the memory, the angle unit, the 12/24 choice, and the difference to the computer's time; a calculation in progress is not kept.
 - **Digits in the setting (decided 2026-12-28):** a digit enters from the right into the two digits of the position (hour 10, then `2` `3`: `2`, `23`); if the two digits are beyond the range, the digit alone is taken (`2` `5`: `2`, `5`); if that is beyond the range too, the position stays (month 6, then `0`: `6`). The hour is typed in 24 hours and shown in the system set. Digits other than 0 do nothing while the seconds flash. The time runs on during the setting.
 - **Year in the setting (decided 2026-12-28):** while the year flashes, the lower row shows its four digits (`2026`) in place of hours and minutes, and the seconds are dark; the upper row stays.
@@ -349,3 +345,20 @@ Own choices of the build:
 - **Flashing:** the flashing position is shown in the first half and dark in the second half of each second, counted from the last key, so that a key shows its digit at once.
 - **Display of the time:** the hour has no leading zero, also in 24 hours (`0:05`), and neither have month and date (`7-4`). The upper row shows the day of the week at the left and the date at the right; the lower row the hours and minutes, the seconds at their right in the size of the hours, as photo W of cfx400-look.md shows, and `AM` or `PM` at its left. The key function indicator, `M`, and the angle unit are not shown in the time mode.
 - **Kept state:** JSON in the file `casio-cfx-400-state.json` in the folder `Calcseum` of the local application data: `{"difference": ticks, "is24Hour": true, "unit": "Rad", "memory": "5E0"}`, the memory with all its 12 digits. It is damaged when it is not JSON, a value is missing or of the wrong kind, the unit is unknown, the memory has more than 12 digits or is beyond the range, or the difference is over 36 600 days; other values are ignored. The plugin writes it after each key that changes it, in one step through a temporary file; a failed write goes unnoticed, and the next change tries again. A damaged file is replaced at the next change.
+
+### Alarm and sounds
+
+- **Sounds (decided 2026-12-29):** the alarm, the hourly signal, and the beeps are a single tone of 2048 Hz; the hourly signal is one beep of 0.1 s, the start/stop beep 0.05 s; the alarm beeps 4 times a second for 20 s.
+- **Stopping the alarm (decided 2026-12-29):** the button or key that stops the alarm does nothing else.
+- **New watch:** the alarm is at 0:00 (`12:00 AM`), alarm and signal are off. Setting the alarm does not turn it on.
+- **Setting:** B starts it at once, at the hour; A and C both change between hour and minute. Digits enter as in the setting of the time, the hour in 24 hours. L does nothing.
+- **Return:** without a key, the alarm mode returns to the time at the 3rd change of the minute, also out of its setting; the set value stays.
+- **When it sounds:** when the shown time runs into the alarm minute or a full hour, in every mode, also while the watch is minimized. A time that jumps past it, by setting or because the computer slept, sounds nothing. If both fall together, only the alarm sounds.
+- **Kept state:** the alarm time and the on or off state of alarm and signal are kept. A state file without them is not damaged: they are those of a new watch.
+
+### Stopwatch and light
+
+- The stopwatch runs on in other modes and starts at zero when the watch is opened (decided 2026-12-29). It does not depend on the time shown or set.
+- At 23:59:59.99 it stops; A does nothing until L resets it.
+- A restart while `SPLIT` is lit keeps the split time shown. L at zero does nothing. The stopwatch mode does not return to the time by itself.
+- L lights the display only in the time mode, as long as it is held.
