@@ -3,7 +3,7 @@ title: 'Users calculate in MathPrint on a TI-30X Plus'
 type: feature
 ticket: '1'
 created: '2026-12-29'
-status: built
+status: done
 baseline_revision: 'cb7ffcb4e59f666f6158845d2bb858c2bf2901c8'
 route: 'full'
 route_source: 'auto'
