@@ -63,4 +63,4 @@ Verify: The user types π × 12 x² enter, sees `144π`, presses ◂▸≈, and 
 - Risk: high, because the exact values change the evaluation of story 1 and every later story uses them.
 - Decision: 2026-12-29, Story 2 is split in three; the variables are story 10, the MODE menu and Classic story 11.
 - Decision: 2026-12-29, E does not make a number decimal (p. 18, D17); story 2 changes the own choice of story 1.
-- Unknown: the readings D21 to D25 are open. The story stays unrefined until they are entered in ti30x-behaviour.md.
+- Unknown: the readings D22 to D25 are open. The story stays unrefined until they are entered in ti30x-behaviour.md.
