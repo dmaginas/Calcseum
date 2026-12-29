@@ -7,7 +7,7 @@ covers: [REQ-08, REQ-10, REQ-12, REQ-13]
 invariants: [INV-1, INV-2, INV-3]
 context: [_bmad-output/epic-ti30x-plus/ti30x-behaviour.md]
 after: [1]
-refined: false
+refined: true
 hitl: false
 risk: high
 ---
@@ -78,4 +78,4 @@ Verify: The user types π × 12 x² enter, sees `144π`, presses ◂▸≈, and 
 - Decision: 2026-12-29, Story 2 is split in three; the variables are story 10, the MODE menu and Classic story 11.
 - Decision: 2026-12-29, E does not make a number decimal (p. 18, D17); story 2 changes the own choice of story 1.
 - Decision: 2026-12-29, the readings D17 to D25 of the device are entered in ti30x-behaviour.md.
-- Assumption: Until story 5, π e i types i, and i alone gives `i` (D25); any other entry with i shows Syntax.
+- Decision: 2026-12-29, until story 5, π e i types i, and i alone gives `i` (D25); any other entry with i shows Syntax.
