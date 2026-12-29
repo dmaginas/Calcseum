@@ -97,6 +97,7 @@ context: ['_bmad-output/epic-ti30x-plus/ti30x-behaviour.md', '_bmad-output/epic-
 - New files: `Forms.cs` (`Form`, `Surd`, `PiMultiple`: the exact irrational forms, their limits, their rows, and the search for square factors) and `Arithmetic.cs` (+, −, ×, ÷, negation on all kinds of values). `Value` got `Form` and `IsRational`; `Ti30xResult` keeps `Value`, `Answer`, `Shown`, and `IsExact`, and `Text` is derived from `Shown`.
 - Besides the three √37 cases, one more case of story 1 changed: "REQ-08 2nd, Own choice: keys of later stories do nothing" pressed π and ◂▸≈, which story 2 builds; both keys were taken out of it.
 - D22 reads 2nd [1/x] π after clear, but story 1 puts `ans` before 1/x on an empty line; the case types π 2nd [1/x] and n/d 1 ▼ π instead (Own choices of story 2). Whether the device puts `ans` before an operator also after clear is open.
+- Settled after the build by D26 (2026-12-29): 1/x puts `ans` before it also after clear; D22 followed π x². The case of D26 was added.
 - The Examples of story 2 form the group `REQ-12, 13 Examples` with six cases, which `SharedCaseTests` counts.
 
 ## Plan Change Log

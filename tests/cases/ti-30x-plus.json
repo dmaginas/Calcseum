@@ -121,7 +121,8 @@
 
   { "group": "REQ-12 Exact π", "source": "D22", "steps": "n/d π ▼ 2 ▶ + n/d π ▼ 3 enter [{π/2}+{π/3}|{5π/6}] 1000 π enter [1000π|1000π] 1001 π enter [1001π|1001π] n/d π ▼ 1000 enter [{π/1000}|{π/1000}] n/d π ▼ 1001 enter [{π/1001}|0.003138454]" },
   { "group": "REQ-12 Exact π", "source": "D22", "steps": "π + 1 enter [π+1|4.141592654] π x² enter [π²|9.869604401] π × 0.5 enter [π*0.5|1.570796327]" },
-  { "group": "REQ-12 Exact π", "source": "D22; the keys: own choice, 2nd [1/x] takes π like ans", "steps": "π 2nd 1/x enter [{1/π}|0.318309886] n/d 1 ▼ π enter [{1/π}|0.318309886]" },
+  { "group": "REQ-12 Exact π", "source": "D22; π 2nd [1/x]: own choice, 2nd [1/x] takes π like ans", "steps": "π 2nd 1/x enter [{1/π}|0.318309886] n/d 1 ▼ π enter [{1/π}|0.318309886]" },
+  { "group": "REQ-12 Exact π", "source": "D26; D22: 2nd [1/x] π after π x²", "steps": "3 enter clear 2nd 1/x π enter [{1/ans}π|{π/3}] π x² enter clear 2nd 1/x π enter [{1/ans}π|0.318309886]" },
   { "group": "REQ-12 Exact π", "source": "D22b", "steps": "9999 π enter [9999π|9999π] 999999 π enter [999999π|999999π] 9999999999 π enter [9999999999π|9999999999π] n/d 999 π ▼ 1000 enter [{999π/1000}|{999π/1000}] n/d 1001 π ▼ 1000 enter [{1001π/1000}|{1001π/1000}]" },
   { "group": "REQ-12 Exact π", "source": "Own choice: the factor of π has at most 10 digits; digits: own calculation", "steps": "12345678901 π enter [12345678901π|3.878509414E10]" },
 

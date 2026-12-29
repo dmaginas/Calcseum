@@ -311,7 +311,7 @@ What no source shows, the build of story 2 chose as follows. A test that relies 
 - **Toggle:** a decimal result that has an exact value within the limits shows it; else the fraction that f◂▸d finds; else it stays: 225 ÷ 4 gives `56.25`, ◂▸≈ then 225 over 4; √1001 stays `31.63858404`. An exact toggled value becomes `ans` exactly, a decimal one with 13 digits. ◂▸≈ before the first result does nothing.
 - **◂▸ in an entry:** typed at the end of an entry, ◂▸ toggles its result: 1.5◂▸ gives 3 over 2. Anywhere else, also after a template, it gives Syntax, as D19 shows inside a root. ▸f◂▸d and ◂▸ together give Syntax.
 - **What a template takes:** n/d, 2nd [U n/d], 2nd [ⁿ√], and 2nd [1/x] take π, e, and i before the cursor like `ans` (Own choices of story 1): π 2nd [1/x] gives 1 over π.
-- **1/x:** D22 typed 2nd [1/x] π after clear; Calcseum puts `ans` before 1/x on an empty line (Own choices of story 1), so its case types the reading as π 2nd [1/x] and as n/d 1 ▼ π.
+- **1/x:** 2nd [1/x] on an empty line puts `ans` before it also after clear (D26): 3 enter clear 2nd [1/x] π gives π over 3. D22 typed 2nd [1/x] π after π x², so it gave 1/π² × π = 1/π.
 - **Digits:** π and e are kept with 50 and 40 places, and a root with at least 60, before they are rounded to 13 digits; a decimal step with π or a root uses these 13 digits.
 
 ## Readings of the device
@@ -355,3 +355,4 @@ Each reading starts with clear and the default settings. Until a reading is ente
 | D24 | 2nd [√] 8 enter, then 2nd [answer] x² enter ; 2nd [√] 8 2nd [f◂▸d] enter ; 2 π 2nd [f◂▸d] enter | 2026-12-29: `8` ; Syntax (f◂▸d typed in the root) ; `2π`. See D24b |
 | D24b | 2nd [√] 8 ▶ 2nd [f◂▸d] enter | 2026-12-29: `2√2`; f◂▸d leaves an exact root as it is |
 | D25 | π e i once, twice, three and four times, each with enter ; π ▶ π e i enter | 2026-12-29: `π` ; `2.718281828` ; `i` ; π again after i ; `9.869604401` ; `5.436563657`. e is always decimal |
+| D26 | 3 enter, clear, 2nd [1/x] π enter | 2026-12-29: π over 3; 1/x on an empty line puts `ans` before it also after clear |
