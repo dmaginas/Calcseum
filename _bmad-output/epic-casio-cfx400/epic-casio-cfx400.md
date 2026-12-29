@@ -69,7 +69,8 @@ The user calculates and tells the time on the CFX-400, on the desktop and in the
 | **S4** | Desktop: alarm, hourly signal, and sound | REQ-11, REQ-12, REQ-13, REQ-15, REQ-19, REQ-26 | INV-1, INV-2, INV-3, INV-4 | none |
 | **S7** | Desktop: stopwatch, its beeps, and the light | REQ-14, REQ-15, REQ-16 | INV-1, INV-2, INV-3, INV-4 | none |
 | **S5** | Desktop: look, computer keyboard, documents, and package | REQ-20, REQ-21, REQ-22, REQ-23, REQ-27 | INV-1, INV-4 | none |
-| **S6** | Web: the CFX-400 in `calcseum-models`, with sound and the kept state | REQ-24, REQ-25, and in the browser REQ-02 to REQ-21 and REQ-26 | INV-1, INV-2, INV-3, INV-4 | none |
+| **S6** | Web: the CFX-400 in `calcseum-models` with all modes and the kept state, still silent | REQ-23, REQ-24, REQ-25, and in the browser REQ-02 to REQ-10, REQ-14, REQ-16 to REQ-18, REQ-20, and REQ-21 | INV-1, INV-2, INV-3, INV-4 | none |
+| **S8** | Web: the sound | REQ-24, and in the browser REQ-11 to REQ-13, REQ-15, REQ-19, and REQ-26 | INV-1, INV-2, INV-3, INV-4 | none |
 
 ## Done when
 
@@ -107,5 +108,7 @@ The user calculates and tells the time on the CFX-400, on the desktop and in the
 - Decision: 2026-12-29, The stopwatch starts at zero when the CFX-400 is opened; it does not run on while the app is closed.
 - Decision: 2026-12-29, Story 4 keeps the alarm, the signal, and the sound; the stopwatch and the light are story 7.
 - Decision: 2026-12-29, C goes to the time after an operation in a mode, as p. 2 of the manual says; the behaviour document names what counts as an operation. Built without a story, before the web model.
+- Decision: 2026-12-29, Story 6 brings the whole web watch without sound; the sound is story 8.
+- Decision: 2026-12-29, In the browser, a hidden page (another tab, a minimized window, a locked phone) counts as not shown: no alarm, no signal, and none made up. On the desktop, a minimized watch still sounds.
 - From the research: the scan is a single image, read in parts. Checked on 2026-12-28 while story 1 was refined: the table on p. 8 prints x! on 8 and x² on 9 clearly in both scans.
-- The sound and the kept state of a web model come from epic-web-version and from story 8 of epic-hp-48gx; story 6 waits on what they provide.
+- The sound and the kept state of a web model come from epic-web-version and from story 8 of epic-hp-48gx; stories 6 and 8 use what they provide.

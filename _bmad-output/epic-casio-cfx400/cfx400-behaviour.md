@@ -382,3 +382,11 @@ Own choices of the build:
 - **Beep:** a key that stops the alarm does not start or stop the stopwatch, and makes no beep. With the sound off, the beep is silent and does not come back.
 - **Light:** it also works in the setting of the time. Another key keeps it on as long as the time mode stays; C to the scientific mode ends it, also while L is still held. The L that stops the alarm does not light. When the window loses the focus, an L held on the computer keyboard counts as let go.
 - **Speed of the display:** while the 1/100 s run on the display, the plugin looks at its clock about 60 times a second, else 20 times.
+
+### Web version
+
+Where the web version differs from the desktop app:
+
+- **Hidden page (decided 2026-12-29):** a hidden page counts as not shown. An alarm or a signal of this time does not sound, and none is made up later. The time and the stopwatch are right at the return.
+- **Kept state (decided 2026-12-29):** the browser keeps the same values under the name `cfx-400.state`, with the same rules for a damaged state. If it refuses, the values stay until the page is closed, without a message.
+- **Touch (decided 2026-12-29):** for a finger, the area of B is as large as that of C, 42 × 38 units, because the pusher is tiny on a phone.
