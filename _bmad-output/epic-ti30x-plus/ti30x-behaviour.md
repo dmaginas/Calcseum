@@ -91,7 +91,7 @@ Five columns, from the top. The arrow pad takes the columns 4 and 5 of the first
 - The history holds 37 entries of `ans+1`; older ones are gone (D4). Whether longer entries make it hold fewer is not known.
 - ▲ moves from the entry into the history; enter pastes the marked entry or result at the cursor.
 - In a numerator, ▼ goes to the denominator, and ▲ in the denominator back. For the history, 2nd ▲ is needed there.
-- n/d after a number takes this number as the numerator: 9 n/d 2 gives 9/2 (p. 16).
+- n/d after a number takes this number as the numerator: 9 n/d 2 gives 9/2 (p. 16). The cursor then stands in the denominator. After 1 + 2, only the 2 is taken; after a `)`, the whole parenthesis (D13).
 - ▶ leaves a template.
 - Templates nest up to four levels: fractions, roots, xⁿ, ⁿ√, eⁿ, and 10ⁿ (p. 1).
 - After enter, the calculator can add parentheses that show how it read the entry, for example around a mixed number (p. 16).
@@ -235,9 +235,9 @@ Each reading starts with clear. Until a reading is entered here, no test may sta
 | D7 | 9999999999 + 1 ; 1 ÷ 1000 ; 1 ÷ 3000 ; 1 ÷ 30000 | 2026-12-29: 1 ÷ 1000 = 0.001 ; 0.000333333 ; 0.000033333; 9999999999 + 1 = 1E10 |
 | D8 | 2 ÷ 3 enter, − .6666666666 enter | 2026-12-29: 0.666666667, then 6.67E-11 |
 | D9 | 1 ÷ 0 ; 2 + ) ; 2nd [√] (−) 4 ; 10 xⁿ 100 | 2026-12-29: Division by 0 ; Syntax ; Domain ; Overflow, laid out as Errors states; after clear the cursor stands at the end of the entry |
-| D10 | 1 EE (−) 99 ÷ 10 | 0 or an error |
-| D11 | 4 × ( 2 + 3 enter | 20 or Syntax |
-| D12 | 200 + 10 2nd [%] enter | 200.1 or 220 |
-| D13 | 1 + 2 n/d 3 ; ( 1 + 2 ) n/d 3 | what stands in the numerator |
+| D10 | 1 EE (−) 99 ÷ 10 | 2026-12-29: 0 |
+| D11 | 4 × ( 2 + 3 enter | 2026-12-29: 20; enter closes open parentheses |
+| D12 | 200 + 10 2nd [%] enter | 2026-12-29: 200.1; % divides by 100 and does not refer to the sum |
+| D13 | 1 + 2 n/d 3 ; ( 1 + 2 ) n/d 3 | 2026-12-29: n/d takes only the 2 as numerator and puts the cursor into the denominator; 1+2/3 = 5/3 ; (1+2)/3 = 1 |
 | D14 | 2 xⁿ 2 xⁿ 2 xⁿ 2 xⁿ 2 | what happens at the fifth level |
 | D15 | 12345 enter, ▲ ▲ enter ◀ ◀ 9 | whether 9 replaces the 4 |
