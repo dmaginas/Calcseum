@@ -55,6 +55,7 @@
   { "group": "REQ-03 Nesting", "source": "G Entry: ▼ in a numerator goes to the denominator, ▲ back", "steps": "n/d 1 ▼ 2 ▲ 3 enter [{13/2}|{13/2}]" },
 
   { "group": "REQ-05 Order", "source": "G p. 9", "steps": "2 xⁿ 3 xⁿ 2 enter [2^{3^{2}}|512] 3 x² x² enter [3²²|81] (−) 3 x² enter [⁻3²|-9]" },
+  { "group": "REQ-05 Order", "source": "D16", "steps": "2 xⁿ 3 ▶ xⁿ 2 enter [2^{3}^{2}|64]" },
   { "group": "REQ-05 Order", "source": "D11", "steps": "4 × ( 2 + 3 enter [4*(2+3|20]" },
   { "group": "REQ-05 Order", "source": "D12", "steps": "200 + 10 2nd % enter [200+10%|200.1]" },
   { "group": "REQ-05 Order", "source": "G Order of operations: × and ÷ before + and −, equal levels from left to right", "steps": "1 + 2 × 3 − 4 ÷ 2 enter [1+2*3-4/2|5] 10 − 4 − 3 enter [10-4-3|3] 100 ÷ 10 ÷ 5 enter [100/10/5|2]" },

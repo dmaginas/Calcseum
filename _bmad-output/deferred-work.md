@@ -9,6 +9,3 @@
 - source_plan: `_bmad-output/epic-hp-48gx/tickets/story-users-see-an-hp-48gx-true-to-the-device-in-the-browser-plan.md`
   summary: The licence text of Arimo in the HP 48GX plugin, and its copy in calcseum-models, says "Copyright 2026", while the font itself says "Copyright 2020 The Arimo Project Authors".
   evidence: Name ID 0 of `src/Calcseum.Hp48gx.Plugin/Assets/Fonts/Arimo-Variable.ttf`; the text came in with commit 3da9df9; take the OFL.txt of googlefonts/arimo again and copy it to `models/hp-48gx/arimo.glyphs.licence.txt`.
-- source_plan: `_bmad-output/epic-ti30x-plus/tickets/story-users-calculate-in-mathprint-on-a-ti-30x-plus-plan.md`
-  summary: Two xⁿ templates side by side (2 xⁿ 3 ▶ xⁿ 2) are evaluated from left to right (64); the device may give 512. Unverified, medium if true.
-  evidence: `Evaluator.Postfix` applies each power to the value so far; section Order says xⁿ goes from right to left, but its example nests the templates. A reading of the device settles it.

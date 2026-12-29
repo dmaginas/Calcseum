@@ -101,7 +101,7 @@ Five columns, from the top. The arrow pad takes the columns 4 and 5 of the first
 1. Parentheses
 2. Functions before their argument that need a `)`
 3. Functions after their argument: x², units of angles
-4. Powers and roots. In MathPrint, xⁿ goes from right to left: 2^3^2 = 512. x² and 1/x go from left to right: 3 x² x² = 81.
+4. Powers and roots. In MathPrint, xⁿ goes from right to left: 2^3^2 = 512. This holds for nested templates; two templates side by side go from left to right: 2 xⁿ 3 ▶ xⁿ 2 = 64 (D16). x² and 1/x go from left to right: 3 x² x² = 81.
 5. Negation
 6. Fractions
 7. nPr, nCr
@@ -264,3 +264,4 @@ Each reading starts with clear. Until a reading is entered here, no test may sta
 | D13 | 1 + 2 n/d 3 ; ( 1 + 2 ) n/d 3 | 2026-12-29: n/d takes only the 2 as numerator and puts the cursor into the denominator; 1+2/3 = 5/3 ; (1+2)/3 = 1 |
 | D14 | 2 xⁿ 2 xⁿ 2 xⁿ 2 xⁿ 2 | 2026-12-29: the fourth xⁿ still raises the 2 one level; enter gives Overflow (2^65536). A fifth xⁿ makes the cursor chequered for a few seconds and adds no level |
 | D15 | 12345 enter, ▲ ▲ enter ◀ ◀ 9 | 2026-12-29: 12395; the 9 replaces the 4 |
+| D16 | 2 xⁿ 3 ▶ xⁿ 2 enter | 2026-12-29: 64; two templates side by side go from left to right |
