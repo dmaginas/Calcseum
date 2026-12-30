@@ -1,6 +1,6 @@
 # Behaviour of the TI-30X Plus MathPrint
 
-As of 2026-12-30. This document covers the stories 1, 2, and 9 to 15; each later story adds its sections. The user owns a device. The owner takes no more readings since 2026-12-30; what no source shows is an own choice of the story that needs it.
+As of 2026-12-30. This document covers the stories 1 to 3 and 9 to 15; each later story adds its sections. The user owns a device. The owner takes no more readings since 2026-12-30; what no source shows is an own choice of the story that needs it.
 
 ## Sources, in the order of their rank
 
@@ -343,7 +343,7 @@ What no source shows, the build of story 2 chose as follows. A test that relies 
 - 2nd [clear var] shows the menu CLEAR VAR with `1:Yes` and `2:No`; 1 sets all eight variables to 0 (p. 12). Both go back to the home screen as it was, with the entry; `ans` stays (D31).
 - 2nd [reset] 2 clears the variables too (p. 11).
 - The variables stay after the calculator is switched off (p. 1); this is the matter of story 6.
-- Which value the statistics, the table, and the expression evaluator write into the variables (p. 29, 45, 54) is the matter of the stories 3 and 4. Storing into rand (p. 43) is in the section Probability.
+- Which value the statistics, the table, and the expression evaluator write into the variables (p. 29, 45, 54) is the matter of the stories 4, 18, and 19. Storing into rand (p. 43) is in the section Probability.
 
 ## Examples of the guidebook for story 10
 
@@ -853,6 +853,97 @@ The build added:
 - **Errors of randint:** the arguments are calculated first, then their number is checked, then their values; only a randint without an error takes a number of the sequence.
 - **Work of terms:** in a sum or a product, !, nCr, and nPr count for the limit of story 14 with the length of their calculation. So 10000 terms are possible with 5 nCr 2 many times in each, but with 336 nCr 168 only once; twice gives Break.
 - **Menu RANDOM:** it opens with rand chosen, also from the history; ▲ on rand and ▼ on randint( go to the other item, as in the menu RESET.
+
+## Keys of story 3
+
+| Key | Function |
+|---|---|
+| data | on the home screen: the data editor; in the data editor: its menu CLR, FORMULA, OPS (p. 45, 46) |
+| 2nd ▲, 2nd ▼ | in the data editor: start and end of the list (p. 46) |
+
+## Data editor (p. 2, 8, 10, 11, 12, 35 to 41, 45 to 47)
+
+- data shows the lists L1, L2, and L3 beside each other, each with up to 50 elements (p. 45). The marks L1, L2, and L3 stand in the status line above their columns, inverted (p. 2, 35).
+- Four rows of the lists are visible, and below them, under a line, the edit line. It names the highlighted cell and shows its value: `L1(1)=3` (p. 41). All three columns scroll together (p. 35, 37).
+- The cell behind the last element of a list is shown as seven dashes; its edit line is empty: `L1(5)=` (p. 35). An empty list has its dashes in row 1, so they are not visible while the rows from 2 on are shown (p. 37).
+- ◀ ▶ ▲ ▼ highlight a cell; then a value is typed into the edit line (p. 46). ▼ and enter take it over and go to the next cell: 45 ▼ 55 ▼ 55 ▼ 55 enter ends at `L1(5)=` (p. 35).
+- ▶ from row 3 of L1 to an empty L2 goes to row 1 of L2 (p. 36).
+- A new value replaces the old one: ▼ ▼ ▼ 15 enter changes the fourth element (p. 37). data opens the editor on L1(1), as this example needs.
+- An entry can be an expression: 2 n/d 4 gives `1⁄2` in the cell, 4 n/d 4 gives `1` (p. 47). Fractions, roots, and multiples of π stay exact (p. 46). They stand in one line, with the thick slash of Classic (p. 47).
+- The number format, FIX, and the angle mode change how a cell is shown (p. 46).
+- A cell has room for seven characters, and the point besides: 0.0048542… is shown as `0.004854`, 0.0709950… as `0.070995`, and 0.0000423037… as `4.230E-5`, with its last zero (p. 41).
+- sto→ in the edit line stores the value of the cell into a variable (p. 12, 46).
+- ◂▸≈ on a highlighted cell changes its form (p. 8, 46). delete deletes the cell. enter, then clear, clears the edit line (p. 46).
+- ▸DMS and ▸Pfactor are ignored in the data editor; the value is shown without them (p. 10).
+- 2nd [quit] goes to the home screen (p. 11, 46). The lists stay. 2nd [reset] 2 clears them (p. 11).
+- data in the editor shows the menu with three tabs, CLR open (p. 35). ▶ goes to FORMULA (p. 37, 47), ◀ to OPS (p. 47). It works as the menu math, with `↑` and `↓` in place of a colon (p. 35, 37).
+
+| CLR | FORMULA | OPS |
+|---|---|---|
+| 1:Clear L1 | 1:Add/Edit Frmla | 1:Sort Sm-Lg... |
+| 2:Clear L2 | 2:Clear L1 Frmla | 2:Sort Lg-Sm... |
+| 3:Clear L3 | 3:Clear L2 Frmla | 3:Sequence... |
+| 4:Clear ALL | 4:Clear L3 Frmla | 4:Sum List... |
+| | 5:Clear ALL | |
+
+- An item of CLR clears its list and goes back to the editor; after 4:Clear ALL, typing starts in L1(1) (p. 35, 40).
+- The formulas and OPS are the matter of story 18, statistics of the stories 16 and 17, distributions of story 19.
+
+### Measures of the data editor (measured from the pictures of p. 35 to 41 and 47)
+
+Dots of the 192 × 72 of the display, the first one 0, the 8 rows of the status line counted.
+
+- The marks stand in the rows 0 to 6 at the columns 0, 63, and 128.
+- Upright lines stand at the columns 63 and 128, from row 8 to row 57; a line across stands in row 58.
+- The four rows of the lists begin at the rows 8, 20, 32, and 44, 12 dots each. The edit line has the rows 60 to 71.
+- A character takes 8 × 12 dots, the point only 4 columns. The text of a cell begins one or two dots right of the edge of its column.
+- A highlighted value is inverted over 62 dots, the dashes over their 56.
+
+## Examples of the guidebook for story 3
+
+Default settings, empty lists. The rows show the four lines of the lists, then the edit line. `›` stands before the highlighted cell, `|` between the columns.
+
+| Keys | Screen | Page |
+|---|---|---|
+| data data ▼ ▼ ▼ | [CLR] FORMULA OPS; 2↑Clear L2; 3:Clear L3; ›4:Clear ALL | 35 |
+| then enter 45 ▼ 55 ▼ 55 ▼ 55 enter | 55; 55; 55; ›-------; L1(5)= | 35 |
+| data 45 ▼ 55 ▼ ▶ 30 ▼ 25 ▼ | 45, 30, -------; 55, 25; -------, ›-------; empty; L2(3)= | 36 |
+| data data ▶ ▼ ▼ ▼ ▼ | CLR [FORMULA] OPS; 3↑Clear L2 Frmla; 4:Clear L3 Frmla; ›5:Clear ALL | 37 |
+| then enter 12 ▼ 13 ▼ 10 ▼ 11 ▼ ▶ 1 ▼ .5 ▼ 1 ▼ .5 enter | 13, 0.5; 10, 1; 11, 0.5; -------, ›-------; L2(5)= | 37 |
+| then 2nd [quit] data ▼ ▼ ▼ 15 enter | 13, 0.5; 10, 1; 15, 0.5; ›-------, -------; L1(5)= | 37 |
+| data 33 ▼ 49 ▼ 65 ▼ 79 ▼ ▶ 5.3 ▼ 14.45 ▼ 20.21 ▼ 38.45 enter | 49, 14.45; 65, 20.21; 79, 38.45; -------, ›-------; L2(5)= | 38 |
+| data 1 ▼ 2 ▼ 3 ▼ 4 ▼ 5 ▼ ▶ 5 ▼ 8 ▼ 11 ▼ 14 ▼ 17 enter | 3, 11; 4, 14; 5, 17; -------, ›-------; L2(6)= | 39 |
+| data data 4 0 ▼ 1 ▼ 2 ▼ 3 ▼ 4 ▼ ▶ 10 ▼ 14 ▼ 23 ▼ 35 ▼ 48 enter | 2, 23; 3, 35; 4, 48; -------, ›-------; L2(6)= | 40 |
+| data 3 ▼ 6 ▼ 9 enter | 3, -------, -------; 6; 9; ›-------; L1(4)= | 41 |
+| data 1 n/d 4 ▼ 2 n/d 4 ▼ 3 n/d 4 ▼ 4 n/d 4 enter | 1⁄2; 3⁄4; 1; ›-------; L1(5)= | 47 |
+| then ▶ data ▶ | CLR [FORMULA] OPS; ›1:Add/Edit Frmla; 2:Clear L1 Frmla; 3↓Clear L2 Frmla | 47 |
+
+- p. 47 prints a further data between `data data 4` and `1 n/d 4`. It would open the menu, and 1 would choose Clear L1, so that n/d 4 could not give the 1/4 that the page shows. This document takes it as a misprint.
+- p. 37 goes to the editor from the results of the statistics; until story 16, the example goes there from the home screen.
+
+## Own choices of story 3
+
+What no source shows, story 3 chose as follows. A test that relies on one names it as `Own choice`.
+
+- **Highlighted or editing:** a cell is highlighted until a key types something; this starts a new, empty entry in the edit line. enter on an element opens its value there, with the cursor at the end; on the dashes it does nothing. While editing, ◀, ▶, 2nd ◀, 2nd ▶, delete, and 2nd [insert] work as in an entry, ◂▸≈ and 2nd [f◂▸d] type their sign, and ▲, ▼, and enter take the value over.
+- **After taking over:** ▼ and enter go down, ▲ goes up. From L1(50), ▼ and enter stay there. An empty edit line leaves the cell as it was, and so does a value opened with enter and not changed, so that it keeps all of its digits.
+- **clear:** clears the edit line; on an empty edit line, it ends the editing. On a highlighted cell it does nothing.
+- **Moving:** ▲ in row 1, ▼ on the dashes, ◀ in L1, and ▶ in L3 do nothing. ◀ and ▶ go to the same row, at most to the dashes of the other list. 2nd ▼ goes to the dashes, or to element 50 of a full list; 2nd ◀ and 2nd ▶ do nothing on a highlighted cell. The rows shown move only as far as the highlighted cell needs.
+- **delete:** the elements below move up. On the dashes it does nothing.
+- **Edit line:** it takes everything in one line in the symbols of Classic, also in MATHPRINT: n/d types `⁄`, and recall and the other menus paste in this form. It has 24 places of 8 dots, a point as wide as the others; a longer entry scrolls as on the home screen, and a longer value is cut off with ▸. An operator at the start of an entry puts `ans` before it, as on the home screen. The value of a cell does not become `ans` and does not go into the history.
+- **sto→:** in the edit line it works as in an entry, `L1(1)=3→x`, also into rand. On a highlighted cell it does nothing until story 18.
+- **Errors:** an entry that cannot be evaluated shows its error; clear goes back to the edit line with the cursor at its end, 2nd [quit] to the home screen. The list stays as it was. i gives Syntax until story 5, also alone.
+- **Unfinished entry:** 2nd [quit] and mode drop it. A menu leaves it: clear goes back to it, and an item types into it. An item of CLR drops it.
+- **Entry of the home screen:** an unfinished one waits while the editor is open; data ends insert there. data also opens the editor from the history.
+- **Conversions:** ▸f◂▸d, ◂▸, and ▸n/d◂▸Un/d work in the edit line as in an entry. Before →x, ▸DMS and ▸Pfactor are ignored too.
+- **Shown value of a cell:** as the modes show a result, if it fits into the seven characters and the point; the signs and E count. Else a decimal or whole number is rounded to fit. It takes an exponent if it is below 0.001 or has more than seven characters before the point; then zeros at the end stay if digits were cut off: 1 ÷ 3000 gives `3.333E-4`, 12345678 `1.2346E7`, 12000000 `1.2E7`. Otherwise zeros at the end are left out, but for FIX: 2 ÷ 3 gives `0.666667`, −2 ÷ 3 `-0.66667`. SCI and ENG round what stands before the E: 2 ÷ 3 gives `6.667E-1` and `666.7E-3`; where ENG does not fit, the cell is shown as in SCI. An exact value that is too wide is cut off after six characters with ▸: `123⁄10▸`.
+- **Shown value of the edit line:** as a result on the home screen, in one line, with up to 10 digits. A change of the modes changes all cells at once.
+- **◂▸≈ on a cell:** toggles it as a result; the new form stays, and a later calculation takes it: √2 becomes its 13 digits. A line without another form stays.
+- **Menu of the editor:** the item chosen and the tab work as in the menu math; data does nothing in it. Clear ALL goes to L1(1); Clear L1 to L3 stay in their column, at most on its dashes. The items 2 to 5 of FORMULA go back to the editor, as there is no formula to clear; FORMULA 1 and all items of OPS are shown and do nothing until story 18.
+- **mode in the editor:** opens the MODE menu; clear goes to the home screen (p. 4). The other menus go back to the editor.
+- **Other keys:** 2nd [stat-reg/distr], table, 2nd [set op], and the other keys of later stories do nothing. A multi-tap key starts an entry and works as on the home screen.
+- **Status line:** the marks L1 to L3 stand beside the other signs. GRAD, whose place is an own choice of story 11, moves to the right of the mark L3.
+- **Text form:** for tests, the four rows with `|` between the columns and `›` before the highlighted cell, then the edit line: `<45|30|-------; 55|25|; -------|›-------|; ||; L2(3)=>`. A cell is written as it is shown.
 
 ## Readings of the device
 

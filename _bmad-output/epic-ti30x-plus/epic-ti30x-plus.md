@@ -77,7 +77,11 @@ The user calculates on the TI-30X Plus, in MathPrint and in Classic, with all fu
 | **S13** | Desktop: logarithms and powers of e and 10 | REQ-08, REQ-09, REQ-10 | INV-1, INV-2, INV-3 | none |
 | **S14** | Desktop: the menus MATH and NUM | REQ-08, REQ-09, REQ-10 | INV-1, INV-2, INV-3 | none |
 | **S15** | Desktop: probability | REQ-02 (place of the result), REQ-08, REQ-09, REQ-10 | INV-1, INV-2, INV-3 | none |
-| **S3** | Desktop: data editor, statistics, regressions, and distributions | REQ-15, REQ-16, REQ-17 | INV-1, INV-2, INV-3 | none |
+| **S3** | Desktop: the data editor with its three lists | REQ-08 (menu CLR), REQ-10, REQ-16 (lists) | INV-1, INV-2, INV-3 | none |
+| **S16** | Desktop: statistics with one and two variables | REQ-15 (statistics) | INV-1, INV-2, INV-3 | none |
+| **S17** | Desktop: regressions | REQ-15 (regressions) | INV-1, INV-2, INV-3 | none |
+| **S18** | Desktop: list formulas and the menu OPS | REQ-16 (formulas) | INV-1, INV-2, INV-3 | none |
+| **S19** | Desktop: distributions | REQ-17 | INV-1, INV-2, INV-3 | none |
 | **S4** | Desktop: table, stored operation, constants, and conversions | REQ-18, REQ-19, REQ-22 | INV-1, INV-2, INV-3 | none |
 | **S5** | Desktop: number bases and complex numbers | REQ-20, REQ-21 | INV-1, INV-2, INV-3 | none |
 | **S6** | Desktop: power-off and the kept state | REQ-23, REQ-24, REQ-25 | INV-1, INV-2, INV-3, INV-4 | none |
@@ -118,6 +122,7 @@ The user calculates on the TI-30X Plus, in MathPrint and in Classic, with all fu
 - Decision: 2026-12-30, Story 11 is split: the MODE menu stays story 11, Classic becomes story 12, because both work on their own. Story 9 waits for both.
 - Decision: 2026-12-30, The owner takes no more readings of the device. Gaps of the guidebook are closed by own choices in ti30x-behaviour.md.
 - Decision: 2026-12-30, Story 9 is split in four, because the parts work on their own: angles (9), logarithms (13), the menus MATH and NUM (14), and probability (15). Story 9 comes first, because the angle unit is set but has no effect yet.
+- Decision: 2026-12-30, Story 3 is split in five, because the parts work on their own: the data editor (3), statistics (16), regressions (17), list formulas and OPS (18), and distributions (19). Storing a regression into f(x) moves to story 4, which adds f(x).
 - The user owns a TI-30X Plus MathPrint (stated on 2026-12-29). Its readings are the second source after the guidebook.
 - The guidebook shows the screen after most examples. Its pictures give a display of 192 × 72 dots. The keys come from a photo of the device, which stays out of the repository.
 - Assumption: Digits that neither the guidebook nor the device shows are calculated, and the behaviour document names each such case as an own calculation.
