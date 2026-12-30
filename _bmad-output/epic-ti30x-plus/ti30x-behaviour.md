@@ -1,6 +1,6 @@
 # Behaviour of the TI-30X Plus MathPrint
 
-As of 2026-12-30. This document covers the stories 1 to 3 and 9 to 15; each later story adds its sections. The user owns a device. The owner takes no more readings since 2026-12-30; what no source shows is an own choice of the story that needs it.
+As of 2026-12-30. This document covers the stories 1 to 3 and 9 to 16; each later story adds its sections. The user owns a device. The owner takes no more readings since 2026-12-30; what no source shows is an own choice of the story that needs it.
 
 ## Sources, in the order of their rank
 
@@ -184,10 +184,14 @@ The message fills the screen, centred (D9, 2026-12-29): line 1 is `Error`, inver
 |---|---|
 | Argument | a function has the wrong number of arguments (story 9); the lower bound of a sum or a product is above the upper one (story 14) |
 | Break | the on key ended the evaluation (story 14, see its own choice Long sums) |
+| Calculate 1-Var,2-Var Stat or a regression. | StatVars was chosen before any statistics (story 16) |
+| Dimension mismatch | 2-VAR STATS with lists of different lengths (story 16) |
 | Division by 0 | the entry divides by 0 |
 | Domain | ⁿ√y with n = 0, or y < 0 and n not an odd integer; 0 to the power 0; √ of a negative number; ln, log, or logBASE of 0 or less (story 13); ! of anything but a whole number from 0 to 69, nCr or nPr with anything but whole numbers of 0 or more (story 15) |
 | Expression is too long | a pasted text exceeds the length of an entry |
+| Frequency: Enter FREQ≥0 | an element of the list chosen for FREQ is negative (story 16) |
 | Overflow | a value outside the range of the calculator |
+| Statistics | 1-VAR STATS or 2-VAR STATS without data points (story 16) |
 | Syntax | functions, arguments, parentheses, or commas in the wrong place |
 
 ## Clearing (p. 11)
@@ -941,7 +945,7 @@ What no source shows, story 3 chose as follows. A test that relies on one names 
 - **◂▸≈ on a cell:** toggles it as a result; the new form stays, and a later calculation takes it: √2 becomes its 13 digits. A line without another form stays.
 - **Menu of the editor:** the item chosen and the tab work as in the menu math; data does nothing in it. Clear ALL goes to L1(1); Clear L1 to L3 stay in their column, at most on its dashes. The items 2 to 5 of FORMULA go back to the editor, as there is no formula to clear; FORMULA 1 and all items of OPS are shown and do nothing until story 18.
 - **mode in the editor:** opens the MODE menu; clear goes to the home screen (p. 4). The other menus go back to the editor.
-- **Other keys:** 2nd [stat-reg/distr], table, 2nd [set op], and the other keys of later stories do nothing. A multi-tap key starts an entry and works as on the home screen.
+- **Other keys:** 2nd [stat-reg/distr] (until story 16), table, 2nd [set op], and the other keys of later stories do nothing. A multi-tap key starts an entry and works as on the home screen.
 - **Status line:** the marks L1 to L3 stand beside the other signs. GRAD, whose place is an own choice of story 11, moves to the right of the mark L3.
 - **Text form:** for tests, the four rows with `|` between the columns and `›` before the highlighted cell, then the edit line: `<45|30|-------; 55|25|; -------|›-------|; ||; L2(3)=>`. A cell is written as it is shown.
 
@@ -955,6 +959,112 @@ The build added:
 - **Rounding in a cell:** a value that fits as the modes show it is not rounded again, also below 0.001: `0.0005`. If rounding gives a digit more, the form is chosen again: 9999999.6 gives `1.0000E7`.
 - **Drawing:** the characters of the small font, one column and two rows inside their places of 8 × 12 dots. The highlight covers the 12 rows of its line. The edit line scrolls together with the name of the cell.
 - **Status line:** 2ND stands to the right of the mark L1 while the marks are shown, and at its usual place on all other screens. The marks are shown only in the editor, not in its menu.
+
+## Keys of story 16
+
+| Key | Function |
+|---|---|
+| 2nd [stat-reg/distr] | menu STAT-REG, DISTR, from the home screen and from the data editor (p. 30, 36, 37) |
+
+## Statistics (p. 11, 30, 33 to 40, 62 to 65)
+
+- 2nd [stat-reg/distr] shows a menu with the tabs STAT-REG and DISTR, STAT-REG open (p. 35, 41). It works as the menu math, but ▲ on the first item goes to the last one (p. 40). An item from the tenth on has no number: ` ↑PwrReg ax^b`, ` :ExpReg ab^x` (p. 40).
+
+| STAT-REG | DISTR |
+|---|---|
+| 1:StatVars | 1:Normalpdf |
+| 2:1-VAR STATS | 2:Normalcdf |
+| 3:2-VAR STATS | 3:invNormal |
+| 4:LinReg ax+b | 4:Binomialpdf |
+| 5:PropReg ax | 5:Binomialcdf |
+| 6:RecipReg a/x+b | 6:Poissonpdf |
+| 7:QuadraticReg | 7:Poissoncdf |
+| 8:CubicReg | |
+| 9:LnReg a+blnx | |
+| :PwrReg ax^b | |
+| :ExpReg ab^x | |
+| :expReg ae^(bx) | |
+
+- 1-VAR STATS and 2-VAR STATS show a setup screen in the small characters of the data editor: DATA with L1 L2 L3, and FREQ with ONE L1 L2 L3; 2-VAR STATS has xDATA and yDATA. It opens with L1, for yDATA L2, and ONE, also after an earlier choice (p. 35 to 38).
+- In the setup screen, ◀ and ▶ choose an item of the row; enter sets it and goes to the next row (p. 37). ▼ goes on without setting. From the last row, both go to CALC, which is then inverted; enter there calculates (p. 35 to 38).
+- The result screen StatVars follows: a title with the calculation and its lists, `1-Var:L1,1` or `2-Var:L1,L2,1`, 1 for ONE (p. 35, 38), then three of the values. ▼ and ▲ go through them, and ▲ on the first goes to the last (p. 36).
+- enter or the number of a value puts its name into the entry of the home screen (p. 35); x′( and y′( are functions that take a number and `)` (p. 36, 38). enter then gives the value as a result.
+- STAT-REG 1 shows the same screen again (p. 36). The values stay until the next statistics or regression (p. 30); changing a list does not change them (p. 37). 2nd [reset] 2 deletes them (p. 11).
+
+| 1-Var | 2-Var | Value |
+|---|---|---|
+| n | n | sum of the frequencies |
+| x̄ | x̄, ȳ | mean |
+| Sx | Sx, Sy | standard deviation of the sample, with n − 1 |
+| σx | σx, σy | standard deviation of the population, with n |
+| Σx, Σx² | Σx, Σx², Σy, Σy² | sums |
+| | Σxy | sum of the products |
+| | a, b | slope and intercept of the linear regression y = ax + b |
+| | r², r | correlation |
+| | x′(, y′( | x for a y, and y for an x, on this line |
+| minX, maxX | minX, maxX, minY, maxY | smallest and largest value |
+| Q1, Med, Q3 | | median of the values between minX and Med, of all, between Med and maxX |
+
+- Order in 2-Var: n, x̄, Sx, σx, ȳ, Sy, σy, Σx, Σx², Σy, Σy², Σxy, a, b, r², r, x′(, y′(, minX, maxX, minY, maxY. The pictures of p. 36, 38, and 40 show n to Sx, Σxy to b, r to minX, and Sx to ȳ, and that four values follow y′(; the others stand as in the table of p. 33 and 34.
+- A frequency can be a decimal number. Then Sx is not defined and shows `Error`; all other values are shown (p. 34, 35, 37).
+
+### Digits of the values in StatVars (compared with an own calculation)
+
+- A value is cut off at the end of the line, not rounded, and without ▸: b is −18.66637320977 and shows `-18.66637320`; r is 0.96341171728 and shows `0.9634117172` (p. 38). x̄ shows 11 digits, `11.333333333` (p. 37). The text below the picture of p. 38 rounds: −18.66637321.
+- Sx is an exception: 1.581138830084 shows `1.58113883` (p. 40). So the standard deviations are shown as a result, rounded to 10 digits without zeros at the end. All printed values of S and σ agree.
+
+### Measures of the setup screen (measured from the pictures of p. 35 to 38)
+
+Dots of the 192 × 72 of the display, the first one 0.
+
+- The rows begin at the rows 8, 21, 34, and 47, 12 dots each: the title, then the lists. A character takes 8 dots.
+- The title is inverted from the column 0. DATA: and FREQ: begin at the column 20, the x or y of 2-VAR STATS at 10.
+- L1, L2, and L3 of DATA are inverted at the columns 72, 96, and 120 over 16 dots; ONE at 63 over 25, and L1, L2, L3 of FREQ at 96, 120, and 144.
+- CALC stands at the columns 160 to 191 in the rows 60 to 71. ↑ stands at the right of the title row.
+
+## Examples of the guidebook for story 16
+
+Default settings. The lists are typed first, as in the examples of story 3.
+
+| Keys | Screen | Page |
+|---|---|---|
+| L1 = 45, 55, 55, 55: 2nd [quit] 2nd [stat-reg/distr] | [STAT-REG] DISTR; ›1:StatVars; 2:1-VAR STATS; 3↓2-VAR STATS | 35 |
+| then 2 ▼ ▼ | 1-VAR STATS, DATA L1, FREQ ONE, on CALC | 35 |
+| then enter | 1-Var:L1,1; ›1:n=4; 2:x̄=52.5; 3↓Sx=5 | 35 |
+| then 2 enter | x̄ with 52.5 | 35 |
+| then × 2 enter | ans*2 with 105 | 35 |
+| L1 = 45, 55, L2 = 30, 25: 2nd [stat-reg/distr] 3 ▼ ▼ ▼ | 2-VAR STATS, xDATA L1, yDATA L2, FREQ ONE, on CALC | 36 |
+| then enter 2nd [quit] 2nd [stat-reg/distr] 1 ▲ ▲ ▲ ▲ ▲ ▲ | 2-Var:L1,L2,1; › ↑x′(; :y′(; ↓minX=45 | 36 |
+| then enter 45 ) enter | x′(45) with 15 | 36 |
+| L1 = 12, 13, 10, 11, L2 = 1, 0.5, 1, 0.5: 2nd [stat-reg/distr] 2 ▼ ▶ ▶ enter | 1-VAR STATS, DATA L1, FREQ L2, on CALC | 37 |
+| then enter | 1-Var:L1,L2; ›1:n=3; 2:x̄=11.333333333; 3↓Sx=Error | 37 |
+| then data ▼ ▼ ▼ 15 enter 2nd [stat-reg/distr] 2 ▼ ▶ ▶ enter enter | 1-Var:L1,L2; ›1:n=3; 2:x̄=12; 3↓Sx=Error | 37 |
+| L1 = 33, 49, 65, 79, L2 = 5.3, 14.45, 20.21, 38.45: 2nd [quit] 2nd [stat-reg/distr] 3 ▼ ▼ ▼ enter | 2-Var:L1,L2,1; ›1:n=4; 2:x̄=56.5; 3↓Sx=19.89137166 | 38 |
+| then ▼ to b | ↑Σxy=5234.15; :a=0.6773251895; › ↓b=-18.66637320 | 38 |
+| then ▼ to y′( | ↑r=0.9634117172; :x′(; › ↓y′( | 38 |
+| then enter 55 ) enter | y′(55) with 18.58651222 in a line of its own | 38, 39 |
+
+- p. 37 explains the values of its example: n is the sum of the weights, 3, and Σx the weighted sum, 34.
+- p. 40 shows Sx, σx, and ȳ after a regression; their digits are used here, the example belongs to story 17.
+
+## Own choices of story 16
+
+What no source shows, story 16 chose as follows. A test that relies on one names it as `Own choice`.
+
+- **Order in 1-Var:** n, x̄, Sx, σx, Σx, Σx², minX, Q1, Med, Q3, maxX. The first three are shown on p. 35.
+- **Menu:** ▼ on the last item goes to the first one; so it does in StatVars. The items 4 to 12 of STAT-REG and all of DISTR are shown and do nothing until the stories 17 and 19. clear and 2nd [quit] go to the home screen.
+- **From the data editor:** 2nd [stat-reg/distr] leaves the editor, as mode does; an unfinished entry of a cell is dropped. The menu, the setup screen, the values, and their errors lead to the home screen, whose own unfinished entry waited. From the history, the menu opens too.
+- **Setup screen:** a line under an item shows the chosen place, as in the MODE menu. ◀ and ▶ stop at the ends of a row, ▲ on the first row does nothing, and a row is entered on its set item. ↑ is always drawn, as in the pictures. Digits and other keys do nothing.
+- **Keys in StatVars:** clear and 2nd [quit] go to the home screen; data opens the editor on L1(1) (p. 37); 2nd [stat-reg/distr] opens the menu. Other keys do nothing.
+- **Names in an entry:** a name is one symbol with the value that StatVars has when enter evaluates it, a decimal number. Implied multiplication, n/d, and the powers treat it as `ans`. a and b look like the variables a and b, but are not the same. A name that the last calculation does not have, for example ȳ after 1-Var, gives the message Calculate 1-Var,2-Var Stat or a regression.; one with the value Error gives Statistics.
+- **Precision:** the sums are calculated from the values of the elements without rounding; each value is then rounded to 13 digits. x′( and y′( use a and b with these 13 digits. The calculation changes neither `ans` nor the history.
+- **Shown values:** in NORMAL and FLOAT, all values but S and σ have their 13 digits, zeros at the end left out, cut off at the end of the line. An exponent stays visible, and the digits before it are cut. The conditions for an exponent are those of a result. With FIX, SCI, or ENG, all values are shown as a result in this mode.
+- **Frequencies:** a frequency of 0 leaves its element out, also for min and max. A list for FREQ with another length than the data gives Dimension mismatch. A negative one gives its message before any other error but this. If all are 0, or a list is empty, Statistics is shown.
+- **S:** Sx and Sy are `Error` if any frequency is not a whole number, and if n is 1.
+- **Quartiles:** with whole frequencies, an element counts as often as its frequency. If n is odd, the median itself belongs to neither half: 1, 2, 3, 4, 5 has Q1 1.5 and Q3 4.5. With n = 1, all three are this value. With decimal frequencies, the sorted elements are counted up to n/4, n/2, and 3n/4: the first element that passes this sum counts, and if one meets it exactly, the mean of it and the next. The example of p. 37 has Q1 10, Med 11.5, and Q3 12.
+- **Regression without a line:** if all x are equal, a, b, r², and r are `Error`; if all y are equal, only r² and r are. x′( with a slope of 0 gives Division by 0; without a line, both functions give Statistics.
+- **Errors:** after clear and after 2nd [quit], an error of CALC or of StatVars shows the home screen with its entry. The values of the calculation before stay. A sum outside the range gives Overflow. The messages stand below `Error`: `Calculate`, `1-Var,2-Var Stat`, `or a regression.`; `Dimension`, `mismatch`; `Frequency:`, `Enter FREQ≥0`; `Statistics` in line 3.
+- **Text form:** for tests, the menu and StatVars as the menu of the data editor, `<1-Var:L1,1; ›1:n=4; 2:x̄=52.5; 3↓Sx=5>`, a value as it is cut off. An item without a number begins with a blank: `› ↑x′(`. The setup screen has the set items in `[ ]` and `›` before the chosen place: `<1-VAR STATS ↑; DATA: [L1] L2 L3; FREQ: [ONE] L1 L2 L3; ›CALC>`; 2-VAR STATS has five parts.
 
 ## Readings of the device
 
