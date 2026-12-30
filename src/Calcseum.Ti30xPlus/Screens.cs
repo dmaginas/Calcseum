@@ -30,9 +30,10 @@ internal static class Screens
     /// </summary>
     /// <param name="hasHiddenPairs">clear on an empty line hid older pairs, which ▲ still reaches.</param>
     /// <param name="marked">The marked pair, counted from the first one shown, and whether its entry is marked.</param>
+    /// <param name="isClassic">CLASSIC is set: the entry line is one of Classic. Each pair knows this for itself.</param>
     public static Ti30xScreen Home(
         Picture picture, IReadOnlyList<HistoryPair> pairs, bool hasHiddenPairs, Entry entry, (int Pair, bool IsEntry)? marked, bool second,
-        bool cursorFull, bool multiTap)
+        bool cursorFull, bool multiTap, bool isClassic)
     {
         var lines = new List<Line>();
         for (var i = 0; i < pairs.Count; i++)
@@ -40,7 +41,7 @@ internal static class Screens
             AddPair(lines, pairs[i], marked is { } mark && mark.Pair == i ? mark.IsEntry : null);
         }
 
-        var layout = marked is null ? new Layout(entry.Row, entry.Place, entry.IsInserting) : new Layout();
+        var layout = marked is null ? new Layout(entry.Row, entry.Place, entry.IsInserting, isClassic) : new Layout(isClassic: isClassic);
         lines.Add(EntryLine(layout, entry));
 
         var total = lines.Sum(line => line.Height);
@@ -278,7 +279,7 @@ internal static class Screens
     /// <param name="markedEntry">True if the entry is marked, false if the result is, null if neither.</param>
     private static void AddPair(List<Line> lines, HistoryPair pair, bool? markedEntry)
     {
-        var entry = new Layout().Row(pair.Entry, DotFont.Large);
+        var entry = new Layout(isClassic: pair.IsClassic).Row(pair.Entry, DotFont.Large);
         var result = Layout.Result(pair.Result);
         var text = pair.Entry.ToText();
         var isCut = entry.Width > Width;

@@ -448,7 +448,7 @@ The owner takes no more readings (decision of 2026-12-30). What the guidebook le
 
 - **Drawing of the menu:** the characters of the small font in places of 8 × 12 dots, with 6 dots between two items; this comes close to the pictures of p. 4. The chosen item has a line under it, the set item is inverted; an item can have both.
 - **Moving:** ▼ and ▲ go to the first item of the next row, also across the pages; the second page shows its two rows alone. p. 28 shows that ▼ does not go to the set item. ▲ in the first row, ▼ in the last one, ◀ on the first item, and ▶ on the last one do nothing.
-- **Items not yet built:** a+bi, r∠θ, HEX, BIN, OCT (story 5), and CLASSIC (story 12) are shown and can be chosen, but enter leaves the setting as it is.
+- **Items not yet built:** a+bi, r∠θ, HEX, BIN, and OCT (story 5) are shown and can be chosen, but enter leaves the setting as it is. CLASSIC did so until story 12.
 - **Other keys:** they do nothing in the menu, also after 2nd, but for 2nd [quit]. clear and 2nd [quit] go back to the home screen with the entry as it was, as D31 shows for CLEAR VAR.
 - **SCI:** up to 10 digits before the E, zeros at the end left out: 5 gives `5E0`, 0 `0E0`, 2 ÷ 3 `6.666666667E-1`.
 - **ENG:** the same with one to three digits before the point: 2 ÷ 3 gives `666.6666667E-3`, 0.00012 `120E-6`. If rounding gives 1000, the exponent grows: 999.99999999999 gives `1E3`.
@@ -509,6 +509,19 @@ What no source shows, story 12 chose as follows. A test that relies on one names
 - **RECALL VAR:** its lines stay as in MathPrint (D28), `1:x=2√2`.
 - **Drawing:** each classic symbol takes whole places of the normal font: `⁄`, `␣`, `^`, and `²` one, `√(`, `ˣ√`, and `⁻¹` two. A classic line is 16 rows high.
 - **Reset:** it sets MATHPRINT, the default (p. 4, 11).
+
+The build added:
+
+- **Signs in one line:** the parentheses of the rule above stay away from a negative sign before a single operand in an exponent, a radicand, a numerator, or a denominator: `10^⁻2`. A whole number or an index with a sign gets them, `(⁻4)␣1⁄2`, because there the sign would count for the whole part. For the same reason, ⁻0␣1⁄2 is `-1⁄2`.
+- **Powers in one line:** a power also gets parentheses before a number, `(2^3)5`, whose digits would join the exponent, and after `^` or `ˣ√`. A fraction, a mixed number, 1/x, or an n-th root gets them behind `^`, `ˣ√`, `⁄`, or `␣` too, also with a negative sign between.
+- **Open parentheses:** one that is open at the end of a field is closed in one line. An empty root becomes `√()`.
+- **Pasting beside a number:** the items beside the cursor count for the parentheses too: 2, then the fraction 1/3 from RECALL VAR gives `2(1⁄3)`. A line that is already classic is pasted as it is, so 2, then `1⁄3` gives `21⁄3`.
+- **Length:** the length in one line counts for a paste. An entry that gets longer than 300 symbols by the change to CLASSIC stays whole, but takes no more symbols.
+- **Mixed numbers and ⁄:** 4␣1⁄2⁄3 and 1⁄2␣3⁄4 give Syntax.
+- **What a template takes:** in MATHPRINT, n/d and the other templates take the last operand of a classic line with its x², `⁻¹`, and %, and `√(` with its contents. After `^` or `ˣ√`, they take only the operand behind it.
+- **Conversions after an open parenthesis:** as after `(`, ▸f◂▸d and ◂▸ at the end of an entry with an open `√(` work on the whole entry.
+- **Limits of the same value:** a template xⁿ with an empty exponent is an error in MathPrint, but in one line its `^` takes what follows: 2 with an empty exponent before (3) becomes `2^(3)`. A power pasted right behind a number that follows `^` joins it: 2³ after `3^5` becomes `3^52^3`.
+- **Characters:** `⁄` is higher and thicker than `/`; `²`, `ˣ`, and `¹` are small and high in their places.
 
 ## Readings of the device
 

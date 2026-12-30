@@ -172,6 +172,20 @@ public class Ti30xWindowTests
         Assert.Equal(Notation.Engineering, Screen(window).Notation);
     }
 
+    /// <summary>REQ-04, REQ-11, p. 17: CLASSIC is set, then 3 n/d 4 + 1 2nd [U n/d] 7 n/d 12 enter, by clicks.</summary>
+    [AvaloniaFact]
+    public void ClicksCalculateInClassic()
+    {
+        var window = Open();
+        Click(window, [Ti30xKey.Mode, .. Enumerable.Repeat(Ti30xKey.Down, 5), Ti30xKey.Right, Ti30xKey.Enter]);
+        Assert.Equal("MATHPRINT ›[CLASSIC]", Screen(window).Lines[1]);
+        Click(window, Ti30xKey.Clear);
+        Click(window, Ti30xKey.Digit3, Ti30xKey.Fraction, Ti30xKey.Digit4, Ti30xKey.Add, Ti30xKey.Digit1, Ti30xKey.Second, Ti30xKey.Digit7);
+        Click(window, Ti30xKey.Digit7, Ti30xKey.Fraction, Ti30xKey.Digit1, Ti30xKey.Digit2, Ti30xKey.Enter);
+
+        Assert.Equal(["3⁄4+1␣7⁄12|7⁄3", ""], Screen(window).Lines);
+    }
+
     /// <summary>REQ-11, p. 2: each sign of the modes changes the status line above the same empty home screen.</summary>
     [AvaloniaFact]
     public void StatusLineShowsTheModes()
@@ -219,6 +233,11 @@ public class Ti30xWindowTests
             [Ti30xKey.Second, Ti30xKey.Variable],
             [Ti30xKey.Mode],
             [Ti30xKey.Mode, Ti30xKey.Down, Ti30xKey.Down, Ti30xKey.Down, Ti30xKey.Down],
+            [
+                Ti30xKey.Mode, .. Enumerable.Repeat(Ti30xKey.Down, 5), Ti30xKey.Right, Ti30xKey.Enter, Ti30xKey.Clear,
+                Ti30xKey.Second, Ti30xKey.Square, Ti30xKey.Digit4, Ti30xKey.Second, Ti30xKey.Digit7, Ti30xKey.Digit1, Ti30xKey.Fraction,
+                Ti30xKey.Digit2, Ti30xKey.Square, Ti30xKey.Second, Ti30xKey.Power, Ti30xKey.Digit3, Ti30xKey.Second, Ti30xKey.Fraction, Ti30xKey.Power,
+            ],
         ];
         var images = new HashSet<string>();
         foreach (var keys in sequences)

@@ -14,8 +14,8 @@ internal abstract class Item
 
 /// <summary>
 /// One character or word of the entry. <see cref="Text"/> is one of the constants: digits, the point, the operators,
-/// the parentheses, the postfix signs, the constants π, e, and i, the conversions at the end, → of sto→, and the eight
-/// variables.
+/// the parentheses, the postfix signs, the constants π, e, and i, the conversions at the end, → of sto→, the eight
+/// variables, and the symbols of Classic, which stand for the templates of MathPrint.
 /// </summary>
 internal sealed class Symbol(string text) : Item
 {
@@ -38,6 +38,24 @@ internal sealed class Symbol(string text) : Item
     public const string Toggle = "◂▸";
     public const string Store = "→";
 
+    /// <summary>The thick slash of n/d in Classic; <see cref="Divide"/> has the thin one (p. 15).</summary>
+    public const string FractionSlash = "⁄";
+
+    /// <summary>The low open box between the parts of a mixed number in Classic (p. 5, 17).</summary>
+    public const string MixedSpace = "␣";
+
+    /// <summary>xⁿ in Classic (p. 5).</summary>
+    public const string Power = "^";
+
+    /// <summary>√ in Classic, with the parenthesis that its key types (p. 6).</summary>
+    public const string SquareRoot = "√(";
+
+    /// <summary>ⁿ√ in Classic (p. 6).</summary>
+    public const string Root = "ˣ√";
+
+    /// <summary>1/x in Classic, after its argument.</summary>
+    public const string Reciprocal = "⁻¹";
+
     /// <summary>The eight variables in the order of the multi-tap of the x key and of RECALL VAR (p. 6, 12, D27).</summary>
     public const string Variables = "xyztabcd";
 
@@ -47,6 +65,9 @@ internal sealed class Symbol(string text) : Item
 
     /// <summary>A digit, the point, or E: a part of a number.</summary>
     public bool IsNumberPart => IsDigit || Text is Point or Exponent;
+
+    /// <summary>A symbol that opens a parenthesis: <c>(</c> or <c>√(</c>.</summary>
+    public bool IsOpen => Text is Open or SquareRoot;
 
     /// <summary>One of the eight variables x, y, z, t, a, b, c, d.</summary>
     public bool IsVariable => Text.Length == 1 && Variables.Contains(Text[0], StringComparison.Ordinal);

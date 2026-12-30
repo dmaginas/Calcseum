@@ -2,9 +2,9 @@ namespace Calcseum.Ti30xPlus;
 
 /// <summary>
 /// The TI-30X Plus MathPrint after its guidebook and the readings of the device (ti30x-behaviour.md), as far as the
-/// stories 1, 2, 10, and 11 of its epic go: the entry in MathPrint, the order of operations, the history, fractions, powers,
-/// and roots, exact roots and multiples of π, the toggle ◂▸≈, and the eight variables with sto→, RECALL VAR, and CLEAR
-/// VAR, and the MODE menu with the angle unit, SCI, ENG, and FIX. The keys of later stories do nothing. It has no clock
+/// stories 1, 2, and 10 to 12 of its epic go: the entry in MathPrint and in Classic, the order of operations, the history,
+/// fractions, powers, and roots, exact roots and multiples of π, the toggle ◂▸≈, and the eight variables with sto→, RECALL VAR, and CLEAR
+/// VAR, and the MODE menu with the angle unit, SCI, ENG, FIX, and CLASSIC. The keys of later stories do nothing. It has no clock
 /// and no state outside itself (INV-3).
 /// </summary>
 public sealed class Ti30xCalculator
@@ -177,9 +177,15 @@ public sealed class Ti30xCalculator
             case Ti30xKey.Square:
                 TypeAfterAnswer(Symbol.Square);
                 break;
+            case Ti30xKey.Power when _settings.IsClassic:
+                TypeAfterAnswer(Symbol.Power);
+                break;
             case Ti30xKey.Power:
                 PutAnswerFirst();
                 Refuse(_entry.InsertPower());
+                break;
+            case Ti30xKey.Fraction when _settings.IsClassic:
+                TypeAfterAnswer(Symbol.FractionSlash);
                 break;
             case Ti30xKey.Fraction:
                 Refuse(_entry.InsertFraction());
@@ -292,15 +298,27 @@ public sealed class Ti30xCalculator
             case Ti30xKey.Divide:
                 TypeAfterAnswer(Symbol.Percent);
                 break;
+            case Ti30xKey.Power when _settings.IsClassic:
+                TypeAfterAnswer(Symbol.Root);
+                break;
             case Ti30xKey.Power:
                 Refuse(_entry.InsertRoot());
+                break;
+            case Ti30xKey.Fraction when _settings.IsClassic:
+                TypeAfterAnswer(Symbol.Reciprocal);
                 break;
             case Ti30xKey.Fraction:
                 PutAnswerFirst();
                 Refuse(_entry.InsertReciprocal());
                 break;
+            case Ti30xKey.Square when _settings.IsClassic:
+                Type(Symbol.SquareRoot);
+                break;
             case Ti30xKey.Square:
                 Refuse(_entry.InsertSquareRoot());
+                break;
+            case Ti30xKey.Digit7 when _settings.IsClassic:
+                Type(Symbol.MixedSpace);
                 break;
             case Ti30xKey.Digit7:
                 Refuse(_entry.InsertMixed());
@@ -451,7 +469,7 @@ public sealed class Ti30xCalculator
         _mode = Mode.Home;
         try
         {
-            Refuse(_entry.Paste(_variables[variable].Shown));
+            Refuse(_entry.Paste(ForPaste(_variables[variable].Shown)));
         }
         catch (Ti30xException exception)
         {
@@ -524,7 +542,14 @@ public sealed class Ti30xCalculator
                 _modeItem++;
                 break;
             case Ti30xKey.Enter:
+                var wasClassic = _settings.IsClassic;
                 _settings = ModeMenu.Rows[_modeRow][_modeItem].Set?.Invoke(_settings) ?? _settings;
+                if (_settings.IsClassic && !wasClassic)
+                {
+                    // The unfinished entry too stands in one line then, with the cursor at its end (own choice).
+                    _entry.Set(ClassicForm.Of(_entry.Top));
+                }
+
                 break;
             case Ti30xKey.Clear:
                 _mode = Mode.Home;
@@ -597,10 +622,12 @@ public sealed class Ti30xCalculator
     private void Paste()
     {
         var pair = MarkedPair;
-        var content = IsEntryMarked ? pair.Entry : ResultAsEntry(pair.Result);
+
+        // A result is pasted as it is shown (own choice): a fraction, a root, or π as in the entry.
+        var content = IsEntryMarked ? pair.Entry : pair.Result.Shown;
         try
         {
-            Refuse(_entry.Paste(content));
+            Refuse(_entry.Paste(ForPaste(content)));
         }
         catch (Ti30xException exception)
         {
@@ -608,8 +635,11 @@ public sealed class Ti30xCalculator
         }
     }
 
-    /// <summary>A result is pasted as it is shown (own choice): a fraction, a root, or π as in the entry.</summary>
-    private static Row ResultAsEntry(Ti30xResult result) => result.Shown.Clone();
+    /// <summary>
+    /// In CLASSIC, everything comes into the entry in one line, with parentheses where the items beside the cursor would
+    /// change its value; in MATHPRINT, a line of Classic stays as it is (own choice).
+    /// </summary>
+    private Row ForPaste(Row content) => _settings.IsClassic ? ClassicForm.Of(content, _entry.Row, _entry.Place) : content;
 
     /// <summary>
     /// The multi-tap: the key again puts the next symbol of its cycle in the place of the one just typed, π → e → i → π
@@ -643,9 +673,9 @@ public sealed class Ti30xCalculator
         try
         {
             var toggled = Ti30xResult.Toggle(last);
-            var entry = last.Shown.Clone();
+            var entry = InSetFormat(last.Shown);
             entry.Add(new Symbol(Symbol.Toggle));
-            AddToHistory(new HistoryPair(entry, toggled));
+            AddToHistory(entry, toggled);
         }
         catch (Ti30xException exception)
         {
@@ -657,19 +687,23 @@ public sealed class Ti30xCalculator
     /// Only here a result takes the form of the modes, so that earlier lines keep theirs (p. 18). <c>ans</c> and the
     /// variables keep the full value (p. 4).
     /// </summary>
-    private void AddToHistory(HistoryPair pair)
+    private void AddToHistory(Row entry, Ti30xResult result)
     {
-        pair = pair with { Result = pair.Result.In(_settings.Format) };
-        _history.Add(pair);
+        result = result.In(_settings.Format);
+        result = result with { Shown = InSetFormat(result.Shown) };
+        _history.Add(new HistoryPair(entry, result, _settings.IsClassic));
         if (_history.Count > HistoryLength)
         {
             _history.RemoveAt(0);
             _shownFrom = Math.Max(0, _shownFrom - 1);
         }
 
-        _answer = pair.Result.Answer;
-        _last = pair.Result.CanToggle ? pair.Result : null;
+        _answer = result.Answer;
+        _last = result.CanToggle ? result : null;
     }
+
+    /// <summary>A copy of the row, in one line if CLASSIC is set.</summary>
+    private Row InSetFormat(Row row) => _settings.IsClassic ? ClassicForm.Of(row) : row.Clone();
 
     /// <summary>enter evaluates the entry; on an empty line, the last entry again (p. 18).</summary>
     private void Evaluate()
@@ -681,7 +715,7 @@ public sealed class Ti30xCalculator
                 return;
             }
 
-            _entry.Set(_history[^1].Entry.Clone());
+            _entry.Set(InSetFormat(_history[^1].Entry));
         }
 
         try
@@ -694,7 +728,7 @@ public sealed class Ti30xCalculator
                 _variables[Symbol.Variables.IndexOf(variable, StringComparison.Ordinal)] = result;
             }
 
-            AddToHistory(new HistoryPair(WithParentheses(_entry.Top.Clone()), result));
+            AddToHistory(WithParentheses(_entry.Top.Clone()), result);
             _entry.Clear();
         }
         catch (Ti30xException exception)
@@ -754,7 +788,7 @@ public sealed class Ti30xCalculator
             _ => Screens.Home(
                 picture, _history.Skip(_shownFrom).ToList(), _shownFrom > 0, _entry,
                 _mode == Mode.History ? (_history.Count - 1 - _shownFrom - (_marked / 2), IsEntryMarked) : null,
-                _second, _cursorFull, _multiTap is not null),
+                _second, _cursorFull, _multiTap is not null, _settings.IsClassic),
         };
 
         // Every screen shows the modes (p. 2, 24).
@@ -767,5 +801,6 @@ public sealed class Ti30xCalculator
     }
 }
 
-/// <summary>An evaluated entry, with the parentheses that enter added, and its result.</summary>
-internal sealed record HistoryPair(Row Entry, Ti30xResult Result);
+/// <summary>An evaluated entry, with the parentheses that enter added, and its result, both in the form they were shown in.</summary>
+/// <param name="IsClassic">CLASSIC was set, so the line keeps 16 rows.</param>
+internal sealed record HistoryPair(Row Entry, Ti30xResult Result, bool IsClassic);

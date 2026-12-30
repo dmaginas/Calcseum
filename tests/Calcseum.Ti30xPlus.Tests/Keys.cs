@@ -15,7 +15,7 @@ namespace Calcseum.Ti30xPlus.Tests;
 /// ▸ of the multi-tap, and FULL for the chequered cursor.</item>
 /// </list>
 /// The text form of the entry is that of the plan of story 1: <c>{a/b}</c>, <c>w{a/b}</c>, <c>√{x}</c>,
-/// <c>{n}√{x}</c>, <c>^{n}</c>; × is <c>*</c>, ÷ <c>/</c>, − <c>-</c>, and the negative sign <c>⁻</c>.
+/// <c>{n}√{x}</c>, <c>^{n}</c>, and in Classic <c>a⁄b</c>, <c>w␣a⁄b</c>, <c>√(x)</c>, <c>nˣ√x</c>, <c>x^n</c>, <c>x⁻¹</c>; × is <c>*</c>, ÷ <c>/</c>, − <c>-</c>, and the negative sign <c>⁻</c>.
 /// </summary>
 internal static class Keys
 {

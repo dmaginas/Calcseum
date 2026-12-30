@@ -4,8 +4,9 @@ namespace Calcseum.Ti30xPlus;
 
 /// <summary>
 /// Evaluates the entry tree in the order of the section Order of operations of ti30x-behaviour.md: parentheses and
-/// templates, then x², xⁿ, and % from left to right, negation, ×, ÷, and implied multiplication, then + and −. Each
-/// step keeps the exact form where the section Exact results allows it (<see cref="Arithmetic"/>).
+/// templates, then x², xⁿ, and % from left to right, negation, ×, ÷, and implied multiplication, then + and −. The
+/// symbols of Classic have their own levels (Own choices of story 12), whatever mode is set, because both kinds can stand
+/// in one entry. Each step keeps the exact form where the section Exact results allows it (<see cref="Arithmetic"/>).
 /// </summary>
 internal sealed class Evaluator
 {
@@ -62,7 +63,8 @@ internal sealed class Evaluator
         var row = new Row(items.Take(items.Count - (conversion is null ? 0 : 1)).Select(item => item.Clone()));
         var value = EvaluateRow(row, answer, variables);
         var hasDivision = all.OfType<Symbol>().Any(symbol => symbol.Text is Symbol.Divide or Symbol.Percent);
-        var hasFraction = all.Any(item => item is FractionTemplate or MixedTemplate or ReciprocalTemplate);
+        var hasFraction = all.Any(item => item is FractionTemplate or MixedTemplate or ReciprocalTemplate
+            or Symbol { Text: Symbol.FractionSlash or Symbol.MixedSpace or Symbol.Reciprocal });
         var result = Ti30xResult.Choose(value, mayBeFraction: !hasDivision || hasFraction, converts: conversion == Symbol.Convert);
         return (conversion == Symbol.Toggle ? Ti30xResult.Toggle(result) : result, store);
     }
@@ -83,7 +85,7 @@ internal sealed class Evaluator
 
         var items = entry.Items;
         var isAtEnd = arrows == 1 && items is [.., Symbol { Text: Symbol.Store }, Symbol { IsVariable: true } variable]
-            && items.Take(items.Count - 2).OfType<Symbol>().Count(symbol => symbol.Text == Symbol.Open)
+            && items.Take(items.Count - 2).OfType<Symbol>().Count(symbol => symbol.IsOpen)
                 == items.Take(items.Count - 2).OfType<Symbol>().Count(symbol => symbol.Text == Symbol.Close);
         return isAtEnd ? ((Symbol)items[^1]).Text[0] : throw new Ti30xException(Ti30xError.Syntax);
     }
@@ -133,22 +135,22 @@ internal sealed class Evaluator
     /// <summary>Level 8: ×, ÷, and implied multiplication, which has the level of ×.</summary>
     private Value Product()
     {
-        var value = Negation();
+        var value = Fraction();
         while (true)
         {
             if (NextIs(Symbol.Multiply))
             {
                 _place++;
-                value = Arithmetic.Multiply(value, Negation());
+                value = Arithmetic.Multiply(value, Fraction());
             }
             else if (NextIs(Symbol.Divide))
             {
                 _place++;
-                value = Arithmetic.Divide(value, Negation());
+                value = Arithmetic.Divide(value, Fraction());
             }
             else if (StartsOperand(Next))
             {
-                value = Arithmetic.Multiply(value, Negation());
+                value = Arithmetic.Multiply(value, Fraction());
             }
             else
             {
@@ -159,25 +161,101 @@ internal sealed class Evaluator
 
     private static bool StartsOperand(Item? item) => item switch
     {
-        Symbol symbol => symbol.IsDigit || symbol.IsConstant || symbol.Text is Symbol.Point or Symbol.Open or Symbol.Negative,
+        Symbol symbol => symbol.IsDigit || symbol.IsConstant || symbol.IsOpen || symbol.Text is Symbol.Point or Symbol.Negative,
         PowerTemplate => false,
         Template => true,
         _ => false,
     };
 
+    /// <summary>
+    /// Level 6, only for the symbols of Classic: <c>⁄</c> from left to right, or one mixed number <c>w␣n⁄d</c>. The sign
+    /// before its whole number belongs to the whole mixed number, also before 0 (own choice).
+    /// </summary>
+    private Value Fraction()
+    {
+        var isNegative = SkipSigns();
+        var value = Power();
+        if (NextIs(Symbol.MixedSpace))
+        {
+            _place++;
+            var numerator = Negation();
+            if (!NextIs(Symbol.FractionSlash))
+            {
+                throw new Ti30xException(Ti30xError.Syntax);
+            }
+
+            _place++;
+            value = Mixed(value, Divide(numerator, Negation()));
+            return isNegative ? Arithmetic.Negate(value) : value;
+        }
+
+        value = isNegative ? Arithmetic.Negate(value) : value;
+        while (NextIs(Symbol.FractionSlash))
+        {
+            _place++;
+            value = Divide(value, Negation());
+        }
+
+        return value;
+    }
+
     /// <summary>Level 5: the negative sign.</summary>
     private Value Negation()
     {
-        if (!NextIs(Symbol.Negative))
-        {
-            return Postfix();
-        }
-
-        _place++;
-        return Arithmetic.Negate(Negation());
+        var isNegative = SkipSigns();
+        var value = Power();
+        return isNegative ? Arithmetic.Negate(value) : value;
     }
 
-    /// <summary>Level 3 and 4: x², xⁿ, and % after their argument, from left to right.</summary>
+    /// <summary>
+    /// Level 4, only for the symbols of Classic: <c>^</c> and <c>ˣ√</c> from left to right (p. 9). Their second operand
+    /// may have a negative sign (own choice).
+    /// </summary>
+    private Value Power()
+    {
+        var value = Postfix();
+        while (true)
+        {
+            if (NextIs(Symbol.Power))
+            {
+                _place++;
+                value = Powers.Power(value, SignedPostfix());
+            }
+            else if (NextIs(Symbol.Root))
+            {
+                _place++;
+                value = Powers.Root(value, SignedPostfix());
+            }
+            else
+            {
+                return value;
+            }
+        }
+
+        Value SignedPostfix()
+        {
+            var isNegative = SkipSigns();
+            var operand = Postfix();
+            return isNegative ? Arithmetic.Negate(operand) : operand;
+        }
+    }
+
+    /// <summary>Passes the negative signs.</summary>
+    /// <returns>True for an odd number of them.</returns>
+    private bool SkipSigns()
+    {
+        var isNegative = false;
+        for (; NextIs(Symbol.Negative); _place++)
+        {
+            isNegative = !isNegative;
+        }
+
+        return isNegative;
+    }
+
+    /// <summary>
+    /// Level 3 and 4: x², xⁿ as a template, % and <c>⁻¹</c> of Classic after their argument, from left to right.
+    /// </summary>
     private Value Postfix()
     {
         var value = Primary();
@@ -192,6 +270,10 @@ internal sealed class Evaluator
                 case Symbol { Text: Symbol.Square }:
                     _place++;
                     value = Powers.Power(value, Value.Exact(Rational.FromInteger(2)));
+                    break;
+                case Symbol { Text: Symbol.Reciprocal }:
+                    _place++;
+                    value = Divide(Value.Exact(Rational.One), value);
                     break;
                 case Symbol { Text: Symbol.Percent }:
                     _place++;
@@ -227,29 +309,16 @@ internal sealed class Evaluator
                 return Value.Decimal(Euler);
             case Symbol { Text: Symbol.Open }:
                 _place++;
-                var value = Sum();
-
-                // enter closes open parentheses (D11).
-                if (NextIs(Symbol.Close))
-                {
-                    _place++;
-                }
-                else if (Next is not null)
-                {
-                    throw new Ti30xException(Ti30xError.Syntax);
-                }
-
-                return value;
+                return InParentheses();
+            case Symbol { Text: Symbol.SquareRoot }:
+                _place++;
+                return Powers.SquareRoot(InParentheses());
             case FractionTemplate fraction:
                 _place++;
                 return Divide(Field(fraction.Numerator), Field(fraction.Denominator));
             case MixedTemplate mixed:
                 _place++;
-                var whole = Field(mixed.Whole);
-                var part = Divide(Field(mixed.Numerator), Field(mixed.Denominator));
-
-                // The sign of the whole number belongs to the whole mixed number (own choice).
-                return whole.Number.Sign < 0 ? Arithmetic.Subtract(whole, part) : Arithmetic.Add(whole, part);
+                return Mixed(Field(mixed.Whole), Divide(Field(mixed.Numerator), Field(mixed.Denominator)));
             case RootTemplate root:
                 _place++;
                 return root.Index is null
@@ -262,6 +331,28 @@ internal sealed class Evaluator
                 throw new Ti30xException(Ti30xError.Syntax);
         }
     }
+
+    /// <summary>The rest of a parenthesis that <c>(</c> or <c>√(</c> opened.</summary>
+    private Value InParentheses()
+    {
+        var value = Sum();
+
+        // enter closes open parentheses (D11).
+        if (NextIs(Symbol.Close))
+        {
+            _place++;
+        }
+        else if (Next is not null)
+        {
+            throw new Ti30xException(Ti30xError.Syntax);
+        }
+
+        return value;
+    }
+
+    /// <summary>The sign of the whole number belongs to the whole mixed number (own choice).</summary>
+    private static Value Mixed(Value whole, Value part) =>
+        whole.Number.Sign < 0 ? Arithmetic.Subtract(whole, part) : Arithmetic.Add(whole, part);
 
     private static Value Divide(Value numerator, Value denominator) => Arithmetic.Divide(numerator, denominator);
 

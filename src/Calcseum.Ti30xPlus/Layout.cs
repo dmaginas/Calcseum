@@ -32,7 +32,8 @@ internal readonly record struct Area(int Left, int Top, int Width, int Height);
 /// Lays out rows of the entry and results in the dot font (section Display): fractions, roots, and powers in textbook
 /// form, their fields in the small font. The measures are own choices.
 /// </summary>
-internal sealed class Layout(Row? cursorRow = null, int cursorPlace = 0, bool isInserting = false)
+/// <param name="isClassic">A line of Classic: x² is a character of the normal font, so that the line keeps 16 rows.</param>
+internal sealed class Layout(Row? cursorRow = null, int cursorPlace = 0, bool isInserting = false, bool isClassic = false)
 {
     /// <summary>The empty columns at each side of a fraction bar.</summary>
     private const int BarMargin = 1;
@@ -169,7 +170,7 @@ internal sealed class Layout(Row? cursorRow = null, int cursorPlace = 0, bool is
 
     private Box Item(Item item, DotFont font) => item switch
     {
-        Symbol { Text: Symbol.Square } => Raised(Text("2", DotFont.Small), font),
+        Symbol { Text: Symbol.Square } when !isClassic => Raised(Text("2", DotFont.Small), font),
         Symbol symbol => Text(Shown(symbol.Text), font),
         FractionTemplate fraction => Fraction(Row(fraction.Numerator, DotFont.Small), Row(fraction.Denominator, DotFont.Small)),
         MixedTemplate mixed => Join(

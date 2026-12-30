@@ -274,8 +274,8 @@ internal sealed class Entry
 
     /// <summary>
     /// The items before the place that a template takes: a number, <c>ans</c> or a constant such as π, a parenthesis
-    /// with its contents, or a template, each with the powers and percent signs after it (D13; the rest is an own
-    /// choice).
+    /// with its contents, or a template, each with the powers, reciprocals, and percent signs after it (D13; the rest is
+    /// an own choice). After <c>^</c> or <c>ˣ√</c> of Classic, it is only the operand behind them.
     /// </summary>
     internal static int CountOperand(Row row, int place)
     {
@@ -287,14 +287,14 @@ internal sealed class Entry
         var item = row[place - 1];
         switch (item)
         {
-            case PowerTemplate or Symbol { Text: Symbol.Square or Symbol.Percent }:
+            case PowerTemplate or Symbol { Text: Symbol.Square or Symbol.Percent or Symbol.Reciprocal }:
                 var before = CountOperand(row, place - 1);
                 return before == 0 ? 0 : before + 1;
             case Symbol { Text: Symbol.Close }:
                 var depth = 0;
                 for (var i = place - 1; i >= 0; i--)
                 {
-                    depth += row[i] is Symbol { Text: Symbol.Close } ? 1 : row[i] is Symbol { Text: Symbol.Open } ? -1 : 0;
+                    depth += row[i] is Symbol { Text: Symbol.Close } ? 1 : row[i] is Symbol { IsOpen: true } ? -1 : 0;
                     if (depth == 0)
                     {
                         return place - i;

@@ -3,14 +3,14 @@ title: 'Users calculate in Classic on a TI-30X Plus'
 type: feature
 ticket: '12'
 created: '2026-12-30'
-status: ready-for-dev
-baseline_revision: ''
+status: built
+baseline_revision: 'd881739f40a8eb6f686830ccc38bc3730ab97dc0'
 route: 'full'
 route_source: 'auto'
 risk: 'medium'
-review: ''
-review_source: ''
-lenses_ran: []
+review: 'quick'
+review_source: 'pinned'
+lenses_ran: ['quick']
 review_loop_iteration: 0
 context: ['_bmad-output/epic-ti30x-plus/ti30x-behaviour.md', '_bmad-output/epic-ti30x-plus/tickets/story-users-calculate-in-classic-on-a-ti-30x-plus.md']
 ---
@@ -67,12 +67,12 @@ All rows of the table Verification of the story are binding.
 ## Tasks & Acceptance
 
 **Execution:**
-- [ ] `src/Calcseum.Ti30xPlus/ModeMenu.cs`, `Items.cs`, `Ti30xCalculator.cs`, `Evaluator.cs`, `DotFont.cs` -- tracer bullet: CLASSIC can be set, and 1 n/d 8 enter gives `1⁄8` with `1⁄8` -- REQ-04, REQ-11
-- [ ] `src/Calcseum.Ti30xPlus/Evaluator.cs`, `Entry.cs` -- the order of Classic, mixed numbers, `√(`, `ˣ√`, `⁻¹`, and their errors -- REQ-05
-- [ ] `src/Calcseum.Ti30xPlus/ClassicForm.cs` (new), `Ti30xCalculator.cs` -- MathPrint rows in one line, for results, pastes, repeat, toggle, and the unfinished entry -- REQ-04, REQ-11
-- [ ] `src/Calcseum.Ti30xPlus/Layout.cs`, `Screens.cs` -- classic lines of 16 rows -- REQ-04
-- [ ] `tests/cases/ti-30x-plus.json`, `tests/Calcseum.Ti30xPlus.Tests/`, `tests/Calcseum.Ti30xPlus.Plugin.Tests/` -- each row of Examples and of Verification with its source; the entries of the shared MathPrint cases evaluated in both forms with equal values; a layout test (16 rows, thick slash unlike ÷); a click test -- proof
-- [ ] `_bmad-output/epic-ti30x-plus/ti30x-behaviour.md`, `CLAUDE.md`, `README.md` -- further own choices; state of the model -- documentation
+- [x] `src/Calcseum.Ti30xPlus/ModeMenu.cs`, `Items.cs`, `Ti30xCalculator.cs`, `Evaluator.cs`, `DotFont.cs` -- tracer bullet: CLASSIC can be set, and 1 n/d 8 enter gives `1⁄8` with `1⁄8` -- REQ-04, REQ-11
+- [x] `src/Calcseum.Ti30xPlus/Evaluator.cs`, `Entry.cs` -- the order of Classic, mixed numbers, `√(`, `ˣ√`, `⁻¹`, and their errors -- REQ-05
+- [x] `src/Calcseum.Ti30xPlus/ClassicForm.cs` (new), `Ti30xCalculator.cs` -- MathPrint rows in one line, for results, pastes, repeat, toggle, and the unfinished entry -- REQ-04, REQ-11
+- [x] `src/Calcseum.Ti30xPlus/Layout.cs`, `Screens.cs` -- classic lines of 16 rows -- REQ-04
+- [x] `tests/cases/ti-30x-plus.json`, `tests/Calcseum.Ti30xPlus.Tests/`, `tests/Calcseum.Ti30xPlus.Plugin.Tests/` -- each row of Examples and of Verification with its source; the entries of the shared MathPrint cases evaluated in both forms with equal values; a layout test (16 rows, thick slash unlike ÷); a click test -- proof
+- [x] `_bmad-output/epic-ti30x-plus/ti30x-behaviour.md`, `CLAUDE.md`, `README.md` -- further own choices; state of the model -- documentation
 
 **Acceptance Criteria:**
 - REQ-04: WHEN the user types 3 n/d 4 + 1 2nd [U n/d] 7 n/d 12 enter in CLASSIC, the TI-30X Plus shall show `3⁄4+1␣7⁄12` with `7⁄3` in one line.
@@ -81,9 +81,19 @@ All rows of the table Verification of the story are binding.
 
 ## Implementation Notes
 
+- `ClassicForm.Of` also gets the row and the place of the cursor for a paste, so that a fraction pasted beside a number keeps its value. The further own choices are in the behaviour document, "The build added" of story 12.
+- A test evaluates 5000 random entries of a fixed sequence, templates mixed with classic symbols, in both forms, beside the entries of the shared cases.
+
 ## Plan Change Log
 
 ## Review Triage Log
+
+| Finding | Verdict | Route | Evidence |
+|---|---|---|---|
+| A fraction behind `E⁻` gets a value in one line | low | patch | `CanStandFree` took the sign of the exponent for a negation; E is now excluded, with a shared case. Patched by the main session. |
+| An empty exponent takes the next operand in one line | low | reject | Real, but only for an unfinished template with something behind it; a guard adds complexity. The behaviour document names it. |
+| "Items not yet built" still lists CLASSIC | low | patch | The line in the behaviour document is corrected. |
+| A power pasted behind the exponent of `^` changes its value (reported by the builder) | low | reject | Needs a paste right behind a number without an operator; the behaviour document names it. |
 
 ## Design Notes
 
