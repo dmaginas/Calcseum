@@ -83,27 +83,51 @@ internal sealed class Symbol(string text) : Item
     public const string RectangularToR = "R▸Pr(";
     public const string RectangularToTheta = "R▸Pθ(";
 
-    /// <summary>The functions with the number of their arguments; each is one symbol with its open parenthesis (own choice).</summary>
-    private static readonly FrozenDictionary<string, (AngleFunction Function, int Arguments)> Functions =
-        new Dictionary<string, (AngleFunction, int)>
+    public const string NaturalLogarithm = "ln(";
+    public const string CommonLogarithm = "log(";
+
+    /// <summary>The logarithm to any base in Classic, <c>logBASE(value,base)</c> (p. 29).</summary>
+    public const string LogarithmToBase = "logBASE(";
+
+    /// <summary>e□ in Classic (own choice).</summary>
+    public const string PowerOfE = "e^(";
+
+    /// <summary>10□ in Classic, with the narrow 10 of p. 29 in one place (own choice).</summary>
+    public const string PowerOfTen = "⏨^(";
+
+    /// <summary>
+    /// The functions with their calculation and the number of their arguments; each is one symbol with its open parenthesis
+    /// (own choice).
+    /// </summary>
+    private static readonly FrozenDictionary<string, (Calculation Calculate, int Arguments)> Functions =
+        new Dictionary<string, (Calculation, int)>
         {
-            ["sin("] = (AngleFunction.Sin, 1),
-            ["sin⁻¹("] = (AngleFunction.ArcSin, 1),
-            ["sinh("] = (AngleFunction.Sinh, 1),
-            ["sinh⁻¹("] = (AngleFunction.ArSinh, 1),
-            ["cos("] = (AngleFunction.Cos, 1),
-            ["cos⁻¹("] = (AngleFunction.ArcCos, 1),
-            ["cosh("] = (AngleFunction.Cosh, 1),
-            ["cosh⁻¹("] = (AngleFunction.ArCosh, 1),
-            ["tan("] = (AngleFunction.Tan, 1),
-            ["tan⁻¹("] = (AngleFunction.ArcTan, 1),
-            ["tanh("] = (AngleFunction.Tanh, 1),
-            ["tanh⁻¹("] = (AngleFunction.ArTanh, 1),
-            [PolarToX] = (AngleFunction.PolarToX, 2),
-            [PolarToY] = (AngleFunction.PolarToY, 2),
-            [RectangularToR] = (AngleFunction.RectangularToR, 2),
-            [RectangularToTheta] = (AngleFunction.RectangularToTheta, 2),
+            ["sin("] = (Of(AngleFunction.Sin), 1),
+            ["sin⁻¹("] = (Of(AngleFunction.ArcSin), 1),
+            ["sinh("] = (Of(AngleFunction.Sinh), 1),
+            ["sinh⁻¹("] = (Of(AngleFunction.ArSinh), 1),
+            ["cos("] = (Of(AngleFunction.Cos), 1),
+            ["cos⁻¹("] = (Of(AngleFunction.ArcCos), 1),
+            ["cosh("] = (Of(AngleFunction.Cosh), 1),
+            ["cosh⁻¹("] = (Of(AngleFunction.ArCosh), 1),
+            ["tan("] = (Of(AngleFunction.Tan), 1),
+            ["tan⁻¹("] = (Of(AngleFunction.ArcTan), 1),
+            ["tanh("] = (Of(AngleFunction.Tanh), 1),
+            ["tanh⁻¹("] = (Of(AngleFunction.ArTanh), 1),
+            [PolarToX] = (Of(AngleFunction.PolarToX), 2),
+            [PolarToY] = (Of(AngleFunction.PolarToY), 2),
+            [RectangularToR] = (Of(AngleFunction.RectangularToR), 2),
+            [RectangularToTheta] = (Of(AngleFunction.RectangularToTheta), 2),
+            [NaturalLogarithm] = ((arguments, _) => Logarithms.Natural(arguments[0]), 1),
+            [CommonLogarithm] = ((arguments, _) => Logarithms.Common(arguments[0]), 1),
+            [LogarithmToBase] = ((arguments, _) => Logarithms.ToBase(arguments[0], arguments[1]), 2),
+            [PowerOfE] = ((arguments, _) => Logarithms.PowerOfE(arguments[0]), 1),
+            [PowerOfTen] = ((arguments, _) => Logarithms.PowerOfTen(arguments[0]), 1),
         }.ToFrozenDictionary();
+
+    /// <summary>Calculates a function from its arguments and the set angle unit. The caller checks their number.</summary>
+    /// <exception cref="Ti30xException">Domain or Overflow.</exception>
+    public delegate Value Calculation(IReadOnlyList<Value> arguments, AngleUnit unit);
 
     public string Text { get; } = text;
 
@@ -118,8 +142,8 @@ internal sealed class Symbol(string text) : Item
     /// <summary>A function such as <c>sin(</c>.</summary>
     public bool IsFunction => Functions.ContainsKey(Text);
 
-    /// <summary>The function and the number of its arguments, if the symbol is one.</summary>
-    public (AngleFunction Function, int Arguments)? Function => Functions.TryGetValue(Text, out var function) ? function : null;
+    /// <summary>The calculation of the function and the number of its arguments, if the symbol is one.</summary>
+    public (Calculation Calculate, int Arguments)? Function => Functions.TryGetValue(Text, out var function) ? function : null;
 
     /// <summary>°, ′, ″, ʳ, or ᵍ behind an angle.</summary>
     public bool IsUnit => Text is Degree or Minute or Second or Radian or Gradian;
@@ -143,6 +167,8 @@ internal sealed class Symbol(string text) : Item
         Subtract => "-",
         _ => Text,
     };
+
+    private static Calculation Of(AngleFunction function) => (arguments, unit) => Trigonometry.Evaluate(function, arguments, unit);
 }
 
 /// <summary>A row: a list of items, the whole entry or a field of a template.</summary>
@@ -340,4 +366,49 @@ internal sealed class ReciprocalTemplate : Template
     public override Item Clone() => new ReciprocalTemplate(Denominator.Clone());
 
     public override string ToText() => $"{{1/{Denominator.ToText()}}}";
+}
+
+/// <summary>e□ or 10□: a power of e or 10 with its raised exponent, <c>e^{n}</c> or <c>⏨^{n}</c>.</summary>
+internal sealed class ExponentialTemplate : Template
+{
+    public ExponentialTemplate(bool isTen, Row exponent)
+    {
+        IsTen = isTen;
+        Exponent = exponent;
+        Own();
+    }
+
+    public bool IsTen { get; }
+
+    public Row Exponent { get; }
+
+    /// <summary>The base in one place of the font: e, or the narrow 10 (p. 29).</summary>
+    public string Base => IsTen ? "⏨" : "e";
+
+    public override IReadOnlyList<Row> Fields => [Exponent];
+
+    public override Item Clone() => new ExponentialTemplate(IsTen, Exponent.Clone());
+
+    public override string ToText() => $"{Base}^{{{Exponent.ToText()}}}";
+}
+
+/// <summary>logBASE: the low base, then the value in the parentheses of the template, <c>log_{b}(x)</c>.</summary>
+internal sealed class LogarithmTemplate : Template
+{
+    public LogarithmTemplate(Row @base, Row value)
+    {
+        Base = @base;
+        Value = value;
+        Own();
+    }
+
+    public Row Base { get; }
+
+    public Row Value { get; }
+
+    public override IReadOnlyList<Row> Fields => [Base, Value];
+
+    public override Item Clone() => new LogarithmTemplate(Base.Clone(), Value.Clone());
+
+    public override string ToText() => $"log_{{{Base.ToText()}}}({Value.ToText()})";
 }

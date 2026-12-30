@@ -1,5 +1,5 @@
-using System.Globalization;
 using System.Numerics;
+using static Calcseum.Ti30xPlus.Tests.Values;
 
 namespace Calcseum.Ti30xPlus.Tests;
 
@@ -7,9 +7,6 @@ namespace Calcseum.Ti30xPlus.Tests;
 /// The mathematics of story 9 (sections Angles and trigonometry and Own choices of story 9). "Own calculation" are
 /// digits of mpmath with 420 digits, calculated outside of the engine and rounded to 13.
 /// </summary>
-/// <remarks>
-/// Values are written as <c>1/2</c>, <c>-√3/2</c>, <c>5π/6</c>; one with a point or an E is a decimal number.
-/// </remarks>
 public class TrigonometryTests
 {
     /// <summary>Own calculation; each row holds arguments and their digits.</summary>
@@ -297,49 +294,6 @@ public class TrigonometryTests
 
     private static Value Evaluate(string function, AngleUnit unit, params Value[] arguments) =>
         Trigonometry.Evaluate(Enum.Parse<AngleFunction>(function), arguments, unit);
-
-    private static void AssertError(Ti30xError expected, Action action) =>
-        Assert.Equal(expected, Assert.Throws<Ti30xException>(action).Error);
-
-    /// <summary>The kind of the value and its 13 digits, or its fraction.</summary>
-    private static void AssertSame(Value expected, Value actual)
-    {
-        Assert.Equal(expected.Number, actual.Number);
-        Assert.Equal(expected.IsDecimal, actual.IsDecimal);
-        Assert.Equal(expected.Form?.GetType(), actual.Form?.GetType());
-    }
-
-    private static Value Parse(string text)
-    {
-        if (text.Contains('.') || text.Contains('E'))
-        {
-            return Value.Decimal(ParseDecimal(text));
-        }
-
-        var parts = text.Split('/');
-        var denominator = parts.Length > 1 ? ParseWhole(parts[1]) : BigInteger.One;
-        var sign = parts[0].IndexOfAny(['√', 'π']);
-        if (sign < 0)
-        {
-            return Value.Exact(Rational.Create(ParseWhole(parts[0]), denominator));
-        }
-
-        var factor = Rational.Create(ParseWhole(parts[0][..sign] is "" or "-" ? $"{parts[0][..sign]}1" : parts[0][..sign]), denominator);
-        return parts[0][sign] == 'π'
-            ? Value.OfPi(factor)
-            : Value.Of(Surd.Create([(ParseWhole(parts[0][(sign + 1)..]), factor)]));
-    }
-
-    private static Rational ParseDecimal(string text)
-    {
-        var parts = text.Split('E');
-        var digits = parts[0].Split('.');
-        var places = digits.Length > 1 ? digits[1].Length : 0;
-        var exponent = parts.Length > 1 ? int.Parse(parts[1], CultureInfo.InvariantCulture) : 0;
-        return Rational.FromInteger(ParseWhole(string.Concat(digits))) * Rational.PowerOfTen(exponent - places);
-    }
-
-    private static BigInteger ParseWhole(string text) => BigInteger.Parse(text, CultureInfo.InvariantCulture);
 
     /// <summary>Own choice, Nesting: 50 functions inside each other work, one more is an error and no stack overflow.</summary>
     [Theory]

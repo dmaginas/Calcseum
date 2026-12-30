@@ -29,7 +29,7 @@ internal enum CursorForm
 internal readonly record struct Area(int Left, int Top, int Width, int Height);
 
 /// <summary>
-/// Lays out rows of the entry and results in the dot font (section Display): fractions, roots, and powers in textbook
+/// Lays out rows of the entry and results in the dot font (section Display): fractions, roots, powers, and logarithms in textbook
 /// form, their fields in the small font. The measures are own choices.
 /// </summary>
 /// <param name="isClassic">A line of Classic: x² is a character of the normal font, so that the line keeps 16 rows.</param>
@@ -249,9 +249,28 @@ internal sealed class Layout(Row? cursorRow = null, int cursorPlace = 0, bool is
             Fraction(Row(mixed.Numerator, DotFont.Small), Row(mixed.Denominator, DotFont.Small))),
         ReciprocalTemplate reciprocal => Fraction(Text("1", DotFont.Small), Row(reciprocal.Denominator, DotFont.Small)),
         PowerTemplate power => Raised(Row(power.Exponent, DotFont.Small), font),
+        ExponentialTemplate power => Join(Text(power.Base, font), Raised(Row(power.Exponent, DotFont.Small), font)),
+        LogarithmTemplate logarithm => Logarithm(logarithm, font),
         RootTemplate root => Root(root.Index is null ? null : Row(root.Index, DotFont.Small), Row(root.Radicand, font), font),
         _ => throw new ArgumentOutOfRangeException(nameof(item)),
     };
+
+    /// <summary>
+    /// logBASE: the base in the small font from the middle line down, so that it fills the lower half of the line, then the
+    /// value in parentheses, which grow as those of the entry do (own choice).
+    /// </summary>
+    private Box Logarithm(LogarithmTemplate logarithm, DotFont font)
+    {
+        var @base = Row(logarithm.Base, DotFont.Small);
+        var value = Row(logarithm.Value, font);
+        var isHigh = logarithm.Value.Items.Any(item => item is Template) && (value.Up > font.Up || value.Down > font.Down);
+        return Join(
+            Text("log", font),
+            new Box(@base.Width, 0, @base.Height, (picture, left, middle) => @base.DrawAt(picture, left, middle + @base.Up)),
+            isHigh ? Parenthesis(isOpen: true, value.Up, value.Down, font) : Text("(", font),
+            value,
+            isHigh ? Parenthesis(isOpen: false, value.Up, value.Down, font) : Text(")", font));
+    }
 
     private static string Shown(string symbol) => symbol switch
     {

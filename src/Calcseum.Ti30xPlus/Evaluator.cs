@@ -403,7 +403,7 @@ internal sealed class Evaluator
                 return Powers.SquareRoot(InParentheses());
             case Symbol { Function: { } function }:
                 _place++;
-                return Function(function.Function, function.Arguments);
+                return Function(function.Calculate, function.Arguments);
             case FractionTemplate fraction:
                 _place++;
                 return Divide(Field(fraction.Numerator), Field(fraction.Denominator));
@@ -418,15 +418,23 @@ internal sealed class Evaluator
             case ReciprocalTemplate reciprocal:
                 _place++;
                 return Divide(Value.Exact(Rational.One), Field(reciprocal.Denominator));
+            case ExponentialTemplate power:
+                _place++;
+                return power.IsTen ? Logarithms.PowerOfTen(Field(power.Exponent)) : Logarithms.PowerOfE(Field(power.Exponent));
+            case LogarithmTemplate logarithm:
+                // The value first, as in Classic, so that of two errors both show the same.
+                _place++;
+                return Logarithms.ToBase(Field(logarithm.Value), Field(logarithm.Base));
             default:
                 throw new Ti30xException(Ti30xError.Syntax);
         }
     }
 
     /// <summary>A function with its arguments up to its <c>)</c>. An empty argument is a syntax error (own choice).</summary>
+    /// <param name="calculate">Its calculation.</param>
     /// <param name="count">The number of arguments that it must have.</param>
     /// <exception cref="Ti30xException">Argument, Syntax, or what the function itself throws.</exception>
-    private Value Function(AngleFunction function, int count)
+    private Value Function(Symbol.Calculation calculate, int count)
     {
         var arguments = new List<Value> { Sum() };
         for (; NextIs(Symbol.Comma); arguments.Add(Sum()))
@@ -436,7 +444,7 @@ internal sealed class Evaluator
 
         Close();
         return arguments.Count == count
-            ? Trigonometry.Evaluate(function, arguments, _unit)
+            ? calculate(arguments, _unit)
             : throw new Ti30xException(Ti30xError.Argument);
     }
 

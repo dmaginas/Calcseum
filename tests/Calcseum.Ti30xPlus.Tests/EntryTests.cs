@@ -25,6 +25,46 @@ public class EntryTests
         Assert.False(calculator.Screen.CursorFull);
     }
 
+    /// <summary>Own choice, Refused templates: a full entry refuses logBASE and keeps log(, and it refuses e□; e□ still becomes 10□.</summary>
+    [Fact]
+    public void FullEntryRefusesTheTemplatesOfLogarithms()
+    {
+        var digits = string.Concat(Enumerable.Repeat("1", 299));
+        var calculator = new Ti30xCalculator();
+        Keys.Press(calculator, $"{digits} ln ln");
+        Assert.False(calculator.Screen.CursorFull);
+        Keys.Press(calculator, "ln");
+        Assert.True(calculator.Screen.CursorFull);
+        Assert.False(calculator.Screen.MultiTap);
+        Assert.Equal($"{digits}log(", calculator.Screen.Lines[^1]);
+        Keys.Press(calculator, "e□");
+        Assert.True(calculator.Screen.CursorFull);
+        Assert.False(calculator.Screen.MultiTap);
+        Assert.Equal($"{digits}log(", calculator.Screen.Lines[^1]);
+
+        Keys.Press(calculator, "delete e□ e□");
+        Assert.False(calculator.Screen.CursorFull);
+        Assert.Equal($"{digits}⏨^{{}}", calculator.Screen.Lines[^1]);
+    }
+
+    /// <summary>Own choice, Full entry: in CLASSIC, logBASE( is one symbol and still takes the place of log( as the last of 300.</summary>
+    [Fact]
+    public void FullEntryOfClassicTakesLogarithmToBase()
+    {
+        var digits = string.Concat(Enumerable.Repeat("1", 299));
+        var calculator = new Ti30xCalculator();
+        Keys.Press(calculator, $"mode ▼ ▼ ▼ ▼ ▼ ▶ enter clear {digits} ln ln");
+        Assert.Equal($"{digits}log(", calculator.Screen.Lines[^1]);
+        Keys.Press(calculator, "ln");
+        Assert.False(calculator.Screen.CursorFull);
+        Assert.True(calculator.Screen.MultiTap);
+        Assert.Equal($"{digits}logBASE(", calculator.Screen.Lines[^1]);
+
+        // The entry was full: nothing more fits.
+        Keys.Press(calculator, "8");
+        Assert.True(calculator.Screen.CursorFull);
+    }
+
     /// <summary>REQ-02, p. 24: while typing, the entry moves so that the cursor stays in view.</summary>
     [Fact]
     public void LongEntryMovesWithTheCursor()

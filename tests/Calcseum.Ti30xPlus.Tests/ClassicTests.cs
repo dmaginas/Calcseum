@@ -13,7 +13,7 @@ public class ClassicTests
     private static readonly System.Collections.Immutable.ImmutableArray<string> Functions =
     [
         "sin(", "sin⁻¹(", "sinh(", "sinh⁻¹(", "cos(", "cos⁻¹(", "tan(", "tan⁻¹(", "tanh(", Symbol.PolarToX, Symbol.PolarToY, Symbol.RectangularToR,
-        Symbol.RectangularToTheta,
+        Symbol.RectangularToTheta, Symbol.NaturalLogarithm, Symbol.CommonLogarithm, Symbol.LogarithmToBase, Symbol.PowerOfE, Symbol.PowerOfTen,
     ];
 
     private static readonly Func<char, Value> Variables = name => Value.Exact(Rational.FromInteger(name == 'x' ? 0 : -3));
@@ -118,6 +118,13 @@ public class ClassicTests
     [InlineData("2 xⁿ 1 math ▶ ▶ 1 30 math ▶ ▶ 2 ▶ + 1", "2^1°30′+1")]
     [InlineData("n/d sin 30 ▼ 2", "sin(30)⁄2")]
     [InlineData("n/d 2 sin 30 ) ▼ cos 60 )", "(2sin(30))⁄cos(60)")]
+    [InlineData("n/d 1 ▼ 2 ▶ e□ 3", "(1⁄2)e^(3)")]
+    [InlineData("e□ 3 ▶ n/d 2", "e^(3)⁄2")]
+    [InlineData("2 xⁿ 3 ▶ e□ e□ 5 ▶ xⁿ 2", "2^3⏨^(5)^2")]
+    [InlineData("2 xⁿ e□ 3", "2^e^(3)")]
+    [InlineData("e□ ( 1 + 2", "e^((1+2))")]
+    [InlineData("ln ln ln 2 + 1 ▶ ln 5", "logBASE(ln(5),2+1)")]
+    [InlineData("ln n/d 1 ▼ 2 ▶ )", "ln(1⁄2)")]
     [InlineData("n/d", "⁄")]
     [InlineData("1 + n/d 2", "1+2⁄")]
     [InlineData("2nd √", "√()")]
@@ -269,7 +276,7 @@ public class ClassicTests
     private static void AddOperand(Row row, Random random, int depth)
     {
         Row Field() => CreateRow(random, depth - 1);
-        switch (random.Next(depth > 0 ? 16 : 6))
+        switch (random.Next(depth > 0 ? 19 : 6))
         {
             case 4:
                 row.Add(new Symbol(random.Next(2) == 0 ? "x" : "y"));
@@ -304,6 +311,12 @@ public class ClassicTests
                 break;
             case 13:
                 row.Add(new ReciprocalTemplate(Field()));
+                break;
+            case 16 or 17:
+                row.Add(new ExponentialTemplate(isTen: random.Next(2) == 0, Field()));
+                break;
+            case 18:
+                row.Add(new LogarithmTemplate(Field(), Field()));
                 break;
             case 14 or 15:
                 // Now and then with a wrong number of arguments, and without the closing parenthesis.

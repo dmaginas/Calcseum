@@ -3,14 +3,14 @@ title: 'Users calculate logarithms on a TI-30X Plus'
 type: feature
 ticket: '13'
 created: '2026-12-30'
-status: ready-for-dev
-baseline_revision: ''
+status: built
+baseline_revision: 'a3442e9a98e50dfeddd4c86f827b14223fdf8cc6'
 route: 'full'
 route_source: 'auto'
 risk: 'medium'
 review: 'quick'
 review_source: 'pinned'
-lenses_ran: []
+lenses_ran: ['quick']
 review_loop_iteration: 0
 context: ['_bmad-output/epic-ti30x-plus/ti30x-behaviour.md', '_bmad-output/epic-ti30x-plus/tickets/story-users-calculate-logarithms-on-a-ti-30x-plus.md']
 ---
@@ -72,14 +72,14 @@ Paths without a folder are in `src/Calcseum.Ti30xPlus/`.
 ## Tasks & Acceptance
 
 **Execution:**
-- [ ] `Items.cs`, `Evaluator.cs`, `Logarithms.cs` (new), `Ti30xCalculator.cs` -- tracer bullet: ln 5 ) × 2 enter gives 3.218875825 -- REQ-08, REQ-09
-- [ ] `Logarithms.cs` -- logarithm to any base, exact whole results, values near 1, domains; e□ -- REQ-09, REQ-10
-- [ ] `Items.cs`, `Evaluator.cs` -- templates for e□ and 10□ and for logBASE; `e^(`, `⏨^(`, and `logBASE(` for Classic -- REQ-08, REQ-09
-- [ ] `Entry.cs`, `Ti30xCalculator.cs` -- the multi-tap with templates, refused templates -- REQ-08
-- [ ] `ClassicForm.cs` -- the three templates in one line -- REQ-08
-- [ ] `Layout.cs`, `DotFont.cs` -- the low base, the value in its parentheses, the narrow 10 -- REQ-08
-- [ ] `tests/cases/ti-30x-plus.json`, `tests/Calcseum.Ti30xPlus.Tests/`, `tests/Calcseum.Ti30xPlus.Plugin.Tests/` -- each row of Examples and of Verification with its source; unit tests of `Logarithms` against digits calculated outside of the engine; layout tests; the random entries of `ClassicTests` also with the new forms; a click test with ln and e□ -- proof
-- [ ] `ti30x-behaviour.md`, `CLAUDE.md`, `README.md` -- further own choices; state of the model -- documentation
+- [x] `Items.cs`, `Evaluator.cs`, `Logarithms.cs` (new), `Ti30xCalculator.cs` -- tracer bullet: ln 5 ) × 2 enter gives 3.218875825 -- REQ-08, REQ-09
+- [x] `Logarithms.cs` -- logarithm to any base, exact whole results, values near 1, domains; e□ -- REQ-09, REQ-10
+- [x] `Items.cs`, `Evaluator.cs` -- templates for e□ and 10□ and for logBASE; `e^(`, `⏨^(`, and `logBASE(` for Classic -- REQ-08, REQ-09
+- [x] `Entry.cs`, `Ti30xCalculator.cs` -- the multi-tap with templates, refused templates -- REQ-08
+- [x] `ClassicForm.cs` -- the three templates in one line -- REQ-08
+- [x] `Layout.cs`, `DotFont.cs` -- the low base, the value in its parentheses, the narrow 10 -- REQ-08
+- [x] `tests/cases/ti-30x-plus.json`, `tests/Calcseum.Ti30xPlus.Tests/`, `tests/Calcseum.Ti30xPlus.Plugin.Tests/` -- each row of Examples and of Verification with its source; unit tests of `Logarithms` against digits calculated outside of the engine; layout tests; the random entries of `ClassicTests` also with the new forms; a click test with ln and e□ -- proof
+- [x] `ti30x-behaviour.md`, `CLAUDE.md`, `README.md` -- further own choices; state of the model -- documentation
 
 **Acceptance Criteria:**
 - REQ-09: WHEN the user types ln 5 ) × 2 enter, the TI-30X Plus shall show `3.218875825`.
@@ -88,9 +88,19 @@ Paths without a folder are in `src/Calcseum.Ti30xPlus/`.
 
 ## Implementation Notes
 
+- `Logarithms.cs` holds ln, log, logBASE, e□, and 10□; `Powers.ExactPower` was split off from the power of a sum of roots, so that both use it.
+- The steps of a multi-tap are items, compared by their text form; `Entry.JustTyped` finds the symbol or the empty template, and `Entry.ReplaceJustTyped` exchanges it.
+- The helpers of the tests of the mathematics moved from `TrigonometryTests.cs` to `Values.cs`.
+
 ## Plan Change Log
 
 ## Review Triage Log
+
+| Finding | Verdict | Route | Evidence |
+|---|---|---|---|
+| `ClassicForm.Balanced`: a field with crossed parentheses, `1)+(2`, changes its meaning in one line | low | reject | True, but only for entries that already give Syntax; `√(` of story 12 has the same pattern, and the fix needs more than a direct correction |
+| `Logarithms.IsPower`: a base that is a long sum of roots blocks the calculator | medium | patch | Measured: 7 roots 1.1 s, 9 roots 2.6 s for the value 1E99, growing with each root; xⁿ had this cost before |
+| Own choices of the build without a test: comma in a field, order of the errors, full entry in Classic, drawing in a small field | low | patch | No case or unit test holds them; the fix only adds tests |
 
 ## Design Notes
 

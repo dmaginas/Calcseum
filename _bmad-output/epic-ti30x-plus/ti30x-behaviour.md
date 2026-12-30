@@ -684,6 +684,16 @@ What no source shows, story 13 chose as follows. A test that relies on one names
 - **Drawing:** the base of logBASE fills the lower half of the line, so that the line stays 16 rows high; a higher base grows downwards. The exponent stands as that of xⁿ.
 - **Text form:** for tests, `e^{.5}`, `⏨^{5}`, and `log_{2}(8)`; in Classic as on the screen.
 
+The build added:
+
+- **Whole logarithms of roots and π:** the values of the section Exact results count as exact too: log to base √2 of 8 is an exact 6, and log to base 2π of 2π an exact 1. If the base is a sum of roots, its powers are checked up to the exponent 1000; with more than four terms, the rational part counted, only the exponents 1 and -1 are, so that no logarithm takes long, and every other one is decimal. A value that only rounds to a whole power stays decimal, as log(1E50+1).
+- **Digits of irrational values:** ln, log, logBASE, and e□ take a root or π with all its digits. 10□ takes it with 13 digits, as 10 xⁿ does.
+- **Base very near 1:** if the logarithm leaves the range, it gives Overflow.
+- **Full entry:** `log(` as the last of the 300 symbols stays too, although logBASE would only take its place. e□ and 10□ still change there, and so does logBASE in Classic.
+- **Order of the errors:** in logBASE, the value is calculated before the base, in MathPrint and in Classic.
+- **Comma in a field:** e□ or logBASE with a comma in a field gives Syntax in MathPrint. In one line, the comma counts as one of the function, so there it can give Argument.
+- **Drawing in a small field:** in an exponent or a part of a fraction, the base of logBASE also starts at the middle line; it reaches below the small line there. The parentheses of logBASE grow only with the value, by the rule of story 9.
+
 ## Readings of the device
 
 Each reading starts with clear and the default settings. Until a reading is entered here, no test may state its result. All readings for story 1 were entered on 2026-12-29; those for story 2 also on 2026-12-29. D27 to D32 for story 10 were entered on 2026-12-29; the owner ended the readings there, and what they leave open is an own choice of story 10. On 2026-12-30, the owner decided to take no more readings at all: later stories rest on the guidebook and on own choices.

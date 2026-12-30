@@ -623,7 +623,7 @@ internal static class Trigonometry
     // ---- Numbers ----
 
     /// <summary>The value with far more than 13 digits, also after the reduction of a large angle.</summary>
-    private static Rational Approximate(Value value) => value.Form switch
+    internal static Rational Approximate(Value value) => value.Form switch
     {
         null => value.Number,
         PiMultiple pi => pi.Factor * Pi,
@@ -632,7 +632,7 @@ internal static class Trigonometry
 
     private static bool IsExactZero(Value value) => value.IsRational && value.Number.IsZero;
 
-    private static bool AreEqual(Surd left, Surd right) => left.Terms.SequenceEqual(right.Terms);
+    internal static bool AreEqual(Surd left, Surd right) => left.Terms.SequenceEqual(right.Terms);
 
     /// <summary>√radicand / denominator.</summary>
     private static Surd Root(int radicand, int denominator) => Surd.Create([(radicand, Rational.Create(1, denominator))]);
@@ -646,7 +646,7 @@ internal static class Trigonometry
     private static BigInteger ToFixed(Rational value, BigInteger scale) => value.Numerator * scale / value.Denominator;
 
     /// <summary>The nearest whole number.</summary>
-    private static BigInteger Nearest(Rational value)
+    internal static BigInteger Nearest(Rational value)
     {
         var numerator = (2 * value.Numerator) + value.Denominator;
         var denominator = 2 * value.Denominator;

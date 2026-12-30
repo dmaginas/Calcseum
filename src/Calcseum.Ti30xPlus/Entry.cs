@@ -22,9 +22,6 @@ internal sealed class Entry
     /// <summary>The place of the cursor in its row.</summary>
     public int Place { get; private set; }
 
-    /// <summary>The item just before the cursor, or null at the start of its row.</summary>
-    public Item? Before => Place > 0 ? Row[Place - 1] : null;
-
     /// <summary>After 2nd [insert], a character is put before the one under the cursor.</summary>
     public bool IsInserting { get; set; }
 
@@ -72,8 +69,33 @@ internal sealed class Entry
         return true;
     }
 
-    /// <summary>Puts another symbol in the place of the one just before the cursor (the multi-taps of π e i, x, sin, cos, and tan).</summary>
-    public void ReplaceBefore(string text) => Row.Replace(Place - 1, new Symbol(text));
+    /// <summary>
+    /// What a multi-tap key has just typed: the template whose empty field holds the cursor, or the symbol before the
+    /// cursor; null at the start of a row.
+    /// </summary>
+    public Item? JustTyped => Row is { Count: 0, Owner: { } owner } ? owner : Place > 0 ? Row[Place - 1] : null;
+
+    /// <summary>Types a symbol, or inserts an empty template with the cursor in its first field.</summary>
+    /// <returns>False if the entry is full, or for a fifth level.</returns>
+    public bool Put(Item item) => item is Template template ? InsertEmpty(template) : Type(((Symbol)item).Text);
+
+    /// <summary>Puts another symbol or empty template in the place of <see cref="JustTyped"/> (the multi-taps).</summary>
+    /// <returns>False if a template has no room for a symbol; then the symbol stays (own choice).</returns>
+    public bool ReplaceJustTyped(Item item)
+    {
+        // A template in the place of another one needs no new room and no new level.
+        var typed = JustTyped ?? throw new InvalidOperationException("Nothing was typed before the cursor.");
+        if (item is Template && typed is not Template && !CanInsert(0))
+        {
+            return false;
+        }
+
+        var row = typed.Container!;
+        var place = row.IndexOf(typed);
+        row.Replace(place, item);
+        (Row, Place) = item is Template template ? (template.Fields[0], 0) : (row, place + 1);
+        return true;
+    }
 
     /// <summary>n/d: a number before the cursor becomes the numerator (p. 16, D13).</summary>
     public bool InsertFraction() => InsertTaking(
@@ -233,7 +255,7 @@ internal sealed class Entry
         }
 
         Row.Insert(Place, template);
-        (Row, Place) = (template.Fields[^1], 0);
+        (Row, Place) = (template.Fields[0], 0);
         return true;
     }
 

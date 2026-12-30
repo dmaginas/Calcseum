@@ -202,6 +202,21 @@ public class Ti30xWindowTests
         Assert.Equal("1.5▸DMS|1°30′0″", Screen(window).Lines[^2]);
     }
 
+    /// <summary>REQ-08, REQ-09, p. 29: ln 5 ) × 2 enter, then e□ e□ ln ln 2 ) enter, by clicks.</summary>
+    [AvaloniaFact]
+    public void ClicksCalculateLogarithms()
+    {
+        var window = Open();
+        Click(window, Ti30xKey.Logarithm);
+        Assert.True(Screen(window).MultiTap);
+        Click(window, Ti30xKey.Digit5, Ti30xKey.CloseParenthesis, Ti30xKey.Multiply, Ti30xKey.Digit2, Ti30xKey.Enter);
+        Assert.Equal(["ln(5)*2", "|3.218875825", ""], Screen(window).Lines);
+
+        Click(window, Ti30xKey.PowerOfE, Ti30xKey.PowerOfE, Ti30xKey.Logarithm, Ti30xKey.Logarithm);
+        Click(window, Ti30xKey.Digit2, Ti30xKey.CloseParenthesis, Ti30xKey.Enter);
+        Assert.Equal("⏨^{log(2)}|2", Screen(window).Lines[^2]);
+    }
+
     /// <summary>REQ-11, p. 2: each sign of the modes changes the status line above the same empty home screen.</summary>
     [AvaloniaFact]
     public void StatusLineShowsTheModes()
@@ -257,6 +272,11 @@ public class Ti30xWindowTests
             [
                 Ti30xKey.Tangent, Ti30xKey.Tangent, Ti30xKey.Pi, Ti30xKey.Fraction, Ti30xKey.Math, Ti30xKey.Right, Ti30xKey.Right, Ti30xKey.Digit4,
                 Ti30xKey.Math, Ti30xKey.Right, Ti30xKey.Right, Ti30xKey.Digit5, Ti30xKey.Math, Ti30xKey.Left, Ti30xKey.Digit4,
+            ],
+            [Ti30xKey.Logarithm, Ti30xKey.Logarithm, Ti30xKey.Logarithm, Ti30xKey.PowerOfE, Ti30xKey.PowerOfE],
+            [
+                Ti30xKey.Mode, .. Enumerable.Repeat(Ti30xKey.Down, 5), Ti30xKey.Right, Ti30xKey.Enter, Ti30xKey.Clear,
+                Ti30xKey.Logarithm, Ti30xKey.Logarithm, Ti30xKey.Logarithm, Ti30xKey.PowerOfE, Ti30xKey.PowerOfE,
             ],
             [Ti30xKey.Mode],
             [Ti30xKey.Mode, Ti30xKey.Down, Ti30xKey.Down, Ti30xKey.Down, Ti30xKey.Down],

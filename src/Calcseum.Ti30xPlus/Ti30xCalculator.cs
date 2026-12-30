@@ -4,10 +4,10 @@ namespace Calcseum.Ti30xPlus;
 
 /// <summary>
 /// The TI-30X Plus MathPrint after its guidebook and the readings of the device (ti30x-behaviour.md), as far as the
-/// stories 1, 2, and 9 to 12 of its epic go: the entry in MathPrint and in Classic, the order of operations, the history,
+/// stories 1, 2, and 9 to 13 of its epic go: the entry in MathPrint and in Classic, the order of operations, the history,
 /// fractions, powers, and roots, exact roots and multiples of π, the toggle ◂▸≈, the eight variables with sto→, RECALL VAR, and CLEAR VAR,
-/// the MODE menu with the angle unit, SCI, ENG, FIX, and CLASSIC, and the trigonometric and hyperbolic functions with the
-/// tabs DMS and R◂▸P of the menu math. The keys of later stories do nothing. It has no clock and no state outside itself
+/// the MODE menu with the angle unit, SCI, ENG, FIX, and CLASSIC, the trigonometric and hyperbolic functions with the
+/// tabs DMS and R◂▸P of the menu math, and logarithms and powers of e and 10. The keys of later stories do nothing. It has no clock and no state outside itself
 /// (INV-3).
 /// </summary>
 public sealed class Ti30xCalculator
@@ -48,7 +48,7 @@ public sealed class Ti30xCalculator
     /// <summary>The last result as it is shown, for ◂▸≈; null before the first one and after <c>i</c>.</summary>
     private Ti30xResult? _last;
 
-    /// <summary>The key of the multi-tap that lasts, see <see cref="Cycle"/>: its next press changes the symbol just typed.</summary>
+    /// <summary>The key of the multi-tap that lasts, see <see cref="Cycle"/>: its next press changes what it has just typed.</summary>
     private Ti30xKey? _multiTap;
 
     public Ti30xCalculator()
@@ -199,9 +199,10 @@ public sealed class Ti30xCalculator
             case Ti30xKey.Fraction:
                 Refuse(_entry.InsertFraction());
                 break;
-            case Ti30xKey.Pi or Ti30xKey.Variable or Ti30xKey.Sine or Ti30xKey.Cosine or Ti30xKey.Tangent:
+            case Ti30xKey.Pi or Ti30xKey.Variable or Ti30xKey.Sine or Ti30xKey.Cosine or Ti30xKey.Tangent
+                or Ti30xKey.Logarithm or Ti30xKey.PowerOfE:
                 // After a result, x starts a new entry without ans (D27), and so do the others.
-                Type(Cycle(key)[0]);
+                Refuse(_entry.Put(Cycle(key)[0]));
                 _multiTap = _cursorFull ? null : key;
                 break;
             case Ti30xKey.Math:
@@ -716,32 +717,47 @@ public sealed class Ti30xCalculator
     private Row ForPaste(Row content) => _settings.IsClassic ? ClassicForm.Of(content, _entry.Row, _entry.Place) : content;
 
     /// <summary>
-    /// The symbols of a multi-tap key in their order; the first one follows the last one: π, e, i (p. 6, 20, 29, D25), x to
-    /// d (p. 6, 12, D27), and a function with its inverse and their hyperbolic forms (p. 6, 26, 28).
+    /// The steps of a multi-tap key in their order; the first one follows the last one: π, e, i (p. 6, 20, 29, D25), x to
+    /// d (p. 6, 12, D27), a function with its inverse and their hyperbolic forms (p. 6, 26, 28), ln, log, and logBASE, and
+    /// the powers of e and 10 (p. 6, 29). logBASE and the powers are templates in MATHPRINT and functions in CLASSIC.
     /// </summary>
-    private static ImmutableArray<string> Cycle(Ti30xKey key) => key switch
+    private ImmutableArray<Item> Cycle(Ti30xKey key) => key switch
     {
-        Ti30xKey.Pi => [Symbol.Pi, Symbol.Euler, Symbol.Imaginary],
-        Ti30xKey.Variable => [.. Symbol.Variables.Select(name => $"{name}")],
-        Ti30xKey.Sine => ["sin(", "sin⁻¹(", "sinh(", "sinh⁻¹("],
-        Ti30xKey.Cosine => ["cos(", "cos⁻¹(", "cosh(", "cosh⁻¹("],
-        Ti30xKey.Tangent => ["tan(", "tan⁻¹(", "tanh(", "tanh⁻¹("],
+        Ti30xKey.Pi => Symbols(Symbol.Pi, Symbol.Euler, Symbol.Imaginary),
+        Ti30xKey.Variable => Symbols([.. Symbol.Variables.Select(name => $"{name}")]),
+        Ti30xKey.Sine => Symbols("sin(", "sin⁻¹(", "sinh(", "sinh⁻¹("),
+        Ti30xKey.Cosine => Symbols("cos(", "cos⁻¹(", "cosh(", "cosh⁻¹("),
+        Ti30xKey.Tangent => Symbols("tan(", "tan⁻¹(", "tanh(", "tanh⁻¹("),
+        Ti30xKey.Logarithm when _settings.IsClassic =>
+            Symbols(Symbol.NaturalLogarithm, Symbol.CommonLogarithm, Symbol.LogarithmToBase),
+        Ti30xKey.Logarithm =>
+            [.. Symbols(Symbol.NaturalLogarithm, Symbol.CommonLogarithm), new LogarithmTemplate(new Row(), new Row())],
+        Ti30xKey.PowerOfE when _settings.IsClassic => Symbols(Symbol.PowerOfE, Symbol.PowerOfTen),
+        Ti30xKey.PowerOfE => [new ExponentialTemplate(isTen: false, new Row()), new ExponentialTemplate(isTen: true, new Row())],
         _ => throw new ArgumentOutOfRangeException(nameof(key)),
     };
 
-    /// <summary>The multi-tap: the key again puts the next symbol of its cycle in the place of the one just typed.</summary>
+    private static ImmutableArray<Item> Symbols(params string[] texts) => [.. texts.Select(text => new Symbol(text))];
+
+    /// <summary>
+    /// The multi-tap: the key again puts the next step of its cycle in the place of the one just typed. A template that is
+    /// refused leaves it there and ends the multi-tap (own choice).
+    /// </summary>
     private void Tap(Ti30xKey key)
     {
         var cycle = Cycle(key);
-        var place = _entry.Before is Symbol typed ? cycle.IndexOf(typed.Text) : -1;
-        if (place < 0)
+        var typed = _entry.JustTyped?.ToText();
+        for (var i = 0; i < cycle.Length; i++)
         {
-            PressAtHome(key, isSecond: false);
-            return;
+            if (cycle[i].ToText() == typed)
+            {
+                Refuse(_entry.ReplaceJustTyped(cycle[(i + 1) % cycle.Length]));
+                _multiTap = _cursorFull ? null : key;
+                return;
+            }
         }
 
-        _entry.ReplaceBefore(cycle[(place + 1) % cycle.Length]);
-        _multiTap = key;
+        PressAtHome(key, isSecond: false);
     }
 
     /// <summary>

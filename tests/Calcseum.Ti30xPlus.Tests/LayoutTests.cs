@@ -318,6 +318,119 @@ public class LayoutTests
         Assert.True(ShowsGlyph(polar, '▸', place: 3, line: 1, isInverted: false));
     }
 
+    /// <summary>REQ-08, p. 29: the parentheses of log(10⁵) are as high as the power, 19 rows; the 10 takes one place, low beside its exponent.</summary>
+    [Fact]
+    public void ParenthesesGrowWithAPowerOfTen()
+    {
+        var screen = Keys.Check("G p. 29", "ln ln e□ e□ 5 ▶ ) [log(⏨^{5})]").Screen;
+
+        // log takes three places, the parenthesis and the 10 one each, and the exponent one of the small font.
+        AssertParenthesis(screen, left: 36, isOpen: true, top: 0, height: 19);
+        AssertParenthesis(screen, left: 66, isOpen: false, top: 0, height: 19);
+        Assert.True(ShowsGlyphAt(screen, DotFont.Large, '⏨', left: 48, top: 3));
+        Assert.True(ShowsGlyphAt(screen, DotFont.Small, '5', left: 60, top: 0));
+        Assert.Equal((78, 3), (screen.Cursor!.Left, screen.Cursor.Top));
+
+        // Nothing of the 10 stands in the upper part of its line.
+        Assert.DoesNotContain(Enumerable.Range(0, 7), row => Enumerable.Range(48, 12).Any(column => screen.Dots[row, column]));
+    }
+
+    /// <summary>Own choice, Drawing: the base of logBASE is small and fills the lower half, so that the line keeps 16 rows.</summary>
+    [Fact]
+    public void LogarithmToABaseIsALineOf16Rows()
+    {
+        var screen = Keys.Check("Own choice: Drawing", "ln ln ln 2 ▶ 8 ▶ [log_{2}(8)]").Screen;
+        Assert.True(ShowsGlyph(screen, 'g', place: 2, line: 0, isInverted: false));
+        Assert.True(ShowsGlyphAt(screen, DotFont.Small, '2', left: 36, top: 8));
+        Assert.DoesNotContain(Enumerable.Range(0, 8), row => Enumerable.Range(36, 6).Any(column => screen.Dots[row, column]));
+        Assert.True(ShowsGlyphAt(screen, DotFont.Large, '(', left: 42, top: 0));
+        Assert.True(ShowsGlyphAt(screen, DotFont.Large, '8', left: 54, top: 0));
+        Assert.True(ShowsGlyphAt(screen, DotFont.Large, ')', left: 66, top: 0));
+        Assert.Equal((78, 0), (screen.Cursor!.Left, screen.Cursor.Top));
+
+        var below = Press("ln ln ln 2 ▶ 8 ▶ enter");
+        Assert.Equal(Ti30xScreen.LineHeight, below.Cursor!.Top);
+
+        // The cursor starts in the empty base, a dotted box of the small font.
+        var empty = Press("ln ln ln");
+        Assert.Equal((36, 8, 8, 6), (empty.Cursor!.Left, empty.Cursor.Top, empty.Cursor.Pattern.GetLength(0), empty.Cursor.Pattern.GetLength(1)));
+    }
+
+    /// <summary>Own choice, Drawing: a higher base grows downwards, and the parentheses of the template only with the value.</summary>
+    [Fact]
+    public void LogarithmGrowsWithItsFields()
+    {
+        // The fraction in the base has 19 rows and starts at the middle line, so the line has 8 + 19 rows.
+        var high = Press("ln ln ln n/d 1 ▼ 2 ▶ ▶ 8 ▶ enter");
+        Assert.Equal(27, high.Cursor!.Top);
+        Assert.True(ShowsGlyphAt(high, DotFont.Large, '(', left: 44, top: 0));
+
+        var value = Keys.Check("Own choice: Drawing", "ln ln ln 2 ▶ n/d 1 ▼ 2 ▶ ▶ [log_{2}({1/2})]").Screen;
+        AssertParenthesis(value, left: 42, isOpen: true, top: 0, height: 19);
+        AssertParenthesis(value, left: 62, isOpen: false, top: 0, height: 19);
+    }
+
+    /// <summary>
+    /// Own choice, Drawing in a small field: in an exponent, the base starts at the middle line of the small line and
+    /// reaches 4 rows below it; the exponent rises by them, so that it still ends 3 rows above the middle of the e.
+    /// </summary>
+    [Fact]
+    public void LogarithmInAnExponentIsNotCut()
+    {
+        var screen = Press("e□ ln ln ln 2 ▶ 8 ▶ ▶");
+        AssertSmallLogarithm(screen, left: 12);
+        Assert.True(ShowsGlyphAt(screen, DotFont.Large, 'e', left: 0, top: 7));
+        Assert.DoesNotContain(Enumerable.Range(12, 11), row => Enumerable.Range(12, 42).Any(column => screen.Dots[row, column]));
+        Assert.Equal((54, 7), (screen.Cursor!.Left, screen.Cursor.Top));
+    }
+
+    /// <summary>The same in a numerator: the base ends one row above the fraction bar, and the denominator stands below it.</summary>
+    [Fact]
+    public void LogarithmInANumeratorIsNotCut()
+    {
+        var screen = Press("n/d ln ln ln 2 ▶ 8 ▶ ▶ 5 enter");
+        AssertSmallLogarithm(screen, left: 1);
+        Assert.DoesNotContain(Enumerable.Range(0, 44), column => screen.Dots[12, column] || screen.Dots[14, column]);
+        Assert.All(Enumerable.Range(0, 44), column => Assert.True(screen.Dots[13, column]));
+        Assert.True(ShowsGlyphAt(screen, DotFont.Small, '5', left: 19, top: 15));
+    }
+
+    /// <summary>log₂(8) in the small font at the top of the screen: its line has 8 rows, and the base starts in its middle.</summary>
+    private static void AssertSmallLogarithm(Ti30xScreen screen, int left)
+    {
+        const string places = "log2(8)";
+        for (var place = 0; place < places.Length; place++)
+        {
+            Assert.True(
+                ShowsGlyphAt(screen, DotFont.Small, places[place], left + (place * DotFont.Small.Width), top: place == 3 ? 4 : 0),
+                $"{places[place]} is drawn otherwise");
+        }
+
+        Assert.DoesNotContain(Enumerable.Range(0, 4), row => Enumerable.Range(left + 18, 6).Any(column => screen.Dots[row, column]));
+    }
+
+    /// <summary>Own choice, Classic: logBASE( takes eight places, e^( and ⏨^( three each, in a line of 16 rows.</summary>
+    [Fact]
+    public void LogarithmsOfClassicTakeWholePlaces()
+    {
+        var screen = Keys.Check("Own choice: Classic", "mode ▼ ▼ ▼ ▼ ▼ ▶ enter clear ln ln ln e□ 5 e□ e□ [logBASE(e^(5⏨^(]").Screen;
+        const string places = "logBASE(e^(5⏨^(";
+        for (var place = 0; place < places.Length; place++)
+        {
+            Assert.True(ShowsGlyph(screen, places[place], place, line: 0, isInverted: false), $"{places[place]} is drawn otherwise");
+        }
+
+        Assert.Equal((places.Length * 12, 0), (screen.Cursor!.Left, screen.Cursor.Top));
+    }
+
+    /// <summary>The screen after these keys on a new calculator.</summary>
+    private static Ti30xScreen Press(string keys)
+    {
+        var calculator = new Ti30xCalculator();
+        Keys.Press(calculator, keys);
+        return calculator.Screen;
+    }
+
     /// <summary>The strokes of a parenthesis of this height: its ends in the first and last two rows, the long stroke between.</summary>
     private static void AssertParenthesis(Ti30xScreen screen, int left, bool isOpen, int top, int height)
     {
@@ -392,16 +505,19 @@ public class LayoutTests
         .Select(row => string.Concat(Enumerable.Range(0, dots.GetLength(1)).Select(column => dots[row, column] ? '#' : '.'))));
 
     /// <summary>The dots of one place of the normal font in a text line: the character, or its inverse.</summary>
-    private static bool ShowsGlyph(Ti30xScreen screen, char character, int place, int line, bool isInverted)
+    private static bool ShowsGlyph(Ti30xScreen screen, char character, int place, int line, bool isInverted) =>
+        ShowsGlyphAt(screen, DotFont.Large, character, place * DotFont.Large.Width, line * Ti30xScreen.LineHeight, isInverted);
+
+    /// <summary>The same for a character of one of the fonts whose place has this upper left corner.</summary>
+    private static bool ShowsGlyphAt(Ti30xScreen screen, DotFont font, char character, int left, int top, bool isInverted = false)
     {
-        var font = DotFont.Large;
         for (var row = 0; row < DotFont.GlyphRows; row++)
         {
             for (var column = 0; column < DotFont.GlyphColumns; column++)
             {
                 var dot = screen.Dots[
-                    (line * Ti30xScreen.LineHeight) + font.GlyphTop + (row * font.Scale),
-                    (place * font.Width) + font.GlyphLeft + (column * font.Scale)];
+                    top + font.GlyphTop + (row * font.Scale),
+                    left + font.GlyphLeft + (column * font.Scale)];
                 if (dot != (DotFont.IsSet(character, column, row) != isInverted))
                 {
                     return false;

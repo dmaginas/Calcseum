@@ -151,24 +151,35 @@ internal static class Powers
             return @base;
         }
 
-        if (@base.Form is not Surd surd || !exponent.IsWhole || BigInteger.Abs(exponent.Numerator) > LargestExactExponent)
+        if (@base.Form is not Surd surd || !exponent.IsWhole || ExactPower(surd, BigInteger.Abs(exponent.Numerator)) is not { } power)
         {
             return Power(@base.ToDecimal(), Value.Exact(exponent));
         }
 
-        var count = (int)BigInteger.Abs(exponent.Numerator);
+        var value = Value.Of(power);
+        return exponent.Sign < 0 ? Arithmetic.Divide(Value.Exact(Rational.One), value) : value;
+    }
+
+    /// <summary>A sum of roots, multiplied out to a whole power of at least 0.</summary>
+    /// <returns>Null if the exponent is too large or the power gets too long.</returns>
+    internal static Surd? ExactPower(Surd surd, BigInteger exponent)
+    {
+        if (exponent > LargestExactExponent)
+        {
+            return null;
+        }
+
         var power = Surd.Of(Rational.One);
-        for (var i = 0; i < count; i++)
+        for (var i = 0; i < exponent; i++)
         {
             power = Surd.Multiply(power, surd);
             if (power.IsTooLong)
             {
-                return Power(@base.ToDecimal(), Value.Exact(exponent));
+                return null;
             }
         }
 
-        var value = Value.Of(power);
-        return exponent.Sign < 0 ? Arithmetic.Divide(Value.Exact(Rational.One), value) : value;
+        return power;
     }
 
     private static Value WholePower(Rational b, BigInteger exponent, bool isDecimal)
@@ -310,5 +321,5 @@ internal static class Powers
 
     private static BigInteger ToFixed(Rational value) => value.Numerator * Scale / value.Denominator;
 
-    private static long BitLength(BigInteger value) => (long)BigInteger.Abs(value).GetBitLength();
+    internal static long BitLength(BigInteger value) => (long)BigInteger.Abs(value).GetBitLength();
 }

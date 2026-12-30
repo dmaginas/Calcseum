@@ -8,7 +8,8 @@ namespace Calcseum.Ti30xPlus;
 /// place of 6 × 8 (section Display). <c>⁻</c> is the short high negative sign, <c>ᴇ</c> the small E of EE, and
 /// <c>*</c> stands for ×; <c>◂▸</c> is the sign of the toggle, <c>→</c> that of sto→, and <c>↑</c> <c>↓</c> mark the
 /// items of a menu that lie above or below; <c>∠</c> and <c>θ</c> stand in the MODE menu; <c>√</c> is the root of a value
-/// in one line. Classic has the thick slash <c>⁄</c>, <c>␣</c>, <c>^</c>, <c>²</c>, and the parts of <c>ˣ√</c> and <c>⁻¹</c>.
+/// in one line. Classic has the thick slash <c>⁄</c>, <c>␣</c>, <c>^</c>, <c>²</c>, and the parts of <c>ˣ√</c> and <c>⁻¹</c>;
+/// <c>⏨</c> is the narrow 10 of 10□, low in its place (p. 29).
 /// Behind an angle stand <c>°</c>, <c>′</c>, <c>″</c>, and <c>ʳ</c> and <c>ᵍ</c>, small and high in their places.
 /// </summary>
 internal sealed class DotFont
@@ -62,6 +63,7 @@ internal sealed class DotFont
         ['ˣ'] = ["..#.#", "...#.", "..#.#", ".....", ".....", ".....", "....."],
         ['¹'] = [".#...", "##...", ".#...", ".#...", ".....", ".....", "....."],
         ['²'] = ["##...", "..#..", ".#...", "###..", ".....", ".....", "....."],
+        ['⏨'] = [".....", ".....", "#.###", "#.#.#", "#.#.#", "#.#.#", "#.###"],
         ['°'] = [".##..", "#..#.", "#..#.", ".##..", ".....", ".....", "....."],
         ['′'] = ["..#..", "..#..", ".#...", ".....", ".....", ".....", "....."],
         ['″'] = [".#.#.", ".#.#.", "#.#..", ".....", ".....", ".....", "....."],
