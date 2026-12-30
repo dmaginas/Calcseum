@@ -1,6 +1,6 @@
 # Behaviour of the TI-30X Plus MathPrint
 
-As of 2026-12-30. This document covers the stories 1, 2, and 9 to 12; each later story adds its sections. The user owns a device. The owner takes no more readings since 2026-12-30; what no source shows is an own choice of the story that needs it.
+As of 2026-12-30. This document covers the stories 1, 2, and 9 to 13; each later story adds its sections. The user owns a device. The owner takes no more readings since 2026-12-30; what no source shows is an own choice of the story that needs it.
 
 ## Sources, in the order of their rank
 
@@ -184,7 +184,7 @@ The message fills the screen, centred (D9, 2026-12-29): line 1 is `Error`, inver
 |---|---|
 | Argument | a function has the wrong number of arguments (story 9) |
 | Division by 0 | the entry divides by 0 |
-| Domain | ⁿ√y with n = 0, or y < 0 and n not an odd integer; 0 to the power 0; √ of a negative number |
+| Domain | ⁿ√y with n = 0, or y < 0 and n not an odd integer; 0 to the power 0; √ of a negative number; ln, log, or logBASE of 0 or less (story 13) |
 | Expression is too long | a pasted text exceeds the length of an entry |
 | Overflow | a value outside the range of the calculator |
 | Syntax | functions, arguments, parentheses, or commas in the wrong place |
@@ -635,6 +635,54 @@ The build added:
 - **Very large angles with ▸DMS:** if the angle in degrees leaves the range, the result stays decimal too, as from 1E10 seconds on. `ans` keeps its exact value there.
 - **Nesting:** at most 50 parentheses and functions can stand inside each other; one more gives Expression is too long.
 - **Overflow of angles:** a unit sign whose converted angle leaves the range gives Overflow, as 1E99ʳ in DEG, and so does tan very near a quarter turn.
+
+## Keys of story 13
+
+| Key | Function |
+|---|---|
+| ln log | multi-tap: `ln(`, `log(`, logBASE, and `ln(` again (p. 6, 29) |
+| e□ 10□ | multi-tap: a power of e, a power of 10, and e again (p. 6, 29) |
+
+## Logarithms and powers of e and 10 (p. 1, 6, 9, 29, 30, 63)
+
+- ln(value) is the natural logarithm, log(value) the one to base 10 (p. 29). Both have level 2, as sin has (p. 9).
+- logBASE is a template in MathPrint; in Classic it is `logBASE(value,base)` (p. 29).
+- e□ and 10□ are templates with a raised exponent, and count for the four levels (p. 1, 29).
+- The guidebook draws the 10 of 10□ narrow, in one place of the normal font, low beside its exponent (p. 29).
+- A parenthesis around a power grows with it: `log(` before 10⁵ (p. 29).
+- Domain: ln, log, or logBASE of a value of 0 or less (p. 63).
+
+## Examples of the guidebook for story 13
+
+Default settings. Each row starts with clear unless it says "then".
+
+| Keys | Entry on the screen | Result | Page |
+|---|---|---|---|
+| ln ln 1 ) enter | log(1) | 0 | 29 |
+| then ln 5 ) × 2 enter | ln(5)*2 | 3.218875825, in the next line | 29 |
+| e□ e□ ln ln 2 ) enter | 10 with log(2) raised | 2 | 29 |
+| then ln ln e□ e□ 5 ▶ ) enter | log(10⁵) | 5 | 29 |
+| e□ .5 enter | e with .5 raised | 1.648721271 | 30 |
+
+The guidebook shows no example of logBASE and none in Classic.
+
+## Own choices of story 13
+
+What no source shows, story 13 chose as follows. A test that relies on one names it as `Own choice`.
+
+- **Multi-tap:** as that of π e i (Own choices of story 2). It goes on while the cursor stands in the empty first field of the template just typed: the key again takes the template away and puts the next form there. ▶ only ends it and leaves the cursor in the field. Neither key puts `ans` before it.
+- **logBASE:** the base stands low and small behind `log`, the value in parentheses that belong to the template. The cursor starts in the base; ▶ goes to the value, and ▶ again leaves the template, so no `)` is typed. It counts for the four levels like the other templates.
+- **Refused templates:** where a fifth level or a full entry refuses logBASE, `log(` stays, the cursor becomes chequered, and the multi-tap ends. e□ is refused in the same way and types nothing.
+- **Over a character:** e□, 10□, and logBASE are put before the character under the cursor, as every template is; `ln(` and `log(` replace it, as `sin(` does.
+- **One operand:** a template or a function with its argument is one operand. 2 before 10³ is 2 × 1000, and n/d takes it whole.
+- **Exact values:** a logarithm is exact if it is a whole number and value and base are exact: log(100), log to base 1/2 of 8, ln(1). All others are decimal: log to base 4 of 8 gives `1.5`. e□ is decimal, but for the exponent 0, which gives an exact 1. 10□ gives what 10 xⁿ gives, so 10⁻² is 1 over 100.
+- **Digits:** e□ calculates with e to more than 13 digits, not with the 2.718281828459 of p. 29; no shown digit depends on it. A value or a base very near 1 keeps its digits: ln((1E50+1) over 1E50) gives `1E-50`.
+- **Base:** a base of 0 or less, or of 1, gives Domain, because it is outside of the definition.
+- **Errors:** an empty field or argument gives Syntax. Argument for ln(5,2), and in Classic for logBASE with one or three arguments. A logarithm or a power with i gives Syntax until story 5.
+- **Classic:** e□ types `e^(` and 10□ `⏨^(`, each as one symbol with an open parenthesis, as `sin(`; ⏨ is the narrow 10 of p. 29 in one place. So e^(2)² is the square of e². `logBASE(` takes eight places.
+- **From MathPrint into one line:** the templates become `e^(…)`, `⏨^(…)`, and `logBASE(value,base)`. They need no parentheses around them, because they bring their own.
+- **Drawing:** the base of logBASE fills the lower half of the line, so that the line stays 16 rows high; a higher base grows downwards. The exponent stands as that of xⁿ.
+- **Text form:** for tests, `e^{.5}`, `⏨^{5}`, and `log_{2}(8)`; in Classic as on the screen.
 
 ## Readings of the device
 
