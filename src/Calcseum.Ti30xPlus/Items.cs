@@ -95,6 +95,34 @@ internal sealed class Symbol(string text) : Item
     /// <summary>10□ in Classic, with the narrow 10 of p. 29 in one place (own choice).</summary>
     public const string PowerOfTen = "⏨^(";
 
+    /// <summary>Changes a result between improper fraction and mixed number, at the end of an entry (p. 10, 15).</summary>
+    public const string ConvertToMixed = "▸n/d◂▸Un/d";
+
+    /// <summary>Shows the prime factors of a result, at the end of an entry (p. 10, 20).</summary>
+    public const string ConvertToFactors = "▸Pfactor";
+
+    public const string LeastCommonMultiple = "lcm(";
+    public const string GreatestCommonDivisor = "gcd(";
+
+    /// <summary>In Classic, <c>sum(expression,variable,lower,upper)</c> (p. 21).</summary>
+    public const string Sum = "sum(";
+
+    /// <summary>In Classic, <c>prod(expression,variable,lower,upper)</c> (p. 21).</summary>
+    public const string Product = "prod(";
+
+    /// <summary>The variable that the templates of sum and prod count with (p. 21).</summary>
+    public const string RunningVariable = "x";
+
+    /// <summary>The absolute value in Classic (p. 21).</summary>
+    public const string Absolute = "abs(";
+    public const string Round = "round(";
+    public const string WholePart = "iPart(";
+    public const string FractionalPart = "fPart(";
+    public const string Floor = "int(";
+    public const string Minimum = "min(";
+    public const string Maximum = "max(";
+    public const string Modulo = "mod(";
+
     /// <summary>
     /// The functions with their calculation and the number of their arguments; each is one symbol with its open parenthesis
     /// (own choice).
@@ -123,6 +151,16 @@ internal sealed class Symbol(string text) : Item
             [LogarithmToBase] = ((arguments, _) => Logarithms.ToBase(arguments[0], arguments[1]), 2),
             [PowerOfE] = ((arguments, _) => Logarithms.PowerOfE(arguments[0]), 1),
             [PowerOfTen] = ((arguments, _) => Logarithms.PowerOfTen(arguments[0]), 1),
+            [LeastCommonMultiple] = ((arguments, _) => NumberFunctions.LeastCommonMultiple(arguments[0], arguments[1]), 2),
+            [GreatestCommonDivisor] = ((arguments, _) => NumberFunctions.GreatestCommonDivisor(arguments[0], arguments[1]), 2),
+            [Absolute] = ((arguments, _) => NumberFunctions.Abs(arguments[0]), 1),
+            [Round] = ((arguments, _) => NumberFunctions.Round(arguments[0], arguments[1]), 2),
+            [WholePart] = ((arguments, _) => NumberFunctions.WholePart(arguments[0]), 1),
+            [FractionalPart] = ((arguments, _) => NumberFunctions.FractionalPart(arguments[0]), 1),
+            [Floor] = ((arguments, _) => NumberFunctions.Floor(arguments[0]), 1),
+            [Minimum] = ((arguments, _) => NumberFunctions.Minimum(arguments[0], arguments[1]), 2),
+            [Maximum] = ((arguments, _) => NumberFunctions.Maximum(arguments[0], arguments[1]), 2),
+            [Modulo] = ((arguments, _) => NumberFunctions.Modulo(arguments[0], arguments[1]), 2),
         }.ToFrozenDictionary();
 
     /// <summary>Calculates a function from its arguments and the set angle unit. The caller checks their number.</summary>
@@ -139,17 +177,23 @@ internal sealed class Symbol(string text) : Item
     /// <summary>A symbol that opens a parenthesis: <c>(</c>, <c>√(</c>, or a function.</summary>
     public bool IsOpen => Text is Open or SquareRoot || IsFunction;
 
-    /// <summary>A function such as <c>sin(</c>.</summary>
-    public bool IsFunction => Functions.ContainsKey(Text);
+    /// <summary>A function such as <c>sin(</c>, <c>sum(</c> and <c>prod(</c> among them.</summary>
+    public bool IsFunction => IsSeries || Functions.ContainsKey(Text);
 
-    /// <summary>The calculation of the function and the number of its arguments, if the symbol is one.</summary>
+    /// <summary><c>sum(</c> or <c>prod(</c>, whose expression is evaluated once for each term.</summary>
+    public bool IsSeries => Text is Sum or Product;
+
+    /// <summary>
+    /// The calculation of the function and the number of its arguments, if the symbol is one that is calculated from the
+    /// values of its arguments; null for <c>sum(</c> and <c>prod(</c>.
+    /// </summary>
     public (Calculation Calculate, int Arguments)? Function => Functions.TryGetValue(Text, out var function) ? function : null;
 
     /// <summary>°, ′, ″, ʳ, or ᵍ behind an angle.</summary>
     public bool IsUnit => Text is Degree or Minute or Second or Radian or Gradian;
 
-    /// <summary>▸f◂▸d, ◂▸, or ▸DMS, which stands only at the end of an entry.</summary>
-    public bool IsConversion => Text is Convert or Toggle or ConvertToDms;
+    /// <summary>▸f◂▸d, ◂▸, ▸DMS, ▸n/d◂▸Un/d, or ▸Pfactor, which stands only at the end of an entry.</summary>
+    public bool IsConversion => Text is Convert or Toggle or ConvertToDms or ConvertToMixed or ConvertToFactors;
 
     /// <summary>One of the eight variables x, y, z, t, a, b, c, d.</summary>
     public bool IsVariable => Text.Length == 1 && Variables.Contains(Text[0], StringComparison.Ordinal);
@@ -411,4 +455,55 @@ internal sealed class LogarithmTemplate : Template
     public override Item Clone() => new LogarithmTemplate(Base.Clone(), Value.Clone());
 
     public override string ToText() => $"log_{{{Base.ToText()}}}({Value.ToText()})";
+}
+
+/// <summary>abs: the value between two bars, <c>|x|</c>.</summary>
+internal sealed class AbsoluteTemplate : Template
+{
+    public AbsoluteTemplate(Row value)
+    {
+        Value = value;
+        Own();
+    }
+
+    public Row Value { get; }
+
+    public override IReadOnlyList<Row> Fields => [Value];
+
+    public override Item Clone() => new AbsoluteTemplate(Value.Clone());
+
+    public override string ToText() => $"|{Value.ToText()}|";
+}
+
+/// <summary>
+/// sum or prod: Σ or Π with x= and the lower bound below it and the upper one above it, then the expression in the
+/// parentheses of the template, <c>Σ_{1}^{4}(x*2)</c> or <c>Π_{1}^{5}({1/x})</c>.
+/// </summary>
+internal sealed class SeriesTemplate : Template
+{
+    public SeriesTemplate(bool isProduct, Row lower, Row upper, Row expression)
+    {
+        IsProduct = isProduct;
+        Lower = lower;
+        Upper = upper;
+        Expression = expression;
+        Own();
+    }
+
+    public bool IsProduct { get; }
+
+    public Row Lower { get; }
+
+    public Row Upper { get; }
+
+    public Row Expression { get; }
+
+    /// <summary>The sign in one place of the font.</summary>
+    public string Sign => IsProduct ? "Π" : "Σ";
+
+    public override IReadOnlyList<Row> Fields => [Lower, Upper, Expression];
+
+    public override Item Clone() => new SeriesTemplate(IsProduct, Lower.Clone(), Upper.Clone(), Expression.Clone());
+
+    public override string ToText() => $"{Sign}_{{{Lower.ToText()}}}^{{{Upper.ToText()}}}({Expression.ToText()})";
 }

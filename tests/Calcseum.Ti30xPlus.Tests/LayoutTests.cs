@@ -423,6 +423,96 @@ public class LayoutTests
         Assert.Equal((places.Length * 12, 0), (screen.Cursor!.Left, screen.Cursor.Top));
     }
 
+    /// <summary>
+    /// REQ-08, p. 21: Σ in one place of the normal font, the upper bound centred above it and x= with the lower one below it,
+    /// all in 32 rows; then the expression in the parentheses of the template.
+    /// </summary>
+    [Theory]
+    [InlineData("math 5 1 ▶ 4 ▶ x × 2", 'Σ')]
+    [InlineData("math 6 1 ▶ 4 ▶ x × 2", 'Π')]
+    public void SeriesHasItsBounds(string keys, char sign)
+    {
+        var screen = Press($"{keys} ▶");
+        Assert.True(ShowsGlyphAt(screen, DotFont.Small, '4', left: 6, top: 0));
+        Assert.True(ShowsGlyphAt(screen, DotFont.Large, sign, left: 3, top: 8));
+        foreach (var (character, left) in new[] { ('x', 0), ('=', 6), ('1', 12) })
+        {
+            Assert.True(ShowsGlyphAt(screen, DotFont.Small, character, left, top: 24), $"{character} is drawn otherwise");
+        }
+
+        foreach (var (character, left) in new[] { ('(', 18), ('x', 30), ('*', 42), ('2', 54), (')', 66) })
+        {
+            Assert.True(ShowsGlyphAt(screen, DotFont.Large, character, left, top: 8), $"{character} is drawn otherwise");
+        }
+
+        Assert.Equal((78, 8), (screen.Cursor!.Left, screen.Cursor.Top));
+    }
+
+    /// <summary>REQ-08, p. 21: the cursor starts in the empty lower bound; the parentheses grow with a fraction in the expression.</summary>
+    [Fact]
+    public void SeriesStartsBelowAndGrows()
+    {
+        var empty = Press("math 5").Cursor!;
+        Assert.Equal((12, 24, 8, 6), (empty.Left, empty.Top, empty.Pattern.GetLength(0), empty.Pattern.GetLength(1)));
+
+        var fraction = Keys.Check("G p. 21", "math 6 1 ▶ 5 ▶ 1 n/d x ▶ ▶ ▶ [Π_{1}^{5}({1/x})]").Screen;
+        AssertParenthesis(fraction, left: 18, isOpen: true, top: 7, height: 19);
+        AssertParenthesis(fraction, left: 38, isOpen: false, top: 7, height: 19);
+    }
+
+    /// <summary>REQ-08, own choice Drawing: the bars of abs take one place each and are as high as the value.</summary>
+    [Theory]
+    [InlineData("math ▶ 1 5", 24, 16)]
+    [InlineData("math ▶ 1 2nd √ 5 ▶", 32, 18)]
+    [InlineData("math ▶ 1 n/d 1 ▼ 2 ▶", 20, 19)]
+    public void BarsAreAsHighAsTheValue(string keys, int right, int height)
+    {
+        var screen = Press($"{keys} ▶");
+        foreach (var left in new[] { 0, right })
+        {
+            for (var row = 0; row < Ti30xScreen.Height; row++)
+            {
+                for (var column = left + 1; column < left + 11; column++)
+                {
+                    Assert.True(screen.Dots[row, column] == (row < height && column - left is 5 or 6), $"row {row}, column {column}");
+                }
+            }
+        }
+
+        Assert.Equal(right + 12, screen.Cursor!.Left);
+    }
+
+    /// <summary>REQ-08, own choice Drawing: ▸n/d◂▸Un/d takes nine places, with ◂▸ in one.</summary>
+    [Fact]
+    public void MixedConversionTakesNinePlaces()
+    {
+        var screen = Press("5 math 1");
+        var places = $"5▸n/d{DotFont.ToggleInOnePlace}Un/d";
+        for (var place = 0; place < places.Length; place++)
+        {
+            Assert.True(ShowsGlyph(screen, places[place], place, line: 0, isInverted: false), $"{places[place]} is drawn otherwise");
+        }
+
+        Assert.Equal(10 * 12, screen.Cursor!.Left);
+    }
+
+    /// <summary>REQ-09, own choice Wide results: factors wider than the line are cut off with ▸ in the last place.</summary>
+    [Fact]
+    public void WideFactorsAreCutOff()
+    {
+        var screen = Press("6469693230 math 4 enter");
+        const string places = "2*3*5*7*11*13*1▸";
+        for (var place = 0; place < places.Length; place++)
+        {
+            Assert.True(ShowsGlyph(screen, places[place], place, line: 1, isInverted: false), $"{places[place]} is drawn otherwise");
+        }
+
+        // Marked in the history, the whole line is inverted.
+        var marked = Press("6469693230 math 4 enter ▲");
+        Assert.True(ShowsGlyph(marked, '2', place: 0, line: 1, isInverted: true));
+        Assert.True(ShowsGlyph(marked, '▸', place: 15, line: 1, isInverted: true));
+    }
+
     /// <summary>The screen after these keys on a new calculator.</summary>
     private static Ti30xScreen Press(string keys)
     {

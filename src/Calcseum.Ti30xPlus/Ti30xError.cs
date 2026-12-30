@@ -3,8 +3,16 @@ namespace Calcseum.Ti30xPlus;
 /// <summary>The messages of the section Errors of ti30x-behaviour.md that the stories built so far need.</summary>
 public enum Ti30xError
 {
-    /// <summary>A function has the wrong number of arguments (p. 62).</summary>
+    /// <summary>
+    /// A function has the wrong number of arguments, or the lower bound of a sum or a product is above the upper one (p. 62).
+    /// </summary>
     Argument,
+
+    /// <summary>
+    /// The sums and products of the entry have more terms than the calculator evaluates, or their terms take too much work
+    /// (own choices of story 14).
+    /// </summary>
+    Break,
     DivisionByZero,
     Domain,
     ExpressionTooLong,

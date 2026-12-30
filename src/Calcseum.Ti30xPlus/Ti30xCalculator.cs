@@ -4,10 +4,10 @@ namespace Calcseum.Ti30xPlus;
 
 /// <summary>
 /// The TI-30X Plus MathPrint after its guidebook and the readings of the device (ti30x-behaviour.md), as far as the
-/// stories 1, 2, and 9 to 13 of its epic go: the entry in MathPrint and in Classic, the order of operations, the history,
+/// stories 1, 2, and 9 to 14 of its epic go: the entry in MathPrint and in Classic, the order of operations, the history,
 /// fractions, powers, and roots, exact roots and multiples of π, the toggle ◂▸≈, the eight variables with sto→, RECALL VAR, and CLEAR VAR,
 /// the MODE menu with the angle unit, SCI, ENG, FIX, and CLASSIC, the trigonometric and hyperbolic functions with the
-/// tabs DMS and R◂▸P of the menu math, and logarithms and powers of e and 10. The keys of later stories do nothing. It has no clock and no state outside itself
+/// tabs DMS and R◂▸P of the menu math, logarithms and powers of e and 10, and the tabs MATH and NUM. The keys of later stories do nothing. It has no clock and no state outside itself
 /// (INV-3).
 /// </summary>
 public sealed class Ti30xCalculator
@@ -613,22 +613,21 @@ public sealed class Ti30xCalculator
         }
     }
 
-    /// <summary>Types an item of the menu math at the cursor; one that is not built yet leaves the menu open.</summary>
+    /// <summary>Types an item of the menu math at the cursor: abs, sum, and prod as templates in MATHPRINT (p. 21, 22).</summary>
     private void TypeItem(MathItem item)
     {
-        if (item.Text is not { } text)
-        {
-            return;
-        }
-
         _mode = Mode.Home;
-        if (item.FollowsAnswer)
+        if (item.CreateTemplate is { } create && !_settings.IsClassic)
         {
-            TypeAfterAnswer(text);
+            Refuse(_entry.Put(create()));
+        }
+        else if (item.FollowsAnswer)
+        {
+            TypeAfterAnswer(item.Text);
         }
         else
         {
-            Type(text);
+            Type(item.Text);
         }
     }
 
@@ -821,7 +820,8 @@ public sealed class Ti30xCalculator
 
         try
         {
-            var (result, store) = Evaluator.Evaluate(_entry.Top, _answer, ValueOf, _settings.Angle);
+            var (result, store) = Evaluator.Evaluate(
+                _entry.Top, _answer, ValueOf, _settings.Angle, isAnswerMixed: _last is { IsMixed: true });
 
             // →v stores the result into v, and the line shows it as its result (p. 12).
             if (store is { } variable)

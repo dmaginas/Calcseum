@@ -3,8 +3,8 @@ namespace Calcseum.Ti30xPlus;
 /// <summary>
 /// Writes the templates of MathPrint in one line of the symbols of Classic with the same value (Own choices of story 12:
 /// "From MathPrint into one line"): <c>{1/2}</c> as <c>1⁄2</c>, <c>4{5/9}</c> as <c>4␣5⁄9</c>, <c>√{2}</c> as
-/// <c>√(2)</c>, <c>{3}√{64}</c> as <c>3ˣ√64</c>, <c>2^{5}</c> as <c>2^5</c>, <c>e^{2}</c> as <c>e^(2)</c>, and
-/// <c>log_{2}(8)</c> as <c>logBASE(8,2)</c>. A field with more than one operand gets
+/// <c>√(2)</c>, <c>{3}√{64}</c> as <c>3ˣ√64</c>, <c>2^{5}</c> as <c>2^5</c>, <c>e^{2}</c> as <c>e^(2)</c>,
+/// <c>log_{2}(8)</c> as <c>logBASE(8,2)</c>, <c>|x|</c> as <c>abs(x)</c>, and <c>Σ_{1}^{4}(x*2)</c> as <c>sum(x*2,x,1,4)</c>. A field with more than one operand gets
 /// parentheses, and so does a part that its neighbours would tear apart.
 /// </summary>
 internal static class ClassicForm
@@ -36,6 +36,17 @@ internal static class ClassicForm
                     [
                         new Symbol(Symbol.LogarithmToBase), .. Balanced(logarithm.Value).Items, new Symbol(Symbol.Comma),
                         .. Balanced(logarithm.Base).Items, new Symbol(Symbol.Close),
+                    ]);
+                    break;
+                case AbsoluteTemplate absolute:
+                    Append(line, [new Symbol(Symbol.Absolute), .. Balanced(absolute.Value).Items, new Symbol(Symbol.Close)]);
+                    break;
+                case SeriesTemplate series:
+                    Append(line,
+                    [
+                        new Symbol(series.IsProduct ? Symbol.Product : Symbol.Sum), .. Balanced(series.Expression).Items,
+                        new Symbol(Symbol.Comma), new Symbol(Symbol.RunningVariable), new Symbol(Symbol.Comma),
+                        .. Balanced(series.Lower).Items, new Symbol(Symbol.Comma), .. Balanced(series.Upper).Items, new Symbol(Symbol.Close),
                     ]);
                     break;
                 case PowerTemplate power:

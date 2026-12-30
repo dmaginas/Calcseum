@@ -18,27 +18,62 @@ internal sealed class Evaluator
     /// <summary>Parentheses and functions nest up to here (own choice), so that no entry exhausts the stack.</summary>
     private const int LargestNesting = 50;
 
+    /// <summary>The work of +, −, ×, ÷, and every other short step, see <see cref="TermCount"/>.</summary>
+    private const int WorkOfStep = 4;
+
+    /// <summary>What a decimal result costs more than an exact one: it is rounded to 13 digits.</summary>
+    private const int WorkOfRounding = 4;
+
+    /// <summary>The work of a function, a power, or a root, that of the digits of one root, and that of a sum of roots as an argument, see <see cref="TermCount"/>.</summary>
+    private const int WorkOfFunction = 100;
+    private const int WorkOfRoot = 15;
+    private const int WorkOfRootArgument = 300;
+
+    /// <summary>The work of two roots that are multiplied.</summary>
+    private const int WorkOfPair = 3;
+
+    /// <summary>The digits of a coefficient that take one more unit for each pair, and the longest one of an exact power.</summary>
+    private const int DigitsOfPair = 20;
+    private const int LongestCoefficient = 300;
+
+    /// <summary>
+    /// The bits of a long exact fraction that take one unit of work in a step and in a power, and the longest power that is
+    /// calculated exactly.
+    /// </summary>
+    private const int BitsOfStep = 250;
+    private const int BitsOfPower = 20;
+    private const int LongestPower = 20_000;
+
+    /// <summary>expression, variable, lower bound, and upper bound (p. 21).</summary>
+    private const int ArgumentsOfSeries = 4;
+
     private readonly IReadOnlyList<Item> _items;
-    private readonly Value _answer;
-    private readonly Func<char, Value> _variables;
+    private readonly Surroundings _surroundings;
     private readonly AngleUnit _unit;
     private int _place;
 
-    private Evaluator(Row row, Value answer, Func<char, Value> variables, AngleUnit unit)
+    private Evaluator(IReadOnlyList<Item> items, Surroundings surroundings)
     {
-        _items = row.Items;
-        _answer = answer;
-        _variables = variables;
-        _unit = unit;
+        _items = items;
+        _surroundings = surroundings;
+        _unit = surroundings.Unit;
     }
+
+    /// <summary>What all fields and arguments of one evaluation see.</summary>
+    /// <param name="Variables">The values of the variables; the running one of a sum hides the stored one.</param>
+    /// <param name="Terms">The terms of all sums and products of the evaluation.</param>
+    /// <param name="Term">The term of the innermost sum or product around the field, if there is one.</param>
+    private sealed record Surroundings(
+        Value Answer, Func<char, Value> Variables, AngleUnit Unit, TermCount Terms, TermCount.Term? Term = null);
 
     /// <summary>Evaluates the whole entry and chooses the form of its result.</summary>
     /// <param name="variables">The value of each variable, as its result gave it to <c>ans</c>.</param>
     /// <param name="unit">The set unit, in which angles go in and come out (p. 23).</param>
+    /// <param name="isAnswerMixed">The last result is shown as a mixed number, for ▸n/d◂▸Un/d.</param>
     /// <returns>The result, and the variable that <c>→v</c> at the end of the entry stores it into, if there is one.</returns>
     /// <exception cref="Ti30xException">The entry cannot be evaluated.</exception>
     public static (Ti30xResult Result, char? Store) Evaluate(
-        Row entry, Value answer, Func<char, Value> variables, AngleUnit unit)
+        Row entry, Value answer, Func<char, Value> variables, AngleUnit unit, bool isAnswerMixed = false)
     {
         if (Nesting(entry, 0) > LargestNesting)
         {
@@ -63,7 +98,7 @@ internal sealed class Evaluator
         {
             // A conversion stands only at the end of the entry (section Order of operations, level 12), before →v if
             // there is one (own choice: level 12 before 13); typed inside a root, ▸f◂▸d and ◂▸ are syntax errors (D19,
-            // D24), and so is ▸DMS (own choice).
+            // D24), and so are the others (own choice; p. 21 for ▸Pfactor).
             if (items.Count == 0 || symbol != items[^1] || conversion is not null)
             {
                 throw new Ti30xException(Ti30xError.Syntax);
@@ -73,7 +108,7 @@ internal sealed class Evaluator
         }
 
         var row = new Row(items.Take(items.Count - (conversion is null ? 0 : 1)).Select(item => item.Clone()));
-        var value = EvaluateRow(row, answer, variables, unit);
+        var value = EvaluateRow(row.Items, new Surroundings(answer, variables, unit, new TermCount()));
 
         // ′ and ″ count like ÷ (own choice): 1°30′ gives 1.5.
         var hasDivision = all.OfType<Symbol>().Any(symbol =>
@@ -85,8 +120,94 @@ internal sealed class Evaluator
         {
             Symbol.Toggle => Ti30xResult.Toggle(result),
             Symbol.ConvertToDms => result.ToDms(unit),
+            Symbol.ConvertToMixed => IsShownMixed(row, isAnswerMixed) ? result : result.ToMixed(),
+            Symbol.ConvertToFactors => result.ToFactors(),
             _ => result,
         }, store);
+    }
+
+    /// <summary>
+    /// Whether the entry before ▸n/d◂▸Un/d is nothing but a mixed number, which then becomes an improper fraction, or
+    /// nothing but <c>ans</c> after a result shown as one (own choice). The sign belongs to the mixed number, and the
+    /// parentheses that enter puts around it do not count.
+    /// </summary>
+    private static bool IsShownMixed(Row row, bool isAnswerMixed)
+    {
+        var (start, end) = (0, row.Count);
+        while (start < end)
+        {
+            if (row[start] is Symbol { Text: Symbol.Negative })
+            {
+                start++;
+            }
+            else if (row[start] is Symbol { Text: Symbol.Open } && PlaceOfClose(start) is var close && close >= end - 1)
+            {
+                // The parenthesis encloses the rest, or enter closes it at the end.
+                (start, end) = (start + 1, close);
+            }
+            else
+            {
+                break;
+            }
+        }
+
+        var parts = new Row(row.Items.Take(end).Skip(start).Select(item => item.Clone()));
+        if (parts.Items is [MixedTemplate])
+        {
+            return true;
+        }
+
+        if (start == 0 && parts.Items is [Symbol { Text: Symbol.Answer }])
+        {
+            return isAnswerMixed;
+        }
+
+        // w␣n⁄d of Classic, each part one operand.
+        var space = PlaceOf(Symbol.MixedSpace);
+        var slash = PlaceOf(Symbol.FractionSlash);
+        return space > 0 && slash > space && IsOperand(0, space) && IsOperand(space + 1, slash) && IsOperand(slash + 1, parts.Count);
+
+        int PlaceOfClose(int open)
+        {
+            var depth = 0;
+            for (var place = open; place < end; place++)
+            {
+                depth += row[place] is Symbol { IsOpen: true } ? 1 : row[place] is Symbol { Text: Symbol.Close } ? -1 : 0;
+                if (depth == 0)
+                {
+                    return place;
+                }
+            }
+
+            return end;
+        }
+
+        // Only outside of parentheses: 4␣(1⁄2)⁄2 has one ⁄.
+        int PlaceOf(string text)
+        {
+            var depth = 0;
+            for (var place = 0; place < parts.Count; place++)
+            {
+                if (depth == 0 && parts[place] is Symbol symbol && symbol.Text == text)
+                {
+                    return place;
+                }
+
+                depth += parts[place] is Symbol { IsOpen: true } ? 1 : parts[place] is Symbol { Text: Symbol.Close } ? -1 : 0;
+            }
+
+            return -1;
+        }
+
+        bool IsOperand(int from, int to)
+        {
+            while (from > 0 && from < to && parts[from] is Symbol { Text: Symbol.Negative })
+            {
+                from++;
+            }
+
+            return to > from && Entry.CountOperand(parts, to) == to - from;
+        }
     }
 
     /// <summary>The most parentheses and functions that are open at one place, those around a template counted in it.</summary>
@@ -127,9 +248,9 @@ internal sealed class Evaluator
         return isAtEnd ? ((Symbol)items[^1]).Text[0] : throw new Ti30xException(Ti30xError.Syntax);
     }
 
-    private static Value EvaluateRow(Row row, Value answer, Func<char, Value> variables, AngleUnit unit)
+    private static Value EvaluateRow(IReadOnlyList<Item> items, Surroundings surroundings)
     {
-        var evaluator = new Evaluator(row, answer, variables, unit);
+        var evaluator = new Evaluator(items, surroundings);
         var value = evaluator.Sum();
         if (evaluator._place < evaluator._items.Count)
         {
@@ -139,8 +260,8 @@ internal sealed class Evaluator
         return value;
     }
 
-    private Value Field(Row row) =>
-        row.Count == 0 ? throw new Ti30xException(Ti30xError.Syntax) : EvaluateRow(row, _answer, _variables, _unit);
+    /// <summary>A field of a template; an empty one is a syntax error.</summary>
+    private Value Field(Row row) => EvaluateRow(row.Items, _surroundings);
 
     private Item? Next => _place < _items.Count ? _items[_place] : null;
 
@@ -155,12 +276,12 @@ internal sealed class Evaluator
             if (NextIs(Symbol.Add))
             {
                 _place++;
-                value = Arithmetic.Add(value, Product());
+                value = Spend(Arithmetic.Add(value, Product()));
             }
             else if (NextIs(Symbol.Subtract))
             {
                 _place++;
-                value = Arithmetic.Subtract(value, Product());
+                value = Spend(Arithmetic.Subtract(value, Product()));
             }
             else
             {
@@ -178,16 +299,16 @@ internal sealed class Evaluator
             if (NextIs(Symbol.Multiply))
             {
                 _place++;
-                value = Arithmetic.Multiply(value, Fraction());
+                value = Multiply(value, Fraction());
             }
             else if (NextIs(Symbol.Divide))
             {
                 _place++;
-                value = Arithmetic.Divide(value, Fraction());
+                value = Divide(value, Fraction());
             }
             else if (StartsOperand(Next))
             {
-                value = Arithmetic.Multiply(value, Fraction());
+                value = Multiply(value, Fraction());
             }
             else
             {
@@ -256,12 +377,12 @@ internal sealed class Evaluator
             if (NextIs(Symbol.Power))
             {
                 _place++;
-                value = Powers.Power(value, SignedPostfix());
+                value = Raise(value, SignedPostfix());
             }
             else if (NextIs(Symbol.Root))
             {
                 _place++;
-                value = Powers.Root(value, SignedPostfix());
+                value = Spend(Powers.Root(value, SignedPostfix()), WorkOfFunction);
             }
             else
             {
@@ -303,11 +424,11 @@ internal sealed class Evaluator
             {
                 case PowerTemplate power:
                     _place++;
-                    value = Powers.Power(value, Field(power.Exponent));
+                    value = Raise(value, Field(power.Exponent));
                     break;
                 case Symbol { Text: Symbol.Square }:
                     _place++;
-                    value = Powers.Power(value, Value.Exact(Rational.FromInteger(2)));
+                    value = Raise(value, Value.Exact(Rational.FromInteger(2)));
                     break;
                 case Symbol { Text: Symbol.Reciprocal }:
                     _place++;
@@ -315,18 +436,18 @@ internal sealed class Evaluator
                     break;
                 case Symbol { Text: Symbol.Percent }:
                     _place++;
-                    value = Arithmetic.Divide(value, Value.Exact(Rational.FromInteger(100)));
+                    value = Divide(value, Value.Exact(Rational.FromInteger(100)));
                     break;
                 case Symbol { Text: Symbol.Radian }:
                     _place++;
-                    value = Trigonometry.Convert(value, AngleUnit.Radian, _unit);
+                    value = Spend(Trigonometry.Convert(value, AngleUnit.Radian, _unit));
                     break;
                 case Symbol { Text: Symbol.Gradian }:
                     _place++;
-                    value = Trigonometry.Convert(value, AngleUnit.Gradian, _unit);
+                    value = Spend(Trigonometry.Convert(value, AngleUnit.Gradian, _unit));
                     break;
                 case Symbol { IsUnit: true }:
-                    value = Trigonometry.Convert(Degrees(value), AngleUnit.Degree, _unit);
+                    value = Spend(Trigonometry.Convert(Degrees(value), AngleUnit.Degree, _unit));
                     break;
                 default:
                     return value;
@@ -347,7 +468,7 @@ internal sealed class Evaluator
         {
             var part = Number();
             _place++;
-            degrees = Arithmetic.Add(degrees, InDegrees(part, next));
+            degrees = Spend(Arithmetic.Add(degrees, InDegrees(part, next)));
             sign = next;
         }
 
@@ -383,27 +504,30 @@ internal sealed class Evaluator
                 return Number();
             case Symbol { Text: Symbol.Answer }:
                 _place++;
-                return _answer;
+                return _surroundings.Answer;
             case Symbol { IsVariable: true } variable:
                 // A variable stands for its value (p. 13, 14).
                 _place++;
-                return _variables(variable.Text[0]);
+                return _surroundings.Variables(variable.Text[0]);
             case Symbol { Text: Symbol.Pi }:
                 _place++;
-                return Value.OfPi(Rational.One);
+                return Spend(Value.OfPi(Rational.One));
             case Symbol { Text: Symbol.Euler }:
                 // e is never exact (D25).
                 _place++;
-                return Value.Decimal(Euler);
+                return Spend(Value.Decimal(Euler));
             case Symbol { Text: Symbol.Open }:
                 _place++;
                 return InParentheses();
             case Symbol { Text: Symbol.SquareRoot }:
                 _place++;
-                return Powers.SquareRoot(InParentheses());
-            case Symbol { Function: { } function }:
+                return SquareRoot(InParentheses());
+            case Symbol { Function: { } function } symbol:
                 _place++;
-                return Function(function.Calculate, function.Arguments);
+                return Function(symbol, function.Calculate, function.Arguments);
+            case Symbol { IsSeries: true } series:
+                _place++;
+                return SeriesOfClassic(isProduct: series.Text == Symbol.Product);
             case FractionTemplate fraction:
                 _place++;
                 return Divide(Field(fraction.Numerator), Field(fraction.Denominator));
@@ -413,28 +537,38 @@ internal sealed class Evaluator
             case RootTemplate root:
                 _place++;
                 return root.Index is null
-                    ? Powers.SquareRoot(Field(root.Radicand))
-                    : Powers.Root(Field(root.Index), Field(root.Radicand));
+                    ? SquareRoot(Field(root.Radicand))
+                    : Spend(Powers.Root(Field(root.Index), Field(root.Radicand)), WorkOfFunction);
             case ReciprocalTemplate reciprocal:
                 _place++;
                 return Divide(Value.Exact(Rational.One), Field(reciprocal.Denominator));
             case ExponentialTemplate power:
                 _place++;
-                return power.IsTen ? Logarithms.PowerOfTen(Field(power.Exponent)) : Logarithms.PowerOfE(Field(power.Exponent));
+                return Spend(
+                    power.IsTen ? Logarithms.PowerOfTen(Field(power.Exponent)) : Logarithms.PowerOfE(Field(power.Exponent)), WorkOfFunction);
             case LogarithmTemplate logarithm:
                 // The value first, as in Classic, so that of two errors both show the same.
                 _place++;
-                return Logarithms.ToBase(Field(logarithm.Value), Field(logarithm.Base));
+                var (value, @base) = (Field(logarithm.Value), Field(logarithm.Base));
+                return SpendOnLogarithm(Logarithms.ToBase(value, @base), @base);
+            case AbsoluteTemplate absolute:
+                _place++;
+                return Spend(NumberFunctions.Abs(Field(absolute.Value)));
+            case SeriesTemplate series:
+                _place++;
+                return EvaluateSeries(
+                    series.IsProduct, series.Expression.Items, Symbol.RunningVariable[0], series.Lower.Items, series.Upper.Items);
             default:
                 throw new Ti30xException(Ti30xError.Syntax);
         }
     }
 
     /// <summary>A function with its arguments up to its <c>)</c>. An empty argument is a syntax error (own choice).</summary>
+    /// <param name="symbol">The function.</param>
     /// <param name="calculate">Its calculation.</param>
     /// <param name="count">The number of arguments that it must have.</param>
     /// <exception cref="Ti30xException">Argument, Syntax, or what the function itself throws.</exception>
-    private Value Function(Symbol.Calculation calculate, int count)
+    private Value Function(Symbol symbol, Symbol.Calculation calculate, int count)
     {
         var arguments = new List<Value> { Sum() };
         for (; NextIs(Symbol.Comma); arguments.Add(Sum()))
@@ -443,9 +577,137 @@ internal sealed class Evaluator
         }
 
         Close();
-        return arguments.Count == count
-            ? calculate(arguments, _unit)
-            : throw new Ti30xException(Ti30xError.Argument);
+        if (arguments.Count != count)
+        {
+            throw new Ti30xException(Ti30xError.Argument);
+        }
+
+        var value = calculate(arguments, _unit);
+        return symbol.Text == Symbol.LogarithmToBase
+            ? SpendOnLogarithm(value, arguments[1])
+            : Spend(value, WorkOfFunction + (arguments.Count(argument => argument.Form is Surd) * WorkOfRootArgument));
+    }
+
+    /// <summary>
+    /// <c>sum(</c> or <c>prod(</c> of Classic with its arguments up to its <c>)</c>. The expression stands first, but the
+    /// bounds are evaluated before it, so the commas are searched first.
+    /// </summary>
+    /// <exception cref="Ti30xException">
+    /// Syntax for an empty argument or another one than a variable in the second place, Argument for a wrong number of
+    /// them, or what the sum itself throws.
+    /// </exception>
+    private Value SeriesOfClassic(bool isProduct)
+    {
+        var arguments = new List<IReadOnlyList<Item>>();
+        var start = _place;
+        for (var open = 1; open > 0; _place++)
+        {
+            open += Next is Symbol { IsOpen: true } ? 1 : NextIs(Symbol.Close) ? -1 : 0;
+
+            // enter closes open parentheses (D11).
+            if (Next is null || open == 0 || (open == 1 && NextIs(Symbol.Comma)))
+            {
+                arguments.Add(_items.Skip(start).Take(_place - start).ToList());
+                start = _place + 1;
+                if (Next is null)
+                {
+                    break;
+                }
+            }
+        }
+
+        if (arguments.Exists(argument => argument.Count == 0))
+        {
+            throw new Ti30xException(Ti30xError.Syntax);
+        }
+
+        if (arguments.Count != ArgumentsOfSeries)
+        {
+            throw new Ti30xException(Ti30xError.Argument);
+        }
+
+        return arguments[1] is [Symbol { IsVariable: true } variable]
+            ? EvaluateSeries(isProduct, arguments[0], variable.Text[0], arguments[2], arguments[3])
+            : throw new Ti30xException(Ti30xError.Syntax);
+    }
+
+    /// <summary>
+    /// The loop of the template and of the function of Classic. The variable stands for the running number in the
+    /// expression only; nothing is stored (own choice).
+    /// </summary>
+    private Value EvaluateSeries(
+        bool isProduct, IReadOnlyList<Item> expression, char variable, IReadOnlyList<Item> lower, IReadOnlyList<Item> upper)
+    {
+        if (expression.Count == 0 || lower.Count == 0 || upper.Count == 0)
+        {
+            throw new Ti30xException(Ti30xError.Syntax);
+        }
+
+        return Series.Evaluate(
+            isProduct,
+            EvaluateRow(lower, _surroundings),
+            EvaluateRow(upper, _surroundings),
+            terms => _surroundings.Terms.Take(terms, _surroundings.Term),
+            number => EvaluateRow(expression, _surroundings with
+            {
+                Variables = name => name == variable ? number : _surroundings.Variables(name),
+                Term = new TermCount.Term(),
+            }));
+    }
+
+    /// <summary>A whole power is multiplied out; any other one takes a logarithm and a power of e.</summary>
+    private Value Raise(Value @base, Value exponent) => Spend(
+        Powers.Power(@base, exponent),
+        WorkOfStep + (exponent.Form is null && exponent.Number.IsWhole ? WorkOfPower(@base, exponent.Number.Abs()) : WorkOfFunction));
+
+    /// <summary>A long radicand takes many divisions in the search for its square factors.</summary>
+    private Value SquareRoot(Value radicand) => Spend(
+        Powers.SquareRoot(radicand),
+        radicand.IsRational && radicand.Number.Numerator * radicand.Number.Denominator > ulong.MaxValue ? 6 * WorkOfFunction : WorkOfFunction / 2);
+
+    private static long LengthOf(Value value) => Powers.BitLength(value.Number.Numerator) + Powers.BitLength(value.Number.Denominator);
+
+    /// <summary>
+    /// An exact fraction gets as many times longer as the exponent says. A sum of roots is multiplied out as often, and gets
+    /// more roots by it.
+    /// </summary>
+    private static long WorkOfPower(Value @base, Rational exponent)
+    {
+        const int largestExponent = 1000;
+        if (@base.Form is null)
+        {
+            var length = LengthOf(@base) * Trigonometry.Nearest(exponent);
+            return length > LongestPower ? WorkOfFunction : (long)length / BitsOfPower;
+        }
+
+        if (@base.Form is not Surd surd || exponent > Rational.FromInteger(largestExponent))
+        {
+            return 0;
+        }
+
+        // Each squaring multiplies every root with every other one, and the coefficients get as long as the exponent says.
+        var times = Trigonometry.Nearest(exponent);
+        var roots = Math.Min(1L << Math.Min(surd.Terms.Count(term => !term.Radicand.IsOne), 10), Surd.MostRoots);
+        var digits = surd.Terms.Max(term => Rational.CountDigits(term.Coefficient.Numerator) + Rational.CountDigits(term.Coefficient.Denominator) - 1);
+        return times.GetBitLength() * roots * roots * (WorkOfPair + ((long)BigInteger.Min(digits * times, LongestCoefficient) / DigitsOfPair));
+    }
+
+    /// <summary>A base with roots is raised to the logarithm to check whether it is whole.</summary>
+    private Value SpendOnLogarithm(Value logarithm, Value @base) =>
+        Spend(logarithm, WorkOfFunction + WorkOfPower(@base, logarithm.Number.Abs()));
+
+    /// <summary>Counts the work of a step, if it belongs to a term of a sum or a product: a result with roots or long numbers costs their digits too.</summary>
+    /// <returns>The value of the step.</returns>
+    /// <exception cref="Ti30xException">Break.</exception>
+    private Value Spend(Value value, long work = WorkOfStep)
+    {
+        if (_surroundings.Term is not null)
+        {
+            _surroundings.Terms.Spend(work + (value.IsDecimal ? WorkOfRounding : 0)
+                + (value.Form is Surd surd ? surd.Terms.Count * WorkOfRoot : LengthOf(value) / BitsOfStep));
+        }
+
+        return value;
     }
 
     /// <summary>The rest of a parenthesis that <c>(</c> or <c>√(</c> opened. A comma in it is a syntax error.</summary>
@@ -470,10 +732,15 @@ internal sealed class Evaluator
     }
 
     /// <summary>The sign of the whole number belongs to the whole mixed number (own choice).</summary>
-    private static Value Mixed(Value whole, Value part) =>
-        whole.Number.Sign < 0 ? Arithmetic.Subtract(whole, part) : Arithmetic.Add(whole, part);
+    private Value Mixed(Value whole, Value part) =>
+        Spend(whole.Number.Sign < 0 ? Arithmetic.Subtract(whole, part) : Arithmetic.Add(whole, part));
 
-    private static Value Divide(Value numerator, Value denominator) => Arithmetic.Divide(numerator, denominator);
+    private Value Divide(Value numerator, Value denominator) => Spend(Arithmetic.Divide(numerator, denominator));
+
+    /// <summary>Two sums of roots have a root for each pair of their terms.</summary>
+    private Value Multiply(Value left, Value right) => Spend(
+        Arithmetic.Multiply(left, right),
+        WorkOfStep + (left.Form is Surd a && right.Form is Surd b ? a.Terms.Count * b.Terms.Count * WorkOfPair : 0));
 
     /// <summary>A number of digits, a point, and an exponent after E with its negative sign.</summary>
     private Value Number()

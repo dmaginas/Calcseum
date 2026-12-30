@@ -29,8 +29,8 @@ internal enum CursorForm
 internal readonly record struct Area(int Left, int Top, int Width, int Height);
 
 /// <summary>
-/// Lays out rows of the entry and results in the dot font (section Display): fractions, roots, powers, and logarithms in textbook
-/// form, their fields in the small font. The measures are own choices.
+/// Lays out rows of the entry and results in the dot font (section Display): fractions, roots, powers, logarithms, absolute
+/// values, sums, and products in textbook form, their fields in the small font. The measures are own choices.
 /// </summary>
 /// <param name="isClassic">A line of Classic: x² is a character of the normal font, so that the line keeps 16 rows.</param>
 internal sealed class Layout(Row? cursorRow = null, int cursorPlace = 0, bool isInserting = false, bool isClassic = false)
@@ -44,6 +44,9 @@ internal sealed class Layout(Row? cursorRow = null, int cursorPlace = 0, bool is
     /// <summary>The columns of a parenthesis in a character: its ends, the steps beside them, and its long stroke.</summary>
     private const int ParenthesisEnd = 3;
     private const int ParenthesisStroke = 1;
+
+    /// <summary>The column of a bar of abs in a character.</summary>
+    private const int BarColumn = 2;
 
     /// <summary>Where the cursor was drawn, once a box with it was drawn.</summary>
     public Area? CursorArea { get; private set; }
@@ -251,6 +254,8 @@ internal sealed class Layout(Row? cursorRow = null, int cursorPlace = 0, bool is
         PowerTemplate power => Raised(Row(power.Exponent, DotFont.Small), font),
         ExponentialTemplate power => Join(Text(power.Base, font), Raised(Row(power.Exponent, DotFont.Small), font)),
         LogarithmTemplate logarithm => Logarithm(logarithm, font),
+        AbsoluteTemplate absolute => Absolute(Row(absolute.Value, font), font),
+        SeriesTemplate series => Series(series, font),
         RootTemplate root => Root(root.Index is null ? null : Row(root.Index, DotFont.Small), Row(root.Radicand, font), font),
         _ => throw new ArgumentOutOfRangeException(nameof(item)),
     };
@@ -262,14 +267,47 @@ internal sealed class Layout(Row? cursorRow = null, int cursorPlace = 0, bool is
     private Box Logarithm(LogarithmTemplate logarithm, DotFont font)
     {
         var @base = Row(logarithm.Base, DotFont.Small);
-        var value = Row(logarithm.Value, font);
-        var isHigh = logarithm.Value.Items.Any(item => item is Template) && (value.Up > font.Up || value.Down > font.Down);
         return Join(
             Text("log", font),
             new Box(@base.Width, 0, @base.Height, (picture, left, middle) => @base.DrawAt(picture, left, middle + @base.Up)),
-            isHigh ? Parenthesis(isOpen: true, value.Up, value.Down, font) : Text("(", font),
-            value,
-            isHigh ? Parenthesis(isOpen: false, value.Up, value.Down, font) : Text(")", font));
+            InParentheses(logarithm.Value, font));
+    }
+
+    /// <summary>
+    /// sum and prod: Σ or Π in one place of the font, the bounds in the small font centred above and below it, <c>x=</c>
+    /// before the lower one (p. 21), then the expression in the parentheses of the template (own choice).
+    /// </summary>
+    private Box Series(SeriesTemplate series, DotFont font)
+    {
+        var upper = Row(series.Upper, DotFont.Small);
+        var lower = Join(Text($"{Ti30xPlus.Symbol.RunningVariable}=", DotFont.Small), Row(series.Lower, DotFont.Small));
+        var width = Math.Max(font.Width, Math.Max(upper.Width, lower.Width));
+        var sign = new Box(width, font.Up + upper.Height, font.Down + lower.Height, (picture, left, middle) =>
+        {
+            upper.DrawAt(picture, left + ((width - upper.Width) / 2), middle - font.Up - upper.Down);
+            font.DrawText(picture, series.Sign, left + ((width - font.Width) / 2), middle - font.Up);
+            lower.DrawAt(picture, left + ((width - lower.Width) / 2), middle + font.Down + lower.Up);
+        });
+        return Join(sign, InParentheses(series.Expression, font));
+    }
+
+    /// <summary>A field in the parentheses of its template, which grow as those of the entry do.</summary>
+    private Box InParentheses(Row field, DotFont font)
+    {
+        var contents = Row(field, font);
+        var isHigh = field.Items.Any(item => item is Template) && (contents.Up > font.Up || contents.Down > font.Down);
+        return Join(
+            isHigh ? Parenthesis(isOpen: true, contents.Up, contents.Down, font) : Text("(", font),
+            contents,
+            isHigh ? Parenthesis(isOpen: false, contents.Up, contents.Down, font) : Text(")", font));
+    }
+
+    /// <summary>abs: a bar in one place at each side, as high as the value (own choice).</summary>
+    private static Box Absolute(Box value, DotFont font)
+    {
+        var bar = new Box(font.Width, value.Up, value.Down, (picture, left, middle) =>
+            picture.Fill(left + font.GlyphLeft + (BarColumn * font.Scale), middle - value.Up, font.Scale, value.Height));
+        return Join(bar, value, bar);
     }
 
     private static string Shown(string symbol) => symbol switch
@@ -278,6 +316,7 @@ internal sealed class Layout(Row? cursorRow = null, int cursorPlace = 0, bool is
         Ti30xPlus.Symbol.Divide => "/",
         Ti30xPlus.Symbol.Subtract => "-",
         Ti30xPlus.Symbol.Exponent => "ᴇ",
+        Ti30xPlus.Symbol.ConvertToMixed => symbol.Replace(Ti30xPlus.Symbol.Toggle, $"{DotFont.ToggleInOnePlace}", StringComparison.Ordinal),
         _ when symbol != Ti30xPlus.Symbol.Reciprocal =>
             symbol.Replace(Ti30xPlus.Symbol.Reciprocal, $"{DotFont.InverseInOnePlace}", StringComparison.Ordinal),
         _ => symbol,

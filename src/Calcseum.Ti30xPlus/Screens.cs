@@ -87,6 +87,7 @@ internal static class Screens
         var message = error switch
         {
             Ti30xError.Argument => "Argument",
+            Ti30xError.Break => "Break",
             Ti30xError.DivisionByZero => "Division by 0",
             Ti30xError.Domain => "Domain",
             Ti30xError.ExpressionTooLong => "Expression is too long",
@@ -272,12 +273,15 @@ internal static class Screens
 
     /// <summary>
     /// A shown result in one line of the normal font: <c>{1/3}</c> as <c>1/3</c>, <c>{1+√{2}/2}</c> as
-    /// <c>(1+√2)/2</c>, <c>2√{2}</c> as <c>2√2</c>, an angle of ▸DMS as it is (D28; the parentheses are an own choice).
+    /// <c>(1+√2)/2</c>, <c>2√{2}</c> as <c>2√2</c>, <c>4{1/2}</c> as <c>4␣1/2</c>, <c>2^{3}</c> as <c>2^3</c>, an angle of ▸DMS as it is (D28; the parentheses are an own choice).
     /// </summary>
     internal static string OneLine(Row row) => string.Concat(row.Items.Select(item => item switch
     {
         FractionTemplate fraction => $"{Part(fraction.Numerator)}/{Part(fraction.Denominator)}",
+        MixedTemplate mixed => $"{OneLine(mixed.Whole)}{Symbol.MixedSpace}{Part(mixed.Numerator)}/{Part(mixed.Denominator)}",
         RootTemplate { Index: null } root => $"√{Part(root.Radicand)}",
+        PowerTemplate power => $"{Symbol.Power}{OneLine(power.Exponent)}",
+        Symbol { Text: Symbol.Multiply } => "*",
         Symbol { Text: Symbol.Subtract } => "-",
         Symbol { Text: Symbol.Exponent } => "ᴇ",
         Symbol symbol => symbol.Text,
@@ -311,7 +315,7 @@ internal static class Screens
 
     /// <summary>
     /// An entry and its result: in one line if there is room, else the result at the right of the next line. An entry
-    /// that is too long is cut off with ▸ at the right (p. 24).
+    /// that is too long is cut off with ▸ at the right (p. 24), and so are prime factors (own choice).
     /// </summary>
     /// <param name="markedEntry">True if the entry is marked, false if the result is, null if neither.</param>
     private static void AddPair(List<Line> lines, HistoryPair pair, bool? markedEntry)
@@ -319,10 +323,10 @@ internal static class Screens
         var entry = new Layout(isClassic: pair.IsClassic).Row(pair.Entry, DotFont.Large);
         var result = Layout.Result(pair.Result);
         var text = pair.Entry.ToText();
-        var isCut = entry.Width > Width;
-        var shownWidth = isCut ? Width : entry.Width;
-        var resultArea = new Area(Width - result.Width, 0, result.Width, 0);
-        if (!isCut && entry.Width + ResultSpace + result.Width <= Width)
+        var shownWidth = Math.Min(entry.Width, Width);
+        var resultWidth = Math.Min(result.Width, Width);
+        var resultArea = new Area(Width - resultWidth, 0, resultWidth, 0);
+        if (entry.Width + ResultSpace + result.Width <= Width)
         {
             var up = Math.Max(DotFont.Large.Up, Math.Max(entry.Up, result.Up));
             var down = Math.Max(DotFont.Large.Down, Math.Max(entry.Down, result.Down));
@@ -343,27 +347,34 @@ internal static class Screens
         var entryUp = Math.Max(DotFont.Large.Up, entry.Up);
         var entryHeight = entryUp + Math.Max(DotFont.Large.Down, entry.Down);
         lines.Add(new Line(entryHeight, text, markedEntry == true ? new Area(0, 0, shownWidth, 0) : null, (picture, top) =>
-        {
-            entry.DrawAt(picture, 0, top + entryUp);
-            if (isCut)
-            {
-                var font = DotFont.Large;
-                for (var row = top; row < top + entryHeight; row++)
-                {
-                    for (var column = Width - font.Width; column < Width; column++)
-                    {
-                        picture.Set(column, row, isSet: false);
-                    }
-                }
-
-                font.Draw(picture, '▸', Width - font.Width, top + entryUp - font.Up);
-            }
-        }));
+            DrawCut(picture, entry, 0, top, entryUp, entryHeight)));
 
         var resultUp = Math.Max(DotFont.Large.Up, result.Up);
         var resultHeight = resultUp + Math.Max(DotFont.Large.Down, result.Down);
         lines.Add(new Line(resultHeight, $"|{pair.Result.Text}", markedEntry == false ? resultArea : null, (picture, top) =>
-            result.DrawAt(picture, Width - result.Width, top + resultUp)));
+            DrawCut(picture, result, Width - resultWidth, top, resultUp, resultHeight)));
+    }
+
+    /// <summary>Draws a line; one that is wider than the screen is cut off with ▸ in the last place.</summary>
+    /// <param name="up">The rows of the line above its middle.</param>
+    private static void DrawCut(Picture picture, Box box, int left, int top, int up, int height)
+    {
+        box.DrawAt(picture, left, top + up);
+        if (box.Width <= Width)
+        {
+            return;
+        }
+
+        var font = DotFont.Large;
+        for (var row = top; row < top + height; row++)
+        {
+            for (var column = Width - font.Width; column < Width; column++)
+            {
+                picture.Set(column, row, isSet: false);
+            }
+        }
+
+        font.Draw(picture, '▸', Width - font.Width, top + up - font.Up);
     }
 
     /// <summary>The entry line; while typing, the entry moves to the left so that the cursor stays visible.</summary>

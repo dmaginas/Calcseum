@@ -14,6 +14,8 @@ public class ClassicTests
     [
         "sin(", "sin⁻¹(", "sinh(", "sinh⁻¹(", "cos(", "cos⁻¹(", "tan(", "tan⁻¹(", "tanh(", Symbol.PolarToX, Symbol.PolarToY, Symbol.RectangularToR,
         Symbol.RectangularToTheta, Symbol.NaturalLogarithm, Symbol.CommonLogarithm, Symbol.LogarithmToBase, Symbol.PowerOfE, Symbol.PowerOfTen,
+        Symbol.LeastCommonMultiple, Symbol.GreatestCommonDivisor, Symbol.Absolute, Symbol.Round, Symbol.WholePart, Symbol.FractionalPart, Symbol.Floor,
+        Symbol.Minimum, Symbol.Maximum, Symbol.Modulo,
     ];
 
     private static readonly Func<char, Value> Variables = name => Value.Exact(Rational.FromInteger(name == 'x' ? 0 : -3));
@@ -125,6 +127,14 @@ public class ClassicTests
     [InlineData("e□ ( 1 + 2", "e^((1+2))")]
     [InlineData("ln ln ln 2 + 1 ▶ ln 5", "logBASE(ln(5),2+1)")]
     [InlineData("ln n/d 1 ▼ 2 ▶ )", "ln(1⁄2)")]
+    [InlineData("n/d 1 ▼ 2 ▶ math ▶ 1 5", "(1⁄2)abs(5)")]
+    [InlineData("math ▶ 1 n/d 1 ▼ 2", "abs(1⁄2)")]
+    [InlineData("math ▶ 1 ( 1 + 2 ▶ xⁿ 2 ▶ 3", "(abs((1+2))^2)3")]
+    [InlineData("math 5 1 ▶ n/d 8 ▼ 2 ▶ ▶ x xⁿ 2", "sum(x^2,x,1,8⁄2)")]
+    [InlineData("math 6 1 ▶ 5 ▶ math ▶ 6 x 2nd , 3", "prod(min(x,3),x,1,5)")]
+    [InlineData("n/d math 5 1 ▶ 2 ▶ x ▶ ▶ ▶ ▼ 3", "sum(x,x,1,2)⁄3")]
+    [InlineData("math 5", "sum(,x,,)")]
+    [InlineData("4 2nd U 1 ▼ 2 ▶ math 1", "4␣1⁄2▸n/d◂▸Un/d")]
     [InlineData("n/d", "⁄")]
     [InlineData("1 + n/d 2", "1+2⁄")]
     [InlineData("2nd √", "√()")]
@@ -276,7 +286,10 @@ public class ClassicTests
     private static void AddOperand(Row row, Random random, int depth)
     {
         Row Field() => CreateRow(random, depth - 1);
-        switch (random.Next(depth > 0 ? 19 : 6))
+
+        // Mostly a digit: most other bounds are no whole numbers.
+        Row Bound() => random.Next(8) == 0 ? Field() : new Row(new Symbol($"{random.Next(10)}"));
+        switch (random.Next(depth > 0 ? 23 : 6))
         {
             case 4:
                 row.Add(new Symbol(random.Next(2) == 0 ? "x" : "y"));
@@ -317,6 +330,23 @@ public class ClassicTests
                 break;
             case 18:
                 row.Add(new LogarithmTemplate(Field(), Field()));
+                break;
+            case 19:
+                row.Add(new AbsoluteTemplate(Field()));
+                break;
+            case 20 or 21:
+                row.Add(new SeriesTemplate(isProduct: random.Next(2) == 0, Bound(), Bound(), Field()));
+                break;
+            case 22:
+                // sum( or prod( of Classic, now and then without its last argument.
+                row.Add(new Symbol(random.Next(2) == 0 ? Symbol.Sum : Symbol.Product));
+                Row[] parts = [Field(), new Row(new Symbol(random.Next(2) == 0 ? "x" : "y")), Bound(), Bound()];
+                foreach (var item in parts.Take(random.Next(20) == 0 ? 3 : 4).SelectMany((part, i) => i > 0 ? part.Items.Prepend(new Symbol(Symbol.Comma)) : part.Items).ToList())
+                {
+                    row.Add(item.Clone());
+                }
+
+                row.Add(new Symbol(Symbol.Close));
                 break;
             case 14 or 15:
                 // Now and then with a wrong number of arguments, and without the closing parenthesis.

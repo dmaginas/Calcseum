@@ -18,6 +18,8 @@ namespace Calcseum.Ti30xPlus.Tests;
 /// The text form of the entry is that of the plan of story 1: <c>{a/b}</c>, <c>w{a/b}</c>, <c>√{x}</c>,
 /// <c>{n}√{x}</c>, <c>^{n}</c>, and in Classic <c>a⁄b</c>, <c>w␣a⁄b</c>, <c>√(x)</c>, <c>nˣ√x</c>, <c>x^n</c>, <c>x⁻¹</c>; a function is
 /// <c>sin⁻¹(x)</c> or <c>P▸Rx(r,θ)</c>, a unit sign <c>30°</c>, <c>2πʳ</c>;
+/// the value between the bars of abs is <c>|x|</c>, which only <c>&lt; &gt;</c> can check in the entry line, a sum or a product
+/// <c>Σ_{1}^{4}(x*2)</c> or <c>Π_{1}^{5}(x)</c>, and in Classic <c>abs(x)</c>, <c>sum(x*2,x,1,4)</c>, <c>prod(x,x,1,5)</c>;
 /// a logarithm or a power of e or 10 is <c>log_{2}(8)</c>, <c>e^{x}</c>, <c>⏨^{x}</c>, and in Classic <c>logBASE(8,2)</c>, <c>e^(x)</c>, <c>⏨^(x)</c>; × is <c>*</c>, ÷ <c>/</c>, − <c>-</c>, and the negative sign <c>⁻</c>.
 /// </summary>
 internal static class Keys
@@ -147,7 +149,8 @@ internal static class Keys
             return "no pair";
         }
 
-        return lines[^2].StartsWith('|') && lines.Count >= 3 ? lines[^3] + lines[^2] : lines[^2];
+        // The bars of abs start a line too; a line with only the result has no second bar.
+        return lines[^2].LastIndexOf('|') == 0 && lines.Count >= 3 ? lines[^3] + lines[^2] : lines[^2];
     }
 
     public static string ReadSigns(Ti30xScreen screen)

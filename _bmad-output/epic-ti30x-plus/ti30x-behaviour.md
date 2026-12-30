@@ -601,7 +601,7 @@ What no source shows, story 9 chose as follows. A test that relies on one names 
 - **Functions as symbols:** `sin(`, `P▸Rx(`, and each other function is one symbol with an open parenthesis, in MathPrint and in Classic. The cursor passes it, delete removes it, and typing replaces it as a whole. enter closes the parenthesis (D11). A template takes the function with its argument, as it takes a parenthesis.
 - **Multi-tap:** as that of π e i (Own choices of story 2): any other key, also 2nd, ends it and works; ▶ only ends it, as in sin ▶ sin.
 - **Menu:** it opens with the first item chosen, also after a change of the tab. ▶ on R◂▸P goes to MATH. ▲, ▼, ↑, and the scrolling work as in RECALL VAR. clear and 2nd [quit] go back to the entry as it was; all other keys do nothing, also after 2nd. math also opens it from the history, not from an error message or another menu.
-- **MATH and NUM:** their items are shown and can be chosen, but enter and the numbers do nothing until story 14.
+- **MATH and NUM:** their items did nothing in story 9; story 14 built them.
 - **Typing from the menu:** a sign or a function replaces the character under the cursor, as a key does; insert stays on. °, ′, ″, r, g, and ▸DMS on an empty line put `ans` before them; the functions and the comma do not.
 - **Units:** x° is x·π/180 in RAD and x·10/9 in GRAD, xʳ is x·180/π in DEG, xᵍ is x·9/10 in DEG, each step exact where the values are: 30° alone gives π over 6 in RAD.
 - **One angle:** a number with ′ or ″ right behind °, or with ″ right behind ′, is added to the angle: 1°30′ is 1.5. Any other value there is multiplied: 2°3 gives 6. A part may be 60 or more, and ′ or ″ may stand alone. A negative sign counts for the whole angle.
@@ -754,16 +754,29 @@ What no source shows, story 14 chose as follows. A test that relies on one names
 - **lcm and gcd:** both values are whole numbers of 0 or more, else Domain. gcd(0,5) is 5, gcd(0,0) is 0, and lcm with 0 is 0. An lcm outside of the range gives Overflow.
 - **Variable of a sum:** it is always x in the template. In Classic, the second argument is one of the eight variables and nothing else, else Syntax. In the expression, the variable stands for the running whole number; the stored variable keeps its value, and the bounds see the stored one. In a sum inside a sum, the inner x hides the outer one.
 - **Bounds:** they are whole numbers, also below 0, else Domain. A bound with a point makes the result decimal.
-- **Terms:** they are added or multiplied with the rules of + and ×, so exact terms give an exact result: 1 over x from 1 to 4 gives 25 over 12. A decimal result is rounded to 13 digits only once, at the end. More than 50 different roots make a sum decimal.
+- **Terms:** they are added or multiplied with the rules of + and ×, so exact terms give an exact result: 1 over x from 1 to 4 gives 25 over 12. A decimal result is rounded to 13 digits only once, at the end.
 - **Long sums:** the calculator has no clock and the key on ends nothing here, so an entry evaluates at most 10000 terms, those of nested sums multiplied. One more gives Break, the message of the guidebook for an evaluation that was ended.
 - **round:** the number of decimals is a whole number from 0 to 9, as in FIX, else Domain. Ties go away from zero. The result is a decimal number, also for a fraction or a root.
 - **iPart, fPart, int:** iPart cuts towards zero, so iPart(-5.6) is -5 and fPart(-5.6) is -0.6. fPart is the value minus its iPart by the rules of −: fPart(7 over 2) is 1 over 2, fPart(√5) is -2+√5.
-- **mod:** a − b × int(a ÷ b), so the result has the sign of b: mod(-17,12) is 7. The values need not be whole: mod(7 over 2,1) is 1 over 2. b = 0 gives Division by 0.
+- **mod:** a − b × int(a ÷ b), so the result has the sign of b: mod(-17,12) is 7. The values need not be whole: mod(7 over 2,1) is 1 over 2. Where int(a ÷ b) is 0, the result is a itself, so mod(π,4) is π. b = 0 gives Division by 0.
 - **Exact values:** abs, min, max, iPart, fPart, int, mod, lcm, and gcd keep an exact value exact. If one value is decimal, the result is decimal: min(1 over 2,.7) gives `0.5`.
 - **Errors:** Argument for a wrong number of arguments, also of sum( and prod(. Syntax for an empty field or argument and for i, until story 5. The bounds are evaluated before the expression, also in Classic.
 - **From MathPrint into one line:** the templates become `abs(…)`, `sum(…,x,lower,upper)`, and `prod(…,x,lower,upper)`, without parentheses around them.
 - **Drawing:** a bar of abs takes one place and is as high as the value. Σ and Π take one place of the normal font, with the bounds centred above and below. Each character of a function takes one place, and so does ◂▸: ▸n/d◂▸Un/d takes nine.
 - **Text form:** for tests, `|⁻√{5}|`, `Σ_{1}^{4}(x*2)`, and `Π_{1}^{5}({1/x})`; in Classic as on the screen.
+
+The build added:
+
+- **Counting of terms:** in nested sums, only the innermost terms count, so 100 times 100 terms are allowed and 100 times 101 give Break. The terms of sums beside each other are added.
+- **Terms with much work:** Break also comes if the terms together take too much work, although they are not more than 10000. The work of each step is estimated without a clock, so that an entry always gives the same. 10000 terms are possible for polynomials such as x²+x³ and for a few functions or roots in each term, sin(x)+cos(x) or √x+√(x+1) for example; (1+√2) to the power −200 gives Break there, but not in 1000 terms, and so does x with 150 times % behind it.
+- **Many roots:** a step whose result has more than 50 different roots goes on as a decimal number, in every entry and not only in a sum or a product, so that no power takes long: √1+√2+… to √80, squared three times, gives 2.87940918E21.
+- **▸n/d◂▸Un/d:** the parentheses that enter puts around a mixed number after its sign do not count, so `⁻(4 1/2)▸n/d◂▸Un/d` still is nothing but a mixed number. A variable that holds a mixed number counts as its value, so x▸n/d◂▸Un/d shows a mixed number.
+- **Decimal numbers with a whole value:** ▸Pfactor, lcm, gcd, the bounds, and the decimals of round take them as whole numbers: 72.▸Pfactor gives 2³*3².
+- **Digits of irrational values:** the functions of NUM take a root or π with all its digits. fPart does so too where the rules of − make its result decimal: fPart(1E20π) gives `0.264338328`.
+- **Values of terms:** in the expression, the variable is an exact whole number, also if a bound has a point; only the result is decimal then.
+- **Range of a sum:** each step has the range of numbers, so a sum or a product that leaves it on the way gives Overflow.
+- **Order of the errors:** in a sum or a product, an empty field comes first, in Classic also a wrong number of arguments and a wrong variable; then the lower bound, the upper bound, and the expression follow.
+- **Comma in a field:** as in story 13, a comma in a field of abs, sum, or prod gives Syntax in MathPrint and can give Argument in one line.
 
 ## Readings of the device
 

@@ -3,14 +3,14 @@ title: 'Users calculate with the MATH menus on a TI-30X Plus'
 type: feature
 ticket: '14'
 created: '2026-12-30'
-status: ready-for-dev
-baseline_revision: ''
+status: built
+baseline_revision: '4fd5c3c0c4ad4fc682027f2fe13ad3d44f3b4871'
 route: 'full'
 route_source: 'auto'
 risk: 'medium'
-review: ''
-review_source: ''
-lenses_ran: []
+review: quick
+review_source: pinned
+lenses_ran: ['quick']
 review_loop_iteration: 0
 context: ['_bmad-output/epic-ti30x-plus/ti30x-behaviour.md', '_bmad-output/epic-ti30x-plus/tickets/story-users-calculate-with-the-math-menus-on-a-ti-30x-plus.md']
 ---
@@ -74,14 +74,14 @@ Paths without a folder are in `src/Calcseum.Ti30xPlus/`.
 ## Tasks & Acceptance
 
 **Execution:**
-- [ ] `MathMenu.cs`, `Items.cs`, `Ti30xCalculator.cs`, `NumberFunctions.cs` (new) -- tracer bullet: math 2 6 2nd [,] 9 ) enter gives 18 -- REQ-08, REQ-09
-- [ ] `NumberFunctions.cs`, `Items.cs` -- lcm, gcd, abs, round, iPart, fPart, int, min, max, mod, and their domains -- REQ-09, REQ-10
-- [ ] `Items.cs`, `Entry.cs`, `Evaluator.cs`, `Ti30xCalculator.cs`, `Ti30xError.cs` -- the templates abs, sum, and prod, their Classic functions, the running variable, the limit of terms -- REQ-08, REQ-09, REQ-10
-- [ ] `Evaluator.cs`, `Ti30xResult.cs`, `Screens.cs` -- ▸n/d◂▸Un/d and ▸Pfactor, their forms in RECALL VAR, wide results, Break -- REQ-09, REQ-10
-- [ ] `ClassicForm.cs` -- the templates in one line -- REQ-08
-- [ ] `Layout.cs`, `DotFont.cs` -- bars, Σ and Π with their bounds, ▸n/d◂▸Un/d in nine places -- REQ-08
-- [ ] `tests/cases/ti-30x-plus.json`, `tests/Calcseum.Ti30xPlus.Tests/`, `tests/Calcseum.Ti30xPlus.Plugin.Tests/` -- each row of Examples and of Verification with its source; unit tests of `NumberFunctions`; layout tests; the random entries of `ClassicTests` also with the new forms; a click test with the menu -- proof
-- [ ] `ti30x-behaviour.md`, `CLAUDE.md`, `README.md` -- further own choices, the lines of story 9 on MATH and NUM, state of the model -- documentation
+- [x] `MathMenu.cs`, `Items.cs`, `Ti30xCalculator.cs`, `NumberFunctions.cs` (new) -- tracer bullet: math 2 6 2nd [,] 9 ) enter gives 18 -- REQ-08, REQ-09
+- [x] `NumberFunctions.cs`, `Items.cs` -- lcm, gcd, abs, round, iPart, fPart, int, min, max, mod, and their domains -- REQ-09, REQ-10
+- [x] `Items.cs`, `Entry.cs`, `Evaluator.cs`, `Ti30xCalculator.cs`, `Ti30xError.cs` -- the templates abs, sum, and prod, their Classic functions, the running variable, the limit of terms -- REQ-08, REQ-09, REQ-10
+- [x] `Evaluator.cs`, `Ti30xResult.cs`, `Screens.cs` -- ▸n/d◂▸Un/d and ▸Pfactor, their forms in RECALL VAR, wide results, Break -- REQ-09, REQ-10
+- [x] `ClassicForm.cs` -- the templates in one line -- REQ-08
+- [x] `Layout.cs`, `DotFont.cs` -- bars, Σ and Π with their bounds, ▸n/d◂▸Un/d in nine places -- REQ-08
+- [x] `tests/cases/ti-30x-plus.json`, `tests/Calcseum.Ti30xPlus.Tests/`, `tests/Calcseum.Ti30xPlus.Plugin.Tests/` -- each row of Examples and of Verification with its source; unit tests of `NumberFunctions`; layout tests; the random entries of `ClassicTests` also with the new forms; a click test with the menu -- proof
+- [x] `ti30x-behaviour.md`, `CLAUDE.md`, `README.md` -- further own choices, the lines of story 9 on MATH and NUM, state of the model -- documentation
 
 **Acceptance Criteria:**
 - REQ-09: WHEN the user types math 5 1 ▶ 4 ▶ x × 2 enter, the TI-30X Plus shall show `20`.
@@ -90,9 +90,26 @@ Paths without a folder are in `src/Calcseum.Ti30xPlus/`.
 
 ## Implementation Notes
 
+- `Series.cs` (new, beside `NumberFunctions.cs`) holds the loop of sum and prod and `TermCount`, the limit of terms.
+- 10000 terms alone did not keep an entry short: (1+√2) to the power −200 took 24 s, √(1E99+x) 22 s. `TermCount` therefore also adds up an estimate of the work of each step inside a loop, without a clock, and gives Break.
+- `Surd.SplitSquare` in `Forms.cs` divides only by primes and in 64 bits where it can; its results are the same.
+- After the review, `Surd.IsTooLong` also limits the different roots to 50, and `Powers.ExactPower` squares, so that no power of a long sum of roots blocks the app.
+- `Keys.ReadNewestPair` of the tests knows the bars of abs; the entry line with bars is checked with `< >`.
+
 ## Plan Change Log
 
 ## Review Triage Log
+
+| Finding | Verdict | Route | Evidence |
+| --- | --- | --- | --- |
+| A power or product of a long sum of roots blocks the app | high | patch | Measured: the sum of √x from 1 to 50 to the power 1000, and that from 1 to 80 with x² three times, ran longer than 25 s. |
+| Steps in a term that are not counted as work | medium | patch | Measured: 74 and more times % in 10000 terms took 7.8 s, a chain of ⁄ in Classic 4.1 s, both without Break. |
+| Break for cheap terms, and late Break | medium | patch | Measured: x²+x³ over 10000 terms gives Break after 0.1 s of work; √x+√(x+1) gives it only after 6.2 s. |
+| mod with π beside another kind of value is decimal although the quotient is 0 | medium | patch | mod(π,4) gives 3.141592654; REQ-09 (Exact values) asks for π. |
+| Wrong digits of large multiples of π | false | reject | fPart(1E45π) gives 0.375105821, the value that the reviewer calls the true one; fPart(1E50π) is not 0. |
+| A fraction in a part of a mixed number in Classic | low | patch | 4␣(1⁄2)⁄2▸n/d◂▸Un/d shows 4␣1⁄4; a direct correction of the search. |
+| The comment of Break is incomplete | low | patch | It names only the number of terms. |
+| No test checks the time | medium | patch | The first two rows went unnoticed. |
 
 ## Design Notes
 

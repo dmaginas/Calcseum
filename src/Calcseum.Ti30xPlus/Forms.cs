@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using System.Numerics;
 
 namespace Calcseum.Ti30xPlus;
@@ -46,6 +47,19 @@ internal sealed class Surd : Form
 
     private static readonly BigInteger KnownSquarefree = BigInteger.Pow(LargestTrialDivisor + 1, 3);
 
+    /// <summary>The primes to search: a sum of roots does this for each of its terms.</summary>
+    private static readonly ImmutableArray<int> TrialDivisors =
+        [.. Enumerable.Range(2, LargestTrialDivisor - 1).Where(number => !Enumerable.Range(2, number).TakeWhile(divisor => divisor * divisor <= number).Any(divisor => number % divisor == 0))];
+
+    /// <summary>More different roots make a step decimal (own choice of story 14), so that no power or product takes long.</summary>
+    internal const int MostRoots = 50;
+
+    /// <summary>The digits that a sum may lose by terms that nearly cancel; more are calculated anew.</summary>
+    private const int LargestLoss = 10;
+
+    /// <summary>The value, once it was calculated: each step needs it more than once.</summary>
+    private Rational? _digits;
+
     private Surd(IReadOnlyList<(BigInteger Radicand, Rational Coefficient)> terms) => Terms = terms;
 
     /// <summary>The terms without zeros, in the order of the screen.</summary>
@@ -59,7 +73,8 @@ internal sealed class Surd : Form
         _ => null,
     };
 
-    public override bool IsTooLong => Terms.Any(term =>
+    /// <summary>A part has more than 300 digits, or the sum has more than 50 different roots.</summary>
+    public override bool IsTooLong => Terms.Count(term => !term.Radicand.IsOne) > MostRoots || Terms.Any(term =>
         Rational.CountDigits(term.Radicand) > LongestPart || CountDigits(term.Coefficient) > LongestPart);
 
     public static Surd Of(Rational value) => Create([(BigInteger.One, value)]);
@@ -100,11 +115,19 @@ internal sealed class Surd : Form
         }
 
         BigInteger root = BigInteger.One, free = BigInteger.One;
-        var divisor = 2;
-        for (; divisor <= LargestTrialDivisor && (BigInteger)divisor * divisor <= value; divisor += divisor == 2 ? 1 : 2)
+        var isPrime = false;
+        foreach (var divisor in TrialDivisors)
         {
+            if (divisor * divisor > value)
+            {
+                // Without a factor up to its root, the rest is 1 or a prime.
+                isPrime = true;
+                break;
+            }
+
+            // Numbers of 64 bits are divided much faster.
             var count = 0;
-            while ((value % divisor).IsZero)
+            while (value <= ulong.MaxValue ? (ulong)value % (ulong)divisor == 0 : (value % divisor).IsZero)
             {
                 value /= divisor;
                 count++;
@@ -125,8 +148,7 @@ internal sealed class Surd : Form
             return (root * square, free);
         }
 
-        // All prime factors left are above the divisor: below its cube, the rest is a prime or a product of two.
-        var isPrime = (BigInteger)divisor * divisor > value;
+        // All prime factors left are above the largest divisor: below its cube, the rest is a prime or a product of two.
         return isPrime || value < KnownSquarefree ? (root, free * value) : null;
     }
 
@@ -162,13 +184,15 @@ internal sealed class Surd : Form
         return Multiply(dividend, Create([(radicand, inverse)]));
     }
 
-    public override Rational Approximate()
+    public override Rational Approximate() => _digits ??= Calculate();
+
+    private Rational Calculate()
     {
         // Terms that nearly cancel lose as many digits as the sum lies below the coefficients: then once more with them.
         var digits = Terms.Max(term => CountDigits(term.Coefficient));
         var sum = Approximate(60 + digits);
         var lost = sum.IsZero ? 60 + (2 * digits) : digits - sum.Magnitude();
-        return lost > 0 ? Approximate(60 + digits + lost) : sum;
+        return lost > LargestLoss ? Approximate(60 + digits + lost) : sum;
     }
 
     private Rational Approximate(int places)

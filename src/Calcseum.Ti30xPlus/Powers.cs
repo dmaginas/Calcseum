@@ -169,10 +169,16 @@ internal static class Powers
             return null;
         }
 
+        // Squared once for each binary digit, so that also a sum of 50 roots takes only a moment.
         var power = Surd.Of(Rational.One);
-        for (var i = 0; i < exponent; i++)
+        for (var bit = (int)exponent.GetBitLength() - 1; bit >= 0; bit--)
         {
-            power = Surd.Multiply(power, surd);
+            power = Surd.Multiply(power, power);
+            if (!power.IsTooLong && !((exponent >> bit) & 1).IsZero)
+            {
+                power = Surd.Multiply(power, surd);
+            }
+
             if (power.IsTooLong)
             {
                 return null;

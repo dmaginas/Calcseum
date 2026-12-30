@@ -217,6 +217,21 @@ public class Ti30xWindowTests
         Assert.Equal("⏨^{log(2)}|2", Screen(window).Lines[^2]);
     }
 
+    /// <summary>REQ-08, REQ-09, p. 21: math 5 1 ▶ 4 ▶ x × 2 enter, then 253 math 4 enter, by clicks.</summary>
+    [AvaloniaFact]
+    public void ClicksCalculateWithTheMathMenus()
+    {
+        var window = Open();
+        Click(window, Ti30xKey.Math);
+        Assert.Equal(["[MATH] NUM DMS R◂▸P", "1:▸n/d◂▸Un/d", "2:lcm(", "3↓gcd("], Screen(window).Lines);
+        Click(window, Ti30xKey.Digit5, Ti30xKey.Digit1, Ti30xKey.Right, Ti30xKey.Digit4, Ti30xKey.Right);
+        Click(window, Ti30xKey.Variable, Ti30xKey.Multiply, Ti30xKey.Digit2, Ti30xKey.Enter);
+        Assert.Equal(["Σ_{1}^{4}(x*2)|20", ""], Screen(window).Lines);
+
+        Click(window, Ti30xKey.Digit2, Ti30xKey.Digit5, Ti30xKey.Digit3, Ti30xKey.Math, Ti30xKey.Digit4, Ti30xKey.Enter);
+        Assert.Equal(["253▸Pfactor", "|11*23", ""], Screen(window).Lines.TakeLast(3));
+    }
+
     /// <summary>REQ-11, p. 2: each sign of the modes changes the status line above the same empty home screen.</summary>
     [AvaloniaFact]
     public void StatusLineShowsTheModes()
@@ -274,6 +289,10 @@ public class Ti30xWindowTests
                 Ti30xKey.Math, Ti30xKey.Right, Ti30xKey.Right, Ti30xKey.Digit5, Ti30xKey.Math, Ti30xKey.Left, Ti30xKey.Digit4,
             ],
             [Ti30xKey.Logarithm, Ti30xKey.Logarithm, Ti30xKey.Logarithm, Ti30xKey.PowerOfE, Ti30xKey.PowerOfE],
+            [Ti30xKey.Math, Ti30xKey.Digit5, Ti30xKey.Math, Ti30xKey.Digit6],
+            [Ti30xKey.Digit9, Ti30xKey.Fraction, Ti30xKey.Digit2, Ti30xKey.Right, Ti30xKey.Math, Ti30xKey.Digit1, Ti30xKey.Enter],
+            [Ti30xKey.Digit7, Ti30xKey.Digit2, Ti30xKey.Math, Ti30xKey.Digit4, Ti30xKey.Enter],
+            [Ti30xKey.Math, Ti30xKey.Right, Ti30xKey.Digit1, Ti30xKey.Math, Ti30xKey.Right, Ti30xKey.Digit2],
             [
                 Ti30xKey.Mode, .. Enumerable.Repeat(Ti30xKey.Down, 5), Ti30xKey.Right, Ti30xKey.Enter, Ti30xKey.Clear,
                 Ti30xKey.Logarithm, Ti30xKey.Logarithm, Ti30xKey.Logarithm, Ti30xKey.PowerOfE, Ti30xKey.PowerOfE,

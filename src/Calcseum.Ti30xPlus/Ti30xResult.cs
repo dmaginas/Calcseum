@@ -6,15 +6,15 @@ namespace Calcseum.Ti30xPlus;
 
 /// <summary>
 /// The result of an entry as the screen shows it: a reduced improper fraction (section Fractions), an exact root or
-/// multiple of π (section Exact results), an angle in degrees, minutes, and seconds, or a decimal number of at most 10
+/// multiple of π (section Exact results), an angle in degrees, minutes, and seconds, a mixed number, prime factors, or a decimal number of at most 10
 /// digits (section Digits).
 /// </summary>
 /// <param name="Value">The whole value with its exact form, which the toggle shows in the other form.</param>
 /// <param name="Answer">What <c>ans</c> gets: an exact result stays exact, a decimal one gets 13 digits.</param>
 /// <param name="Shown">The result in the notation of the entry, which the screen lays out and enter in the history
 /// pastes: <c>{41/9}</c>, <c>2√{2}</c>, <c>{5π/6}</c>, <c>0.625</c>, <c>6.67E⁻11</c>,
-/// <c>1°30′0″</c>.</param>
-/// <param name="IsExact">A fraction, a root, a multiple of π, or an angle of ▸DMS is shown: a form that the modes leave
+/// <c>1°30′0″</c>, <c>4{1/2}</c>, <c>2^{3}×3</c>.</param>
+/// <param name="IsExact">A fraction, a root, a multiple of π, an angle of ▸DMS, a mixed number, or prime factors are shown: a form that the modes leave
 /// alone and that ◂▸≈ makes decimal. False for a decimal or whole number.</param>
 internal sealed record Ti30xResult(Value Value, Value Answer, Row Shown, bool IsExact)
 {
@@ -31,6 +31,9 @@ internal sealed record Ti30xResult(Value Value, Value Answer, Row Shown, bool Is
 
     /// <summary>False for <c>i</c>, which has no other form (own choice until story 5).</summary>
     public bool CanToggle { get; private init; } = true;
+
+    /// <summary>A mixed number is shown, in MathPrint or in Classic.</summary>
+    public bool IsMixed => Shown.Items.Any(item => item is MixedTemplate or Symbol { Text: Symbol.MixedSpace });
 
     /// <summary>The text form, with <c>-</c> for the negative sign: <c>-{2/3}</c>, <c>6.67E-11</c>.</summary>
     public string Text => Shown.ToText().Replace(Symbol.Negative, "-", StringComparison.Ordinal);
@@ -125,13 +128,60 @@ internal sealed record Ti30xResult(Value Value, Value Answer, Row Shown, bool Is
         return this with { Shown = DigitRow(text), IsExact = true };
     }
 
+    /// <summary>
+    /// ▸n/d◂▸Un/d: a fraction above 1 or below −1 as a mixed number, with the sign before its whole number; every other
+    /// result stays (own choice). The value and <c>ans</c> are the same.
+    /// </summary>
+    public Ti30xResult ToMixed()
+    {
+        var number = Value.Number;
+        if (!IsExact || !Value.IsRational || number.Abs() < Rational.One)
+        {
+            return this;
+        }
+
+        var whole = BigInteger.DivRem(BigInteger.Abs(number.Numerator), number.Denominator, out var rest);
+        var row = DigitRow(number.Sign < 0 ? "-" : "");
+        row.Add(new MixedTemplate(DigitRow($"{whole}"), DigitRow($"{rest}"), DigitRow($"{number.Denominator}")));
+        return this with { Shown = row };
+    }
+
+    /// <summary>
+    /// ▸Pfactor: the prime factors with × between them, equal ones as a power; 1 and a prime number show themselves (own
+    /// choice). The value and <c>ans</c> are the same.
+    /// </summary>
+    /// <exception cref="Ti30xException">Domain for a value that is no whole number from 1 to 9999999999.</exception>
+    public Ti30xResult ToFactors()
+    {
+        var row = new Row();
+        foreach (var (prime, count) in NumberFunctions.PrimeFactors(Value))
+        {
+            if (row.Count > 0)
+            {
+                row.Add(new Symbol(Symbol.Multiply));
+            }
+
+            foreach (var digit in $"{prime}")
+            {
+                row.Add(new Symbol($"{digit}"));
+            }
+
+            if (count > 1)
+            {
+                row.Add(new PowerTemplate(DigitRow($"{count}")));
+            }
+        }
+
+        return this with { Shown = row.Count > 0 ? row : DigitRow("1"), IsExact = true };
+    }
+
     /// <summary><c>i</c> alone (D25); <c>ans</c> stays as it was (own choice until story 5).</summary>
     public static Ti30xResult Imaginary(Value answer) =>
         new(answer, answer, new Row(new Symbol(Symbol.Imaginary)), IsExact: false) { CanToggle = false };
 
     /// <summary>
-    /// The result as the modes show it: a decimal or whole number in this form, from its 13 digits; an exact result, an
-    /// angle of ▸DMS, and <c>i</c> stay (REQ-11, p. 24). The values stay in full.
+    /// The result as the modes show it: a decimal or whole number in this form, from its 13 digits; an exact result, prime
+    /// factors, an angle of ▸DMS, and <c>i</c> stay (REQ-11, p. 24). The values stay in full.
     /// </summary>
     public Ti30xResult In(NumberFormat format) =>
         IsExact || !CanToggle ? this : this with { Shown = DigitRow(format.Format(Answer.Number)) };
