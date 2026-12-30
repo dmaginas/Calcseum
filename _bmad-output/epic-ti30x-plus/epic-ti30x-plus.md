@@ -73,7 +73,10 @@ The user calculates on the TI-30X Plus, in MathPrint and in Classic, with all fu
 | **S10** | Desktop: variables, sto→, recall, clear var, and the multi-tap x key | REQ-08 (x), REQ-14 | INV-1, INV-2, INV-3 | none |
 | **S11** | Desktop: the MODE menu with angle unit, SCI, ENG, and FIX | REQ-11 | INV-1, INV-2, INV-3 | none |
 | **S12** | Desktop: Classic | REQ-04, REQ-05 (Classic), REQ-11 (CLASSIC) | INV-1, INV-2, INV-3 | none |
-| **S9** | Desktop: scientific functions, probability, and the MATH menus | REQ-08, REQ-09, REQ-10 | INV-1, INV-2, INV-3 | none |
+| **S9** | Desktop: trigonometric and hyperbolic functions, DMS, and R◂▸P | REQ-08, REQ-09, REQ-10 | INV-1, INV-2, INV-3 | none |
+| **S13** | Desktop: logarithms and powers of e and 10 | REQ-08, REQ-09, REQ-10 | INV-1, INV-2, INV-3 | none |
+| **S14** | Desktop: the menus MATH and NUM | REQ-08, REQ-09, REQ-10 | INV-1, INV-2, INV-3 | none |
+| **S15** | Desktop: probability | REQ-08, REQ-09, REQ-10 | INV-1, INV-2, INV-3 | none |
 | **S3** | Desktop: data editor, statistics, regressions, and distributions | REQ-15, REQ-16, REQ-17 | INV-1, INV-2, INV-3 | none |
 | **S4** | Desktop: table, stored operation, constants, and conversions | REQ-18, REQ-19, REQ-22 | INV-1, INV-2, INV-3 | none |
 | **S5** | Desktop: number bases and complex numbers | REQ-20, REQ-21 | INV-1, INV-2, INV-3 | none |
@@ -114,6 +117,7 @@ The user calculates on the TI-30X Plus, in MathPrint and in Classic, with all fu
 - Decision: 2026-12-29, Story 2 is split in three: exact results and the toggle key (2), variables (10), the MODE menu and Classic (11). Story 9 waits for all three.
 - Decision: 2026-12-30, Story 11 is split: the MODE menu stays story 11, Classic becomes story 12, because both work on their own. Story 9 waits for both.
 - Decision: 2026-12-30, The owner takes no more readings of the device. Gaps of the guidebook are closed by own choices in ti30x-behaviour.md.
+- Decision: 2026-12-30, Story 9 is split in four, because the parts work on their own: angles (9), logarithms (13), the menus MATH and NUM (14), and probability (15). Story 9 comes first, because the angle unit is set but has no effect yet.
 - The user owns a TI-30X Plus MathPrint (stated on 2026-12-29). Its readings are the second source after the guidebook.
 - The guidebook shows the screen after most examples. Its pictures give a display of 192 × 72 dots. The keys come from a photo of the device, which stays out of the repository.
 - Assumption: Digits that neither the guidebook nor the device shows are calculated, and the behaviour document names each such case as an own calculation.

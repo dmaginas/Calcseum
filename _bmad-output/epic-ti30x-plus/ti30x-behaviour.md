@@ -174,7 +174,7 @@ Default settings. Each row starts with clear unless it says "then". For the rows
 | 6 2nd [ⁿ√] 64 enter | ⁶√64 | 2 | 19 |
 | 3 enter ; 2nd [1/x] enter | 3 ; 1 over ans | 3 ; 1 over 3 | 20 |
 
-The same pages show examples with sto→, the MODE menu, π, and functions. They belong to the stories 2 and 9.
+The same pages show examples with sto→, the MODE menu, π, and functions. They belong to the stories 2, 9 to 11, and 13 to 15.
 
 ## Errors (p. 62 to 65)
 
@@ -295,7 +295,7 @@ Default settings. Each row starts with clear unless it says "then".
 | then ◂▸≈ | 1/8◂▸ | 0.125 | 5 |
 | 2nd [√] 3 x² + 7 x² enter | √(3²+7²) | √58 | 28 |
 
-The examples with FIX, SCI, and ENG belong to story 11, those with Classic to story 12, those with sin, tan⁻¹, abs, and prod to story 9, and those with sto→ and recall to story 10.
+The examples with FIX, SCI, and ENG belong to story 11, those with Classic to story 12, those with sin and tan⁻¹ to story 9, those with abs and prod to story 14, and those with sto→ and recall to story 10.
 
 ## Own choices of story 2
 
@@ -341,7 +341,7 @@ What no source shows, the build of story 2 chose as follows. A test that relies 
 - 2nd [clear var] shows the menu CLEAR VAR with `1:Yes` and `2:No`; 1 sets all eight variables to 0 (p. 12). Both go back to the home screen as it was, with the entry; `ans` stays (D31).
 - 2nd [reset] 2 clears the variables too (p. 11).
 - The variables stay after the calculator is switched off (p. 1); this is the matter of story 6.
-- Which value the statistics, the table, and the expression evaluator write into the variables (p. 29, 45, 54) is the matter of the stories 3 and 4. Storing into rand (p. 43) is the matter of story 9.
+- Which value the statistics, the table, and the expression evaluator write into the variables (p. 29, 45, 54) is the matter of the stories 3 and 4. Storing into rand (p. 43) is the matter of story 15.
 
 ## Examples of the guidebook for story 10
 
@@ -357,7 +357,7 @@ Default settings. Each row starts with clear unless it says "then".
 | then x x enter | y | 225 | 13 |
 | then ÷ 4 enter | ans/4 | 56.25 | 13 |
 
-The examples of p. 13 and 14 with 350 × 560 and 340 × 610 use ENG and belong to story 11; p. 22 with iPart and fPart to story 9.
+The examples of p. 13 and 14 with 350 × 560 and 340 × 610 use ENG and belong to story 11; p. 22 with iPart and fPart to story 14.
 
 ## Own choices of story 10
 
@@ -491,7 +491,7 @@ CLASSIC is set (mode ▼ ▼ ▼ ▼ ▼ ▶ enter clear), else the default sett
 | 4 2nd [U n/d] 1 n/d 2 2nd [f◂▸d] enter | 4␣1⁄2▸f◂▸d | 4.5 | 17 |
 | ( 2 x² − 1 ) n/d ( 2 x² + 1 ) enter | (2²-1)⁄(2²+1) | 3⁄5, in the next line | 17 |
 
-The example 9 n/d 2 math 1 (p. 17) belongs to story 9.
+The example 9 n/d 2 math 1 (p. 17) belongs to story 14.
 
 ## Own choices of story 12
 
