@@ -3,14 +3,14 @@ title: 'Users keep data in lists on a TI-30X Plus'
 type: feature
 ticket: '3'
 created: '2026-12-30'
-status: ready-for-dev
-baseline_revision: ''
+status: built
+baseline_revision: '6c3d8fae1ff58508e57751b3e671f8ee69cad906'
 route: 'full'
 route_source: 'auto'
 risk: 'medium'
-review: ''
-review_source: ''
-lenses_ran: []
+review: quick
+review_source: pinned
+lenses_ran: [quick]
 review_loop_iteration: 0
 context: ['_bmad-output/epic-ti30x-plus/ti30x-behaviour.md', '_bmad-output/epic-ti30x-plus/tickets/story-users-keep-data-in-lists-on-a-ti-30x-plus.md']
 ---
@@ -74,14 +74,14 @@ Paths without a folder are in `src/Calcseum.Ti30xPlus/`.
 ## Tasks & Acceptance
 
 **Execution:**
-- [ ] `DataEditor.cs` (new), `Ti30xCalculator.cs`, `Screens.cs`, `DotFont.cs` -- tracer bullet: data 45 ▼ 55 enter shows both elements and `L1(3)=`, 2nd [quit] goes home -- REQ-16
-- [ ] `Ti30xCalculator.cs` -- the way back of menus and errors to the editor; typing, multi-tap, recall, and paste into the edit line in the symbols of Classic -- REQ-16, REQ-10
-- [ ] `DataEditor.cs`, `Ti30xCalculator.cs`, `Evaluator.cs` -- moving, 50 elements, delete, clear, enter on an element, →x, ◂▸≈, ignored conversions, reset -- REQ-16
-- [ ] `CellFormat.cs` (new) -- the seven characters of a cell in each mode -- REQ-16
-- [ ] `DataMenu.cs` (new), `Screens.cs`, `Ti30xCalculator.cs` -- the menu CLR, FORMULA, OPS -- REQ-08
-- [ ] `Ti30xScreen.cs`, `src/Calcseum.Ti30xPlus.Plugin/DotDisplay.cs` -- the marks L1 to L3 and the place of GRAD -- REQ-16
-- [ ] `tests/cases/ti-30x-plus.json`, `tests/Calcseum.Ti30xPlus.Tests/`, `tests/Calcseum.Ti30xPlus.Plugin.Tests/` -- each row of Examples and of Verification with its source; unit tests of `DataEditor` and `CellFormat`; layout tests with the measures; a click test; the signs of the status line do not overlap -- proof
-- [ ] `ti30x-behaviour.md`, `CLAUDE.md`, `README.md` -- further own choices, state of the model -- documentation
+- [x] `DataEditor.cs` (new), `Ti30xCalculator.cs`, `Screens.cs`, `DotFont.cs` -- tracer bullet: data 45 ▼ 55 enter shows both elements and `L1(3)=`, 2nd [quit] goes home -- REQ-16
+- [x] `Ti30xCalculator.cs` -- the way back of menus and errors to the editor; typing, multi-tap, recall, and paste into the edit line in the symbols of Classic -- REQ-16, REQ-10
+- [x] `DataEditor.cs`, `Ti30xCalculator.cs`, `Evaluator.cs` -- moving, 50 elements, delete, clear, enter on an element, →x, ◂▸≈, ignored conversions, reset -- REQ-16
+- [x] `CellFormat.cs` (new) -- the seven characters of a cell in each mode -- REQ-16
+- [x] `DataMenu.cs` (new), `Screens.cs`, `Ti30xCalculator.cs` -- the menu CLR, FORMULA, OPS -- REQ-08
+- [x] `Ti30xScreen.cs`, `src/Calcseum.Ti30xPlus.Plugin/DotDisplay.cs` -- the marks L1 to L3 and the place of GRAD -- REQ-16
+- [x] `tests/cases/ti-30x-plus.json`, `tests/Calcseum.Ti30xPlus.Tests/`, `tests/Calcseum.Ti30xPlus.Plugin.Tests/` -- each row of Examples and of Verification with its source; unit tests of `DataEditor` and `CellFormat`; layout tests with the measures; a click test; the signs of the status line do not overlap -- proof
+- [x] `ti30x-behaviour.md`, `CLAUDE.md`, `README.md` -- further own choices, state of the model -- documentation
 
 **Acceptance Criteria:**
 - REQ-16: WHEN the user types data 45 ▼ 55 ▼ ▶ 30 ▼ 25 ▼, the TI-30X Plus shall show both lists and the edit line `L2(3)=`.
@@ -92,9 +92,19 @@ Paths without a folder are in `src/Calcseum.Ti30xPlus/`.
 
 ## Implementation Notes
 
+- `Entry` in `Ti30xCalculator` is the entry of the open screen; `PressForEntry` and `PressSecondForEntry` hold the shared keys, `PressAtHome`, `PressOnCell`, and `PressInEditLine` what differs.
+- 2nd [quit] leaves the editor in one place in `Press`, also from its menus and errors.
+- The place of 2ND would lie under the mark L1, so it moves to the right while the marks are shown; the other screens keep it.
+- `ClassicTests.EntriesOfTheSharedCasesKeepTheirValueInOneLine` leaves out entries of the data editor, because they have no MathPrint form.
+
 ## Plan Change Log
 
 ## Review Triage Log
+
+| Finding | Verdict | Route | Evidence |
+| --- | --- | --- | --- |
+| Adding only →v to an opened decimal value cuts the cell and the variable to 10 digits | medium | patch | `TakeOver` evaluated the shown digits. Now the variable gets the stored value and the cell keeps it; a new case checks it. |
+| A conversion typed behind an opened decimal value works on its 10 digits, and no document says so | low | patch | It is so with RECALL VAR too, and ◂▸≈ on the cell uses all digits. Written down under "The build added", with a case. |
 
 ## Design Notes
 

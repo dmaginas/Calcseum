@@ -26,6 +26,9 @@ internal sealed class DotFont
     public static readonly DotFont Large = new(2, 12, 16, 1, 1);
     public static readonly DotFont Small = new(1, 6, 8, 0, 0);
 
+    /// <summary>The small characters in the wider places of the data editor (section Measures of the data editor).</summary>
+    public static readonly DotFont Editor = new(1, 8, 12, 1, 2);
+
     private static readonly FrozenDictionary<char, string> Glyphs = new Dictionary<char, string[]>
     {
         [' '] = [".....", ".....", ".....", ".....", ".....", ".....", "....."],

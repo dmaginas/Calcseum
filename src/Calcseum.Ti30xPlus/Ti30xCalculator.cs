@@ -4,19 +4,22 @@ namespace Calcseum.Ti30xPlus;
 
 /// <summary>
 /// The TI-30X Plus MathPrint after its guidebook and the readings of the device (ti30x-behaviour.md), as far as the
-/// stories 1, 2, and 9 to 15 of its epic go: the entry in MathPrint and in Classic, the order of operations, the history,
+/// stories 1 to 3 and 9 to 15 of its epic go: the entry in MathPrint and in Classic, the order of operations, the history,
 /// fractions, powers, and roots, exact roots and multiples of π, the toggle ◂▸≈, the eight variables with sto→, RECALL VAR, and CLEAR VAR,
 /// the MODE menu with the angle unit, SCI, ENG, FIX, and CLASSIC, the trigonometric and hyperbolic functions with the
 /// tabs DMS and R◂▸P of the menu math, logarithms and powers of e and 10, the tabs MATH and NUM, and factorials, combinations,
-/// permutations, and random numbers. The keys of later stories do nothing. It has no clock, no random source, and no state
-/// outside itself (INV-3).
+/// permutations, random numbers, and the data editor with its three lists. The keys of later stories do
+/// nothing. It has no clock, no random source, and no state outside itself (INV-3).
 /// </summary>
 public sealed class Ti30xCalculator
 {
     /// <summary>The history holds 37 entries (D4; decision of 2026-12-29: whatever their length).</summary>
     public const int HistoryLength = 37;
 
-    private readonly Entry _entry = new();
+    private readonly Entry _homeEntry = new();
+
+    /// <summary>The edit line of the data editor; the entry of the home screen waits meanwhile (own choice).</summary>
+    private readonly Entry _editLine = new();
     private readonly List<HistoryPair> _history = [];
     private Mode _mode = Mode.Home;
     private bool _second;
@@ -41,6 +44,23 @@ public sealed class Ti30xCalculator
 
     /// <summary>The results that the eight variables keep, in the order of <see cref="Symbol.Variables"/>.</summary>
     private readonly Ti30xResult[] _variables = new Ti30xResult[Symbol.Variables.Length];
+
+    private readonly DataEditor _data = new();
+
+    /// <summary>
+    /// The data editor is open, and not the home screen: menus and errors go back to it, and keys type into its edit line.
+    /// </summary>
+    private bool _isEditorOpen;
+
+    /// <summary>The highlighted cell is being changed in the edit line, which may be empty.</summary>
+    private bool _isEditing;
+
+    /// <summary>The value that enter opened in the edit line, as text; null for a new one.</summary>
+    private string? _openedText;
+
+    /// <summary>The open tab of the menu of the data editor, and the chosen item in it.</summary>
+    private int _dataTab;
+    private ListChoice _dataChoice;
 
     /// <summary>The first pair of the history that the screen shows; clear on an empty line hides the older ones.</summary>
     private int _shownFrom;
@@ -68,6 +88,7 @@ public sealed class Ti30xCalculator
 
     private enum Mode
     {
+        /// <summary>No menu and no error: the home screen, or the data editor if it is open.</summary>
         Home,
         History,
         Error,
@@ -78,7 +99,14 @@ public sealed class Ti30xCalculator
         ModeMenu,
         MathMenu,
         RandomMenu,
+        DataMenu,
     }
+
+    /// <summary>The entry that keys type into: that of the home screen, or the edit line of the data editor.</summary>
+    private Entry Entry => _isEditorOpen ? _editLine : _homeEntry;
+
+    /// <summary>Keys type the symbols of Classic: CLASSIC is set, or they type into the edit line (own choice).</summary>
+    private bool TypesClassic => _isEditorOpen || _settings.IsClassic;
 
     public Ti30xScreen Screen { get; private set; }
 
@@ -96,6 +124,12 @@ public sealed class Ti30xCalculator
             // 2nd pressed again takes 2nd back (p. 2).
             _second = !isSecond;
         }
+        else if (_isEditorOpen && isSecond && key == Ti30xKey.Mode)
+        {
+            // 2nd [quit] goes to the home screen, also from a menu or an error of the data editor (p. 6, 11, 46).
+            CloseEditor();
+            _mode = Mode.Home;
+        }
         else
         {
             switch (_mode)
@@ -107,7 +141,7 @@ public sealed class Ti30xCalculator
                     Tap(key);
                     break;
                 case Mode.Home:
-                    PressAtHome(key, isSecond);
+                    PressWithoutMenu(key, isSecond);
                     break;
                 case Mode.History:
                     PressInHistory(key, isSecond);
@@ -133,6 +167,9 @@ public sealed class Ti30xCalculator
                 case Mode.RandomMenu:
                     PressInRandomMenu(key, isSecond);
                     break;
+                case Mode.DataMenu:
+                    PressInDataMenu(key, isSecond);
+                    break;
                 case Mode.MemoryCleared:
                     // The screen stays until clear (D2).
                     if (key == Ti30xKey.Clear)
@@ -144,14 +181,106 @@ public sealed class Ti30xCalculator
             }
         }
 
+        // Whatever typed something, also an item of a menu, started to change the highlighted cell.
+        _isEditing |= _isEditorOpen && !_editLine.IsEmpty;
         Screen = BuildScreen();
     }
 
+    private void PressWithoutMenu(Ti30xKey key, bool isSecond)
+    {
+        if (!_isEditorOpen)
+        {
+            PressAtHome(key, isSecond);
+        }
+        else if (_isEditing)
+        {
+            PressInEditLine(key, isSecond);
+        }
+        else
+        {
+            PressOnCell(key, isSecond);
+        }
+    }
+
+    /// <summary>What only the home screen does; the other keys work as in the edit line of the data editor.</summary>
     private void PressAtHome(Ti30xKey key, bool isSecond)
+    {
+        switch (key, isSecond)
+        {
+            case (Ti30xKey.Toggle, false):
+                if (Entry.IsEmpty)
+                {
+                    ToggleLast();
+                }
+                else
+                {
+                    Type(Symbol.Toggle);
+                }
+
+                break;
+            case (Ti30xKey.Mode, false):
+                OpenModeMenu();
+                break;
+            case (Ti30xKey.Enter, false):
+                Entry.IsInserting = false;
+                Evaluate();
+                break;
+            case (Ti30xKey.Clear, false):
+                Entry.IsInserting = false;
+                if (Entry.IsEmpty)
+                {
+                    // clear on an empty line clears the screen; the history stays (p. 12).
+                    _shownFrom = _history.Count;
+                }
+                else
+                {
+                    Entry.Clear();
+                }
+
+                break;
+            case (Ti30xKey.Up, false):
+                Entry.IsInserting = false;
+                if (!Entry.MoveUp())
+                {
+                    OpenHistory();
+                }
+
+                break;
+            case (Ti30xKey.Down, false):
+                Entry.IsInserting = false;
+                Entry.MoveDown();
+                break;
+            case (Ti30xKey.Data, false):
+                // data opens the editor on L1(1) (p. 37), and ends insert here (own choice).
+                Entry.IsInserting = false;
+                _data.MoveToFirstCell();
+                _isEditorOpen = true;
+                break;
+            case (Ti30xKey.Mode, true):
+                // 2nd [quit] on the home screen leaves it as it is (own choice).
+                Entry.IsInserting = false;
+                break;
+            case (Ti30xKey.Up, true):
+                // 2nd ▲ goes to the history also from a denominator.
+                Entry.IsInserting = false;
+                OpenHistory();
+                break;
+            case (Ti30xKey.Down, true):
+                Entry.IsInserting = false;
+                Entry.MoveDown();
+                break;
+            default:
+                PressForEntry(key, isSecond);
+                break;
+        }
+    }
+
+    /// <summary>The keys that type, that move the cursor within a line, or that open a menu to type from.</summary>
+    private void PressForEntry(Ti30xKey key, bool isSecond)
     {
         if (isSecond)
         {
-            PressSecondAtHome(key);
+            PressSecondForEntry(key);
             return;
         }
 
@@ -199,29 +328,29 @@ public sealed class Ti30xCalculator
             case Ti30xKey.Square:
                 TypeAfterAnswer(Symbol.Square);
                 break;
-            case Ti30xKey.Power when _settings.IsClassic:
+            case Ti30xKey.Power when TypesClassic:
                 TypeAfterAnswer(Symbol.Power);
                 break;
             case Ti30xKey.Power:
                 PutAnswerFirst();
-                Refuse(_entry.InsertPower());
+                Refuse(Entry.InsertPower());
                 break;
-            case Ti30xKey.Fraction when _settings.IsClassic:
+            case Ti30xKey.Fraction when TypesClassic:
                 TypeAfterAnswer(Symbol.FractionSlash);
                 break;
             case Ti30xKey.Fraction:
-                Refuse(_entry.InsertFraction());
+                Refuse(Entry.InsertFraction());
                 break;
             case Ti30xKey.Pi or Ti30xKey.Variable or Ti30xKey.Sine or Ti30xKey.Cosine or Ti30xKey.Tangent
                 or Ti30xKey.Logarithm or Ti30xKey.PowerOfE:
                 // After a result, x starts a new entry without ans (D27), and so do the others.
-                Refuse(_entry.Put(Cycle(key)[0]));
+                Refuse(Entry.Put(Cycle(key)[0]));
                 _multiTap = _cursorFull ? null : key;
                 break;
             case Ti30xKey.Probability:
                 // On an empty line, ans stands before !, nCr, and nPr (own choice).
                 PutAnswerFirst();
-                Refuse(_entry.Put(Cycle(key)[0]));
+                Refuse(Entry.Put(Cycle(key)[0]));
                 _multiTap = _cursorFull ? null : key;
                 break;
             case Ti30xKey.Math:
@@ -231,127 +360,68 @@ public sealed class Ti30xCalculator
                 break;
             case Ti30xKey.Store:
                 // In a field of a template, sto→ types nothing (D30b); on an empty line it puts ans first (p. 13).
-                if (_entry.Row.Owner is null)
+                if (Entry.Row.Owner is null)
                 {
                     TypeAfterAnswer(Symbol.Store);
                 }
 
                 break;
-            case Ti30xKey.Toggle:
-                if (_entry.IsEmpty)
-                {
-                    ToggleLast();
-                }
-                else
-                {
-                    Type(Symbol.Toggle);
-                }
-
-                break;
-            case Ti30xKey.Mode:
-                // The menu opens on DEGREE (p. 28).
-                _entry.IsInserting = false;
-                (_modeRow, _modeItem) = (0, 0);
-                _mode = Mode.ModeMenu;
-                break;
-            case Ti30xKey.Enter:
-                _entry.IsInserting = false;
-                Evaluate();
-                break;
-            case Ti30xKey.Clear:
-                _entry.IsInserting = false;
-                if (_entry.IsEmpty)
-                {
-                    // clear on an empty line clears the screen; the history stays (p. 12).
-                    _shownFrom = _history.Count;
-                }
-                else
-                {
-                    _entry.Clear();
-                }
-
-                break;
             case Ti30xKey.Delete:
-                _entry.Delete();
+                Entry.Delete();
                 break;
             case Ti30xKey.Left:
-                _entry.IsInserting = false;
-                _entry.MoveLeft();
+                Entry.IsInserting = false;
+                Entry.MoveLeft();
                 break;
             case Ti30xKey.Right:
-                _entry.IsInserting = false;
-                _entry.MoveRight();
-                break;
-            case Ti30xKey.Up:
-                _entry.IsInserting = false;
-                if (!_entry.MoveUp())
-                {
-                    OpenHistory();
-                }
-
-                break;
-            case Ti30xKey.Down:
-                _entry.IsInserting = false;
-                _entry.MoveDown();
+                Entry.IsInserting = false;
+                Entry.MoveRight();
                 break;
         }
     }
 
-    private void PressSecondAtHome(Ti30xKey key)
+    private void PressSecondForEntry(Ti30xKey key)
     {
         switch (key)
         {
-            case Ti30xKey.Mode:
-                // 2nd [quit] on the home screen leaves it as it is (own choice).
-                _entry.IsInserting = false;
-                break;
             case Ti30xKey.Delete:
-                _entry.IsInserting = true;
+                Entry.IsInserting = true;
                 break;
             case Ti30xKey.Left:
-                _entry.IsInserting = false;
-                _entry.MoveToStart();
+                Entry.IsInserting = false;
+                Entry.MoveToStart();
                 break;
             case Ti30xKey.Right:
-                _entry.IsInserting = false;
-                _entry.MoveToEnd();
-                break;
-            case Ti30xKey.Up:
-                // 2nd ▲ goes to the history also from a denominator.
-                _entry.IsInserting = false;
-                OpenHistory();
-                break;
-            case Ti30xKey.Down:
-                _entry.IsInserting = false;
-                _entry.MoveDown();
+                Entry.IsInserting = false;
+                Entry.MoveToEnd();
                 break;
             case Ti30xKey.Divide:
                 TypeAfterAnswer(Symbol.Percent);
                 break;
-            case Ti30xKey.Power when _settings.IsClassic:
+            case Ti30xKey.Power when TypesClassic:
                 TypeAfterAnswer(Symbol.Root);
                 break;
             case Ti30xKey.Power:
-                Refuse(_entry.InsertRoot());
+                Refuse(Entry.InsertRoot());
                 break;
-            case Ti30xKey.Fraction when _settings.IsClassic:
+            case Ti30xKey.Fraction when TypesClassic:
                 TypeAfterAnswer(Symbol.Reciprocal);
                 break;
             case Ti30xKey.Fraction:
                 PutAnswerFirst();
-                Refuse(_entry.InsertReciprocal());
+                Refuse(Entry.InsertReciprocal());
                 break;
-            case Ti30xKey.Square when _settings.IsClassic:
+            case Ti30xKey.Square when TypesClassic:
                 Type(Symbol.SquareRoot);
                 break;
             case Ti30xKey.Square:
-                Refuse(_entry.InsertSquareRoot());
+                Refuse(Entry.InsertSquareRoot());
                 break;
-            case Ti30xKey.Digit7 when _settings.IsClassic:
+            case Ti30xKey.Digit7 when TypesClassic:
                 Type(Symbol.MixedSpace);
                 break;
             case Ti30xKey.Digit7:
-                Refuse(_entry.InsertMixed());
+                Refuse(Entry.InsertMixed());
                 break;
             case Ti30xKey.Toggle:
                 TypeAfterAnswer(Symbol.Convert);
@@ -367,12 +437,12 @@ public sealed class Ti30xCalculator
                 _mode = Mode.ResetMenu;
                 break;
             case Ti30xKey.Store:
-                _entry.IsInserting = false;
+                Entry.IsInserting = false;
                 _recallChoice = default;
                 _mode = Mode.RecallMenu;
                 break;
             case Ti30xKey.Variable:
-                _entry.IsInserting = false;
+                Entry.IsInserting = false;
                 _clearChoice = 0;
                 _mode = Mode.ClearVarMenu;
                 break;
@@ -418,12 +488,12 @@ public sealed class Ti30xCalculator
         {
             // The device puts the cursor at the end of the entry (D9).
             _mode = Mode.Home;
-            _entry.MoveToEnd();
+            Entry.MoveToEnd();
         }
         else if (key == Ti30xKey.Mode && isSecond)
         {
             _mode = Mode.Home;
-            _entry.Clear();
+            Entry.Clear();
         }
     }
 
@@ -504,7 +574,7 @@ public sealed class Ti30xCalculator
         _mode = Mode.Home;
         try
         {
-            Refuse(_entry.Paste(ForPaste(_variables[variable].Shown)));
+            Refuse(Entry.Paste(ForPaste(_variables[variable].Shown)));
         }
         catch (Ti30xException exception)
         {
@@ -513,8 +583,8 @@ public sealed class Ti30xCalculator
     }
 
     /// <summary>
-    /// CLEAR VAR, like the menu RESET: 1 sets the eight variables to 0, 2 leaves them (p. 12); both go back to the home
-    /// screen with the entry, and <c>ans</c> stays (D31).
+    /// CLEAR VAR, like the menu RESET: 1 sets the eight variables to 0, 2 leaves them (p. 12); both go back to the
+    /// entry, and <c>ans</c> stays (D31).
     /// </summary>
     private void PressInClearVarMenu(Ti30xKey key, bool isSecond)
     {
@@ -625,7 +695,7 @@ public sealed class Ti30xCalculator
                 if (_settings.IsClassic && !wasClassic)
                 {
                     // The unfinished entry too stands in one line then, with the cursor at its end (own choice).
-                    _entry.Set(ClassicForm.Of(_entry.Top));
+                    Entry.Set(ClassicForm.Of(Entry.Top));
                 }
 
                 break;
@@ -652,41 +722,290 @@ public sealed class Ti30xCalculator
             return;
         }
 
-        var tabs = MathMenu.Tabs.Length;
-        var items = MathMenu.Tabs[_mathTab].Items;
+        if (key == Ti30xKey.Clear)
+        {
+            _mode = Mode.Home;
+        }
+        else if (ChooseInTabs(key, MathMenu.Titles, ref _mathTab, ref _mathChoice) is { } item)
+        {
+            TypeItem(MathMenu.Tabs[_mathTab].Items[item]);
+        }
+    }
+
+    /// <summary>▶, ◀, ▲, and ▼ in a menu with tabs.</summary>
+    /// <returns>The item of the open tab that enter or its number takes, counted from 0; null if none.</returns>
+    private static int? ChooseInTabs(Ti30xKey key, ImmutableArray<MenuTab> tabs, ref int tab, ref ListChoice choice)
+    {
+        var count = tabs[tab].Labels.Length;
         switch (key)
         {
             case Ti30xKey.Right:
-                (_mathTab, _mathChoice) = ((_mathTab + 1) % tabs, default);
-                break;
+                (tab, choice) = ((tab + 1) % tabs.Length, default);
+                return null;
             case Ti30xKey.Left:
-                (_mathTab, _mathChoice) = ((_mathTab + tabs - 1) % tabs, default);
-                break;
+                (tab, choice) = ((tab + tabs.Length - 1) % tabs.Length, default);
+                return null;
             case Ti30xKey.Up:
-                _mathChoice = _mathChoice.Up();
-                break;
+                choice = choice.Up();
+                return null;
             case Ti30xKey.Down:
-                _mathChoice = _mathChoice.Down(items.Length);
-                break;
+                choice = choice.Down(count);
+                return null;
             case Ti30xKey.Enter:
-                TypeItem(items[_mathChoice.Item]);
+                return choice.Item;
+            default:
+                return ItemNumber(key) is { } number && number <= count ? number - 1 : null;
+        }
+    }
+
+    /// <summary>
+    /// A highlighted cell of the data editor (p. 46): the arrow keys highlight another one, 2nd ▲ and 2nd ▼ the start and
+    /// the end of the list; enter opens the value in the edit line, delete removes the element, and ◂▸≈ changes its form.
+    /// A key that types starts a new entry in the edit line.
+    /// </summary>
+    private void PressOnCell(Ti30xKey key, bool isSecond)
+    {
+        switch (key, isSecond)
+        {
+            case (Ti30xKey.Up, false):
+                _data.MoveUp();
                 break;
-            case Ti30xKey.Clear:
-                _mode = Mode.Home;
+            case (Ti30xKey.Down, false):
+                _data.MoveDown();
                 break;
-            case var _ when ItemNumber(key) is { } number && number <= items.Length:
-                TypeItem(items[number - 1]);
+            case (Ti30xKey.Left, false):
+                _data.MoveLeft();
+                break;
+            case (Ti30xKey.Right, false):
+                _data.MoveRight();
+                break;
+            case (Ti30xKey.Up, true):
+                _data.MoveToStart();
+                break;
+            case (Ti30xKey.Down, true):
+                _data.MoveToEnd();
+                break;
+            case (Ti30xKey.Enter, false):
+                OpenCell();
+                break;
+            case (Ti30xKey.Delete, false):
+                _data.Delete();
+                break;
+            case (Ti30xKey.Toggle, false):
+                ToggleCell();
+                break;
+            case (Ti30xKey.Store, false) or (Ti30xKey.Left or Ti30xKey.Right or Ti30xKey.Delete, true):
+                // There is no entry yet to store, to move in, or to insert into (own choice).
+                break;
+            default:
+                PressInEditor(key, isSecond);
                 break;
         }
+    }
+
+    /// <summary>
+    /// The edit line while a cell is being changed: ▼, ▲, and enter take the value over (p. 46), and so do 2nd ▲ and 2nd ▼;
+    /// clear clears the line and, on an empty one, ends the editing (own choice). The other keys work as in an entry.
+    /// </summary>
+    private void PressInEditLine(Ti30xKey key, bool isSecond)
+    {
+        switch (key, isSecond)
+        {
+            case (Ti30xKey.Enter or Ti30xKey.Down, false):
+                TakeOver(_data.MoveDown);
+                break;
+            case (Ti30xKey.Up, false):
+                TakeOver(_data.MoveUp);
+                break;
+            case (Ti30xKey.Up, true):
+                TakeOver(_data.MoveToStart);
+                break;
+            case (Ti30xKey.Down, true):
+                TakeOver(_data.MoveToEnd);
+                break;
+            case (Ti30xKey.Clear, false):
+                if (_editLine.IsEmpty)
+                {
+                    EndEditing();
+                }
+                else
+                {
+                    _editLine.Clear();
+                }
+
+                break;
+            case (Ti30xKey.Toggle, false):
+                Type(Symbol.Toggle);
+                break;
+            default:
+                PressInEditor(key, isSecond);
+                break;
+        }
+    }
+
+    /// <summary>What a highlighted cell and the edit line have in common.</summary>
+    private void PressInEditor(Ti30xKey key, bool isSecond)
+    {
+        switch (key, isSecond)
+        {
+            case (Ti30xKey.Data, false):
+                // The menu opens on CLR (p. 35).
+                (_dataTab, _dataChoice) = (DataMenu.ClearTab, default);
+                _mode = Mode.DataMenu;
+                break;
+            case (Ti30xKey.Mode, false):
+                // The MODE menu goes to the home screen (p. 4).
+                CloseEditor();
+                OpenModeMenu();
+                break;
+            default:
+                PressForEntry(key, isSecond);
+                break;
+        }
+    }
+
+    /// <summary>
+    /// The menu CLR, FORMULA, OPS works as the menu math (p. 35, 37, 47). An item of CLR clears its list and drops the edit
+    /// line; those of FORMULA that clear only go back, as there is no formula; Add/Edit Frmla and OPS do nothing until
+    /// story 18 (own choice).
+    /// </summary>
+    private void PressInDataMenu(Ti30xKey key, bool isSecond)
+    {
+        if (isSecond)
+        {
+            return;
+        }
+
+        if (key == Ti30xKey.Clear)
+        {
+            _mode = Mode.Home;
+        }
+        else if (ChooseInTabs(key, DataMenu.Tabs, ref _dataTab, ref _dataChoice) is { } item)
+        {
+            switch (_dataTab)
+            {
+                case DataMenu.ClearTab:
+                    EndEditing();
+                    if (item < DataEditor.ListCount)
+                    {
+                        _data.Clear(item);
+                    }
+                    else
+                    {
+                        _data.ClearAll();
+                    }
+
+                    _mode = Mode.Home;
+                    break;
+                case DataMenu.FormulaTab when item > 0:
+                    _mode = Mode.Home;
+                    break;
+            }
+        }
+    }
+
+    /// <summary>
+    /// enter on an element opens its value at the end of the edit line: an exact one in one line, a decimal one as NORMAL
+    /// and FLOAT show it, as RECALL VAR pastes it (own choice). On the dashes it does nothing.
+    /// </summary>
+    private void OpenCell()
+    {
+        if (_data.Value is { } value)
+        {
+            _editLine.Set(ClassicForm.Of(value.Shown));
+            _openedText = _editLine.Top.ToText();
+        }
+    }
+
+    /// <summary>◂▸≈ on a cell changes its form, which it keeps (p. 8, 46).</summary>
+    private void ToggleCell()
+    {
+        if (_data.Value is not { } value)
+        {
+            return;
+        }
+
+        try
+        {
+            _data.Put(Ti30xResult.Toggle(value));
+        }
+        catch (Ti30xException exception)
+        {
+            ShowError(exception.Error);
+        }
+    }
+
+    /// <summary>
+    /// Puts the value of the edit line into the highlighted cell, ends the editing, and highlights another cell. An empty line, or an opened value
+    /// that was not changed, leaves the cell as it was (own choice). <c>ans</c>, the history, and the last result stay.
+    /// If the entry cannot be evaluated, its error is shown, and the list and the edit line stay.
+    /// </summary>
+    private void TakeOver(Action move)
+    {
+        _editLine.IsInserting = false;
+        if (!_editLine.IsEmpty && _editLine.Top.ToText() != _openedText)
+        {
+            try
+            {
+                var (result, store) = Evaluator.Evaluate(
+                    _editLine.Top, _answer, ValueOf, _settings.Angle, _random, isAnswerMixed: _last is { IsMixed: true }, isCell: true);
+                if (!result.CanToggle)
+                {
+                    // i, also alone, until story 5 (own choice).
+                    throw new Ti30xException(Ti30xError.Syntax);
+                }
+
+                if (_data.Value is { } value && store is not null
+                    && _editLine.Top.ToText() == $"{_openedText}{Symbol.Store}{store.Text}")
+                {
+                    // Only →v was added to an opened value: the line shows 10 of its digits, but all of them are stored.
+                    result = value;
+                }
+
+                Store(result, store);
+                _data.Put(result);
+            }
+            catch (Ti30xException exception)
+            {
+                ShowError(exception.Error);
+                return;
+            }
+        }
+
+        EndEditing();
+        move();
+    }
+
+    /// <summary>Drops the edit line; its cell is highlighted again.</summary>
+    private void EndEditing()
+    {
+        _editLine.Clear();
+        _openedText = null;
+        _isEditing = false;
+    }
+
+    /// <summary>Goes to the home screen; an entry that is not finished is dropped, and the lists stay (own choice; p. 46).</summary>
+    private void CloseEditor()
+    {
+        EndEditing();
+        _isEditorOpen = false;
+    }
+
+    /// <summary>The menu opens on DEGREE (p. 28).</summary>
+    private void OpenModeMenu()
+    {
+        Entry.IsInserting = false;
+        (_modeRow, _modeItem) = (0, 0);
+        _mode = Mode.ModeMenu;
     }
 
     /// <summary>Types an item of the menu math at the cursor: abs, sum, and prod as templates in MATHPRINT (p. 21, 22).</summary>
     private void TypeItem(MathItem item)
     {
         _mode = Mode.Home;
-        if (item.CreateTemplate is { } create && !_settings.IsClassic)
+        if (item.CreateTemplate is { } create && !TypesClassic)
         {
-            Refuse(_entry.Put(create()));
+            Refuse(Entry.Put(create()));
         }
         else if (item.FollowsAnswer)
         {
@@ -710,14 +1029,16 @@ public sealed class Ti30xCalculator
     private Value ValueOf(char variable) => _variables[Symbol.Variables.IndexOf(variable, StringComparison.Ordinal)].Answer;
 
     /// <summary>
-    /// 2nd [reset] 2 sets the default modes and clears the variables, pending operations, the history, and <c>ans</c>
+    /// 2nd [reset] 2 sets the default modes and clears the variables, the lists, pending operations, the history, and <c>ans</c>
     /// (p. 11).
     /// </summary>
     private void Reset()
     {
         ClearVariables();
+        _data.ClearAll();
+        CloseEditor();
         _settings = default;
-        _entry.Clear();
+        _homeEntry.Clear();
         _history.Clear();
         _shownFrom = 0;
         _answer = Value.Exact(Rational.Zero);
@@ -725,7 +1046,7 @@ public sealed class Ti30xCalculator
         _mode = Mode.MemoryCleared;
     }
 
-    private void Type(string text) => Refuse(_entry.Type(text));
+    private void Type(string text) => Refuse(Entry.Type(text));
 
     /// <summary>An operator at the start of an entry puts <c>ans</c> before it (p. 8).</summary>
     private void TypeAfterAnswer(string text)
@@ -736,9 +1057,9 @@ public sealed class Ti30xCalculator
 
     private void PutAnswerFirst()
     {
-        if (_entry.IsEmpty)
+        if (Entry.IsEmpty)
         {
-            _entry.Type(Symbol.Answer);
+            Entry.Type(Symbol.Answer);
         }
     }
 
@@ -768,7 +1089,7 @@ public sealed class Ti30xCalculator
         var content = IsEntryMarked ? pair.Entry : pair.Result.Shown;
         try
         {
-            Refuse(_entry.Paste(ForPaste(content)));
+            Refuse(Entry.Paste(ForPaste(content)));
         }
         catch (Ti30xException exception)
         {
@@ -777,10 +1098,10 @@ public sealed class Ti30xCalculator
     }
 
     /// <summary>
-    /// In CLASSIC, everything comes into the entry in one line, with parentheses where the items beside the cursor would
+    /// In CLASSIC and in the edit line of the data editor, everything comes into the entry in one line, with parentheses where the items beside the cursor would
     /// change its value; in MATHPRINT, a line of Classic stays as it is (own choice).
     /// </summary>
-    private Row ForPaste(Row content) => _settings.IsClassic ? ClassicForm.Of(content, _entry.Row, _entry.Place) : content;
+    private Row ForPaste(Row content) => TypesClassic ? ClassicForm.Of(content, Entry.Row, Entry.Place) : content;
 
     /// <summary>
     /// The steps of a multi-tap key in their order; the first one follows the last one: π, e, i (p. 6, 20, 29, D25), x to
@@ -794,11 +1115,11 @@ public sealed class Ti30xCalculator
         Ti30xKey.Sine => Symbols("sin(", "sin⁻¹(", "sinh(", "sinh⁻¹("),
         Ti30xKey.Cosine => Symbols("cos(", "cos⁻¹(", "cosh(", "cosh⁻¹("),
         Ti30xKey.Tangent => Symbols("tan(", "tan⁻¹(", "tanh(", "tanh⁻¹("),
-        Ti30xKey.Logarithm when _settings.IsClassic =>
+        Ti30xKey.Logarithm when TypesClassic =>
             Symbols(Symbol.NaturalLogarithm, Symbol.CommonLogarithm, Symbol.LogarithmToBase),
         Ti30xKey.Logarithm =>
             [.. Symbols(Symbol.NaturalLogarithm, Symbol.CommonLogarithm), new LogarithmTemplate(new Row(), new Row())],
-        Ti30xKey.PowerOfE when _settings.IsClassic => Symbols(Symbol.PowerOfE, Symbol.PowerOfTen),
+        Ti30xKey.PowerOfE when TypesClassic => Symbols(Symbol.PowerOfE, Symbol.PowerOfTen),
         Ti30xKey.PowerOfE => [new ExponentialTemplate(isTen: false, new Row()), new ExponentialTemplate(isTen: true, new Row())],
         Ti30xKey.Probability => Symbols(Symbol.Factorial, Symbol.Combinations, Symbol.Permutations),
         _ => throw new ArgumentOutOfRangeException(nameof(key)),
@@ -813,18 +1134,18 @@ public sealed class Ti30xCalculator
     private void Tap(Ti30xKey key)
     {
         var cycle = Cycle(key);
-        var typed = _entry.JustTyped?.ToText();
+        var typed = Entry.JustTyped?.ToText();
         for (var i = 0; i < cycle.Length; i++)
         {
             if (cycle[i].ToText() == typed)
             {
-                Refuse(_entry.ReplaceJustTyped(cycle[(i + 1) % cycle.Length]));
+                Refuse(Entry.ReplaceJustTyped(cycle[(i + 1) % cycle.Length]));
                 _multiTap = _cursorFull ? null : key;
                 return;
             }
         }
 
-        PressAtHome(key, isSecond: false);
+        PressForEntry(key, isSecond: false);
     }
 
     /// <summary>
@@ -876,38 +1197,46 @@ public sealed class Ti30xCalculator
     /// <summary>enter evaluates the entry; on an empty line, the last entry again (p. 18).</summary>
     private void Evaluate()
     {
-        if (_entry.IsEmpty)
+        if (Entry.IsEmpty)
         {
             if (_history.Count == 0)
             {
                 return;
             }
 
-            _entry.Set(InSetFormat(_history[^1].Entry));
+            Entry.Set(InSetFormat(_history[^1].Entry));
         }
 
         try
         {
             var (result, store) = Evaluator.Evaluate(
-                _entry.Top, _answer, ValueOf, _settings.Angle, _random, isAnswerMixed: _last is { IsMixed: true });
+                Entry.Top, _answer, ValueOf, _settings.Angle, _random, isAnswerMixed: _last is { IsMixed: true });
 
-            // →v stores the result into v, and the line shows it as its result (p. 12); →rand starts the random numbers
-            // there (p. 43), or gives Domain before anything has changed.
-            if (store is { Text: Symbol.Random })
-            {
-                _random.Restart(NumberFunctions.Natural(result.Answer));
-            }
-            else if (store is { } variable)
-            {
-                _variables[Symbol.Variables.IndexOf(variable.Text, StringComparison.Ordinal)] = result;
-            }
-
-            AddToHistory(WithParentheses(_entry.Top.Clone()), result);
-            _entry.Clear();
+            Store(result, store);
+            AddToHistory(WithParentheses(Entry.Top.Clone()), result);
+            Entry.Clear();
         }
         catch (Ti30xException exception)
         {
             ShowError(exception.Error);
+        }
+    }
+
+    /// <summary>
+    /// →v stores the result into v, and the line shows it as its result (p. 12); →rand starts the random numbers there
+    /// (p. 43), or gives Domain before anything has changed.
+    /// </summary>
+    /// <param name="target">What stands behind →; null without it.</param>
+    /// <exception cref="Ti30xException">Domain.</exception>
+    private void Store(Ti30xResult result, Symbol? target)
+    {
+        if (target is { Text: Symbol.Random })
+        {
+            _random.Restart(NumberFunctions.Natural(result.Answer));
+        }
+        else if (target is { } variable)
+        {
+            _variables[Symbol.Variables.IndexOf(variable.Text, StringComparison.Ordinal)] = result;
         }
     }
 
@@ -964,10 +1293,13 @@ public sealed class Ti30xCalculator
             Mode.ClearVarMenu => Screens.Menu(picture, "CLEAR VAR", ["1:Yes", "2:No"], _clearChoice, _second),
             Mode.RandomMenu => Screens.Menu(
                 picture, "RANDOM", [$"1:{Symbol.Random}", $"2:{Symbol.RandomInteger}"], _randomChoice, _second),
-            Mode.MathMenu => Screens.MathMenu(picture, _mathTab, _mathChoice, _second),
+            Mode.MathMenu => Screens.TabMenu(picture, MathMenu.Titles, _mathTab, _mathChoice, _second),
             Mode.ModeMenu => Screens.Mode(picture, _settings, _modeRow, _modeItem, _second),
+            Mode.DataMenu => Screens.TabMenu(picture, DataMenu.Tabs, _dataTab, _dataChoice, _second, namesChoice: true),
+            _ when _isEditorOpen => Screens.Data(
+                picture, _data, _settings.Format, _isEditing ? _editLine : null, _second, _cursorFull, _multiTap is not null),
             _ => Screens.Home(
-                picture, _history.Skip(_shownFrom).ToList(), _shownFrom > 0, _entry,
+                picture, _history.Skip(_shownFrom).ToList(), _shownFrom > 0, Entry,
                 _mode == Mode.History ? (_history.Count - 1 - _shownFrom - (_marked / 2), IsEntryMarked) : null,
                 _second, _cursorFull, _multiTap is not null, _settings.IsClassic),
         };

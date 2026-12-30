@@ -35,9 +35,9 @@ public class ClassicTests
                 var keys = Regex.Replace(row.Steps[..enter.Index], @"\[[^\]]*\]|<[^>]*>|\{[^}]*\}", " ");
                 var inClassic = new Ti30xCalculator();
                 Keys.Press(inClassic, keys);
-                if (inClassic.Screen.Cursor is null || inClassic.Screen.Second)
+                if (inClassic.Screen.Cursor is null || inClassic.Screen.Second || inClassic.Screen.ListMarks)
                 {
-                    continue; // enter works in a menu, in the history, or after 2nd.
+                    continue; // enter works in a menu, in the history, after 2nd, or in the data editor, which has no MathPrint.
                 }
 
                 Keys.Press(inClassic, SetClassic);

@@ -39,6 +39,10 @@ internal static class MathMenu
         ]),
     ];
 
+    /// <summary>The tabs as the screen shows them.</summary>
+    public static readonly ImmutableArray<MenuTab> Titles =
+        [.. Tabs.Select(tab => new MenuTab(tab.Title, [.. tab.Items.Select(item => item.Label)]))];
+
     private static MathItem Sign(string label, string symbol) => new(label, symbol, FollowsAnswer: true);
 
     private static MathItem Function(string symbol, Func<Template>? createTemplate = null) =>

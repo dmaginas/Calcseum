@@ -75,10 +75,12 @@ internal sealed class Evaluator
     /// <param name="unit">The set unit, in which angles go in and come out (p. 23).</param>
     /// <param name="random">The random numbers of the calculator. An error does not give them back (own choice).</param>
     /// <param name="isAnswerMixed">The last result is shown as a mixed number, for ▸n/d◂▸Un/d.</param>
+    /// <param name="isCell">The entry is that of a cell of the data editor, which ignores ▸DMS and ▸Pfactor (p. 10).</param>
     /// <returns>The result, and the variable or rand behind → at the end of the entry, which stores it, if there is one.</returns>
     /// <exception cref="Ti30xException">The entry cannot be evaluated.</exception>
     public static (Ti30xResult Result, Symbol? Store) Evaluate(
-        Row entry, Value answer, Func<char, Value> variables, AngleUnit unit, RandomSequence random, bool isAnswerMixed = false)
+        Row entry, Value answer, Func<char, Value> variables, AngleUnit unit, RandomSequence random, bool isAnswerMixed = false,
+        bool isCell = false)
     {
         if (Nesting(entry, 0) > LargestNesting)
         {
@@ -124,9 +126,9 @@ internal sealed class Evaluator
         return (conversion switch
         {
             Symbol.Toggle => Ti30xResult.Toggle(result),
-            Symbol.ConvertToDms => result.ToDms(unit),
+            Symbol.ConvertToDms when !isCell => result.ToDms(unit),
             Symbol.ConvertToMixed => IsShownMixed(row, isAnswerMixed) ? result : result.ToMixed(),
-            Symbol.ConvertToFactors => result.ToFactors(),
+            Symbol.ConvertToFactors when !isCell => result.ToFactors(),
             _ => result,
         }, store);
     }

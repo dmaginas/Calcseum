@@ -1,8 +1,8 @@
 namespace Calcseum.Ti30xPlus;
 
 /// <summary>
-/// Draws the screens: the home screen with the history, an error, the menus RESET, RECALL VAR, CLEAR VAR, RANDOM, MODE, and math, and
-/// MEMORY CLEARED. The calculator adds the signs of the modes.
+/// Draws the screens: the home screen with the history, the data editor, an error, the menus RESET, RECALL VAR, CLEAR VAR,
+/// RANDOM, MODE, math, and that of the data editor, and MEMORY CLEARED. The calculator adds the signs of the modes.
 /// </summary>
 internal static class Screens
 {
@@ -24,6 +24,16 @@ internal static class Screens
     /// <summary>A result stands beside its entry if two places stay free between them (p. 42, section Room for a result).</summary>
     private const int ResultSpace = 24;
 
+    /// <summary>The upright lines beside L2 and L3 and the line across above the edit line (section Measures of the data editor).</summary>
+    private const int SecondListLine = 63;
+    private const int ThirdListLine = 128;
+    private const int ListLinesHeight = 50;
+    private const int EditLineTop = 52;
+
+    /// <summary>The columns that the highlight of a value covers, and those of the point in a cell.</summary>
+    private const int CellWidth = 62;
+    private const int CellPointWidth = 4;
+
     /// <summary>
     /// The history and the entry, from the top; the oldest content moves out at the top, also by a part of a line
     /// (p. 8, 13). In the history, the marked entry or result is shown inverted and kept in view (own choice).
@@ -42,7 +52,7 @@ internal static class Screens
         }
 
         var layout = marked is null ? new Layout(entry.Row, entry.Place, entry.IsInserting, isClassic) : new Layout(isClassic: isClassic);
-        lines.Add(EntryLine(layout, entry));
+        lines.Add(EntryLine(layout, layout.Row(entry.Top, DotFont.Large), entry.Top.ToText(), DotFont.Large));
 
         var total = lines.Sum(line => line.Height);
         var scroll = Math.Max(0, total - Ti30xScreen.Height);
@@ -146,17 +156,20 @@ internal static class Screens
     }
 
     /// <summary>
-    /// The menu math: its four tabs in the first line, the open one inverted, then three items as in RECALL VAR (p. 23).
+    /// The menu math or that of the data editor: the tabs in the first line, the open one inverted, then three items as in
+    /// RECALL VAR (p. 23, 35).
     /// </summary>
     /// <param name="tab">The open tab, counted from 0.</param>
+    /// <param name="namesChoice">For tests, <c>›</c> stands before the chosen item, as in the menu of the data editor.</param>
     /// <returns>For tests, the open tab stands in <c>[ ]</c>.</returns>
-    public static Ti30xScreen MathMenu(Picture picture, int tab, ListChoice choice, bool second)
+    public static Ti30xScreen TabMenu(
+        Picture picture, IReadOnlyList<MenuTab> tabs, int tab, ListChoice choice, bool second, bool namesChoice = false)
     {
         var titles = new List<string>();
         var left = 0;
-        for (var i = 0; i < Ti30xPlus.MathMenu.Tabs.Length; i++)
+        for (var i = 0; i < tabs.Count; i++)
         {
-            var title = Ti30xPlus.MathMenu.Tabs[i].Title;
+            var title = tabs[i].Title;
             var width = DotFont.Large.DrawText(picture, InMenuPlaces(title), left, 0);
             if (i == tab)
             {
@@ -167,9 +180,101 @@ internal static class Screens
             left += width + DotFont.Large.Width;
         }
 
-        var items = Ti30xPlus.MathMenu.Tabs[tab].Items.Select(item => item.Label).ToList();
-        return Fixed(picture, [string.Join(' ', titles), .. Items(picture, items, choice)], second);
+        var items = Items(picture, tabs[tab].Labels, choice);
+        if (namesChoice)
+        {
+            items[choice.Item - choice.Top] = $"›{items[choice.Item - choice.Top]}";
+        }
+
+        return Fixed(picture, [string.Join(' ', titles), .. items], second);
     }
+
+    /// <summary>
+    /// The data editor: four rows of the three lists, the highlighted cell inverted, and below a line the edit line with the
+    /// name of this cell and its value (section Data editor and its measures).
+    /// </summary>
+    /// <param name="editLine">The entry while the cell is being changed, with its cursor; null while it is highlighted.</param>
+    public static Ti30xScreen Data(
+        Picture picture, DataEditor data, NumberFormat format, Entry? editLine, bool second, bool cursorFull, bool multiTap)
+    {
+        var font = DotFont.Editor;
+        var texts = new List<string>();
+        for (var row = 0; row < DataEditor.RowsShown; row++)
+        {
+            var place = data.Top + row;
+            var cells = new string[DataEditor.ListCount];
+            for (var list = 0; list < cells.Length; list++)
+            {
+                var values = data.Lists[list];
+                var isDashes = place == values.Count && place < DataEditor.LargestLength;
+                var cell = place < values.Count ? CellFormat.Of(values[place], format) : isDashes ? new string('-', CellFormat.Characters) : "";
+                var left = list switch { 0 => 0, 1 => SecondListLine + 1, _ => ThirdListLine + 1 };
+                var width = DrawCell(picture, cell, left, row * font.Height);
+                cells[list] = InTestForm(cell);
+                if (list == data.List && place == data.Place)
+                {
+                    picture.Invert(left, row * font.Height, isDashes ? width : CellWidth, font.Height);
+                    cells[list] = $"›{cells[list]}";
+                }
+            }
+
+            texts.Add(string.Join('|', cells));
+        }
+
+        picture.Fill(SecondListLine, 0, 1, ListLinesHeight);
+        picture.Fill(ThirdListLine, 0, 1, ListLinesHeight);
+        picture.Fill(0, ListLinesHeight, Width, 1);
+
+        var name = $"L{data.List + 1}({data.Place + 1})=";
+        Ti30xCursor? cursor = null;
+        if (editLine is not null)
+        {
+            var layout = new Layout(editLine.Row, editLine.Place, editLine.IsInserting, isClassic: true);
+            var box = Layout.Join(Layout.Text(name, font), layout.Row(editLine.Top, font));
+            var line = EntryLine(layout, box, name + editLine.Top.ToText(), font);
+            line.Draw(picture, EditLineTop);
+            texts.Add(line.Text);
+            cursor = layout.CursorArea is { } area ? CreateCursor(area, layout.CursorForm) : null;
+        }
+        else
+        {
+            // As a result on the home screen, in one line (own choice).
+            var value = data.Value is { } result ? ClassicForm.Of(result.In(format).Shown) : new Row();
+            var box = Layout.Join(Layout.Text(name, font), new Layout(isClassic: true).Row(value, font));
+            DrawCut(picture, box, 0, EditLineTop, font.Up, font.Height, font);
+            texts.Add(name + InTestForm(value.ToText()));
+        }
+
+        return new Ti30xScreen(
+            picture.Dots, texts, cursor, second, MoreAbove: false, MoreBelow: false, cursorFull, multiTap, ListMarks: true);
+    }
+
+    /// <summary>Draws the characters of a cell; the point takes only four columns (p. 41).</summary>
+    /// <returns>The width.</returns>
+    private static int DrawCell(Picture picture, string text, int left, int top)
+    {
+        var font = DotFont.Editor;
+        var x = left;
+        foreach (var character in text)
+        {
+            if (character == '.')
+            {
+                // Its dots are the second and the third column of the character.
+                font.Draw(picture, character, x - 1, top);
+                x += CellPointWidth;
+            }
+            else
+            {
+                font.Draw(picture, character, x, top);
+                x += font.Width;
+            }
+        }
+
+        return x - left;
+    }
+
+    /// <summary>The signs of a number as tests write them.</summary>
+    private static string InTestForm(string text) => text.Replace('⁻', '-').Replace('ᴇ', 'E');
 
     /// <summary>In the menu math, ◂▸ takes one place, so that the four tabs fit in a line (p. 23).</summary>
     private static string InMenuPlaces(string text) => text.Replace(Symbol.Toggle, $"{DotFont.ToggleInOnePlace}", StringComparison.Ordinal);
@@ -201,7 +306,7 @@ internal static class Screens
                 font.DrawText(picture, InMenuPlaces(shown), 0, lineTop);
             }
 
-            texts.Add(shown.Replace('⁻', '-').Replace('ᴇ', 'E'));
+            texts.Add(InTestForm(shown));
             if (item == choice.Item)
             {
                 InvertNumber(picture, line);
@@ -275,11 +380,12 @@ internal static class Screens
     /// A shown result in one line of the normal font: <c>{1/3}</c> as <c>1/3</c>, <c>{1+√{2}/2}</c> as
     /// <c>(1+√2)/2</c>, <c>2√{2}</c> as <c>2√2</c>, <c>4{1/2}</c> as <c>4␣1/2</c>, <c>2^{3}</c> as <c>2^3</c>, an angle of ▸DMS as it is (D28; the parentheses are an own choice).
     /// </summary>
-    internal static string OneLine(Row row) => string.Concat(row.Items.Select(item => item switch
+    /// <param name="slash">The slash of a fraction: the thin one, or the thick one of a cell of the data editor (p. 47).</param>
+    internal static string OneLine(Row row, string slash = "/") => string.Concat(row.Items.Select(item => item switch
     {
-        FractionTemplate fraction => $"{Part(fraction.Numerator)}/{Part(fraction.Denominator)}",
-        MixedTemplate mixed => $"{OneLine(mixed.Whole)}{Symbol.MixedSpace}{Part(mixed.Numerator)}/{Part(mixed.Denominator)}",
-        RootTemplate { Index: null } root => $"√{Part(root.Radicand)}",
+        FractionTemplate fraction => $"{Part(fraction.Numerator, slash)}{slash}{Part(fraction.Denominator, slash)}",
+        MixedTemplate mixed => $"{OneLine(mixed.Whole)}{Symbol.MixedSpace}{Part(mixed.Numerator, slash)}{slash}{Part(mixed.Denominator, slash)}",
+        RootTemplate { Index: null } root => $"√{Part(root.Radicand, slash)}",
         PowerTemplate power => $"{Symbol.Power}{OneLine(power.Exponent)}",
         Symbol { Text: Symbol.Multiply } => "*",
         Symbol { Text: Symbol.Subtract } => "-",
@@ -289,9 +395,9 @@ internal static class Screens
     }));
 
     /// <summary>A part with a sign between its terms stands in parentheses.</summary>
-    private static string Part(Row row)
+    private static string Part(Row row, string slash)
     {
-        var text = OneLine(row);
+        var text = OneLine(row, slash);
         return row.Items.Any(item => item is Symbol { Text: Symbol.Add or Symbol.Subtract }) ? $"({text})" : text;
     }
 
@@ -357,7 +463,8 @@ internal static class Screens
 
     /// <summary>Draws a line; one that is wider than the screen is cut off with ▸ in the last place.</summary>
     /// <param name="up">The rows of the line above its middle.</param>
-    private static void DrawCut(Picture picture, Box box, int left, int top, int up, int height)
+    /// <param name="placeFont">The font of the line; without it the normal one.</param>
+    private static void DrawCut(Picture picture, Box box, int left, int top, int up, int height, DotFont? placeFont = null)
     {
         box.DrawAt(picture, left, top + up);
         if (box.Width <= Width)
@@ -365,7 +472,7 @@ internal static class Screens
             return;
         }
 
-        var font = DotFont.Large;
+        var font = placeFont ?? DotFont.Large;
         for (var row = top; row < top + height; row++)
         {
             for (var column = Width - font.Width; column < Width; column++)
@@ -378,14 +485,14 @@ internal static class Screens
     }
 
     /// <summary>The entry line; while typing, the entry moves to the left so that the cursor stays visible.</summary>
-    private static Line EntryLine(Layout layout, Entry entry)
+    /// <param name="box">The line, laid out by <paramref name="layout"/>.</param>
+    private static Line EntryLine(Layout layout, Box box, string text, DotFont font)
     {
-        var box = layout.Row(entry.Top, DotFont.Large);
-        var up = Math.Max(DotFont.Large.Up, box.Up);
-        var height = up + Math.Max(DotFont.Large.Down, box.Down);
+        var up = Math.Max(font.Up, box.Up);
+        var height = up + Math.Max(font.Down, box.Down);
         box.DrawAt(Picture.None, 0, up);
         var offset = layout.CursorArea is { } area ? Math.Max(0, area.Left + area.Width - Width) : 0;
-        return new Line(height, entry.Top.ToText(), null, (picture, top) => box.DrawAt(picture, -offset, top + up));
+        return new Line(height, text, null, (picture, top) => box.DrawAt(picture, -offset, top + up));
     }
 
     private static Ti30xCursor CreateCursor(Area area, CursorForm form)

@@ -8,12 +8,14 @@ namespace Calcseum.Ti30xPlus.Tests;
 /// between the keys do not count; <c>2nd clrvar</c> is 2nd [clear var], and <c>prb</c> the key ! nCr nPr. Checks in the steps:
 /// <list type="bullet">
 /// <item><c>[entry|result]</c>: the newest pair of the history; a result in a line of its own counts too.</item>
-/// <item><c>[entry]</c>: the entry line.</item>
+/// <item><c>[entry]</c>: the entry line, or the edit line of the data editor, as <c>[L1(1)=45]</c>.</item>
 /// <item><c>&lt;line; line&gt;</c>: all visible lines, see <see cref="Ti30xScreen.Lines"/>; in the MODE menu, a set item
 /// stands in <c>[ ]</c>, <c>›</c> before the chosen one, and the arrow to the other page at the end of its row; in the menu
-/// math, the open tab stands in <c>[ ]</c>.</item>
+/// math, the open tab stands in <c>[ ]</c>. In the data editor, the four rows of the lists have <c>|</c> between the columns
+/// and <c>›</c> before the highlighted cell, and the edit line follows: <c>&lt;45|30|-------; 55|25|; -------|›-------|; ||; L2(3)=&gt;</c>;
+/// in its menu, <c>›</c> stands before the chosen item.</item>
 /// <item><c>{2ND FIX SCI DEG ▲ ▼ ▸ FULL}</c>: the signs of the status line, with ENG for SCI and RAD or GRAD for DEG,
-/// ▸ of the multi-tap, and FULL for the chequered cursor.</item>
+/// ▸ of the multi-tap, FULL for the chequered cursor, and L1 L2 L3 for the marks of the data editor.</item>
 /// </list>
 /// The text form of the entry is that of the plan of story 1: <c>{a/b}</c>, <c>w{a/b}</c>, <c>√{x}</c>,
 /// <c>{n}√{x}</c>, <c>^{n}</c>, and in Classic <c>a⁄b</c>, <c>w␣a⁄b</c>, <c>√(x)</c>, <c>nˣ√x</c>, <c>x^n</c>, <c>x⁻¹</c>; a function is
@@ -161,7 +163,7 @@ internal static class Keys
             (screen.Second, "2ND"), (screen.Fix, "FIX"), (screen.Notation == Notation.Scientific, "SCI"),
             (screen.Notation == Notation.Engineering, "ENG"), (screen.Angle == AngleUnit.Degree, "DEG"),
             (screen.Angle == AngleUnit.Radian, "RAD"), (screen.Angle == AngleUnit.Gradian, "GRAD"), (screen.MoreAbove, "▲"), (screen.MoreBelow, "▼"), (screen.MultiTap, "▸"),
-            (screen.CursorFull, "FULL"),
+            (screen.CursorFull, "FULL"), (screen.ListMarks, "L1 L2 L3"),
         ];
         return string.Join(' ', signs.Where(sign => sign.IsShown).Select(sign => sign.Text));
     }

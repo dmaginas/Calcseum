@@ -248,6 +248,55 @@ public class Ti30xWindowTests
         Assert.Equal(["5→rand|5", "rand", "|0.000093165", ""], Screen(window).Lines);
     }
 
+    /// <summary>REQ-16, p. 36: data 45 ▼ 55 ▼ ▶ 30 ▼ 25 ▼, then 2nd [quit] and data, by clicks.</summary>
+    [AvaloniaFact]
+    public void ClicksFillTheLists()
+    {
+        var window = Open();
+        var home = CapturePixels(window);
+        Click(window, Ti30xKey.Data, Ti30xKey.Digit4, Ti30xKey.Digit5, Ti30xKey.Down, Ti30xKey.Digit5, Ti30xKey.Digit5, Ti30xKey.Down);
+        Click(window, Ti30xKey.Right, Ti30xKey.Digit3, Ti30xKey.Digit0, Ti30xKey.Down, Ti30xKey.Digit2, Ti30xKey.Digit5, Ti30xKey.Down);
+        Assert.Equal(["45|30|-------", "55|25|", "-------|›-------|", "||", "L2(3)="], Screen(window).Lines);
+        Assert.NotEqual(home, CapturePixels(window));
+
+        Click(window, Ti30xKey.Second, Ti30xKey.Mode);
+        Assert.True(new Ti30xCalculator().Screen.Shows(Screen(window)));
+        Click(window, Ti30xKey.Data);
+        Assert.Equal(["›45|30|-------", "55|25|", "-------|-------|", "||", "L1(1)=45"], Screen(window).Lines);
+    }
+
+    /// <summary>
+    /// REQ-16, Measures of the data editor: the marks stand at the columns 0, 63, and 128, and no sign of the status line
+    /// covers another one, whatever is set; without the marks, 2ND keeps its place.
+    /// </summary>
+    [AvaloniaFact]
+    public void SignsDoNotCoverEachOther()
+    {
+        const double dot = 600.0 / Ti30xScreen.Width;
+        var empty = new Ti30xCalculator().Screen;
+        foreach (var angle in Enum.GetValues<AngleUnit>())
+        {
+            foreach (var notation in Enum.GetValues<Notation>())
+            {
+                foreach (var hasMarks in new[] { false, true })
+                {
+                    var signs = DotDisplay.PlaceSigns(empty with
+                    {
+                        Angle = angle, Notation = notation, ListMarks = hasMarks, Second = true, Fix = true, MultiTap = true, MoreAbove = true, MoreBelow = true,
+                    }).OrderBy(sign => sign.Area.Left).ToList();
+                    Assert.True(signs[0].Area.Left >= 0 && signs[^1].Area.Right <= 600);
+                    Assert.All(signs.Zip(signs.Skip(1)), pair => Assert.True(
+                        pair.First.Area.Right < pair.Second.Area.Left, $"{pair.First} covers {pair.Second}"));
+                    Assert.Equal(hasMarks ? [0, 63 * dot, 128 * dot] : [], signs.Where(sign => sign.IsInverted).Select(sign => sign.Area.Left));
+                    if (!hasMarks)
+                    {
+                        Assert.Equal(30, signs.Single(sign => sign.Label == "2ND").Area.Center.X, 6);
+                    }
+                }
+            }
+        }
+    }
+
     /// <summary>REQ-09, own choice Start: each new calculator of the app starts with a random number.</summary>
     [AvaloniaFact]
     public void CalculatorsHaveDifferentRandomNumbers()
@@ -331,6 +380,12 @@ public class Ti30xWindowTests
             ],
             [Ti30xKey.Digit5, Ti30xKey.Probability, Ti30xKey.Right, Ti30xKey.Probability, Ti30xKey.Probability, Ti30xKey.Digit2],
             [Ti30xKey.Second, Ti30xKey.Probability],
+            [Ti30xKey.Data],
+            [Ti30xKey.Data, Ti30xKey.Second],
+            [Ti30xKey.Data, Ti30xKey.Second, Ti30xKey.Square, Ti30xKey.Digit2, Ti30xKey.Enter, Ti30xKey.Digit1, Ti30xKey.Fraction, Ti30xKey.Digit3],
+            [Ti30xKey.Data, Ti30xKey.Data],
+            [Ti30xKey.Data, Ti30xKey.Data, Ti30xKey.Right, .. Enumerable.Repeat(Ti30xKey.Down, 4)],
+            [Ti30xKey.Data, Ti30xKey.Data, Ti30xKey.Left, Ti30xKey.Down, Ti30xKey.Down, Ti30xKey.Down],
             [Ti30xKey.Mode],
             [Ti30xKey.Mode, Ti30xKey.Down, Ti30xKey.Down, Ti30xKey.Down, Ti30xKey.Down],
             [

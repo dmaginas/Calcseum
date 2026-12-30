@@ -945,6 +945,17 @@ What no source shows, story 3 chose as follows. A test that relies on one names 
 - **Status line:** the marks L1 to L3 stand beside the other signs. GRAD, whose place is an own choice of story 11, moves to the right of the mark L3.
 - **Text form:** for tests, the four rows with `|` between the columns and `›` before the highlighted cell, then the edit line: `<45|30|-------; 55|25|; -------|›-------|; ||; L2(3)=>`. A cell is written as it is shown.
 
+The build added:
+
+- **2nd [quit]:** it goes from the editor to the home screen also in a menu or an error that was opened there (p. 6, 11, 46); clear goes back to the editor. After an error, the unfinished entry of the home screen stays.
+- **2nd ▲ and 2nd ▼ while editing:** they take the value over, as ▲ and ▼ do, and then go to the start or the end of the list.
+- **Opened value:** enter opens a decimal value as NORMAL and FLOAT show it, in every mode, as RECALL VAR pastes it (p. 13), and an exact one as Classic writes it, `2√(2)`; the cell itself shows `2√2`. An opened value counts as not changed if the edit line has the same text again. If only →v was added, the variable gets the value with all of its digits, and the cell keeps it. Any other change calculates with the digits in the edit line, as with a value of RECALL VAR, also a conversion: ◂▸ behind `0.666666667` finds no fraction, but ◂▸≈ on the highlighted cell gives `2⁄3`.
+- **Empty edit line:** after clear, ▼, ▲, and enter leave the cell as it was and go on. ◂▸≈ types its sign there too, which alone gives Syntax.
+- **FIX in a cell:** zeros fill the decimals as far as the seven characters have room, also before an exponent: 5 with FIX 9 gives `5.000000`, 12345678 with FIX 2 `1.23E7`. Zeros that stay because digits were cut off stay in SCI and ENG too: 2.00003 gives `2.0000E0`.
+- **Rounding in a cell:** a value that fits as the modes show it is not rounded again, also below 0.001: `0.0005`. If rounding gives a digit more, the form is chosen again: 9999999.6 gives `1.0000E7`.
+- **Drawing:** the characters of the small font, one column and two rows inside their places of 8 × 12 dots. The highlight covers the 12 rows of its line. The edit line scrolls together with the name of the cell.
+- **Status line:** 2ND stands to the right of the mark L1 while the marks are shown, and at its usual place on all other screens. The marks are shown only in the editor, not in its menu.
+
 ## Readings of the device
 
 Each reading starts with clear and the default settings. Until a reading is entered here, no test may state its result. All readings for story 1 were entered on 2026-12-29; those for story 2 also on 2026-12-29. D27 to D32 for story 10 were entered on 2026-12-29; the owner ended the readings there, and what they leave open is an own choice of story 10. On 2026-12-30, the owner decided to take no more readings at all: later stories rest on the guidebook and on own choices.
