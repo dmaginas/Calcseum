@@ -72,7 +72,7 @@ The user calculates on the TI-30X Plus, in MathPrint and in Classic, with all fu
 | **S2** | Desktop: exact roots and π, and the toggle key | REQ-08 (π e), REQ-12, REQ-13 | INV-1, INV-2, INV-3 | none |
 | **S10** | Desktop: variables, sto→, recall, clear var, and the multi-tap x key | REQ-08 (x), REQ-14 | INV-1, INV-2, INV-3 | none |
 | **S11** | Desktop: the MODE menu with angle unit, SCI, ENG, and FIX | REQ-11 | INV-1, INV-2, INV-3 | none |
-| **S12** | Desktop: Classic | REQ-04, REQ-11 (CLASSIC) | INV-1, INV-2, INV-3 | none |
+| **S12** | Desktop: Classic | REQ-04, REQ-05 (Classic), REQ-11 (CLASSIC) | INV-1, INV-2, INV-3 | none |
 | **S9** | Desktop: scientific functions, probability, and the MATH menus | REQ-08, REQ-09, REQ-10 | INV-1, INV-2, INV-3 | none |
 | **S3** | Desktop: data editor, statistics, regressions, and distributions | REQ-15, REQ-16, REQ-17 | INV-1, INV-2, INV-3 | none |
 | **S4** | Desktop: table, stored operation, constants, and conversions | REQ-18, REQ-19, REQ-22 | INV-1, INV-2, INV-3 | none |

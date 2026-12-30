@@ -1,6 +1,6 @@
 # Behaviour of the TI-30X Plus MathPrint
 
-As of 2026-12-30. This document covers the stories 1, 2, 10, and 11; each later story adds its sections. The user owns a device. The owner takes no more readings since 2026-12-30; what no source shows is an own choice of the story that needs it.
+As of 2026-12-30. This document covers the stories 1, 2, and 10 to 12; each later story adds its sections. The user owns a device. The owner takes no more readings since 2026-12-30; what no source shows is an own choice of the story that needs it.
 
 ## Sources, in the order of their rank
 
@@ -413,7 +413,9 @@ What no source shows, the build of story 10 chose as follows. A test that relies
 - x² stays raised: `(2²-1)/(2²+1)` (p. 17).
 - The thick slash of n/d differs from the thin one of ÷ (p. 15).
 - xⁿ goes from left to right: 2^3^2 = 64 (p. 9).
-- ◂▸ in Classic stands behind the entry: `2π◂▸` with FIX 2 gives `6.28`, `√(2)◂▸` gives `1.414213562` (p. 5, 6). The pictures show no line before it, so they do not tell whether the key was pressed before or after enter.
+- ◂▸ in Classic stands behind the entry: `2π◂▸` with FIX 2 gives `6.28`, `√(2)◂▸` gives `1.414213562` (p. 5, 6). The pictures show no line before it, so the key was typed at the end of the entry, before enter; after enter, it adds a line as in MathPrint: `1/8◂▸` with `0.125` (p. 5).
+- A numerator or denominator of more than one part needs parentheses that the user types (p. 15, 17).
+- The guidebook also speaks of classic entries in the mode MATHPRINT (p. 15, 16), so both kinds can stand in one entry.
 
 ## Examples of the guidebook for story 11
 
@@ -468,6 +470,45 @@ The build added:
 - **Wide values in RECALL VAR:** the exponent of a value that is cut off stays, behind the ▸: 2 ÷ 3 in SCI is shown as `1:x=6.66666▸E-1`. This changes the cut of story 10, which would hide it.
 - **End of the range:** a value just below 1E100 that rounds up is shown as `1E100`, for example 9.6E99 with FIX 0.
 - **Text form:** for tests, a set item of the menu stands in `[ ]`, `›` stands before the chosen one, and the page arrow at the end of its row: `›[DEGREE] RADIAN GRADIAN`.
+
+## Examples of the guidebook for story 12
+
+CLASSIC is set (mode ▼ ▼ ▼ ▼ ▼ ▶ enter clear), else the default settings. Each row starts with clear unless it says "then". Here `⁄` is the thick slash. The keys of the rows of p. 5 and 6 follow from the screens.
+
+| Keys | Entry on the screen | Result | Page |
+|---|---|---|---|
+| with SCI: 12345 enter | 12345 | 1.2345E4 | 5 |
+| 1 n/d 8 enter | 1⁄8 | 1⁄8 | 5 |
+| then ◂▸≈ | 1⁄8◂▸ | 0.125 | 5 |
+| with FIX 2: 2 π ◂▸≈ enter | 2π◂▸ | 6.28 | 5 |
+| 4 2nd [U n/d] 5 n/d 9 enter | 4␣5⁄9 | 41⁄9 | 5 |
+| 2 xⁿ 5 enter | 2^5 | 32 | 5 |
+| 2nd [√] 2 ) ◂▸≈ enter | √(2)◂▸ | 1.414213562, in the next line | 6 |
+| 3 2nd [ⁿ√] 64 enter | 3ˣ√64 | 4 | 6 |
+| 2 xⁿ 3 xⁿ 2 enter | 2^3^2 | 64 | 9 |
+| 3 x² x² enter | 3²² | 81 | 9 |
+| 3 n/d 4 + 1 2nd [U n/d] 7 n/d 12 enter | 3⁄4+1␣7⁄12 | 7⁄3 | 17 |
+| 4 2nd [U n/d] 1 n/d 2 2nd [f◂▸d] enter | 4␣1⁄2▸f◂▸d | 4.5 | 17 |
+| ( 2 x² − 1 ) n/d ( 2 x² + 1 ) enter | (2²-1)⁄(2²+1) | 3⁄5, in the next line | 17 |
+
+The example 9 n/d 2 math 1 (p. 17) belongs to story 9.
+
+## Own choices of story 12
+
+What no source shows, story 12 chose as follows. A test that relies on one names it as `Own choice`.
+
+- **Keys:** in Classic, n/d types `⁄`, 2nd [U n/d] `␣`, xⁿ `^`, 2nd [√] `√(`, 2nd [ⁿ√] `ˣ√`, and 2nd [1/x] `⁻¹`, each as one symbol that the cursor passes and delete removes as a whole. On an empty line, `⁄`, `^`, `ˣ√`, and `⁻¹` put `ans` before them, as p. 8 shows for operators; `␣` and `√(` do not.
+- **Reciprocal:** `⁻¹` stands after its argument like x² and has its level; its result can be a fraction: 3⁻¹ gives `1⁄3`.
+- **Order:** as on p. 9 and 10. x², `⁻¹`, and % come before `^` and `ˣ√`: 2^3² gives 512, 3ˣ√8² gives 4. `^` and `ˣ√` go from left to right, and a negative sign may follow them: 2^⁻2. Fractions come after the negative sign and before ×: 2^3⁄4 gives 2, 1⁄2⁄3 gives `1⁄6`, 6÷1⁄2 gives 12. For xⁿ templates and x² in MathPrint, the order stays as built.
+- **Mixed number:** `␣` needs a whole number or operand before it and a fraction with one `⁄` after it, else enter gives Syntax. The sign of the whole number belongs to the whole mixed number, as in MathPrint.
+- **√(:** it is an open parenthesis: enter closes it (D11), and → inside it gives Syntax (D30).
+- **Results:** they follow the same rules as in MathPrint, also the exact ones, but stand in one line: `2√(2)`, `(1+√(2))⁄2`, `(5π)⁄6`. A part of a fraction with more than one operand stands in parentheses, so that a pasted result keeps its value.
+- **Change of the mode:** the lines on the screen keep their form. MATHPRINT to CLASSIC writes an entry that is not finished in one line and puts the cursor at its end; empty fields become nothing. CLASSIC to MATHPRINT leaves the entry as it is.
+- **Pasting:** in CLASSIC, everything from the history, RECALL VAR, the repeat with enter, and ◂▸≈ comes in one line. In MATHPRINT, a classic line is pasted as it is and calculates by its own rules, beside templates too.
+- **From MathPrint into one line:** a field with more than one operand gets parentheses. A fraction, a mixed number, 1/x (as `1⁄x`), or an n-th root gets parentheses around it, unless it stands alone or beside + − × ÷ → a parenthesis, a negative sign before it, or a conversion after it. A power followed by x² or % does too, with its base. So the value stays the same: 2 before the template 1/2 becomes `2(1⁄2)`.
+- **RECALL VAR:** its lines stay as in MathPrint (D28), `1:x=2√2`.
+- **Drawing:** each classic symbol takes whole places of the normal font: `⁄`, `␣`, `^`, and `²` one, `√(`, `ˣ√`, and `⁻¹` two. A classic line is 16 rows high.
+- **Reset:** it sets MATHPRINT, the default (p. 4, 11).
 
 ## Readings of the device
 
