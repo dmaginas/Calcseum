@@ -1,6 +1,6 @@
 # Behaviour of the TI-30X Plus MathPrint
 
-As of 2026-12-29. This document covers the stories 1, 2, and 10; each later story adds its sections. The user owns a device. What no source shows yet is listed under Readings of the device.
+As of 2026-12-30. This document covers the stories 1, 2, 10, and 11; each later story adds its sections. The user owns a device. The owner takes no more readings since 2026-12-30; what no source shows is an own choice of the story that needs it.
 
 ## Sources, in the order of their rank
 
@@ -22,7 +22,7 @@ The guidebook warns that the real screen can differ slightly from its pictures (
 | Sign | Meaning |
 |---|---|
 | 2ND | 2nd was pressed |
-| DEG | angle mode, always shown; RAD and GRAD come with story 11 |
+| DEG | angle mode, always shown; RAD and GRAD: see Modes |
 | ▲ ▼ | an entry of the history lies before or after the visible part |
 | filled block | normal cursor; the next key replaces the character under it |
 | chequered block | the entry is full |
@@ -295,7 +295,7 @@ Default settings. Each row starts with clear unless it says "then".
 | then ◂▸≈ | 1/8◂▸ | 0.125 | 5 |
 | 2nd [√] 3 x² + 7 x² enter | √(3²+7²) | √58 | 28 |
 
-The examples with FIX, SCI, ENG, and Classic belong to story 11, those with sin, tan⁻¹, abs, and prod to story 9, and those with sto→ and recall to story 10.
+The examples with FIX, SCI, and ENG belong to story 11, those with Classic to story 12, those with sin, tan⁻¹, abs, and prod to story 9, and those with sto→ and recall to story 10.
 
 ## Own choices of story 2
 
@@ -372,9 +372,95 @@ What no source shows, the build of story 10 chose as follows. A test that relies
 - **CLEAR VAR:** the menu opens with 1:Yes chosen; ▲ and ▼ change the choice, and enter takes it; clear and 2nd [quit] leave the menu like 2.
 - **Text form:** for tests, an item of RECALL VAR is written whole, also where the screen cuts it off with ▸, with `-` for the negative sign and `E` for the small E: `1:x=-6.666666667E19`.
 
+## Modes (p. 2, 4, 5, 13, 18, 24, 28, 53)
+
+- mode opens the MODE menu. It has six rows on two pages, in characters narrower than the normal font; the arrow ↓ at the bottom right of the first page and ↑ at the top right of the second show that there is another page (p. 4).
+
+| Page | Row | Items, the default first |
+|---|---|---|
+| 1 | Angle | DEGREE, RADIAN, GRADIAN |
+| 1 | Notation | NORMAL, SCI, ENG |
+| 1 | Decimals | FLOAT, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9 |
+| 1 | Complex | REAL, a+bi, r∠θ |
+| 2 | Number base | DEC, HEX, BIN, OCT |
+| 2 | Format | MATHPRINT, CLASSIC |
+
+- The set item of each row is inverted (p. 4).
+- The arrow keys choose an item, and enter sets it; the menu stays open (p. 4, 18, 28). mode opens it on DEGREE: `mode enter ▼ ▼ ▶ ▶ enter` sets DEGREE and then 1 decimal (p. 28).
+- clear or 2nd [quit] goes back to the home screen (p. 4) with its earlier lines. These keep the form in which they were calculated: 2E5 with `200000` stays, and enter adds the line 2E5 with `2E5` (p. 18).
+- The status line shows FIX, SCI or ENG, and DEG, RAD, or GRAD (p. 2). A new mode is there at once, also in the menu (p. 18, 24).
+- The modes change only how a result is shown; the calculator keeps the full precision (p. 4).
+- SCI shows one digit before the point and a power of ten: 12345 gives `1.2345E4` (p. 5).
+- ENG shows 1 to 999 before the point and an exponent that is a multiple of 3: 350 × 560 gives `196E3` (p. 13), 0 gives `0E0` (p. 13, D27).
+- FIX shows a fixed number of decimals: 2π toggled with FIX 2 gives `6.28` (p. 5).
+- Exact results stay exact: with SCI, 1/4 stays a fraction (p. 18); with FIX, `2π` and `√58` stay (p. 5, 28). Their decimal form follows the mode.
+- RECALL VAR shows the values in the set notation, `1:x=196E3` and `3↓z=0E0` in ENG, but enter pastes `196000` (p. 13).
+- 2nd [reset] 2 sets the default modes (p. 11).
+- What RADIAN and GRADIAN change is the matter of story 9, the complex formats and the number bases that of story 5.
+
+## Classic (p. 5, 6, 9, 15, 17)
+
+- CLASSIC shows entries and results in one line each (p. 5).
+
+| MathPrint | Classic, entry | Classic, result | Page |
+|---|---|---|---|
+| fraction | thick slash, `1/8` | `1/8` | 5, 15 |
+| mixed number | `4␣5/9`, with a low open box between the parts | `41/9` | 5, 17 |
+| power | `2^5` | 32 | 5 |
+| square root | `√(2)`, the key types the parenthesis | with ◂▸ `1.414213562` | 6 |
+| n-th root | `3ˣ√64` | 4 | 6 |
+
+- x² stays raised: `(2²-1)/(2²+1)` (p. 17).
+- The thick slash of n/d differs from the thin one of ÷ (p. 15).
+- xⁿ goes from left to right: 2^3^2 = 64 (p. 9).
+- ◂▸ in Classic stands behind the entry: `2π◂▸` with FIX 2 gives `6.28`, `√(2)◂▸` gives `1.414213562` (p. 5, 6). The pictures show no line before it, so they do not tell whether the key was pressed before or after enter.
+
+## Examples of the guidebook for story 11
+
+Default settings, unless the row sets a mode. Each row starts with clear unless it says "then".
+
+| Keys | Entry on the screen | Result | Page |
+|---|---|---|---|
+| mode ▼ ▶ enter clear 12345 enter | 12345, status SCI DEG | 1.2345E4 | 5 |
+| 2 EE 5 enter, mode ▼ ▶ enter, clear enter | 2E5 ; again 2E5 | 200000 ; 2E5 | 18 |
+| then clear 4 EE 2 × 6 EE (−) 1 enter | 4E2*6E-1 | 2.4E2 | 18 |
+| then n/d 5 EE 3 ▼ 2 EE 4 enter | 5E3 over 2E4 | 1 over 4 | 18 |
+| then 2nd [answer] 2nd [f◂▸d] enter | ans▸f◂▸d | 2.5E-1 | 18 |
+| then clear ( 5 × 10 xⁿ 3 ▶ ) ÷ ( 2 × 10 xⁿ 4 ▶ ) enter | (5*10³)/(2*10⁴) | 2.5E-1, in the next line | 18 |
+| then clear 5 EE 3 ÷ 2 EE 4 enter | 5E3/2E4 | 2.5E-1 | 19 |
+| mode ▼ ▶ ▶ enter clear 350 × 560 sto→ x enter | 350*560→x, status ENG DEG | 196E3 | 13 |
+| then 340 × 610 sto→ x x enter | 340*610→y | 207.4E3, in the next line | 13 |
+| then clear 150 × 2nd [recall] | RECALL VAR: 1:x=196E3, 2:y=207.4E3, 3↓z=0E0 | none | 13 |
+| then enter enter | 150*196000 | 29.4E6, in the next line | 13 |
+| then clear 210 × 2nd [recall] enter enter | 210*196000 | 41.16E6, in the next line | 13 |
+| then clear 150 × x x enter | 150*y | 31.11E6 | 14 |
+| then 210 × x x enter | 210*y | 43.554E6 | 14 |
+| mode ▼ ▼ ▶ ▶ ▶ enter clear 2 π enter ◂▸≈ | 2π ; 2π◂▸, status FIX DEG | 2π ; 6.28 | 5 |
+| mode ▼ ▼ ▶ ▶ enter clear 2nd [√] 3 x² + 7 x² enter ◂▸≈ | √(3²+7²) ; √58◂▸ | √58 ; 7.6 | 28 |
+
+The keys of the rows of p. 5 follow from the screens.
+
+## Own choices of story 11
+
+The owner takes no more readings (decision of 2026-12-30). What the guidebook leaves open, story 11 chose as follows. A test that relies on one names it as `Own choice`.
+
+- **Drawing of the menu:** the characters of the small font in places of 8 × 12 dots, with 6 dots between two items; this comes close to the pictures of p. 4. The chosen item has a line under it, the set item is inverted; an item can have both.
+- **Moving:** ▼ and ▲ go to the first item of the next row, also across the pages; the second page shows its two rows alone. p. 28 shows that ▼ does not go to the set item. ▲ in the first row, ▼ in the last one, ◀ on the first item, and ▶ on the last one do nothing.
+- **Items not yet built:** a+bi, r∠θ, HEX, BIN, OCT (story 5), and CLASSIC (story 12) are shown and can be chosen, but enter leaves the setting as it is.
+- **Other keys:** they do nothing in the menu, also after 2nd, but for 2nd [quit]. clear and 2nd [quit] go back to the home screen with the entry as it was, as D31 shows for CLEAR VAR.
+- **SCI:** up to 10 digits before the E, zeros at the end left out: 5 gives `5E0`, 0 `0E0`, 2 ÷ 3 `6.666666667E-1`.
+- **ENG:** the same with one to three digits before the point: 2 ÷ 3 gives `666.6666667E-3`, 0.00012 `120E-6`. If rounding gives 1000, the exponent grows: 999.99999999999 gives `1E3`.
+- **FIX:** the decimals are filled with zeros, also for a whole number: 5 with FIX 2 gives `5.00`, 1 ÷ 1000 `0.00`. A result that rounds to zero has no sign. If the digits before the point and the decimals are more than 10, fewer decimals are shown: 12345.678 with FIX 9 gives `12345.67800`, 1234567890 with FIX 2 `1234567890`.
+- **FIX with an exponent:** in SCI and ENG, and for a value that NORMAL shows with an exponent because it is too large, FIX counts the decimals before the E: 12345 with FIX 2 gives `1.23E4` in SCI and `12.35E3` in ENG, 1E12 in NORMAL `1.00E12`. A small value stays in normal notation with FIX.
+- **Rounding:** from the 13 digits of the value, with ties away from zero, as for 10 digits.
+- **Exact results:** a fraction, a root, or a multiple of π keeps its form, with its whole numbers unchanged; a whole number follows the mode.
+- **Toggle:** the line that ◂▸≈ adds takes the result as it is shown, but calculates with its full value: with FIX 2, 1/3 gives `0.33`, and again ◂▸≈ gives `0.33◂▸` with 1/3.
+- **Pasting:** RECALL VAR pastes a decimal value as NORMAL and FLOAT show it, in every mode (p. 13 shows it for ENG). A result of the history is pasted as it is shown there.
+- **Angle mode:** it is set and shown, and has no effect until story 9.
+
 ## Readings of the device
 
-Each reading starts with clear and the default settings. Until a reading is entered here, no test may state its result. All readings for story 1 were entered on 2026-12-29; those for story 2 also on 2026-12-29. D27 to D32 for story 10 were entered on 2026-12-29; the owner ended the readings there, and what they leave open is an own choice of story 10.
+Each reading starts with clear and the default settings. Until a reading is entered here, no test may state its result. All readings for story 1 were entered on 2026-12-29; those for story 2 also on 2026-12-29. D27 to D32 for story 10 were entered on 2026-12-29; the owner ended the readings there, and what they leave open is an own choice of story 10. On 2026-12-30, the owner decided to take no more readings at all: later stories rest on the guidebook and on own choices.
 
 | No. | Keys | To read |
 |---|---|---|
