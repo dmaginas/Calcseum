@@ -1,8 +1,8 @@
 namespace Calcseum.Ti30xPlus;
 
 /// <summary>
-/// Draws the screens: the home screen with the history, an error, the menus RESET, RECALL VAR, and CLEAR VAR, and
-/// MEMORY CLEARED.
+/// Draws the screens: the home screen with the history, an error, the menus RESET, RECALL VAR, CLEAR VAR, and MODE, and
+/// MEMORY CLEARED. The calculator adds the signs of the modes.
 /// </summary>
 internal static class Screens
 {
@@ -11,6 +11,15 @@ internal static class Screens
 
     private const int Width = Ti30xScreen.Width;
     private const int LineHeight = Ti30xScreen.LineHeight;
+
+    /// <summary>The MODE menu has characters of the small font in wider places, as p. 4 shows (own choice).</summary>
+    private const int ModePlaceWidth = 8;
+    private const int ModePlaceHeight = 12;
+    private const int ModeItemSpace = 6;
+
+    /// <summary>In a place: a set item is inverted from the top to here, and the line of the chosen one stands below.</summary>
+    private const int ModeInvertedHeight = 9;
+    private const int ModeLineRow = 10;
 
     /// <summary>A result stands beside its entry if one place stays free between them (own choice).</summary>
     private const int ResultSpace = 12;
@@ -67,7 +76,7 @@ internal static class Screens
 
         var cursor = marked is null && layout.CursorArea is { } cursorArea ? CreateCursor(cursorArea, layout.CursorForm) : null;
         return new Ti30xScreen(
-            picture.Dots, texts, cursor, second, Deg: true, MoreAbove: scroll > 0 || hasHiddenPairs, MoreBelow: scroll + Ti30xScreen.Height < total,
+            picture.Dots, texts, cursor, second, MoreAbove: scroll > 0 || hasHiddenPairs, MoreBelow: scroll + Ti30xScreen.Height < total,
             cursorFull, multiTap);
     }
 
@@ -123,7 +132,7 @@ internal static class Screens
     /// RECALL VAR: the title inverted, then three items <c>n:v=value</c>, of which the chosen one has its number
     /// inverted (p. 12). The colon of the last item shown is ↓ while more follow (p. 12, D28), that of the first one ↑
     /// while more lie above (own choice). The value stands as it is shown, a fraction in one line (D28); one that is too
-    /// wide is cut off with ▸ at the right, as a long entry of the history (own choice).
+    /// wide is cut off with ▸ at the right, as a long entry of the history, or before its exponent (own choice).
     /// </summary>
     /// <param name="variables">The results of the eight variables.</param>
     /// <param name="choice">The chosen variable, counted from 0.</param>
@@ -144,8 +153,9 @@ internal static class Screens
             var lineTop = line * LineHeight;
             if (shown.Length > Width / font.Width)
             {
-                font.DrawText(picture, shown[..((Width / font.Width) - 1)], 0, lineTop);
-                font.Draw(picture, '▸', Width - font.Width, lineTop);
+                // The exponent stays visible: without it, 6.666666667ᴇ⁻1 would look like 6.67 (own choice of story 11).
+                var exponent = shown.IndexOf('ᴇ', StringComparison.Ordinal) is >= 0 and var start ? shown[start..] : "";
+                font.DrawText(picture, $"{shown[..((Width / font.Width) - 1 - exponent.Length)]}▸{exponent}", 0, lineTop);
             }
             else
             {
@@ -161,6 +171,62 @@ internal static class Screens
 
         return Fixed(picture, [.. texts], second);
     }
+
+    /// <summary>
+    /// One page of the MODE menu: the set item of each row inverted, the chosen one with a line under it, and at the right
+    /// ↓ at the bottom of the first page or ↑ at the top of the second (p. 4; the line is an own choice).
+    /// </summary>
+    /// <param name="row">The chosen row, counted from 0 over both pages; the page follows from it.</param>
+    /// <param name="item">The chosen item of this row.</param>
+    /// <returns>For tests, a set item stands in <c>[ ]</c>, <c>›</c> stands before the chosen one, and the arrow at the
+    /// end of its row.</returns>
+    public static Ti30xScreen Mode(Picture picture, ModeSettings settings, int row, int item, bool second)
+    {
+        var isFirstPage = row < ModeMenu.FirstPageRows;
+        var rows = isFirstPage ? ModeMenu.Rows[..ModeMenu.FirstPageRows] : ModeMenu.Rows[ModeMenu.FirstPageRows..];
+        var chosenLine = isFirstPage ? row : row - ModeMenu.FirstPageRows;
+        var texts = new string[rows.Length];
+        for (var line = 0; line < rows.Length; line++)
+        {
+            var left = 0;
+            var top = line * ModePlaceHeight;
+            var labels = new List<string>();
+            for (var i = 0; i < rows[line].Length; i++)
+            {
+                var (label, isSet, _) = rows[line][i];
+                var width = label.Length * ModePlaceWidth;
+                for (var place = 0; place < label.Length; place++)
+                {
+                    DrawInModePlace(picture, label[place], left + (place * ModePlaceWidth), top);
+                }
+
+                var text = label;
+                if (isSet(settings))
+                {
+                    picture.Invert(left, top, width, ModeInvertedHeight);
+                    text = $"[{text}]";
+                }
+
+                if (line == chosenLine && i == item)
+                {
+                    picture.Fill(left, top + ModeLineRow, width, 1);
+                    text = $"›{text}";
+                }
+
+                labels.Add(text);
+                left += width + ModeItemSpace;
+            }
+
+            texts[line] = string.Join(' ', labels);
+        }
+
+        texts[isFirstPage ? ^1 : 0] += isFirstPage ? " ↓" : " ↑";
+        DrawInModePlace(picture, isFirstPage ? '↓' : '↑', Width - ModePlaceWidth, isFirstPage ? Ti30xScreen.Height - ModePlaceHeight : 0);
+        return Fixed(picture, texts, second);
+    }
+
+    private static void DrawInModePlace(Picture picture, char character, int left, int top) =>
+        DotFont.Small.Draw(picture, character, left + 1, top + 1);
 
     /// <summary>Inverts the number of a menu item with the colon after it (D2).</summary>
     private static void InvertNumber(Picture picture, int line) =>
@@ -203,7 +269,7 @@ internal static class Screens
     }
 
     private static Ti30xScreen Fixed(Picture picture, string[] lines, bool second) =>
-        new(picture.Dots, lines, null, second, Deg: true, MoreAbove: false, MoreBelow: false, CursorFull: false);
+        new(picture.Dots, lines, null, second, MoreAbove: false, MoreBelow: false, CursorFull: false);
 
     /// <summary>
     /// An entry and its result: in one line if there is room, else the result at the right of the next line. An entry

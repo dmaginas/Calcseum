@@ -7,7 +7,7 @@ namespace Calcseum.Ti30xPlus;
 /// line holds 16 characters; the small font for numerators, denominators, and exponents draws them as they are in a
 /// place of 6 × 8 (section Display). <c>⁻</c> is the short high negative sign, <c>ᴇ</c> the small E of EE, and
 /// <c>*</c> stands for ×; <c>◂▸</c> is the sign of the toggle, <c>→</c> that of sto→, and <c>↑</c> <c>↓</c> mark the
-/// items of a menu that lie above or below; <c>√</c> is the root of a value in one line.
+/// items of a menu that lie above or below; <c>∠</c> and <c>θ</c> stand in the MODE menu; <c>√</c> is the root of a value in one line.
 /// </summary>
 internal sealed class DotFont
 {
@@ -48,6 +48,8 @@ internal sealed class DotFont
         ['↓'] = ["..#..", "..#..", "..#..", "..#..", "#.#.#", ".###.", "..#.."],
         ['='] = [".....", ".....", "#####", ".....", "#####", ".....", "....."],
         ['√'] = ["..###", "..#..", "..#..", "..#..", "#.#..", ".##..", "..#.."],
+        ['∠'] = [".....", "....#", "...#.", "..#..", ".#...", "#....", "#####"],
+        ['θ'] = [".###.", "#...#", "#...#", "#####", "#...#", "#...#", ".###."],
         ['π'] = [".....", "#####", ".#.#.", ".#.#.", ".#.#.", ".#.#.", "#..#."],
         ['ᴇ'] = [".....", ".....", "####.", "#....", "###..", "#....", "####."],
         ['A'] = [".###.", "#...#", "#...#", "#####", "#...#", "#...#", "#...#"],

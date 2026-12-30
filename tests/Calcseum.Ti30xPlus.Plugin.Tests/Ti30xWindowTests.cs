@@ -29,7 +29,7 @@ public class Ti30xWindowTests
         var screen = Screen(window);
         Assert.Equal([""], screen.Lines); // An empty line with the cursor, and DEG.
         Assert.NotNull(screen.Cursor);
-        Assert.True(screen.Deg);
+        Assert.Equal(AngleUnit.Degree, screen.Angle);
         Assert.Equal(45, Keys(window).Count);
         Assert.Equal(Enum.GetNames<Ti30xKey>().Order(), Keys(window).Select(key => key.Name!).Order());
     }
@@ -155,6 +155,49 @@ public class Ti30xWindowTests
         Assert.Equal("15²|225", Screen(window).Lines[^2]);
     }
 
+    /// <summary>REQ-11, p. 13: mode ▼ ▶ ▶ enter clear, then 350 × 560 enter, by clicks.</summary>
+    [AvaloniaFact]
+    public void ClicksChooseAMode()
+    {
+        var window = Open();
+        Click(window, Ti30xKey.Mode);
+        Assert.StartsWith("›[DEGREE]", Screen(window).Lines[0]);
+        Click(window, Ti30xKey.Down, Ti30xKey.Right, Ti30xKey.Right, Ti30xKey.Enter);
+        Assert.Equal("NORMAL SCI ›[ENG]", Screen(window).Lines[1]);
+        Click(window, Ti30xKey.Clear);
+        Click(window, Ti30xKey.Digit3, Ti30xKey.Digit5, Ti30xKey.Digit0, Ti30xKey.Multiply);
+        Click(window, Ti30xKey.Digit5, Ti30xKey.Digit6, Ti30xKey.Digit0, Ti30xKey.Enter);
+
+        Assert.Equal(["350*560|196E3", ""], Screen(window).Lines);
+        Assert.Equal(Notation.Engineering, Screen(window).Notation);
+    }
+
+    /// <summary>REQ-11, p. 2: each sign of the modes changes the status line above the same empty home screen.</summary>
+    [AvaloniaFact]
+    public void StatusLineShowsTheModes()
+    {
+        Ti30xKey[][] modes =
+        [
+            [],
+            [Ti30xKey.Right],
+            [Ti30xKey.Right, Ti30xKey.Right],
+            [Ti30xKey.Down, Ti30xKey.Right],
+            [Ti30xKey.Down, Ti30xKey.Right, Ti30xKey.Right],
+            [Ti30xKey.Down, Ti30xKey.Down, Ti30xKey.Right],
+        ];
+        var images = new HashSet<string>();
+        foreach (var keys in modes)
+        {
+            var window = Open();
+            Click(window, [Ti30xKey.Mode, .. keys, Ti30xKey.Enter, Ti30xKey.Clear]);
+            Assert.Equal([""], Screen(window).Lines);
+            images.Add(CapturePixels(window));
+            window.Close();
+        }
+
+        Assert.Equal(modes.Length, images.Count);
+    }
+
     /// <summary>Each kind of screen is drawn; a character without a drawing would end the app.</summary>
     [AvaloniaFact]
     public void EachScreenCanBeDrawn()
@@ -174,6 +217,8 @@ public class Ti30xWindowTests
             [Ti30xKey.Digit5, Ti30xKey.Store, Ti30xKey.Variable, Ti30xKey.Variable],
             [Ti30xKey.Second, Ti30xKey.Store],
             [Ti30xKey.Second, Ti30xKey.Variable],
+            [Ti30xKey.Mode],
+            [Ti30xKey.Mode, Ti30xKey.Down, Ti30xKey.Down, Ti30xKey.Down, Ti30xKey.Down],
         ];
         var images = new HashSet<string>();
         foreach (var keys in sequences)

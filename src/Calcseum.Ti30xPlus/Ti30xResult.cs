@@ -87,6 +87,13 @@ internal sealed record Ti30xResult(Value Value, Value Answer, Row Shown, bool Is
     public static Ti30xResult Imaginary(Value answer) =>
         new(answer, answer, new Row(new Symbol(Symbol.Imaginary)), IsExact: false) { CanToggle = false };
 
+    /// <summary>
+    /// The result as the modes show it: a decimal or whole number in this form, from its 13 digits; an exact result and
+    /// <c>i</c> stay (REQ-11). The values stay in full.
+    /// </summary>
+    public Ti30xResult In(NumberFormat format) =>
+        IsExact || !CanToggle ? this : this with { Shown = DigitRow(format.Format(Answer.Number)) };
+
     private static Ti30xResult Exact(Value value)
     {
         if (value.Form is { } form)
@@ -189,7 +196,8 @@ internal sealed record Ti30xResult(Value Value, Value Answer, Row Shown, bool Is
         return $"{FormatFixed(mantissa)}E{exponent.ToString(CultureInfo.InvariantCulture)}";
     }
 
-    private static string FormatFixed(Ti30xNumber number)
+    /// <summary>All digits without an exponent.</summary>
+    internal static string FormatFixed(Ti30xNumber number)
     {
         var digits = BigInteger.Abs(number.Mantissa).ToString(CultureInfo.InvariantCulture);
         var text = new StringBuilder(number.Mantissa.Sign < 0 ? "-" : "");

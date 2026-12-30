@@ -6,8 +6,8 @@ using Avalonia.Threading;
 namespace Calcseum.Ti30xPlus.Plugin;
 
 /// <summary>
-/// The display of 192 × 72 dots: the status line with 2ND, DEG, ▸ of the multi-tap, ▲, and ▼ as text, and the dots
-/// of the engine with the cursor over them. A chequered cursor stays for about two seconds (own choice; the engine has
+/// The display of 192 × 72 dots: the status line with 2ND, FIX, SCI or ENG, DEG, RAD, or GRAD, ▸ of the
+/// multi-tap, ▲, and ▼ as text, and the dots of the engine with the cursor over them. A chequered cursor stays for about two seconds (own choice; the engine has
 /// no clock).
 /// </summary>
 public sealed class DotDisplay : Control
@@ -79,9 +79,13 @@ public sealed class DotDisplay : Control
             return;
         }
 
+        // Each sign has its own place, FIX to RAD as on p. 5, 13, and 24; that of GRAD is an own choice.
         (bool IsShown, string Label, double X)[] signs =
         [
-            (screen.Second, "2ND", 30), (screen.Deg, "DEG", 100), (screen.MultiTap, "▸", 510), (screen.MoreAbove, "▲", 540),
+            (screen.Second, "2ND", 30), (screen.Fix, "FIX", 102),
+            (screen.Notation == Notation.Scientific, "SCI", 240), (screen.Notation == Notation.Engineering, "ENG", 282),
+            (screen.Angle == AngleUnit.Degree, "DEG", 332), (screen.Angle == AngleUnit.Radian, "RAD", 378),
+            (screen.Angle == AngleUnit.Gradian, "GRAD", 430), (screen.MultiTap, "▸", 510), (screen.MoreAbove, "▲", 540),
             (screen.MoreBelow, "▼", 570),
         ];
         foreach (var (_, label, x) in signs.Where(sign => sign.IsShown))

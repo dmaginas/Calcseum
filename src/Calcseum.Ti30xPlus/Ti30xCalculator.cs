@@ -2,10 +2,10 @@ namespace Calcseum.Ti30xPlus;
 
 /// <summary>
 /// The TI-30X Plus MathPrint after its guidebook and the readings of the device (ti30x-behaviour.md), as far as the
-/// stories 1, 2, and 10 of its epic go: the entry in MathPrint, the order of operations, the history, fractions, powers,
+/// stories 1, 2, 10, and 11 of its epic go: the entry in MathPrint, the order of operations, the history, fractions, powers,
 /// and roots, exact roots and multiples of π, the toggle ◂▸≈, and the eight variables with sto→, RECALL VAR, and CLEAR
-/// VAR. The keys of later stories do nothing. It has no clock and
-/// no state outside itself (INV-3).
+/// VAR, and the MODE menu with the angle unit, SCI, ENG, and FIX. The keys of later stories do nothing. It has no clock
+/// and no state outside itself (INV-3).
 /// </summary>
 public sealed class Ti30xCalculator
 {
@@ -21,6 +21,12 @@ public sealed class Ti30xCalculator
     private int _marked;
     private int _resetChoice;
     private int _clearChoice;
+
+    private ModeSettings _settings;
+
+    /// <summary>The chosen row of the MODE menu, over both pages, and the chosen item in it.</summary>
+    private int _modeRow;
+    private int _modeItem;
 
     /// <summary>The chosen item of RECALL VAR, and the first one of the three that it shows.</summary>
     private int _recallChoice;
@@ -55,6 +61,7 @@ public sealed class Ti30xCalculator
         MemoryCleared,
         RecallMenu,
         ClearVarMenu,
+        ModeMenu,
     }
 
     public Ti30xScreen Screen { get; private set; }
@@ -100,6 +107,9 @@ public sealed class Ti30xCalculator
                     break;
                 case Mode.ClearVarMenu:
                     PressInClearVarMenu(key, isSecond);
+                    break;
+                case Mode.ModeMenu:
+                    PressInModeMenu(key, isSecond);
                     break;
                 case Mode.MemoryCleared:
                     // The screen stays until clear (D2).
@@ -201,6 +211,12 @@ public sealed class Ti30xCalculator
                     Type(Symbol.Toggle);
                 }
 
+                break;
+            case Ti30xKey.Mode:
+                // The menu opens on DEGREE (p. 28).
+                _entry.IsInserting = false;
+                (_modeRow, _modeItem) = (0, 0);
+                _mode = Mode.ModeMenu;
                 break;
             case Ti30xKey.Enter:
                 _entry.IsInserting = false;
@@ -426,7 +442,10 @@ public sealed class Ti30xCalculator
         _ => null,
     };
 
-    /// <summary>Pastes the value of a variable as it is shown (D28), at the cursor of the entry as it was.</summary>
+    /// <summary>
+    /// Pastes the value of a variable at the cursor of the entry as it was: an exact one as it is shown (D28), a decimal
+    /// one as NORMAL and FLOAT show it, in every mode (p. 13).
+    /// </summary>
     private void Recall(int variable)
     {
         _mode = Mode.Home;
@@ -473,6 +492,46 @@ public sealed class Ti30xCalculator
         }
     }
 
+    /// <summary>
+    /// MODE: the arrow keys choose an item, ▼ and ▲ the first one of the next row, also across the pages; enter sets it,
+    /// and the menu stays open (p. 4, 28). An item that is not built yet leaves the settings as they are. clear and 2nd
+    /// [quit] go back to the home screen with the entry; everything else, also after 2nd, does nothing (own choice).
+    /// </summary>
+    private void PressInModeMenu(Ti30xKey key, bool isSecond)
+    {
+        if (isSecond)
+        {
+            if (key == Ti30xKey.Mode)
+            {
+                _mode = Mode.Home;
+            }
+
+            return;
+        }
+
+        switch (key)
+        {
+            case Ti30xKey.Up when _modeRow > 0:
+                (_modeRow, _modeItem) = (_modeRow - 1, 0);
+                break;
+            case Ti30xKey.Down when _modeRow < ModeMenu.Rows.Length - 1:
+                (_modeRow, _modeItem) = (_modeRow + 1, 0);
+                break;
+            case Ti30xKey.Left when _modeItem > 0:
+                _modeItem--;
+                break;
+            case Ti30xKey.Right when _modeItem < ModeMenu.Rows[_modeRow].Length - 1:
+                _modeItem++;
+                break;
+            case Ti30xKey.Enter:
+                _settings = ModeMenu.Rows[_modeRow][_modeItem].Set?.Invoke(_settings) ?? _settings;
+                break;
+            case Ti30xKey.Clear:
+                _mode = Mode.Home;
+                break;
+        }
+    }
+
     /// <summary>Each variable is 0 at the start, after CLEAR VAR, and after a reset (p. 6, 11, 12).</summary>
     private void ClearVariables()
     {
@@ -484,10 +543,14 @@ public sealed class Ti30xCalculator
 
     private Value ValueOf(char variable) => _variables[Symbol.Variables.IndexOf(variable, StringComparison.Ordinal)].Answer;
 
-    /// <summary>2nd [reset] 2 clears the variables, pending operations, the history, and <c>ans</c> (p. 11).</summary>
+    /// <summary>
+    /// 2nd [reset] 2 sets the default modes and clears the variables, pending operations, the history, and <c>ans</c>
+    /// (p. 11).
+    /// </summary>
     private void Reset()
     {
         ClearVariables();
+        _settings = default;
         _entry.Clear();
         _history.Clear();
         _shownFrom = 0;
@@ -590,8 +653,13 @@ public sealed class Ti30xCalculator
         }
     }
 
+    /// <summary>
+    /// Only here a result takes the form of the modes, so that earlier lines keep theirs (p. 18). <c>ans</c> and the
+    /// variables keep the full value (p. 4).
+    /// </summary>
     private void AddToHistory(HistoryPair pair)
     {
+        pair = pair with { Result = pair.Result.In(_settings.Format) };
         _history.Add(pair);
         if (_history.Count > HistoryLength)
         {
@@ -674,17 +742,27 @@ public sealed class Ti30xCalculator
     private Ti30xScreen BuildScreen()
     {
         var picture = new Picture(Ti30xScreen.Width, Ti30xScreen.Height);
-        return _mode switch
+        var screen = _mode switch
         {
             Mode.Error => Screens.Error(picture, _error, _second),
             Mode.ResetMenu => Screens.ResetMenu(picture, _resetChoice, _second),
             Mode.MemoryCleared => Screens.MemoryCleared(picture),
-            Mode.RecallMenu => Screens.RecallMenu(picture, _variables, _recallChoice, _recallTop, _second),
+            Mode.RecallMenu => Screens.RecallMenu(
+                picture, _variables.Select(result => result.In(_settings.Format)).ToList(), _recallChoice, _recallTop, _second),
             Mode.ClearVarMenu => Screens.Menu(picture, "CLEAR VAR", ["1:Yes", "2:No"], _clearChoice, _second),
+            Mode.ModeMenu => Screens.Mode(picture, _settings, _modeRow, _modeItem, _second),
             _ => Screens.Home(
                 picture, _history.Skip(_shownFrom).ToList(), _shownFrom > 0, _entry,
                 _mode == Mode.History ? (_history.Count - 1 - _shownFrom - (_marked / 2), IsEntryMarked) : null,
                 _second, _cursorFull, _multiTap is not null),
+        };
+
+        // Every screen shows the modes (p. 2, 24).
+        return screen with
+        {
+            Angle = _settings.Angle,
+            Notation = _settings.Format.Notation,
+            Fix = _settings.Format.Decimals is not null,
         };
     }
 }

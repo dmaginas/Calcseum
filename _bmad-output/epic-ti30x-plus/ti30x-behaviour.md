@@ -368,7 +368,7 @@ What no source shows, the build of story 10 chose as follows. A test that relies
 - **sto→ in a template:** in a field of a template, sto→ does nothing, and the cursor does not become chequered (D30b).
 - **Multi-tap of x:** as that of π e i (Own choices of story 2): any other key, also 2nd, ends it and works; ▶ only ends it.
 - **Variables as operands:** a variable is a value of one symbol like `ans` and π: implied multiplication stands before and after it, 2x is 2·x and x2 is x·2 (D27 shows xy), and n/d, 2nd [U n/d], 2nd [ⁿ√], and 2nd [1/x] take it before the cursor.
-- **RECALL VAR:** the menu opens with x chosen. The colon of the first item shown is `↑` while items lie above. ▲ on x and ▼ on d do nothing; the three items shown move by one. The number of the chosen item is inverted with the place after it, as in the menu RESET. The value stands in one line of the normal font: a fraction as `1/3`, a part with a sign between its terms in parentheses, `(1+√2)/2`, a root with the sign √ of our font, `2√2`, the negative sign short and high, and E small, as in a result. A line wider than 16 places is cut off after 15 with ▸, as a long entry of the history. 9, 0, and all other keys do nothing, also after 2nd, but for 2nd [quit]. A paste that needs a fifth level is refused with the chequered cursor, one that makes the entry too long shows Expression is too long, as for the history.
+- **RECALL VAR:** the menu opens with x chosen. The colon of the first item shown is `↑` while items lie above. ▲ on x and ▼ on d do nothing; the three items shown move by one. The number of the chosen item is inverted with the place after it, as in the menu RESET. The value stands in one line of the normal font: a fraction as `1/3`, a part with a sign between its terms in parentheses, `(1+√2)/2`, a root with the sign √ of our font, `2√2`, the negative sign short and high, and E small, as in a result. A line wider than 16 places is cut off after 15 with ▸, as a long entry of the history; for a value with an exponent, see Own choices of story 11. 9, 0, and all other keys do nothing, also after 2nd, but for 2nd [quit]. A paste that needs a fifth level is refused with the chequered cursor, one that makes the entry too long shows Expression is too long, as for the history.
 - **CLEAR VAR:** the menu opens with 1:Yes chosen; ▲ and ▼ change the choice, and enter takes it; clear and 2nd [quit] leave the menu like 2.
 - **Text form:** for tests, an item of RECALL VAR is written whole, also where the screen cuts it off with ▸, with `-` for the negative sign and `E` for the small E: `1:x=-6.666666667E19`.
 
@@ -457,6 +457,17 @@ The owner takes no more readings (decision of 2026-12-30). What the guidebook le
 - **Toggle:** the line that ◂▸≈ adds takes the result as it is shown, but calculates with its full value: with FIX 2, 1/3 gives `0.33`, and again ◂▸≈ gives `0.33◂▸` with 1/3.
 - **Pasting:** RECALL VAR pastes a decimal value as NORMAL and FLOAT show it, in every mode (p. 13 shows it for ENG). A result of the history is pasted as it is shown there.
 - **Angle mode:** it is set and shown, and has no effect until story 9.
+
+The build added:
+
+- **Measures of the menu:** the rows stand 12 dots apart from the top, as on p. 4, and the page arrow stands in the corner at the bottom or the top right. In its place of 12 rows, a set item is inverted over the first 9, and the line under the chosen item is the eleventh.
+- **Opening:** mode also opens the menu from the history, and clear then goes to the home screen. In an error message, in the other menus, and in the MODE menu itself, mode does nothing. 2nd in the menu is shown and can be taken back; after it, the arrow keys, enter, and clear do nothing either.
+- **Status line:** each sign has its own place, FIX, SCI, ENG, DEG, and RAD as on p. 5, 13, and 24. The guidebook shows no GRAD there; it stands to the right of the place of RAD.
+- **FIX 0:** no point is shown: 2 ÷ 3 gives `1`. If rounding adds a digit before the point, the limit of 10 digits counts it: 99999.9999999 with FIX 9 gives `100000.0000`.
+- **enter after a toggle:** on the empty line, it evaluates the digits that the line shows, as in D18: `0.33◂▸` with FIX 2 gives 33/100.
+- **Wide values in RECALL VAR:** the exponent of a value that is cut off stays, behind the ▸: 2 ÷ 3 in SCI is shown as `1:x=6.66666▸E-1`. This changes the cut of story 10, which would hide it.
+- **End of the range:** a value just below 1E100 that rounds up is shown as `1E100`, for example 9.6E99 with FIX 0.
+- **Text form:** for tests, a set item of the menu stands in `[ ]`, `›` stands before the chosen one, and the page arrow at the end of its row: `›[DEGREE] RADIAN GRADIAN`.
 
 ## Readings of the device
 

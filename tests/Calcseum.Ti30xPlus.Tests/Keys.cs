@@ -9,9 +9,10 @@ namespace Calcseum.Ti30xPlus.Tests;
 /// <list type="bullet">
 /// <item><c>[entry|result]</c>: the newest pair of the history; a result in a line of its own counts too.</item>
 /// <item><c>[entry]</c>: the entry line.</item>
-/// <item><c>&lt;line; line&gt;</c>: all visible lines, see <see cref="Ti30xScreen.Lines"/>.</item>
-/// <item><c>{2ND DEG ▲ ▼ ▸ FULL}</c>: the signs of the status line, ▸ of the multi-tap, and FULL for the chequered
-/// cursor.</item>
+/// <item><c>&lt;line; line&gt;</c>: all visible lines, see <see cref="Ti30xScreen.Lines"/>; in the MODE menu, a set item
+/// stands in <c>[ ]</c>, <c>›</c> before the chosen one, and the arrow to the other page at the end of its row.</item>
+/// <item><c>{2ND FIX SCI DEG ▲ ▼ ▸ FULL}</c>: the signs of the status line, with ENG for SCI and RAD or GRAD for DEG,
+/// ▸ of the multi-tap, and FULL for the chequered cursor.</item>
 /// </list>
 /// The text form of the entry is that of the plan of story 1: <c>{a/b}</c>, <c>w{a/b}</c>, <c>√{x}</c>,
 /// <c>{n}√{x}</c>, <c>^{n}</c>; × is <c>*</c>, ÷ <c>/</c>, − <c>-</c>, and the negative sign <c>⁻</c>.
@@ -149,7 +150,9 @@ internal static class Keys
     {
         (bool IsShown, string Text)[] signs =
         [
-            (screen.Second, "2ND"), (screen.Deg, "DEG"), (screen.MoreAbove, "▲"), (screen.MoreBelow, "▼"), (screen.MultiTap, "▸"),
+            (screen.Second, "2ND"), (screen.Fix, "FIX"), (screen.Notation == Notation.Scientific, "SCI"),
+            (screen.Notation == Notation.Engineering, "ENG"), (screen.Angle == AngleUnit.Degree, "DEG"),
+            (screen.Angle == AngleUnit.Radian, "RAD"), (screen.Angle == AngleUnit.Gradian, "GRAD"), (screen.MoreAbove, "▲"), (screen.MoreBelow, "▼"), (screen.MultiTap, "▸"),
             (screen.CursorFull, "FULL"),
         ];
         return string.Join(' ', signs.Where(sign => sign.IsShown).Select(sign => sign.Text));

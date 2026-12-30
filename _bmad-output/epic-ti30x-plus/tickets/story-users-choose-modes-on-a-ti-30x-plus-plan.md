@@ -3,14 +3,14 @@ title: 'Users choose modes on a TI-30X Plus'
 type: feature
 ticket: '11'
 created: '2026-12-30'
-status: ready-for-dev
-baseline_revision: ''
+status: built
+baseline_revision: '74a53acb4cf270a5fad3d049a8a899abda048e22'
 route: 'full'
 route_source: 'auto'
 risk: 'medium'
-review: ''
-review_source: ''
-lenses_ran: []
+review: 'quick'
+review_source: 'pinned'
+lenses_ran: ['quick']
 review_loop_iteration: 0
 context: ['_bmad-output/epic-ti30x-plus/ti30x-behaviour.md', '_bmad-output/epic-ti30x-plus/tickets/story-users-choose-modes-on-a-ti-30x-plus.md']
 ---
@@ -67,11 +67,11 @@ All rows of the table Verification of the story are binding; "Examples" is the t
 ## Tasks & Acceptance
 
 **Execution:**
-- [ ] `src/Calcseum.Ti30xPlus/NumberFormat.cs` (new), `Ti30xResult.cs` -- the settings notation and decimals, and a decimal result in this form -- REQ-11 SCI, ENG, FIX
-- [ ] `src/Calcseum.Ti30xPlus/Ti30xCalculator.cs`, `Screens.cs`, `Ti30xScreen.cs`, `DotFont.cs` -- the settings, the MODE menu with its keys and drawing, the status signs, new lines and RECALL VAR in the set form, reset -- REQ-11
-- [ ] `src/Calcseum.Ti30xPlus.Plugin/DotDisplay.cs` -- FIX, SCI or ENG, and DEG, RAD, or GRAD in the status line, placed as on p. 5, 13, and 24 -- REQ-11 Status line
-- [ ] `tests/cases/ti-30x-plus.json`, `tests/Calcseum.Ti30xPlus.Tests/`, `tests/Calcseum.Ti30xPlus.Plugin.Tests/` -- each row of Examples and of Verification with its source; unit tests of the number forms, also negative and at the rounding limits; a layout test of both menu pages (inverted, underlined, inside 192 dots); a click test for mode -- proof
-- [ ] `_bmad-output/epic-ti30x-plus/ti30x-behaviour.md`, `CLAUDE.md`, `README.md` -- further own choices; state of the model -- documentation
+- [x] `src/Calcseum.Ti30xPlus/NumberFormat.cs` (new), `Ti30xResult.cs` -- the settings notation and decimals, and a decimal result in this form -- REQ-11 SCI, ENG, FIX
+- [x] `src/Calcseum.Ti30xPlus/Ti30xCalculator.cs`, `Screens.cs`, `Ti30xScreen.cs`, `DotFont.cs` -- the settings, the MODE menu with its keys and drawing, the status signs, new lines and RECALL VAR in the set form, reset -- REQ-11
+- [x] `src/Calcseum.Ti30xPlus.Plugin/DotDisplay.cs` -- FIX, SCI or ENG, and DEG, RAD, or GRAD in the status line, placed as on p. 5, 13, and 24 -- REQ-11 Status line
+- [x] `tests/cases/ti-30x-plus.json`, `tests/Calcseum.Ti30xPlus.Tests/`, `tests/Calcseum.Ti30xPlus.Plugin.Tests/` -- each row of Examples and of Verification with its source; unit tests of the number forms, also negative and at the rounding limits; a layout test of both menu pages (inverted, underlined, inside 192 dots); a click test for mode -- proof
+- [x] `_bmad-output/epic-ti30x-plus/ti30x-behaviour.md`, `CLAUDE.md`, `README.md` -- further own choices; state of the model -- documentation
 
 **Acceptance Criteria:**
 - REQ-11: WHEN the user presses mode ▼ ▶ ▶ enter clear and types 350 × 560 enter, the TI-30X Plus shall show `196E3` with ENG in the status line.
@@ -80,9 +80,18 @@ All rows of the table Verification of the story are binding; "Examples" is the t
 
 ## Implementation Notes
 
+- `ModeMenu.cs` (new) holds the table of rows and items and the settings; `BuildScreen` adds the mode signs to every screen in one place.
+- The guidebook was read (p. 4, 5, 13, 24) for the places of the status signs and the rows of the menu; no picture of it is in the repository.
+
 ## Plan Change Log
 
 ## Review Triage Log
+
+| Finding | Verdict | Route | Evidence |
+|---|---|---|---|
+| A value that rounds up at the end of the range shows `1E100` | low | reject | Real, and `FormatDecimal` did it before; only from 9.5E99 on, and a guard adds complexity. The behaviour document names it. |
+| RECALL VAR cuts off the exponent in SCI and ENG | medium | patch | `1:x=6.666666667▸` for 0.667 misleads, and these modes make it common. The exponent now stays behind the ▸; a layout test shows it. Patched by the main session. |
+| Two rows of Examples do not check that the result stands in the next line | low | patch | The form `[entry\|result]` accepts both places; the cases now check all lines. |
 
 ## Design Notes
 

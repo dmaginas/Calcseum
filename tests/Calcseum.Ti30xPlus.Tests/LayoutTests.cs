@@ -1,6 +1,6 @@
 namespace Calcseum.Ti30xPlus.Tests;
 
-/// <summary>REQ-02, REQ-03, and REQ-14 on the dots of the screen (section Display; the measures are own choices).</summary>
+/// <summary>REQ-02, REQ-03, REQ-11, and REQ-14 on the dots of the screen (section Display; the measures are own choices).</summary>
 public class LayoutTests
 {
     /// <summary>REQ-01: the empty line with the filled cursor at its start.</summary>
@@ -16,7 +16,7 @@ public class LayoutTests
         var cursor = screen.Cursor!;
         Assert.Equal((0, 0, 16, 12), (cursor.Left, cursor.Top, cursor.Pattern.GetLength(0), cursor.Pattern.GetLength(1)));
         Assert.All(cursor.Pattern.Cast<bool>(), Assert.True);
-        Assert.True(screen.Deg);
+        Assert.Equal((AngleUnit.Degree, Notation.Normal, false), (screen.Angle, screen.Notation, screen.Fix));
         Assert.False(screen.Second || screen.MoreAbove || screen.MoreBelow || screen.CursorFull);
     }
 
@@ -182,7 +182,7 @@ public class LayoutTests
         Assert.True(ShowsGlyph(screen, 't', place: 2, line: 3, isInverted: false));
     }
 
-    /// <summary>Own choice: a value too wide for its line of RECALL VAR is cut off with ▸ at the right.</summary>
+    /// <summary>Own choice: a value too wide for its line of RECALL VAR is cut off with ▸, and its exponent stays.</summary>
     [Fact]
     public void RecallMenuCutsAWideValue()
     {
@@ -191,7 +191,21 @@ public class LayoutTests
             "(−) 2 ÷ 3 EE (−) 20 sto→ x enter 2nd recall <RECALL VAR; 1:x=-6.666666667E19; 2:y=0; 3↓z=0>").Screen;
 
         Assert.True(ShowsGlyph(screen, '⁻', place: 4, line: 1, isInverted: false));
-        Assert.True(ShowsGlyph(screen, '6', place: 14, line: 1, isInverted: false));
+        Assert.True(ShowsGlyph(screen, '6', place: 11, line: 1, isInverted: false));
+        Assert.True(ShowsGlyph(screen, '▸', place: 12, line: 1, isInverted: false));
+        Assert.True(ShowsGlyph(screen, 'ᴇ', place: 13, line: 1, isInverted: false));
+        Assert.True(ShowsGlyph(screen, '9', place: 15, line: 1, isInverted: false));
+    }
+
+    /// <summary>Own choice: a wide value without an exponent is cut off with ▸ at the right.</summary>
+    [Fact]
+    public void RecallMenuCutsAWideRoot()
+    {
+        var screen = Keys.Check(
+            "Own choice: a wide value is cut off with ▸",
+            "n/d 10 2nd √ 997 ▶ + 11 2nd √ 991 ▶ ▼ 7 ▶ sto→ x enter 2nd recall <RECALL VAR; 1:x=(10√997+11√991)/7; 2:y=0; 3↓z=0>").Screen;
+
+        Assert.True(ShowsGlyph(screen, '√', place: 14, line: 1, isInverted: false));
         Assert.True(ShowsGlyph(screen, '▸', place: 15, line: 1, isInverted: false));
     }
 
@@ -204,6 +218,65 @@ public class LayoutTests
         Assert.True(ShowsGlyph(screen, '→', place: 2, line: 0, isInverted: false));
         Assert.True(ShowsGlyph(screen, 'x', place: 3, line: 0, isInverted: false));
     }
+
+    /// <summary>
+    /// REQ-11, p. 4: both pages of the MODE menu, with places of 8 × 12 dots and 6 dots between two items: each
+    /// character, the inverted items, the line under the chosen one, and the arrow at the right.
+    /// </summary>
+    [Theory]
+    [InlineData("", 0, 0, "DEGREE RADIAN GRADIAN;NORMAL SCI ENG;FLOAT 0 1 2 3 4 5 6 7 8 9;REAL a+bi r∠θ", "0 0 0 0", '↓', 52)]
+    [InlineData("▶ enter ▼ ▶ ▶ enter ▼ ▶ ▶ ▶ enter ▶", 2, 4, "DEGREE RADIAN GRADIAN;NORMAL SCI ENG;FLOAT 0 1 2 3 4 5 6 7 8 9;REAL a+bi r∠θ", "1 2 3 0", '↓', 52)]
+    [InlineData("▼ ▼ ▶ ▶ ▶ ▶ ▶ ▶ ▶ ▶ ▶ ▶ enter", 2, 10, "DEGREE RADIAN GRADIAN;NORMAL SCI ENG;FLOAT 0 1 2 3 4 5 6 7 8 9;REAL a+bi r∠θ", "0 0 10 0", '↓', 52)]
+    [InlineData("▼ ▼ ▼ ▼ ▼ ▶", 1, 1, "DEC HEX BIN OCT;MATHPRINT CLASSIC", "0 0", '↑', 0)]
+    public void ModeMenuHasItsPlaces(string keys, int chosenRow, int chosenItem, string page, string setItems, char arrow, int arrowTop)
+    {
+        var calculator = new Ti30xCalculator();
+        Keys.Press(calculator, $"mode {keys}");
+        var screen = calculator.Screen;
+        Assert.Null(screen.Cursor);
+
+        var expected = new bool[Ti30xScreen.Height, Ti30xScreen.Width];
+        var rows = page.Split(';');
+        var set = setItems.Split(' ').Select(int.Parse).ToArray();
+        for (var row = 0; row < rows.Length; row++)
+        {
+            var left = 0;
+            var items = rows[row].Split(' ');
+            for (var item = 0; item < items.Length; item++)
+            {
+                var width = 8 * items[item].Length;
+                Assert.True(left + width <= Ti30xScreen.Width - 8, $"{items[item]} reaches the arrow");
+                for (var column = left; column < left + width; column++)
+                {
+                    for (var y = 0; y < 9; y++)
+                    {
+                        expected[(12 * row) + y, column] =
+                            IsGlyphDot(items[item][(column - left) / 8], ((column - left) % 8) - 1, y - 1) != (item == set[row]);
+                    }
+
+                    expected[(12 * row) + 10, column] = (row, item) == (chosenRow, chosenItem);
+                }
+
+                left += width + 6;
+            }
+        }
+
+        for (var y = 0; y < 12; y++)
+        {
+            for (var x = 0; x < 8; x++)
+            {
+                expected[arrowTop + y, Ti30xScreen.Width - 8 + x] = IsGlyphDot(arrow, x - 1, y - 1);
+            }
+        }
+
+        Assert.Equal(Draw(expected), Draw(screen.Dots));
+    }
+
+    private static bool IsGlyphDot(char character, int column, int row) =>
+        column is >= 0 and < DotFont.GlyphColumns && row is >= 0 and < DotFont.GlyphRows && DotFont.IsSet(character, column, row);
+
+    private static string Draw(bool[,] dots) => string.Join('\n', Enumerable.Range(0, dots.GetLength(0))
+        .Select(row => string.Concat(Enumerable.Range(0, dots.GetLength(1)).Select(column => dots[row, column] ? '#' : '.'))));
 
     /// <summary>The dots of one place of the normal font in a text line: the character, or its inverse.</summary>
     private static bool ShowsGlyph(Ti30xScreen screen, char character, int place, int line, bool isInverted)
