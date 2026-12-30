@@ -73,7 +73,7 @@ The user calculates on the TI-30X Plus, in MathPrint and in Classic, with all fu
 | **S10** | Desktop: variables, sto→, recall, clear var, and the multi-tap x key | REQ-08 (x), REQ-14 | INV-1, INV-2, INV-3 | none |
 | **S11** | Desktop: the MODE menu with angle unit, SCI, ENG, and FIX | REQ-11 | INV-1, INV-2, INV-3 | none |
 | **S12** | Desktop: Classic | REQ-04, REQ-05 (Classic), REQ-11 (CLASSIC) | INV-1, INV-2, INV-3 | none |
-| **S9** | Desktop: trigonometric and hyperbolic functions, DMS, and R◂▸P | REQ-08, REQ-09, REQ-10 | INV-1, INV-2, INV-3 | none |
+| **S9** | Desktop: trigonometric and hyperbolic functions, DMS, and R◂▸P | REQ-03 (parentheses), REQ-08, REQ-09, REQ-10 | INV-1, INV-2, INV-3 | none |
 | **S13** | Desktop: logarithms and powers of e and 10 | REQ-08, REQ-09, REQ-10 | INV-1, INV-2, INV-3 | none |
 | **S14** | Desktop: the menus MATH and NUM | REQ-08, REQ-09, REQ-10 | INV-1, INV-2, INV-3 | none |
 | **S15** | Desktop: probability | REQ-08, REQ-09, REQ-10 | INV-1, INV-2, INV-3 | none |

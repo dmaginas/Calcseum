@@ -1,6 +1,6 @@
 # Behaviour of the TI-30X Plus MathPrint
 
-As of 2026-12-30. This document covers the stories 1, 2, and 10 to 12; each later story adds its sections. The user owns a device. The owner takes no more readings since 2026-12-30; what no source shows is an own choice of the story that needs it.
+As of 2026-12-30. This document covers the stories 1, 2, and 9 to 12; each later story adds its sections. The user owns a device. The owner takes no more readings since 2026-12-30; what no source shows is an own choice of the story that needs it.
 
 ## Sources, in the order of their rank
 
@@ -182,6 +182,7 @@ The message fills the screen, centred (D9, 2026-12-29): line 1 is `Error`, inver
 
 | Message | Cause |
 |---|---|
+| Argument | a function has the wrong number of arguments (story 9) |
 | Division by 0 | the entry divides by 0 |
 | Domain | ⁿ√y with n = 0, or y < 0 and n not an odd integer; 0 to the power 0; √ of a negative number |
 | Expression is too long | a pasted text exceeds the length of an entry |
@@ -396,7 +397,7 @@ What no source shows, the build of story 10 chose as follows. A test that relies
 - Exact results stay exact: with SCI, 1/4 stays a fraction (p. 18); with FIX, `2π` and `√58` stay (p. 5, 28). Their decimal form follows the mode.
 - RECALL VAR shows the values in the set notation, `1:x=196E3` and `3↓z=0E0` in ENG, but enter pastes `196000` (p. 13).
 - 2nd [reset] 2 sets the default modes (p. 11).
-- What RADIAN and GRADIAN change is the matter of story 9, the complex formats and the number bases that of story 5.
+- What RADIAN and GRADIAN change is in the section Angles and trigonometry; the complex formats and the number bases that of story 5.
 
 ## Classic (p. 5, 6, 9, 15, 17)
 
@@ -522,6 +523,99 @@ The build added:
 - **Conversions after an open parenthesis:** as after `(`, ▸f◂▸d and ◂▸ at the end of an entry with an open `√(` work on the whole entry.
 - **Limits of the same value:** a template xⁿ with an empty exponent is an error in MathPrint, but in one line its `^` takes what follows: 2 with an empty exponent before (3) becomes `2^(3)`. A power pasted right behind a number that follows `^` joins it: 2³ after `3^5` becomes `3^52^3`.
 - **Characters:** `⁄` is higher and thicker than `/`; `²`, `ˣ`, and `¹` are small and high in their places.
+
+## Keys of story 9
+
+| Key | Function |
+|---|---|
+| sin sin⁻¹ | multi-tap: `sin(`, `sin⁻¹(`, `sinh(`, `sinh⁻¹(`, and `sin(` again (p. 6, 26, 28) |
+| cos cos⁻¹, tan tan⁻¹ | the same with cos and tan |
+| math | the menu with the tabs MATH, NUM, DMS, and R◂▸P (p. 7) |
+| 2nd [,] | the comma between two arguments (p. 26) |
+
+## Angles and trigonometry (p. 7, 9, 10, 23 to 28, 62, 63)
+
+- math opens the menu on MATH. ▶ and ◀ change the tab: math ▶ ▶ opens DMS (p. 23), math ◀ opens R◂▸P (p. 26), so the tabs go round.
+- Line 1 shows the four tabs, `MATH NUM DMS R◂▸P`, the open one inverted; ◂▸ takes one place. The items stand below as in RECALL VAR, with `↓` for the colon of the last visible one when more follow (p. 23).
+- enter takes the chosen item, its number takes it at once, also when it is not visible (p. 23, 25). The function or sign is then typed at the cursor.
+
+| Tab | Items |
+|---|---|
+| MATH | 1:▸n/d◂▸Un/d, 2:lcm(, 3:gcd(, 4:▸Pfactor, 5:sum(, 6:prod( |
+| NUM | 1:abs(, 2:round(, 3:iPart(, 4:fPart(, 5:int(, 6:min(, 7:max(, 8:mod( |
+| DMS | 1:°, 2:′, 3:″, 4:r, 5:g, 6:▸DMS |
+| R◂▸P | 1:P▸Rx(, 2:P▸Ry(, 3:R▸Pr(, 4:R▸Pθ( |
+
+- The guidebook prints `'` and `"`; this document and the tests write ′ and ″. r and g stand raised behind the angle, written ʳ and ᵍ here (p. 23).
+- All angles that go in or come out have the set angle unit (p. 23). A sign behind an angle gives its unit, whatever unit is set: sin(30°) is 1/2 in RAD, sin(π/6ʳ) is 1/2 in DEG, and 2πʳ alone gives 360 in DEG (p. 23, 25).
+- The unit signs have level 3 like x² (p. 9), ▸DMS has level 12 like ▸f◂▸d (p. 10).
+- Degrees, minutes, and seconds behind each other are one angle: 12°31′45″ (p. 24).
+- ▸DMS shows an angle in degrees, minutes, and seconds: `1°30′0″`. On an empty line it puts `ans` before it. FIX does not change it: with FIX 2, `39°26′23″` (p. 23, 24).
+- P▸Rx(r,θ) and P▸Ry(r,θ) give x and y, R▸Pr(x,y) and R▸Pθ(x,y) give r and θ (p. 26). They have level 2, as sin has (p. 9).
+- Results are exact where a fraction, a root, or a multiple of π gives them: 1/2, 5√2 over 2, 5√3 over 2, π over 4 (p. 23 to 27).
+- The angle unit has no effect on hyperbolic functions (p. 28).
+- Parentheses grow with a fraction inside them, also that of `sin(` (p. 24, 25, 27, 28). ⁻¹ takes one place of the normal font (p. 27).
+- Domain: tan of 90°, −90°, 270°, −270°, and so on, in each unit; sin⁻¹ and cos⁻¹ of a value above 1 or below −1 (p. 63).
+- Argument: a function has the wrong number of arguments (p. 62).
+
+## Examples of the guidebook for story 9
+
+Each row starts with clear and the default settings unless it says "then". The modes stay in a chain of "then".
+
+| Keys | Entry on the screen | Result | Page |
+|---|---|---|---|
+| mode ▶ enter clear sin 30 math ▶ ▶ | menu with DMS open: 1:°, 2:′, 3↓″, status RAD | none | 23 |
+| then 1 ) enter | sin(30°) | 1 over 2 | 23 |
+| then mode enter clear 2 π math ▶ ▶ 4 enter | 2πʳ, status DEG | 360 | 23 |
+| then 1.5 math ▶ ▶ 6 enter | 1.5▸DMS | 1°30′0″ | 23 |
+| mode ▼ ▼ ▶ ▶ ▶ enter clear 12 math ▶ ▶ 1 31 math ▶ ▶ 2 45 math ▶ ▶ 3 + 26 math ▶ ▶ 1 54 math ▶ ▶ 2 38 math ▶ ▶ 3 enter | 12°31′45″+26°54′38″, cut off with ▸ | 39.44, in the next line | 24 |
+| then math ▶ ▶ 6 enter | ans▸DMS | 39°26′23″, in the next line | 24 |
+| then clear sin 30 ) enter | sin(30), status FIX DEG | 1 over 2 | 24 |
+| then mode ▶ enter clear sin π n/d 6 ▶ ) enter | sin(π over 6), status FIX RAD | 1 over 2 | 24 |
+| then clear sin 30 math ▶ ▶ enter ) enter | sin(30°) | 1 over 2 | 25 |
+| then mode enter clear sin π n/d 6 ▶ math ▶ ▶ 4 ) enter | sin(π over 6 ʳ), status FIX DEG | 1 over 2 | 25 |
+| mode ▼ ▼ ▶ ▶ enter clear math ◀ 1 5 2nd [,] 30 ) enter | P▸Rx(5,30) | 5√3 over 2 | 26 |
+| then math ◀ 2 5 2nd [,] 30 ) enter | P▸Ry(5,30) | 5 over 2 | 26 |
+| then math ◀ 3 3 2nd [,] 4 ) enter | R▸Pr(3,4) | 5.0 | 26 |
+| then math ◀ 4 3 2nd [,] 4 ) enter | R▸Pθ(3,4) | 53.1 | 26 |
+| tan 45 ) enter | tan(45) | 1 | 27 |
+| tan tan 1 ) enter | tan⁻¹(1) | 45 | 27 |
+| 5 × cos 60 ) enter | 5*cos(60) | 5 over 2 | 27 |
+| mode ▶ enter clear tan π n/d 4 ▶ ) enter | tan(π over 4) | 1 | 27 |
+| then clear tan tan 1 ) enter | tan⁻¹(1) | π over 4 | 27 |
+| then ◂▸≈ | π/4◂▸ | 0.785398163 | 27 |
+| then clear 5 × cos π n/d 4 ▶ ) enter | 5*cos(π over 4) | 5√2 over 2 | 27 |
+| then clear ◂▸≈ | 5√2/2◂▸ | 3.535533906, see Own choices | 27 |
+| mode enter ▼ ▼ ▶ ▶ enter clear tan tan 7 n/d 3 ▶ ) enter | tan⁻¹(7 over 3) | 66.8 | 28 |
+| then 90 − 2nd [answer] enter | 90-ans | 23.2 | 28 |
+| sin sin sin 5 ) + 2 enter | sinh(5)+2 | 76.20321058, in the next line | 29 |
+| then ▲ ▲ enter 2nd ◀ sin sin sin sin enter | sinh⁻¹(5)+2 | 4.312438341, in the next line | 29 |
+
+The following rows of p. 28, √(3²+7²) and its toggle, are in the examples of story 11.
+
+## Own choices of story 9
+
+What no source shows, story 9 chose as follows. A test that relies on one names it as `Own choice`.
+
+- **Functions as symbols:** `sin(`, `P▸Rx(`, and each other function is one symbol with an open parenthesis, in MathPrint and in Classic. The cursor passes it, delete removes it, and typing replaces it as a whole. enter closes the parenthesis (D11). A template takes the function with its argument, as it takes a parenthesis.
+- **Multi-tap:** as that of π e i (Own choices of story 2): any other key, also 2nd, ends it and works; ▶ only ends it, as in sin ▶ sin.
+- **Menu:** it opens with the first item chosen, also after a change of the tab. ▶ on R◂▸P goes to MATH. ▲, ▼, ↑, and the scrolling work as in RECALL VAR. clear and 2nd [quit] go back to the entry as it was; all other keys do nothing, also after 2nd. math also opens it from the history, not from an error message or another menu.
+- **MATH and NUM:** their items are shown and can be chosen, but enter and the numbers do nothing until story 14.
+- **Typing from the menu:** a sign or a function replaces the character under the cursor, as a key does; insert stays on. °, ′, ″, r, g, and ▸DMS on an empty line put `ans` before them; the functions and the comma do not.
+- **Units:** x° is x·π/180 in RAD and x·10/9 in GRAD, xʳ is x·180/π in DEG, xᵍ is x·9/10 in DEG, each step exact where the values are: 30° alone gives π over 6 in RAD.
+- **One angle:** a number with ′ or ″ right behind °, or with ″ right behind ′, is added to the angle: 1°30′ is 1.5. Any other value there is multiplied: 2°3 gives 6. A part may be 60 or more, and ′ or ″ may stand alone. A negative sign counts for the whole angle.
+- **′ and ″ count like ÷** for the rule of the section Fractions: 1°30′ gives `1.5`, not 3 over 2.
+- **▸DMS:** the angle has the set unit, so in RAD π▸DMS gives `180°0′0″`. `ans` and →x keep the angle in this unit. ▸DMS elsewhere than at the end, or beside ▸f◂▸d or ◂▸, gives Syntax. ◂▸≈ after it shows the decimal number. The angle is pasted with its signs.
+- **Digits of ▸DMS:** the angle is rounded as a number of seconds, to at most 10 digits and at most 6 decimals; zeros at the end are left out: 1.23456▸DMS gives `1°14′4.416″`. SCI, ENG, and FIX do not change it. From 1E10 seconds on, the result stays decimal.
+- **Exact values:** sin, cos, and tan are exact for an exact angle that is a multiple of 30° or 45°, and the inverse functions for the values of these angles. All others are decimal, also sin(15). In RAD the angle is then 0 or a multiple of π. A point makes a result decimal, as everywhere: sin⁻¹(0.5) gives `30` in DEG and `0.523598776` in RAD. ÷ counts as before: sin(π÷4) gives `0.707106781`.
+- **Range of the inverse functions:** sin⁻¹ and tan⁻¹ give −90° to 90°, cos⁻¹ 0° to 180°, and R▸Pθ above −180° to 180°. R▸Pθ(0,0) is 0.
+- **Quarter turns with a decimal number in RAD:** if an angle below 1000 has the same 13 digits as a multiple of π/2, it counts as this multiple. So cos(π÷2) and cos(π×0.5) both give 0, and tan(π×0.5) gives Domain.
+- **Large and small angles:** there is no limit but the range of numbers. The digits are right to the 10th for each angle with its 13 digits: sin(1E20) in RAD gives `-0.645251285`.
+- **Hyperbolic functions:** always decimal. cosh⁻¹ of a value below 1 and tanh⁻¹ of 1 or more, or −1 or less, give Domain; sinh and cosh above the range give Overflow.
+- **P▸Rx to R▸Pθ:** R▸Pr is exact where the root is: R▸Pr(1,1) gives √2. A square on the way does not overflow.
+- **Errors:** Argument for too few or too many arguments, sin(30,2) or P▸Rx(5). Syntax for an empty argument, sin(), and for a comma outside of the arguments of a function. sin(i) gives Syntax until story 5.
+- **Drawing:** each character of a function takes one place, ⁻¹ together one, and °, ′, ″, ʳ, and ᵍ one each. A parenthesis grows from its opening to its closing sign or to the end of its field. Our fraction 5√2 over 2 is narrower than that of the device, so `5√2/2◂▸` and 3.535533906 fit in one line; p. 27 shows two.
+- **Classic:** functions, signs, and the comma are the same. A fraction, mixed number, 1/x, or n-th root needs no parentheses beside a comma; before a unit sign it gets them, and so does a power: `(2^3)°`.
 
 ## Readings of the device
 
