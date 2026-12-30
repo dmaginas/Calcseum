@@ -13,10 +13,22 @@ public enum Ti30xError
     /// (own choices of story 14).
     /// </summary>
     Break,
+
+    /// <summary>Lists of different lengths (p. 62 to 65).</summary>
+    DimensionMismatch,
     DivisionByZero,
     Domain,
     ExpressionTooLong,
+
+    /// <summary>A frequency is negative (p. 62 to 65).</summary>
+    Frequency,
+
+    /// <summary>StatVars, or a name of it that the last statistics do not have, without a calculation for it (p. 62).</summary>
+    NothingCalculated,
     Overflow,
+
+    /// <summary>No data points, or a value that is Error (p. 62 to 65; own choice).</summary>
+    Statistics,
     Syntax,
 }
 

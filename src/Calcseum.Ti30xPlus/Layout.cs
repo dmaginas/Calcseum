@@ -310,7 +310,10 @@ internal sealed class Layout(Row? cursorRow = null, int cursorPlace = 0, bool is
         return Join(bar, value, bar);
     }
 
-    /// <summary>The characters of a symbol: ◂▸ takes one place (p. 20), and so does ⁻¹ in the name of a function (p. 27).</summary>
+    /// <summary>
+    /// The characters of a symbol: ◂▸ takes one place (p. 20), and so do ⁻¹ in the name of a function (p. 27) and x with a bar
+    /// (p. 35). A name of the statistics is shown without its mark.
+    /// </summary>
     private static string Shown(string symbol) => symbol switch
     {
         Ti30xPlus.Symbol.Multiply => "*",
@@ -318,9 +321,8 @@ internal sealed class Layout(Row? cursorRow = null, int cursorPlace = 0, bool is
         Ti30xPlus.Symbol.Subtract => "-",
         Ti30xPlus.Symbol.Exponent => "ᴇ",
         Ti30xPlus.Symbol.Reciprocal => symbol,
-        _ => symbol
-            .Replace(Ti30xPlus.Symbol.Reciprocal, $"{DotFont.InverseInOnePlace}", StringComparison.Ordinal)
-            .Replace(Ti30xPlus.Symbol.Toggle, $"{DotFont.ToggleInOnePlace}", StringComparison.Ordinal),
+        _ => DotFont.InPlaces(symbol.TrimStart(Ti30xPlus.Symbol.StatisticsMark))
+            .Replace(Ti30xPlus.Symbol.Reciprocal, $"{DotFont.InverseInOnePlace}", StringComparison.Ordinal),
     };
 
     private static Box Space(int width) => new(width, 0, 0, (_, _, _) => { });

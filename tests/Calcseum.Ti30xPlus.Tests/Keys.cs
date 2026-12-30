@@ -5,7 +5,7 @@ namespace Calcseum.Ti30xPlus.Tests;
 /// <summary>
 /// Presses keys that are written as in ti30x-behaviour.md; <c>−</c> is the subtraction and <c>(−)</c> the negative
 /// sign. A second label names its key, so 2nd is written before it: <c>2nd √</c>, <c>2nd U</c> for U n/d. Spaces
-/// between the keys do not count; <c>2nd clrvar</c> is 2nd [clear var], and <c>prb</c> the key ! nCr nPr. Checks in the steps:
+/// between the keys do not count; <c>2nd clrvar</c> is 2nd [clear var], <c>prb</c> the key ! nCr nPr, and <c>2nd data</c> 2nd [stat-reg/distr]. Checks in the steps:
 /// <list type="bullet">
 /// <item><c>[entry|result]</c>: the newest pair of the history; a result in a line of its own counts too.</item>
 /// <item><c>[entry]</c>: the entry line, or the edit line of the data editor, as <c>[L1(1)=45]</c>.</item>
@@ -13,7 +13,9 @@ namespace Calcseum.Ti30xPlus.Tests;
 /// stands in <c>[ ]</c>, <c>›</c> before the chosen one, and the arrow to the other page at the end of its row; in the menu
 /// math, the open tab stands in <c>[ ]</c>. In the data editor, the four rows of the lists have <c>|</c> between the columns
 /// and <c>›</c> before the highlighted cell, and the edit line follows: <c>&lt;45|30|-------; 55|25|; -------|›-------|; ||; L2(3)=&gt;</c>;
-/// in its menu, <c>›</c> stands before the chosen item.</item>
+/// in its menu and in that of the statistics, <c>›</c> stands before the chosen item. StatVars is <c>&lt;1-Var:L1,1; ›1:n=4; 2:x̄=52.5; 3↓Sx=5&gt;</c>,
+/// with a blank for the number from the tenth value on; the setup screen has the set items in <c>[ ]</c>:
+/// <c>&lt;1-VAR STATS ↑; DATA: [L1] L2 L3; FREQ: [ONE] L1 L2 L3; ›CALC&gt;</c>.</item>
 /// <item><c>{2ND FIX SCI DEG ▲ ▼ ▸ FULL}</c>: the signs of the status line, with ENG for SCI and RAD or GRAD for DEG,
 /// ▸ of the multi-tap, FULL for the chequered cursor, and L1 L2 L3 for the marks of the data editor.</item>
 /// </list>

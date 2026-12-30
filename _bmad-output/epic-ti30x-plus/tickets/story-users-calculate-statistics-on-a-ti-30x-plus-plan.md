@@ -3,14 +3,14 @@ title: 'Users calculate statistics on a TI-30X Plus'
 type: feature
 ticket: '16'
 created: '2026-12-30'
-status: ready-for-dev
-baseline_revision: ''
+status: built
+baseline_revision: 'c12e8405da4ffb8212813c4d6b8eece9aa05d5ca'
 route: 'full'
 route_source: 'auto'
 risk: 'medium'
-review: ''
-review_source: ''
-lenses_ran: []
+review: quick
+review_source: pinned
+lenses_ran: [quick]
 review_loop_iteration: 0
 context: ['_bmad-output/epic-ti30x-plus/ti30x-behaviour.md', '_bmad-output/epic-ti30x-plus/tickets/story-users-calculate-statistics-on-a-ti-30x-plus.md']
 ---
@@ -76,13 +76,13 @@ Paths without a folder are in `src/Calcseum.Ti30xPlus/`.
 ## Tasks & Acceptance
 
 **Execution:**
-- [ ] `StatMenu.cs`, `StatSetup.cs`, `Statistics.cs` (new), `Ti30xCalculator.cs`, `Screens.cs`, `ListChoice.cs` -- tracer bullet: p. 35 from the menu to `x̄=52.5` in StatVars -- REQ-15
-- [ ] `Statistics.cs` -- all values of 1-Var and 2-Var, frequencies, quartiles, errors -- REQ-15
-- [ ] `StatFormat.cs` (new) -- 13 digits cut at the end of the line, S and σ with 10, the modes -- REQ-15
-- [ ] `Items.cs`, `Evaluator.cs`, `Entry.cs`, `DotFont.cs`, `Layout.cs`, `ClassicForm.cs` -- the names in an entry, x′( and y′(, their errors -- REQ-15
-- [ ] `Ti30xCalculator.cs`, `Screens.cs`, `Ti30xError.cs` -- setup screen with frequencies, leaving the editor, messages, reset -- REQ-15
-- [ ] `tests/cases/ti-30x-plus.json`, `tests/Calcseum.Ti30xPlus.Tests/`, `tests/Calcseum.Ti30xPlus.Plugin.Tests/` -- each row of Examples and of Verification with its source; unit tests of `Statistics` and `StatFormat`; layout test with the measures; a click test -- proof
-- [ ] `ti30x-behaviour.md`, `CLAUDE.md`, `README.md` -- further own choices, state of the model -- documentation
+- [x] `StatMenu.cs`, `StatSetup.cs`, `Statistics.cs` (new), `Ti30xCalculator.cs`, `Screens.cs`, `ListChoice.cs` -- tracer bullet: p. 35 from the menu to `x̄=52.5` in StatVars -- REQ-15
+- [x] `Statistics.cs` -- all values of 1-Var and 2-Var, frequencies, quartiles, errors -- REQ-15
+- [x] `StatFormat.cs` (new) -- 13 digits cut at the end of the line, S and σ with 10, the modes -- REQ-15
+- [x] `Items.cs`, `Evaluator.cs`, `Entry.cs`, `DotFont.cs`, `Layout.cs`, `ClassicForm.cs` -- the names in an entry, x′( and y′(, their errors -- REQ-15
+- [x] `Ti30xCalculator.cs`, `Screens.cs`, `Ti30xError.cs` -- setup screen with frequencies, leaving the editor, messages, reset -- REQ-15
+- [x] `tests/cases/ti-30x-plus.json`, `tests/Calcseum.Ti30xPlus.Tests/`, `tests/Calcseum.Ti30xPlus.Plugin.Tests/` -- each row of Examples and of Verification with its source; unit tests of `Statistics` and `StatFormat`; layout test with the measures; a click test -- proof
+- [x] `ti30x-behaviour.md`, `CLAUDE.md`, `README.md` -- further own choices, state of the model -- documentation
 
 **Acceptance Criteria:**
 - REQ-15: WHEN the user calculates 1-VAR STATS of 45, 55, 55, 55, the TI-30X Plus shall show `n=4`, `x̄=52.5`, and `Sx=5`.
@@ -96,6 +96,11 @@ Paths without a folder are in `src/Calcseum.Ti30xPlus/`.
 ## Plan Change Log
 
 ## Review Triage Log
+
+| Finding | Verdict | Route | Evidence |
+| --- | --- | --- | --- |
+| `SharedCaseTests.cs`: the comment says 14 rows of the examples | low | patch, done | The table has 15 rows; the four cases cover them all, only the comment was wrong. |
+| `README.md`, Reset: the statistics are missing from what is not kept | low | patch, done | `_statistics` lives only in memory; keeping it is story 6. |
 
 ## Design Notes
 

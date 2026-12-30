@@ -65,10 +65,11 @@ internal sealed class Evaluator
     /// <summary>What all fields and arguments of one evaluation see.</summary>
     /// <param name="Variables">The values of the variables; the running one of a sum hides the stored one.</param>
     /// <param name="Random">The random numbers of the calculator; each rand and randint( takes the next one.</param>
+    /// <param name="Statistics">The values of the last statistics; null if there are none.</param>
     /// <param name="Terms">The terms of all sums and products of the evaluation.</param>
     /// <param name="Term">The term of the innermost sum or product around the field, if there is one.</param>
     private sealed record Surroundings(
-        Value Answer, Func<char, Value> Variables, AngleUnit Unit, RandomSequence Random, TermCount Terms, TermCount.Term? Term = null);
+        Value Answer, Func<char, Value> Variables, AngleUnit Unit, RandomSequence Random, Statistics? Statistics, TermCount Terms, TermCount.Term? Term = null);
 
     /// <summary>Evaluates the whole entry and chooses the form of its result.</summary>
     /// <param name="variables">The value of each variable, as its result gave it to <c>ans</c>.</param>
@@ -76,11 +77,12 @@ internal sealed class Evaluator
     /// <param name="random">The random numbers of the calculator. An error does not give them back (own choice).</param>
     /// <param name="isAnswerMixed">The last result is shown as a mixed number, for ▸n/d◂▸Un/d.</param>
     /// <param name="isCell">The entry is that of a cell of the data editor, which ignores ▸DMS and ▸Pfactor (p. 10).</param>
+    /// <param name="statistics">The values of the last statistics, which their names in the entry stand for; null if there are none.</param>
     /// <returns>The result, and the variable or rand behind → at the end of the entry, which stores it, if there is one.</returns>
     /// <exception cref="Ti30xException">The entry cannot be evaluated.</exception>
     public static (Ti30xResult Result, Symbol? Store) Evaluate(
         Row entry, Value answer, Func<char, Value> variables, AngleUnit unit, RandomSequence random, bool isAnswerMixed = false,
-        bool isCell = false)
+        bool isCell = false, Statistics? statistics = null)
     {
         if (Nesting(entry, 0) > LargestNesting)
         {
@@ -115,7 +117,7 @@ internal sealed class Evaluator
         }
 
         var row = new Row(items.Take(items.Count - (conversion is null ? 0 : 1)).Select(item => item.Clone()));
-        var value = EvaluateRow(row.Items, new Surroundings(answer, variables, unit, random, new TermCount()));
+        var value = EvaluateRow(row.Items, new Surroundings(answer, variables, unit, random, statistics, new TermCount()));
 
         // ′ and ″ count like ÷ (own choice): 1°30′ gives 1.5.
         var hasDivision = all.OfType<Symbol>().Any(symbol =>
@@ -521,7 +523,7 @@ internal sealed class Evaluator
             : null;
     }
 
-    /// <summary>Level 1: numbers, ans, π and e, rand, the variables, parentheses, functions, and the templates before their argument.</summary>
+    /// <summary>Level 1: numbers, ans, π and e, rand, the variables, the values of the statistics, parentheses, functions, and the templates before their argument.</summary>
     private Value Primary()
     {
         var item = Next ?? throw new Ti30xException(Ti30xError.Syntax);
@@ -546,6 +548,12 @@ internal sealed class Evaluator
             case Symbol { Text: Symbol.Random }:
                 _place++;
                 return Spend(Probability.Random(_surroundings.Random));
+            case Symbol { IsEstimate: true, StatisticsName: { } name } symbol:
+                _place++;
+                return Function(symbol, (arguments, _) => Statistics.Estimate(_surroundings.Statistics, name, arguments[0]), 1);
+            case Symbol { StatisticsName: { } name }:
+                _place++;
+                return Spend(Statistics.ValueOf(_surroundings.Statistics, name));
             case Symbol { Text: Symbol.Open }:
                 _place++;
                 return InParentheses();

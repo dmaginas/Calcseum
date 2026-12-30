@@ -10,7 +10,7 @@ namespace Calcseum.Ti30xPlus;
 /// items of a menu that lie above or below; <c>∠</c> and <c>θ</c> stand in the MODE menu; <c>√</c> is the root of a value
 /// in one line. Classic has the thick slash <c>⁄</c>, <c>␣</c>, <c>^</c>, <c>²</c>, and the parts of <c>ˣ√</c> and <c>⁻¹</c>;
 /// <c>⏨</c> is the narrow 10 of 10□, low in its place (p. 29).
-/// <c>Σ</c> and <c>Π</c> are the signs of sum and prod. Behind an angle stand <c>°</c>, <c>′</c>, <c>″</c>, and <c>ʳ</c> and <c>ᵍ</c>, small and high in their places.
+/// <c>Σ</c> and <c>Π</c> are the signs of sum and prod, <c>σ</c>, <c>ȳ</c>, and x with a bar names of the statistics. Behind an angle stand <c>°</c>, <c>′</c>, <c>″</c>, and <c>ʳ</c> and <c>ᵍ</c>, small and high in their places.
 /// </summary>
 internal sealed class DotFont
 {
@@ -22,6 +22,9 @@ internal sealed class DotFont
 
     /// <summary>⁻¹ in one place, as in the names of functions (p. 27).</summary>
     public const char InverseInOnePlace = '\uE001';
+
+    /// <summary>x with a bar, the mean, in one place (p. 35).</summary>
+    public const char MeanInOnePlace = '\uE002';
 
     public static readonly DotFont Large = new(2, 12, 16, 1, 1);
     public static readonly DotFont Small = new(1, 6, 8, 0, 0);
@@ -73,6 +76,10 @@ internal sealed class DotFont
         ['″'] = [".#.#.", ".#.#.", "#.#..", ".....", ".....", ".....", "....."],
         ['ʳ'] = ["#.#..", "##.#.", "#....", "#....", ".....", ".....", "....."],
         ['ᵍ'] = [".###.", "#..#.", ".###.", "...#.", ".##..", ".....", "....."],
+        [MeanInOnePlace] = ["#####", ".....", "#...#", ".#.#.", "..#..", ".#.#.", "#...#"],
+        ['ȳ'] = ["#####", ".....", "#...#", "#...#", ".####", "....#", ".###."],
+        ['σ'] = [".....", ".....", ".####", "#..#.", "#...#", "#...#", ".###."],
+        ['≥'] = ["#....", ".##..", "...##", ".##..", "#....", ".....", "#####"],
         [ToggleInOnePlace] = [".....", ".#.#.", "##.##", "##.##", "##.##", ".#.#.", "....."],
         [InverseInOnePlace] = ["...#.", "..##.", "##.#.", "...#.", ".....", ".....", "....."],
         ['∠'] = [".....", "....#", "...#.", "..#..", ".#...", "#....", "#####"],
@@ -165,6 +172,11 @@ internal sealed class DotFont
     public int GlyphTop { get; }
 
     public static bool CanDraw(char character) => Glyphs.ContainsKey(character);
+
+    /// <summary>The text with one character for each place: ◂▸ and x with a bar take one.</summary>
+    public static string InPlaces(string text) => text
+        .Replace(Symbol.Toggle, $"{ToggleInOnePlace}", StringComparison.Ordinal)
+        .Replace(Statistics.MeanX, $"{MeanInOnePlace}", StringComparison.Ordinal);
 
     /// <summary>The dots of a character, in the units of the 5 × 7 drawing.</summary>
     public static bool IsSet(char character, int column, int row) =>

@@ -266,6 +266,33 @@ public class Ti30xWindowTests
     }
 
     /// <summary>
+    /// REQ-15, p. 38, 39: the speeds and braking distances, 2-VAR STATS, y′( from its values, and 55 ) enter, by clicks.
+    /// </summary>
+    [AvaloniaFact]
+    public void ClicksCalculateStatistics()
+    {
+        var window = Open();
+        Click(window, Ti30xKey.Data, Ti30xKey.Digit3, Ti30xKey.Digit3, Ti30xKey.Down, Ti30xKey.Digit4, Ti30xKey.Digit9, Ti30xKey.Down);
+        Click(window, Ti30xKey.Digit6, Ti30xKey.Digit5, Ti30xKey.Down, Ti30xKey.Digit7, Ti30xKey.Digit9, Ti30xKey.Down, Ti30xKey.Right);
+        Click(window, Ti30xKey.Digit5, Ti30xKey.DecimalPoint, Ti30xKey.Digit3, Ti30xKey.Down);
+        Click(window, Ti30xKey.Digit1, Ti30xKey.Digit4, Ti30xKey.DecimalPoint, Ti30xKey.Digit4, Ti30xKey.Digit5, Ti30xKey.Down);
+        Click(window, Ti30xKey.Digit2, Ti30xKey.Digit0, Ti30xKey.DecimalPoint, Ti30xKey.Digit2, Ti30xKey.Digit1, Ti30xKey.Down);
+        Click(window, Ti30xKey.Digit3, Ti30xKey.Digit8, Ti30xKey.DecimalPoint, Ti30xKey.Digit4, Ti30xKey.Digit5, Ti30xKey.Enter);
+
+        Click(window, Ti30xKey.Second, Ti30xKey.Data);
+        Assert.Equal(["[STAT-REG] DISTR", "›1:StatVars", "2:1-VAR STATS", "3↓2-VAR STATS"], Screen(window).Lines);
+        Click(window, Ti30xKey.Digit3, Ti30xKey.Down, Ti30xKey.Down, Ti30xKey.Down);
+        Assert.Equal(
+            ["2-VAR STATS ↑", "xDATA: [L1] L2 L3", "yDATA: L1 [L2] L3", "FREQ: [ONE] L1 L2 L3", "›CALC"], Screen(window).Lines);
+        Click(window, Ti30xKey.Enter);
+        Assert.Equal(["2-Var:L1,L2,1", "›1:n=4", "2:x\u0304=56.5", "3↓Sx=19.89137166"], Screen(window).Lines);
+
+        Click(window, [.. Enumerable.Repeat(Ti30xKey.Up, 5), Ti30xKey.Enter, Ti30xKey.Digit5, Ti30xKey.Digit5]);
+        Click(window, Ti30xKey.CloseParenthesis, Ti30xKey.Enter);
+        Assert.Equal(["y′(55)", "|18.58651222", ""], Screen(window).Lines);
+    }
+
+    /// <summary>
     /// REQ-16, Measures of the data editor: the marks stand at the columns 0, 63, and 128, and no sign of the status line
     /// covers another one, whatever is set; without the marks, 2ND keeps its place.
     /// </summary>
@@ -343,6 +370,12 @@ public class Ti30xWindowTests
     [AvaloniaFact]
     public void EachScreenCanBeDrawn()
     {
+        // 2-VAR STATS of two points.
+        Ti30xKey[] statistics =
+        [
+            Ti30xKey.Data, Ti30xKey.Digit1, Ti30xKey.Down, Ti30xKey.Digit2, Ti30xKey.Down, Ti30xKey.Right, Ti30xKey.Digit3, Ti30xKey.Down,
+            Ti30xKey.Digit5, Ti30xKey.Enter, Ti30xKey.Second, Ti30xKey.Data, Ti30xKey.Digit3, .. Enumerable.Repeat(Ti30xKey.Down, 3), Ti30xKey.Enter,
+        ];
         Ti30xKey[][] sequences =
         [
             [],
@@ -386,6 +419,19 @@ public class Ti30xWindowTests
             [Ti30xKey.Data, Ti30xKey.Data],
             [Ti30xKey.Data, Ti30xKey.Data, Ti30xKey.Right, .. Enumerable.Repeat(Ti30xKey.Down, 4)],
             [Ti30xKey.Data, Ti30xKey.Data, Ti30xKey.Left, Ti30xKey.Down, Ti30xKey.Down, Ti30xKey.Down],
+            [Ti30xKey.Second, Ti30xKey.Data],
+            [Ti30xKey.Second, Ti30xKey.Data, Ti30xKey.Up],
+            [Ti30xKey.Second, Ti30xKey.Data, Ti30xKey.Right],
+            [Ti30xKey.Second, Ti30xKey.Data, Ti30xKey.Right, Ti30xKey.Up],
+            [Ti30xKey.Second, Ti30xKey.Data, Ti30xKey.Digit1],
+            [Ti30xKey.Second, Ti30xKey.Data, Ti30xKey.Digit2],
+            [Ti30xKey.Second, Ti30xKey.Data, Ti30xKey.Digit3],
+            [Ti30xKey.Second, Ti30xKey.Data, Ti30xKey.Digit2, Ti30xKey.Down, Ti30xKey.Down, Ti30xKey.Enter],
+            [Ti30xKey.Data, Ti30xKey.Digit1, Ti30xKey.Enter, Ti30xKey.Second, Ti30xKey.Data, Ti30xKey.Digit3, .. Enumerable.Repeat(Ti30xKey.Down, 3), Ti30xKey.Enter],
+            [Ti30xKey.Data, Ti30xKey.Negative, Ti30xKey.Digit1, Ti30xKey.Enter, Ti30xKey.Second, Ti30xKey.Data, Ti30xKey.Digit2,
+                Ti30xKey.Down, Ti30xKey.Right, Ti30xKey.Enter, Ti30xKey.Enter],
+            .. Enumerable.Range(0, 8).Select(i => (Ti30xKey[])[.. statistics, .. Enumerable.Repeat(Ti30xKey.Down, 3 * i)]),
+            [.. statistics, Ti30xKey.Digit5, Ti30xKey.Second, Ti30xKey.Data, Ti30xKey.Digit1, Ti30xKey.Digit7],
             [Ti30xKey.Mode],
             [Ti30xKey.Mode, Ti30xKey.Down, Ti30xKey.Down, Ti30xKey.Down, Ti30xKey.Down],
             [

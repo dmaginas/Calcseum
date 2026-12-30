@@ -923,7 +923,7 @@ Default settings, empty lists. The rows show the four lines of the lists, then t
 | then ▶ data ▶ | CLR [FORMULA] OPS; ›1:Add/Edit Frmla; 2:Clear L1 Frmla; 3↓Clear L2 Frmla | 47 |
 
 - p. 47 prints a further data between `data data 4` and `1 n/d 4`. It would open the menu, and 1 would choose Clear L1, so that n/d 4 could not give the 1/4 that the page shows. This document takes it as a misprint.
-- p. 37 goes to the editor from the results of the statistics; until story 16, the example goes there from the home screen.
+- p. 37 goes to the editor from the results of the statistics; the example of story 3 goes there from the home screen, that of story 16 as on p. 37.
 
 ## Own choices of story 3
 
@@ -945,7 +945,7 @@ What no source shows, story 3 chose as follows. A test that relies on one names 
 - **◂▸≈ on a cell:** toggles it as a result; the new form stays, and a later calculation takes it: √2 becomes its 13 digits. A line without another form stays.
 - **Menu of the editor:** the item chosen and the tab work as in the menu math; data does nothing in it. Clear ALL goes to L1(1); Clear L1 to L3 stay in their column, at most on its dashes. The items 2 to 5 of FORMULA go back to the editor, as there is no formula to clear; FORMULA 1 and all items of OPS are shown and do nothing until story 18.
 - **mode in the editor:** opens the MODE menu; clear goes to the home screen (p. 4). The other menus go back to the editor.
-- **Other keys:** 2nd [stat-reg/distr] (until story 16), table, 2nd [set op], and the other keys of later stories do nothing. A multi-tap key starts an entry and works as on the home screen.
+- **Other keys:** table, 2nd [set op], and the other keys of later stories do nothing. A multi-tap key starts an entry and works as on the home screen.
 - **Status line:** the marks L1 to L3 stand beside the other signs. GRAD, whose place is an own choice of story 11, moves to the right of the mark L3.
 - **Text form:** for tests, the four rows with `|` between the columns and `›` before the highlighted cell, then the edit line: `<45|30|-------; 55|25|; -------|›-------|; ||; L2(3)=>`. A cell is written as it is shown.
 
@@ -1065,6 +1065,16 @@ What no source shows, story 16 chose as follows. A test that relies on one names
 - **Regression without a line:** if all x are equal, a, b, r², and r are `Error`; if all y are equal, only r² and r are. x′( with a slope of 0 gives Division by 0; without a line, both functions give Statistics.
 - **Errors:** after clear and after 2nd [quit], an error of CALC or of StatVars shows the home screen with its entry. The values of the calculation before stay. A sum outside the range gives Overflow. The messages stand below `Error`: `Calculate`, `1-Var,2-Var Stat`, `or a regression.`; `Dimension`, `mismatch`; `Frequency:`, `Enter FREQ≥0`; `Statistics` in line 3.
 - **Text form:** for tests, the menu and StatVars as the menu of the data editor, `<1-Var:L1,1; ›1:n=4; 2:x̄=52.5; 3↓Sx=5>`, a value as it is cut off. An item without a number begins with a blank: `› ↑x′(`. The setup screen has the set items in `[ ]` and `›` before the chosen place: `<1-VAR STATS ↑; DATA: [L1] L2 L3; FREQ: [ONE] L1 L2 L3; ›CALC>`; 2-VAR STATS has five parts.
+
+The build added:
+
+- **Exponent for want of places:** in StatVars, a value whose digits before the point do not fit beside its name, or that would show only zeros, takes an exponent, whatever mode is set: minX = 1234567890 gives `minX=1.23456E9`. If the point would be the last character, it goes too.
+- **Cut in SCI, ENG, and FIX:** the form of a result can be too long for the line too; then its last digits are cut in the same way, `Sx=1.9891371E1`.
+- **Range:** any value outside the range gives Overflow, not only a sum, for example a slope.
+- **insert:** it stays on at home while the menu is open, as for the menu math, so that a name can be put into the middle of an entry. data from StatVars ends it, as from the home screen.
+- **Setup screen:** ▼ on CALC does nothing, and ▲ goes from there to the last row. In a set item, a free row sets the line of the chosen place apart.
+- **StatVars:** the title is inverted, as in RECALL VAR. It opens on the first value.
+- **An argument of x′( and y′(:** more than one gives Argument, none gives Syntax, as for all functions; enter closes the parenthesis.
 
 ## Readings of the device
 

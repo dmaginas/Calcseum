@@ -17,7 +17,7 @@ internal abstract class Item
 /// <summary>
 /// One character or word of the entry. <see cref="Text"/> is one of the constants: digits, the point, the operators,
 /// the parentheses, the postfix signs, nCr and nPr, the constants π, e, and i, rand, the conversions at the end, → of sto→, the eight
-/// variables, the functions with their open parenthesis, the comma, the unit signs of angles, and the symbols of Classic,
+/// variables, the names of the statistics, the functions with their open parenthesis, the comma, the unit signs of angles, and the symbols of Classic,
 /// which stand for the templates of MathPrint.
 /// </summary>
 internal sealed class Symbol(string text) : Item
@@ -139,6 +139,11 @@ internal sealed class Symbol(string text) : Item
     public const string RandomInteger = "randint(";
 
     /// <summary>
+    /// Stands before the name of a value of StatVars, so that its a and b are not the variables a and b; no screen shows it.
+    /// </summary>
+    public const char StatisticsMark = '\uE010';
+
+    /// <summary>
     /// The functions with their calculation and the number of their arguments; each is one symbol with its open parenthesis
     /// (own choice).
     /// </summary>
@@ -184,6 +189,15 @@ internal sealed class Symbol(string text) : Item
 
     public string Text { get; } = text;
 
+    /// <summary>The text of the symbol for a value of StatVars, or for its function x′( or y′(.</summary>
+    public static string OfStatistics(string name) => $"{StatisticsMark}{name}";
+
+    /// <summary>The name of a value of StatVars, or of x′( or y′(; null for any other symbol.</summary>
+    public string? StatisticsName => Text[0] == StatisticsMark ? Text[1..] : null;
+
+    /// <summary>x′( or y′( of the statistics.</summary>
+    public bool IsEstimate => StatisticsName is Statistics.EstimateX or Statistics.EstimateY;
+
     public bool IsDigit => Text.Length == 1 && char.IsAsciiDigit(Text[0]);
 
     /// <summary>A digit, the point, or E: a part of a number.</summary>
@@ -192,15 +206,15 @@ internal sealed class Symbol(string text) : Item
     /// <summary>A symbol that opens a parenthesis: <c>(</c>, <c>√(</c>, or a function.</summary>
     public bool IsOpen => Text is Open or SquareRoot || IsFunction;
 
-    /// <summary>A function such as <c>sin(</c>, <c>sum(</c>, <c>prod(</c>, and <c>randint(</c> among them.</summary>
-    public bool IsFunction => IsSeries || Text == RandomInteger || Functions.ContainsKey(Text);
+    /// <summary>A function such as <c>sin(</c>, <c>sum(</c>, <c>prod(</c>, <c>randint(</c>, <c>x′(</c>, and <c>y′(</c> among them.</summary>
+    public bool IsFunction => IsSeries || Text == RandomInteger || IsEstimate || Functions.ContainsKey(Text);
 
     /// <summary><c>sum(</c> or <c>prod(</c>, whose expression is evaluated once for each term.</summary>
     public bool IsSeries => Text is Sum or Product;
 
     /// <summary>
     /// The calculation of the function and the number of its arguments, if the symbol is one that is calculated from the
-    /// values of its arguments alone; null for <c>sum(</c>, <c>prod(</c>, and <c>randint(</c>.
+    /// values of its arguments alone; null for <c>sum(</c>, <c>prod(</c>, <c>randint(</c>, <c>x′(</c>, and <c>y′(</c>.
     /// </summary>
     public (Calculation Calculate, int Arguments)? Function => Functions.TryGetValue(Text, out var function) ? function : null;
 
@@ -216,18 +230,18 @@ internal sealed class Symbol(string text) : Item
     /// <summary>One of the eight variables x, y, z, t, a, b, c, d.</summary>
     public bool IsVariable => Text.Length == 1 && Variables.Contains(Text[0], StringComparison.Ordinal);
 
-    /// <summary>π, e, or i of the multi-tap key, ans, rand, or a variable: a value of one symbol.</summary>
-    public bool IsConstant => Text is Pi or Euler or Imaginary or Answer or Random || IsVariable;
+    /// <summary>π, e, or i of the multi-tap key, ans, rand, a variable, or a value of the statistics: a value of one symbol.</summary>
+    public bool IsConstant => Text is Pi or Euler or Imaginary or Answer or Random || IsVariable || (StatisticsName is not null && !IsEstimate);
 
     public override Item Clone() => new Symbol(Text);
 
-    /// <summary>× is shown as <c>*</c>, ÷ as <c>/</c>, and − as <c>-</c> (section Display).</summary>
+    /// <summary>× is shown as <c>*</c>, ÷ as <c>/</c>, and − as <c>-</c> (section Display); a name of the statistics has no mark.</summary>
     public override string ToText() => Text switch
     {
         Multiply => "*",
         Divide => "/",
         Subtract => "-",
-        _ => Text,
+        _ => StatisticsName ?? Text,
     };
 
     private static Calculation Of(AngleFunction function) => (arguments, unit) => Trigonometry.Evaluate(function, arguments, unit);

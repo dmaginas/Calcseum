@@ -2,12 +2,15 @@ namespace Calcseum.Ti30xPlus;
 
 /// <summary>
 /// Draws the screens: the home screen with the history, the data editor, an error, the menus RESET, RECALL VAR, CLEAR VAR,
-/// RANDOM, MODE, math, and that of the data editor, and MEMORY CLEARED. The calculator adds the signs of the modes.
+/// RANDOM, MODE, math, those of the data editor and of the statistics, the setup screen, StatVars, and MEMORY CLEARED. The calculator adds the signs of the modes.
 /// </summary>
 internal static class Screens
 {
     /// <summary>A menu shows its title and three items (D2, p. 12).</summary>
     public const int MenuItems = 3;
+
+    /// <summary>The digit keys 1 to 9 take an item by its number; the later items have none (p. 40).</summary>
+    private const int LargestItemNumber = 9;
 
     private const int Width = Ti30xScreen.Width;
     private const int LineHeight = Ti30xScreen.LineHeight;
@@ -33,6 +36,14 @@ internal static class Screens
     /// <summary>The columns that the highlight of a value covers, and those of the point in a cell.</summary>
     private const int CellWidth = 62;
     private const int CellPointWidth = 4;
+
+    /// <summary>The setup screen of the statistics (section Measures of the setup screen): its rows, its labels, and its items of two characters.</summary>
+    private const int SetupRowStep = 13;
+    private const int SetupVariableLeft = 10;
+    private const int SetupLabelLeft = 20;
+    private const int SetupItemsLeft = 72;
+    private const int SetupItemStep = 24;
+    private const int SetupItemLength = 2;
 
     /// <summary>
     /// The history and the entry, from the top; the oldest content moves out at the top, also by a part of a line
@@ -94,20 +105,22 @@ internal static class Screens
     /// <summary>The message fills the screen, centred; line 1 is Error, inverted (D9).</summary>
     public static Ti30xScreen Error(Picture picture, Ti30xError error, bool second)
     {
-        var message = error switch
+        // One word stands in line 3, a longer message begins in line 2.
+        string[] message = error switch
         {
-            Ti30xError.Argument => "Argument",
-            Ti30xError.Break => "Break",
-            Ti30xError.DivisionByZero => "Division by 0",
-            Ti30xError.Domain => "Domain",
-            Ti30xError.ExpressionTooLong => "Expression is too long",
-            Ti30xError.Overflow => "Overflow",
-            _ => "Syntax",
+            Ti30xError.Argument => ["", "Argument", ""],
+            Ti30xError.Break => ["", "Break", ""],
+            Ti30xError.DimensionMismatch => ["Dimension", "mismatch", ""],
+            Ti30xError.DivisionByZero => ["Division", "by 0", ""],
+            Ti30xError.Domain => ["", "Domain", ""],
+            Ti30xError.ExpressionTooLong => ["Expression", "is too long", ""],
+            Ti30xError.Frequency => ["Frequency:", "Enter FREQ≥0", ""],
+            Ti30xError.NothingCalculated => ["Calculate", "1-Var,2-Var Stat", "or a regression."],
+            Ti30xError.Overflow => ["", "Overflow", ""],
+            Ti30xError.Statistics => ["", "Statistics", ""],
+            _ => ["", "Syntax", ""],
         };
-
-        // Two words take the lines 2 and 3, one word stands in line 3.
-        var space = message.IndexOf(' ', StringComparison.Ordinal);
-        string[] lines = space < 0 ? ["Error", "", message, ""] : ["Error", message[..space], message[(space + 1)..], ""];
+        string[] lines = ["Error", .. message];
         for (var i = 0; i < lines.Length; i++)
         {
             var left = (Width - (lines[i].Length * DotFont.Large.Width)) / 2;
@@ -156,11 +169,11 @@ internal static class Screens
     }
 
     /// <summary>
-    /// The menu math or that of the data editor: the tabs in the first line, the open one inverted, then three items as in
+    /// The menu math, that of the data editor, or that of the statistics: the tabs in the first line, the open one inverted, then three items as in
     /// RECALL VAR (p. 23, 35).
     /// </summary>
     /// <param name="tab">The open tab, counted from 0.</param>
-    /// <param name="namesChoice">For tests, <c>›</c> stands before the chosen item, as in the menu of the data editor.</param>
+    /// <param name="namesChoice">For tests, <c>›</c> stands before the chosen item, as in the menus of the data editor and of the statistics.</param>
     /// <returns>For tests, the open tab stands in <c>[ ]</c>.</returns>
     public static Ti30xScreen TabMenu(
         Picture picture, IReadOnlyList<MenuTab> tabs, int tab, ListChoice choice, bool second, bool namesChoice = false)
@@ -170,7 +183,7 @@ internal static class Screens
         for (var i = 0; i < tabs.Count; i++)
         {
             var title = tabs[i].Title;
-            var width = DotFont.Large.DrawText(picture, InMenuPlaces(title), left, 0);
+            var width = DotFont.Large.DrawText(picture, DotFont.InPlaces(title), left, 0);
             if (i == tab)
             {
                 picture.Invert(left, 0, width, LineHeight);
@@ -180,13 +193,90 @@ internal static class Screens
             left += width + DotFont.Large.Width;
         }
 
-        var items = Items(picture, tabs[tab].Labels, choice);
-        if (namesChoice)
+        return Fixed(picture, [string.Join(' ', titles), .. Items(picture, tabs[tab].Labels, choice, namesChoice)], second);
+    }
+
+    /// <summary>
+    /// The setup screen of the statistics in the characters of the data editor: the title inverted, a row for each choice
+    /// with its set item inverted, and CALC, inverted if it is chosen (section Measures of the setup screen). A line under
+    /// an item shows the chosen place (own choice).
+    /// </summary>
+    /// <returns>For tests, a set item stands in <c>[ ]</c>, and <c>›</c> before the chosen place.</returns>
+    public static Ti30xScreen Setup(Picture picture, StatSetup setup, bool second)
+    {
+        var font = DotFont.Editor;
+        font.DrawText(picture, setup.Title, 0, 0);
+        picture.Invert(0, 0, setup.Title.Length * font.Width, font.Height);
+        font.Draw(picture, '↑', Width - font.Width, 0);
+        var texts = new List<string> { $"{setup.Title} ↑" };
+        for (var i = 0; i < setup.Rows.Count; i++)
         {
-            items[choice.Item - choice.Top] = $"›{items[choice.Item - choice.Top]}";
+            var row = setup.Rows[i];
+            var top = (i + 1) * SetupRowStep;
+            font.DrawText(picture, row.Variable, SetupVariableLeft, top);
+            font.DrawText(picture, row.Label, SetupLabelLeft, top);
+            var labels = new List<string> { row.Variable + row.Label };
+            for (var item = 0; item < row.Items.Length; item++)
+            {
+                // The items end below each other, so ONE begins further left; its highlight begins a column before it.
+                var label = row.Items[item];
+                var isLong = label.Length > SetupItemLength;
+                var left = SetupItemsLeft + (item * SetupItemStep) - ((label.Length - SetupItemLength) * font.Width);
+                font.DrawText(picture, label, left, top);
+                var (start, width) = (isLong ? left - 1 : left, (label.Length * font.Width) + (isLong ? 1 : 0));
+                if (item == row.SetItem)
+                {
+                    picture.Invert(start, top, width, font.Height);
+                    label = $"[{label}]";
+                }
+
+                if (setup.Row == i && setup.Item == item)
+                {
+                    // In an inverted item, a free row sets the line apart.
+                    for (var column = start; column < start + width; column++)
+                    {
+                        picture.Set(column, top + font.Height - 2, isSet: false);
+                    }
+
+                    picture.Fill(start, top + font.Height - 1, width, 1);
+                    label = $"›{label}";
+                }
+
+                labels.Add(label);
+            }
+
+            texts.Add(string.Join(' ', labels));
         }
 
-        return Fixed(picture, [string.Join(' ', titles), .. items], second);
+        const string calculate = "CALC";
+        var calculateWidth = calculate.Length * font.Width;
+        var calculateTop = Ti30xScreen.Height - font.Height;
+        font.DrawText(picture, calculate, Width - calculateWidth, calculateTop);
+        if (setup.IsOnCalc)
+        {
+            picture.Invert(Width - calculateWidth, calculateTop, calculateWidth, font.Height);
+        }
+
+        texts.Add(setup.IsOnCalc ? $"›{calculate}" : calculate);
+        return Fixed(picture, [.. texts], second);
+    }
+
+    /// <summary>
+    /// StatVars: the calculation with its lists, inverted, then three of its values <c>n:name=value</c>, cut off at the end
+    /// of the line without ▸ (p. 35 to 38).
+    /// </summary>
+    public static Ti30xScreen StatVars(
+        Picture picture, string title, Statistics statistics, NumberFormat format, ListChoice choice, bool second)
+    {
+        var font = DotFont.Large;
+        font.DrawText(picture, title, 0, 0);
+        picture.Invert(0, 0, title.Length * font.Width, LineHeight);
+
+        // Before the name stand the number and its colon.
+        var items = statistics.Values.Select(value => value.IsFunction
+            ? value.Name
+            : $"{value.Name}={StatFormat.Of(value, format, (Width / font.Width) - 3 - DotFont.InPlaces(value.Name).Length)}").ToList();
+        return Fixed(picture, [title, .. Items(picture, items, choice, namesChoice: true)], second);
     }
 
     /// <summary>
@@ -276,16 +366,14 @@ internal static class Screens
     /// <summary>The signs of a number as tests write them.</summary>
     private static string InTestForm(string text) => text.Replace('⁻', '-').Replace('ᴇ', 'E');
 
-    /// <summary>In the menu math, ◂▸ takes one place, so that the four tabs fit in a line (p. 23).</summary>
-    private static string InMenuPlaces(string text) => text.Replace(Symbol.Toggle, $"{DotFont.ToggleInOnePlace}", StringComparison.Ordinal);
-
     /// <summary>
     /// The three items shown of a longer menu, below its title, of which the chosen one has its number inverted (p. 12).
     /// The colon of the last item shown is ↓ while more follow (p. 12, 23, D28), that of the first one ↑ while more lie
-    /// above (own choice).
+    /// above (own choice). From the tenth item on, a blank stands in place of the number (p. 40).
     /// </summary>
+    /// <param name="namesChoice">For tests, <c>›</c> stands before the chosen item.</param>
     /// <returns>The lines for tests, an item written whole.</returns>
-    private static List<string> Items(Picture picture, IReadOnlyList<string> items, ListChoice choice)
+    private static List<string> Items(Picture picture, IReadOnlyList<string> items, ListChoice choice, bool namesChoice = false)
     {
         var font = DotFont.Large;
         var texts = new List<string>();
@@ -293,20 +381,21 @@ internal static class Screens
         {
             var item = choice.Top + line - 1;
             var mark = line == 1 && choice.Top > 0 ? '↑' : line == MenuItems && item < items.Count - 1 ? '↓' : ':';
-            var shown = $"{item + 1}{mark}{items[item]}";
+            var shown = $"{(item < LargestItemNumber ? $"{item + 1}" : " ")}{mark}{items[item]}";
+            var places = DotFont.InPlaces(shown);
             var lineTop = line * LineHeight;
-            if (shown.Length > Width / font.Width)
+            if (places.Length > Width / font.Width)
             {
                 // The exponent stays visible: without it, 6.666666667ᴇ⁻1 would look like 6.67 (own choice of story 11).
-                var exponent = shown.IndexOf('ᴇ', StringComparison.Ordinal) is >= 0 and var start ? shown[start..] : "";
-                font.DrawText(picture, $"{shown[..((Width / font.Width) - 1 - exponent.Length)]}▸{exponent}", 0, lineTop);
+                var exponent = places.IndexOf('ᴇ', StringComparison.Ordinal) is >= 0 and var start ? places[start..] : "";
+                font.DrawText(picture, $"{places[..((Width / font.Width) - 1 - exponent.Length)]}▸{exponent}", 0, lineTop);
             }
             else
             {
-                font.DrawText(picture, InMenuPlaces(shown), 0, lineTop);
+                font.DrawText(picture, places, 0, lineTop);
             }
 
-            texts.Add(InTestForm(shown));
+            texts.Add((namesChoice && item == choice.Item ? "›" : "") + InTestForm(shown));
             if (item == choice.Item)
             {
                 InvertNumber(picture, line);

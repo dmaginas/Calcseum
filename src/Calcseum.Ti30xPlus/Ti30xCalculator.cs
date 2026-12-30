@@ -4,11 +4,11 @@ namespace Calcseum.Ti30xPlus;
 
 /// <summary>
 /// The TI-30X Plus MathPrint after its guidebook and the readings of the device (ti30x-behaviour.md), as far as the
-/// stories 1 to 3 and 9 to 15 of its epic go: the entry in MathPrint and in Classic, the order of operations, the history,
+/// stories 1 to 3 and 9 to 16 of its epic go: the entry in MathPrint and in Classic, the order of operations, the history,
 /// fractions, powers, and roots, exact roots and multiples of π, the toggle ◂▸≈, the eight variables with sto→, RECALL VAR, and CLEAR VAR,
 /// the MODE menu with the angle unit, SCI, ENG, FIX, and CLASSIC, the trigonometric and hyperbolic functions with the
 /// tabs DMS and R◂▸P of the menu math, logarithms and powers of e and 10, the tabs MATH and NUM, and factorials, combinations,
-/// permutations, random numbers, and the data editor with its three lists. The keys of later stories do
+/// permutations, random numbers, the data editor with its three lists, and the statistics of one or two of them. The keys of later stories do
 /// nothing. It has no clock, no random source, and no state outside itself (INV-3).
 /// </summary>
 public sealed class Ti30xCalculator
@@ -62,6 +62,21 @@ public sealed class Ti30xCalculator
     private int _dataTab;
     private ListChoice _dataChoice;
 
+    /// <summary>The open tab of the menu of the statistics, and the chosen item in it.</summary>
+    private int _statTab;
+    private ListChoice _statChoice;
+
+    private StatSetup _statSetup = new(hasTwoVariables: false);
+
+    /// <summary>The last statistics with their title, which StatVars shows and the names in an entry stand for; null before the first ones.</summary>
+    private (string Title, Statistics Values)? _statistics;
+
+    /// <summary>The chosen value in StatVars.</summary>
+    private ListChoice _statValue;
+
+    /// <summary>The error comes from the statistics and not from the entry, which stays as it was (own choice Errors).</summary>
+    private bool _isStatError;
+
     /// <summary>The first pair of the history that the screen shows; clear on an empty line hides the older ones.</summary>
     private int _shownFrom;
 
@@ -100,6 +115,9 @@ public sealed class Ti30xCalculator
         MathMenu,
         RandomMenu,
         DataMenu,
+        StatMenu,
+        StatSetup,
+        StatVars,
     }
 
     /// <summary>The entry that keys type into: that of the home screen, or the edit line of the data editor.</summary>
@@ -169,6 +187,15 @@ public sealed class Ti30xCalculator
                     break;
                 case Mode.DataMenu:
                     PressInDataMenu(key, isSecond);
+                    break;
+                case Mode.StatMenu:
+                    PressInStatMenu(key, isSecond);
+                    break;
+                case Mode.StatSetup:
+                    PressInStatSetup(key, isSecond);
+                    break;
+                case Mode.StatVars:
+                    PressInStatVars(key, isSecond);
                     break;
                 case Mode.MemoryCleared:
                     // The screen stays until clear (D2).
@@ -251,10 +278,7 @@ public sealed class Ti30xCalculator
                 Entry.MoveDown();
                 break;
             case (Ti30xKey.Data, false):
-                // data opens the editor on L1(1) (p. 37), and ends insert here (own choice).
-                Entry.IsInserting = false;
-                _data.MoveToFirstCell();
-                _isEditorOpen = true;
+                OpenEditor();
                 break;
             case (Ti30xKey.Mode, true):
                 // 2nd [quit] on the home screen leaves it as it is (own choice).
@@ -451,6 +475,9 @@ public sealed class Ti30xCalculator
                 _randomChoice = 0;
                 _mode = Mode.RandomMenu;
                 break;
+            case Ti30xKey.Data:
+                OpenStatMenu();
+                break;
         }
     }
 
@@ -484,7 +511,14 @@ public sealed class Ti30xCalculator
 
     private void PressAtError(Ti30xKey key, bool isSecond)
     {
-        if (key == Ti30xKey.Clear && !isSecond)
+        if (_isStatError)
+        {
+            if (isSecond ? key == Ti30xKey.Mode : key == Ti30xKey.Clear)
+            {
+                _mode = Mode.Home;
+            }
+        }
+        else if (key == Ti30xKey.Clear && !isSecond)
         {
             // The device puts the cursor at the end of the entry (D9).
             _mode = Mode.Home;
@@ -733,8 +767,10 @@ public sealed class Ti30xCalculator
     }
 
     /// <summary>▶, ◀, ▲, and ▼ in a menu with tabs.</summary>
+    /// <param name="goesRound">▲ on the first item goes to the last one, and ▼ back, as in the menu of the statistics.</param>
     /// <returns>The item of the open tab that enter or its number takes, counted from 0; null if none.</returns>
-    private static int? ChooseInTabs(Ti30xKey key, ImmutableArray<MenuTab> tabs, ref int tab, ref ListChoice choice)
+    private static int? ChooseInTabs(
+        Ti30xKey key, ImmutableArray<MenuTab> tabs, ref int tab, ref ListChoice choice, bool goesRound = false)
     {
         var count = tabs[tab].Labels.Length;
         switch (key)
@@ -746,10 +782,10 @@ public sealed class Ti30xCalculator
                 (tab, choice) = ((tab + tabs.Length - 1) % tabs.Length, default);
                 return null;
             case Ti30xKey.Up:
-                choice = choice.Up();
+                choice = goesRound ? choice.UpRound(count) : choice.Up();
                 return null;
             case Ti30xKey.Down:
-                choice = choice.Down(count);
+                choice = goesRound ? choice.DownRound(count) : choice.Down(count);
                 return null;
             case Ti30xKey.Enter:
                 return choice.Item;
@@ -905,6 +941,168 @@ public sealed class Ti30xCalculator
     }
 
     /// <summary>
+    /// The menu STAT-REG, DISTR works as the menu math, but goes round at its ends (p. 40; own choice). StatVars shows the
+    /// last values, 1-VAR STATS and 2-VAR STATS their setup screen; the other items do nothing until the stories 17 and 19.
+    /// </summary>
+    private void PressInStatMenu(Ti30xKey key, bool isSecond)
+    {
+        if (LeavesStatistics(key, isSecond) || isSecond
+            || ChooseInTabs(key, StatMenu.Tabs, ref _statTab, ref _statChoice, goesRound: true) is not { } item
+            || _statTab != StatMenu.StatisticsTab)
+        {
+            return;
+        }
+
+        switch (item)
+        {
+            case StatMenu.Values when _statistics is null:
+                ShowStatError(Ti30xError.NothingCalculated);
+                break;
+            case StatMenu.Values:
+                OpenStatVars();
+                break;
+            case StatMenu.OneVariable or StatMenu.TwoVariables:
+                _statSetup = new StatSetup(hasTwoVariables: item == StatMenu.TwoVariables);
+                _mode = Mode.StatSetup;
+                break;
+        }
+    }
+
+    /// <summary>
+    /// The setup screen: ◀ and ▶ choose an item, ▲ and ▼ a row, enter sets the item, and on CALC it calculates (p. 35 to
+    /// 38). Everything else does nothing (own choice).
+    /// </summary>
+    private void PressInStatSetup(Ti30xKey key, bool isSecond)
+    {
+        if (LeavesStatistics(key, isSecond) || isSecond)
+        {
+            return;
+        }
+
+        switch (key)
+        {
+            case Ti30xKey.Left:
+                _statSetup.MoveLeft();
+                break;
+            case Ti30xKey.Right:
+                _statSetup.MoveRight();
+                break;
+            case Ti30xKey.Up:
+                _statSetup.MoveUp();
+                break;
+            case Ti30xKey.Down:
+                _statSetup.MoveDown();
+                break;
+            case Ti30xKey.Enter when _statSetup.IsOnCalc:
+                CalculateStatistics();
+                break;
+            case Ti30xKey.Enter:
+                _statSetup.Set();
+                break;
+        }
+    }
+
+    /// <summary>If the lists cannot be calculated, the values of the calculation before stay.</summary>
+    private void CalculateStatistics()
+    {
+        try
+        {
+            _statistics = (_statSetup.ResultTitle, _statSetup.Calculate(_data.Lists));
+            OpenStatVars();
+        }
+        catch (Ti30xException exception)
+        {
+            ShowStatError(exception.Error);
+        }
+    }
+
+    /// <summary>
+    /// StatVars: ▲ and ▼ go through the values and round their ends (p. 36); enter, or the number of a value at once, types
+    /// its name (p. 35); data opens the editor (p. 37), 2nd [stat-reg/distr] the menu. Everything else does nothing (own
+    /// choice).
+    /// </summary>
+    private void PressInStatVars(Ti30xKey key, bool isSecond)
+    {
+        if (LeavesStatistics(key, isSecond))
+        {
+            return;
+        }
+
+        var values = _statistics!.Value.Values.Values;
+        switch (key, isSecond)
+        {
+            case (Ti30xKey.Data, true):
+                OpenStatMenu();
+                break;
+            case (Ti30xKey.Data, false):
+                _mode = Mode.Home;
+                OpenEditor();
+                break;
+            case (Ti30xKey.Up, false):
+                _statValue = _statValue.UpRound(values.Length);
+                break;
+            case (Ti30xKey.Down, false):
+                _statValue = _statValue.DownRound(values.Length);
+                break;
+            case (Ti30xKey.Enter, false):
+                TypeName(_statValue.Item);
+                break;
+            case (_, false) when ItemNumber(key) is { } number && number <= values.Length:
+                TypeName(number - 1);
+                break;
+        }
+
+        void TypeName(int item)
+        {
+            _mode = Mode.Home;
+            Type(Symbol.OfStatistics(values[item].Name));
+        }
+    }
+
+    /// <summary>clear and 2nd [quit] go from the screens of the statistics to the home screen with its entry (own choice).</summary>
+    private bool LeavesStatistics(Ti30xKey key, bool isSecond)
+    {
+        if (isSecond ? key != Ti30xKey.Mode : key != Ti30xKey.Clear)
+        {
+            return false;
+        }
+
+        _mode = Mode.Home;
+        return true;
+    }
+
+    /// <summary>
+    /// The menu opens on STAT-REG (p. 35). It leaves the data editor, as mode does; insert stays on at home, as for the menu
+    /// math (own choice).
+    /// </summary>
+    private void OpenStatMenu()
+    {
+        CloseEditor();
+        (_statTab, _statChoice) = (StatMenu.StatisticsTab, default);
+        _mode = Mode.StatMenu;
+    }
+
+    private void OpenStatVars()
+    {
+        _statValue = default;
+        _mode = Mode.StatVars;
+    }
+
+    private void ShowStatError(Ti30xError error)
+    {
+        ShowError(error);
+        _isStatError = true;
+    }
+
+    /// <summary>data opens the editor on L1(1) (p. 37), and ends insert on the home screen (own choice).</summary>
+    private void OpenEditor()
+    {
+        _homeEntry.IsInserting = false;
+        _data.MoveToFirstCell();
+        _isEditorOpen = true;
+    }
+
+    /// <summary>
     /// enter on an element opens its value at the end of the edit line: an exact one in one line, a decimal one as NORMAL
     /// and FLOAT show it, as RECALL VAR pastes it (own choice). On the dashes it does nothing.
     /// </summary>
@@ -1029,7 +1227,7 @@ public sealed class Ti30xCalculator
     private Value ValueOf(char variable) => _variables[Symbol.Variables.IndexOf(variable, StringComparison.Ordinal)].Answer;
 
     /// <summary>
-    /// 2nd [reset] 2 sets the default modes and clears the variables, the lists, pending operations, the history, and <c>ans</c>
+    /// 2nd [reset] 2 sets the default modes and clears the variables, the lists, the statistics, pending operations, the history, and <c>ans</c>
     /// (p. 11).
     /// </summary>
     private void Reset()
@@ -1043,6 +1241,7 @@ public sealed class Ti30xCalculator
         _shownFrom = 0;
         _answer = Value.Exact(Rational.Zero);
         _last = null;
+        _statistics = null;
         _mode = Mode.MemoryCleared;
     }
 
@@ -1210,7 +1409,8 @@ public sealed class Ti30xCalculator
         try
         {
             var (result, store) = Evaluator.Evaluate(
-                Entry.Top, _answer, ValueOf, _settings.Angle, _random, isAnswerMixed: _last is { IsMixed: true });
+                Entry.Top, _answer, ValueOf, _settings.Angle, _random, isAnswerMixed: _last is { IsMixed: true },
+                statistics: _statistics?.Values);
 
             Store(result, store);
             AddToHistory(WithParentheses(Entry.Top.Clone()), result);
@@ -1243,6 +1443,7 @@ public sealed class Ti30xCalculator
     private void ShowError(Ti30xError error)
     {
         _error = error;
+        _isStatError = false;
         _mode = Mode.Error;
     }
 
@@ -1296,6 +1497,10 @@ public sealed class Ti30xCalculator
             Mode.MathMenu => Screens.TabMenu(picture, MathMenu.Titles, _mathTab, _mathChoice, _second),
             Mode.ModeMenu => Screens.Mode(picture, _settings, _modeRow, _modeItem, _second),
             Mode.DataMenu => Screens.TabMenu(picture, DataMenu.Tabs, _dataTab, _dataChoice, _second, namesChoice: true),
+            Mode.StatMenu => Screens.TabMenu(picture, StatMenu.Tabs, _statTab, _statChoice, _second, namesChoice: true),
+            Mode.StatSetup => Screens.Setup(picture, _statSetup, _second),
+            Mode.StatVars when _statistics is var (title, values) =>
+                Screens.StatVars(picture, title, values, _settings.Format, _statValue, _second),
             _ when _isEditorOpen => Screens.Data(
                 picture, _data, _settings.Format, _isEditing ? _editLine : null, _second, _cursorFull, _multiTap is not null),
             _ => Screens.Home(
