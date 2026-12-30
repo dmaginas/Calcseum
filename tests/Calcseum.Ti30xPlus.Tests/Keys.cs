@@ -5,7 +5,7 @@ namespace Calcseum.Ti30xPlus.Tests;
 /// <summary>
 /// Presses keys that are written as in ti30x-behaviour.md; <c>−</c> is the subtraction and <c>(−)</c> the negative
 /// sign. A second label names its key, so 2nd is written before it: <c>2nd √</c>, <c>2nd U</c> for U n/d. Spaces
-/// between the keys do not count; <c>2nd clrvar</c> is 2nd [clear var]. Checks in the steps:
+/// between the keys do not count; <c>2nd clrvar</c> is 2nd [clear var], and <c>prb</c> the key ! nCr nPr. Checks in the steps:
 /// <list type="bullet">
 /// <item><c>[entry|result]</c>: the newest pair of the history; a result in a line of its own counts too.</item>
 /// <item><c>[entry]</c>: the entry line.</item>
@@ -20,7 +20,7 @@ namespace Calcseum.Ti30xPlus.Tests;
 /// <c>sin⁻¹(x)</c> or <c>P▸Rx(r,θ)</c>, a unit sign <c>30°</c>, <c>2πʳ</c>;
 /// the value between the bars of abs is <c>|x|</c>, which only <c>&lt; &gt;</c> can check in the entry line, a sum or a product
 /// <c>Σ_{1}^{4}(x*2)</c> or <c>Π_{1}^{5}(x)</c>, and in Classic <c>abs(x)</c>, <c>sum(x*2,x,1,4)</c>, <c>prod(x,x,1,5)</c>;
-/// a logarithm or a power of e or 10 is <c>log_{2}(8)</c>, <c>e^{x}</c>, <c>⏨^{x}</c>, and in Classic <c>logBASE(8,2)</c>, <c>e^(x)</c>, <c>⏨^(x)</c>; × is <c>*</c>, ÷ <c>/</c>, − <c>-</c>, and the negative sign <c>⁻</c>.
+/// a logarithm or a power of e or 10 is <c>log_{2}(8)</c>, <c>e^{x}</c>, <c>⏨^{x}</c>, and in Classic <c>logBASE(8,2)</c>, <c>e^(x)</c>, <c>⏨^(x)</c>; nCr and nPr have their blanks, <c>52 nCr 5</c>; × is <c>*</c>, ÷ <c>/</c>, − <c>-</c>, and the negative sign <c>⁻</c>.
 /// </summary>
 internal static class Keys
 {
@@ -41,6 +41,7 @@ internal static class Keys
         ["e□"] = Ti30xKey.PowerOfE,
         ["EE"] = Ti30xKey.Exponent,
         ["prb"] = Ti30xKey.Probability,
+        ["random"] = Ti30xKey.Probability,
         ["table"] = Ti30xKey.Table,
         ["clear"] = Ti30xKey.Clear,
         ["π"] = Ti30xKey.Pi,

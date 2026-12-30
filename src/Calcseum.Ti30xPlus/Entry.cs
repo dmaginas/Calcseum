@@ -297,7 +297,7 @@ internal sealed class Entry
     /// <summary>
     /// The items before the place that a template takes: a number, <c>ans</c> or a constant such as π, a parenthesis
     /// with its contents and the function that opens it, or a template, each with the powers, reciprocals, percent signs,
-    /// and unit signs after it (D13; the rest is an own choice). Degrees, minutes, and seconds behind each other are one
+    /// factorials, and unit signs after it (D13; the rest is an own choice). Degrees, minutes, and seconds behind each other are one
     /// angle and are taken as a whole. After <c>^</c> or <c>ˣ√</c> of Classic, it is only the operand behind them.
     /// </summary>
     internal static int CountOperand(Row row, int place)
@@ -310,7 +310,7 @@ internal sealed class Entry
         var item = row[place - 1];
         switch (item)
         {
-            case PowerTemplate or Symbol { Text: Symbol.Square or Symbol.Percent or Symbol.Reciprocal }:
+            case PowerTemplate or Symbol { Text: Symbol.Square or Symbol.Percent or Symbol.Reciprocal or Symbol.Factorial }:
                 var before = CountOperand(row, place - 1);
                 return before == 0 ? 0 : before + 1;
             case Symbol { IsUnit: true } unit:

@@ -4,11 +4,12 @@ namespace Calcseum.Ti30xPlus;
 
 /// <summary>
 /// The TI-30X Plus MathPrint after its guidebook and the readings of the device (ti30x-behaviour.md), as far as the
-/// stories 1, 2, and 9 to 14 of its epic go: the entry in MathPrint and in Classic, the order of operations, the history,
+/// stories 1, 2, and 9 to 15 of its epic go: the entry in MathPrint and in Classic, the order of operations, the history,
 /// fractions, powers, and roots, exact roots and multiples of π, the toggle ◂▸≈, the eight variables with sto→, RECALL VAR, and CLEAR VAR,
 /// the MODE menu with the angle unit, SCI, ENG, FIX, and CLASSIC, the trigonometric and hyperbolic functions with the
-/// tabs DMS and R◂▸P of the menu math, logarithms and powers of e and 10, and the tabs MATH and NUM. The keys of later stories do nothing. It has no clock and no state outside itself
-/// (INV-3).
+/// tabs DMS and R◂▸P of the menu math, logarithms and powers of e and 10, the tabs MATH and NUM, and factorials, combinations,
+/// permutations, and random numbers. The keys of later stories do nothing. It has no clock, no random source, and no state
+/// outside itself (INV-3).
 /// </summary>
 public sealed class Ti30xCalculator
 {
@@ -24,6 +25,7 @@ public sealed class Ti30xCalculator
     private int _marked;
     private int _resetChoice;
     private int _clearChoice;
+    private int _randomChoice;
 
     private ModeSettings _settings;
 
@@ -51,8 +53,15 @@ public sealed class Ti30xCalculator
     /// <summary>The key of the multi-tap that lasts, see <see cref="Cycle"/>: its next press changes what it has just typed.</summary>
     private Ti30xKey? _multiTap;
 
-    public Ti30xCalculator()
+    /// <summary>The random numbers; a reset leaves them alone (own choice).</summary>
+    private readonly RandomSequence _random;
+
+    /// <param name="randomStart">
+    /// The start of the random numbers, 0 or more. Without it, they are the same for each new calculator, as after 0→rand.
+    /// </param>
+    public Ti30xCalculator(long randomStart = 0)
     {
+        _random = new RandomSequence(randomStart);
         ClearVariables();
         Screen = BuildScreen();
     }
@@ -68,6 +77,7 @@ public sealed class Ti30xCalculator
         ClearVarMenu,
         ModeMenu,
         MathMenu,
+        RandomMenu,
     }
 
     public Ti30xScreen Screen { get; private set; }
@@ -119,6 +129,9 @@ public sealed class Ti30xCalculator
                     break;
                 case Mode.MathMenu:
                     PressInMathMenu(key, isSecond);
+                    break;
+                case Mode.RandomMenu:
+                    PressInRandomMenu(key, isSecond);
                     break;
                 case Mode.MemoryCleared:
                     // The screen stays until clear (D2).
@@ -202,6 +215,12 @@ public sealed class Ti30xCalculator
             case Ti30xKey.Pi or Ti30xKey.Variable or Ti30xKey.Sine or Ti30xKey.Cosine or Ti30xKey.Tangent
                 or Ti30xKey.Logarithm or Ti30xKey.PowerOfE:
                 // After a result, x starts a new entry without ans (D27), and so do the others.
+                Refuse(_entry.Put(Cycle(key)[0]));
+                _multiTap = _cursorFull ? null : key;
+                break;
+            case Ti30xKey.Probability:
+                // On an empty line, ans stands before !, nCr, and nPr (own choice).
+                PutAnswerFirst();
                 Refuse(_entry.Put(Cycle(key)[0]));
                 _multiTap = _cursorFull ? null : key;
                 break;
@@ -356,6 +375,11 @@ public sealed class Ti30xCalculator
                 _entry.IsInserting = false;
                 _clearChoice = 0;
                 _mode = Mode.ClearVarMenu;
+                break;
+            case Ti30xKey.Probability:
+                // Insert stays on, as for the menu math (own choice).
+                _randomChoice = 0;
+                _mode = Mode.RandomMenu;
                 break;
         }
     }
@@ -518,6 +542,49 @@ public sealed class Ti30xCalculator
             case Ti30xKey.Mode when isSecond:
                 _mode = Mode.Home;
                 break;
+        }
+    }
+
+    /// <summary>
+    /// RANDOM: ▲ and ▼ choose as in the menu RESET; enter, or the number of an item at once (p. 43), types rand or
+    /// randint( at the cursor. clear and 2nd [quit] go back to the entry as it was; everything else, also after 2nd, does
+    /// nothing (own choice).
+    /// </summary>
+    private void PressInRandomMenu(Ti30xKey key, bool isSecond)
+    {
+        if (isSecond)
+        {
+            if (key == Ti30xKey.Mode)
+            {
+                _mode = Mode.Home;
+            }
+
+            return;
+        }
+
+        switch (key)
+        {
+            case Ti30xKey.Digit1:
+                TypeItem(0);
+                break;
+            case Ti30xKey.Digit2:
+                TypeItem(1);
+                break;
+            case Ti30xKey.Up or Ti30xKey.Down:
+                _randomChoice = 1 - _randomChoice;
+                break;
+            case Ti30xKey.Enter:
+                TypeItem(_randomChoice);
+                break;
+            case Ti30xKey.Clear:
+                _mode = Mode.Home;
+                break;
+        }
+
+        void TypeItem(int item)
+        {
+            _mode = Mode.Home;
+            Type(item == 0 ? Symbol.Random : Symbol.RandomInteger);
         }
     }
 
@@ -717,8 +784,8 @@ public sealed class Ti30xCalculator
 
     /// <summary>
     /// The steps of a multi-tap key in their order; the first one follows the last one: π, e, i (p. 6, 20, 29, D25), x to
-    /// d (p. 6, 12, D27), a function with its inverse and their hyperbolic forms (p. 6, 26, 28), ln, log, and logBASE, and
-    /// the powers of e and 10 (p. 6, 29). logBASE and the powers are templates in MATHPRINT and functions in CLASSIC.
+    /// d (p. 6, 12, D27), a function with its inverse and their hyperbolic forms (p. 6, 26, 28), ln, log, and logBASE,
+    /// the powers of e and 10 (p. 6, 29), and !, nCr, and nPr (p. 6, 42). logBASE and the powers are templates in MATHPRINT and functions in CLASSIC.
     /// </summary>
     private ImmutableArray<Item> Cycle(Ti30xKey key) => key switch
     {
@@ -733,6 +800,7 @@ public sealed class Ti30xCalculator
             [.. Symbols(Symbol.NaturalLogarithm, Symbol.CommonLogarithm), new LogarithmTemplate(new Row(), new Row())],
         Ti30xKey.PowerOfE when _settings.IsClassic => Symbols(Symbol.PowerOfE, Symbol.PowerOfTen),
         Ti30xKey.PowerOfE => [new ExponentialTemplate(isTen: false, new Row()), new ExponentialTemplate(isTen: true, new Row())],
+        Ti30xKey.Probability => Symbols(Symbol.Factorial, Symbol.Combinations, Symbol.Permutations),
         _ => throw new ArgumentOutOfRangeException(nameof(key)),
     };
 
@@ -821,12 +889,17 @@ public sealed class Ti30xCalculator
         try
         {
             var (result, store) = Evaluator.Evaluate(
-                _entry.Top, _answer, ValueOf, _settings.Angle, isAnswerMixed: _last is { IsMixed: true });
+                _entry.Top, _answer, ValueOf, _settings.Angle, _random, isAnswerMixed: _last is { IsMixed: true });
 
-            // →v stores the result into v, and the line shows it as its result (p. 12).
-            if (store is { } variable)
+            // →v stores the result into v, and the line shows it as its result (p. 12); →rand starts the random numbers
+            // there (p. 43), or gives Domain before anything has changed.
+            if (store is { Text: Symbol.Random })
             {
-                _variables[Symbol.Variables.IndexOf(variable, StringComparison.Ordinal)] = result;
+                _random.Restart(NumberFunctions.Natural(result.Answer));
+            }
+            else if (store is { } variable)
+            {
+                _variables[Symbol.Variables.IndexOf(variable.Text, StringComparison.Ordinal)] = result;
             }
 
             AddToHistory(WithParentheses(_entry.Top.Clone()), result);
@@ -889,6 +962,8 @@ public sealed class Ti30xCalculator
             Mode.RecallMenu => Screens.RecallMenu(
                 picture, _variables.Select(result => result.In(_settings.Format)).ToList(), _recallChoice, _second),
             Mode.ClearVarMenu => Screens.Menu(picture, "CLEAR VAR", ["1:Yes", "2:No"], _clearChoice, _second),
+            Mode.RandomMenu => Screens.Menu(
+                picture, "RANDOM", [$"1:{Symbol.Random}", $"2:{Symbol.RandomInteger}"], _randomChoice, _second),
             Mode.MathMenu => Screens.MathMenu(picture, _mathTab, _mathChoice, _second),
             Mode.ModeMenu => Screens.Mode(picture, _settings, _modeRow, _modeItem, _second),
             _ => Screens.Home(

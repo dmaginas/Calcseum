@@ -67,7 +67,7 @@ public class ClassicTests
 
     /// <summary>
     /// The same for 5000 entries of a fixed random sequence, which also mix templates with symbols of Classic, functions,
-    /// and unit signs, in each angle unit: each that MathPrint can evaluate has the same result in one line.
+    /// unit signs, factorials, nCr, nPr, and random numbers from the same start, in each angle unit: each that MathPrint can evaluate has the same result in one line.
     /// </summary>
     [Fact]
     public void RandomEntriesKeepTheirValueInOneLine()
@@ -135,6 +135,17 @@ public class ClassicTests
     [InlineData("n/d math 5 1 ▶ 2 ▶ x ▶ ▶ ▶ ▼ 3", "sum(x,x,1,2)⁄3")]
     [InlineData("math 5", "sum(,x,,)")]
     [InlineData("4 2nd U 1 ▼ 2 ▶ math 1", "4␣1⁄2▸n/d◂▸Un/d")]
+    [InlineData("2 xⁿ 3 ▶ prb", "(2^3)!")]
+    [InlineData("2 xⁿ 3 prb ▶ ▶ prb prb 5", "2^3! nCr 5")]
+    [InlineData("n/d 6 ▼ 2 ▶ prb", "(6⁄2)!")]
+    [InlineData("4 2nd U 1 ▼ 2 ▶ prb", "(4␣1⁄2)!")]
+    [InlineData("3 2nd ⁿ√ 8 ▶ prb", "(3ˣ√8)!")]
+    [InlineData("5 2nd 1/x prb", "(1⁄5)!")]
+    [InlineData("2nd √ 9 ▶ prb", "√(9)!")]
+    [InlineData("n/d 6 ▼ 2 ▶ prb prb n/d 4 ▼ 2", "6⁄2 nCr 4⁄2")]
+    [InlineData("3 2nd ⁿ√ 8 ▶ prb prb prb (−) n/d 4 ▼ 2", "3ˣ√8 nPr ⁻4⁄2")]
+    [InlineData("n/d 4 prb ▼ 5 prb prb 2", "4!⁄(5 nCr 2)")]
+    [InlineData("n/d 2nd random 1 ▼ 2nd random 2 1 2nd , 6", "rand⁄randint(1,6)")]
     [InlineData("n/d", "⁄")]
     [InlineData("1 + n/d 2", "1+2⁄")]
     [InlineData("2nd √", "√()")]
@@ -225,7 +236,7 @@ public class ClassicTests
     {
         try
         {
-            var result = Evaluator.Evaluate(entry, Value.Exact(Rational.Create(2, 3)), Variables, unit).Result;
+            var result = Evaluator.Evaluate(entry, Value.Exact(Rational.Create(2, 3)), Variables, unit, new RandomSequence(5)).Result;
             return ClassicForm.Of(result.Shown).ToText();
         }
         catch (Ti30xException exception)
@@ -247,7 +258,7 @@ public class ClassicTests
                 string[] operators =
                 [
                     Symbol.Add, Symbol.Subtract, Symbol.Multiply, Symbol.Divide, "", "", Symbol.Power, Symbol.Root, Symbol.FractionSlash,
-                    Symbol.MixedSpace,
+                    Symbol.MixedSpace, Symbol.Combinations, Symbol.Permutations,
                 ];
                 Add(operators[random.Next(operators.Length)]);
             }
@@ -259,7 +270,7 @@ public class ClassicTests
                 string[] signs =
                 [
                     Symbol.Square, Symbol.Square, Symbol.Percent, Symbol.Reciprocal, Symbol.Degree, Symbol.Degree, Symbol.Minute, Symbol.Second,
-                    Symbol.Radian, Symbol.Gradian,
+                    Symbol.Radian, Symbol.Gradian, Symbol.Factorial, Symbol.Factorial,
                 ];
                 if (depth > 0 && random.Next(2) == 0)
                 {
@@ -289,7 +300,7 @@ public class ClassicTests
 
         // Mostly a digit: most other bounds are no whole numbers.
         Row Bound() => random.Next(8) == 0 ? Field() : new Row(new Symbol($"{random.Next(10)}"));
-        switch (random.Next(depth > 0 ? 23 : 6))
+        switch (random.Next(depth > 0 ? 25 : 6))
         {
             case 4:
                 row.Add(new Symbol(random.Next(2) == 0 ? "x" : "y"));
@@ -342,6 +353,20 @@ public class ClassicTests
                 row.Add(new Symbol(random.Next(2) == 0 ? Symbol.Sum : Symbol.Product));
                 Row[] parts = [Field(), new Row(new Symbol(random.Next(2) == 0 ? "x" : "y")), Bound(), Bound()];
                 foreach (var item in parts.Take(random.Next(20) == 0 ? 3 : 4).SelectMany((part, i) => i > 0 ? part.Items.Prepend(new Symbol(Symbol.Comma)) : part.Items).ToList())
+                {
+                    row.Add(item.Clone());
+                }
+
+                row.Add(new Symbol(Symbol.Close));
+                break;
+            case 23:
+                row.Add(new Symbol(Symbol.Random));
+                break;
+            case 24:
+                // Mostly from a digit to a larger number, now and then with one bound only.
+                Row[] bounds = [Bound(), random.Next(8) == 0 ? Field() : new Row(new Symbol("1"), new Symbol($"{random.Next(10)}"))];
+                row.Add(new Symbol(Symbol.RandomInteger));
+                foreach (var item in bounds.Take(random.Next(20) == 0 ? 1 : 2).SelectMany((part, i) => i > 0 ? part.Items.Prepend(new Symbol(Symbol.Comma)) : part.Items).ToList())
                 {
                     row.Add(item.Clone());
                 }

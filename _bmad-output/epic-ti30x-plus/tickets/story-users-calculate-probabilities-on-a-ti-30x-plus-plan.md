@@ -3,14 +3,14 @@ title: 'Users calculate probabilities on a TI-30X Plus'
 type: feature
 ticket: '15'
 created: '2026-12-30'
-status: ready-for-dev
-baseline_revision: ''
+status: built
+baseline_revision: '20e611e6ae77127ce3fd785a2fc1324da90d8cbc'
 route: 'full'
 route_source: 'auto'
 risk: 'medium'
-review: ''
-review_source: ''
-lenses_ran: []
+review: quick
+review_source: pinned
+lenses_ran: [quick]
 review_loop_iteration: 0
 context: ['_bmad-output/epic-ti30x-plus/ti30x-behaviour.md', '_bmad-output/epic-ti30x-plus/tickets/story-users-calculate-probabilities-on-a-ti-30x-plus.md']
 ---
@@ -75,15 +75,15 @@ Paths without a folder are in `src/Calcseum.Ti30xPlus/`.
 ## Tasks & Acceptance
 
 **Execution:**
-- [ ] `Items.cs`, `Ti30xCalculator.cs`, `Evaluator.cs`, `Probability.cs` (new), `DotFont.cs` -- tracer bullet: 4 `!` enter gives 24, 52 `!` `!` 5 enter gives 2598960 -- REQ-08, REQ-09
-- [ ] `Screens.cs`, `Layout.cs` -- two free places beside an entry, ◂▸ in one place -- REQ-02
-- [ ] `Probability.cs`, `Evaluator.cs`, `Entry.cs` -- domains, order, Overflow without a long loop, work of a term -- REQ-09, REQ-10
-- [ ] `RandomSequence.cs` (new), `Items.cs`, `Evaluator.cs`, `Ti30xCalculator.cs` -- rand, randint(, →rand -- REQ-09, REQ-10
-- [ ] `Ti30xCalculator.cs`, `Screens.cs` -- the menu RANDOM -- REQ-08
-- [ ] `src/Calcseum.Ti30xPlus.Plugin/Ti30xView.cs` -- a random start for each calculator -- REQ-09
-- [ ] `ClassicForm.cs` -- the parentheses of the new signs -- REQ-08
-- [ ] `tests/cases/ti-30x-plus.json`, `tests/Calcseum.Ti30xPlus.Tests/`, `tests/Calcseum.Ti30xPlus.Plugin.Tests/` -- each row of Examples and of Verification with its source; unit tests of `Probability` and `RandomSequence`; layout tests; the random entries of `ClassicTests` also with the new signs; a click test with the menu -- proof
-- [ ] `ti30x-behaviour.md`, `CLAUDE.md`, `README.md` -- further own choices, state of the model -- documentation
+- [x] `Items.cs`, `Ti30xCalculator.cs`, `Evaluator.cs`, `Probability.cs` (new), `DotFont.cs` -- tracer bullet: 4 `!` enter gives 24, 52 `!` `!` 5 enter gives 2598960 -- REQ-08, REQ-09
+- [x] `Screens.cs`, `Layout.cs` -- two free places beside an entry, ◂▸ in one place -- REQ-02
+- [x] `Probability.cs`, `Evaluator.cs`, `Entry.cs` -- domains, order, Overflow without a long loop, work of a term -- REQ-09, REQ-10
+- [x] `RandomSequence.cs` (new), `Items.cs`, `Evaluator.cs`, `Ti30xCalculator.cs` -- rand, randint(, →rand -- REQ-09, REQ-10
+- [x] `Ti30xCalculator.cs`, `Screens.cs` -- the menu RANDOM -- REQ-08
+- [x] `src/Calcseum.Ti30xPlus.Plugin/Ti30xView.cs` -- a random start for each calculator -- REQ-09
+- [x] `ClassicForm.cs` -- the parentheses of the new signs -- REQ-08
+- [x] `tests/cases/ti-30x-plus.json`, `tests/Calcseum.Ti30xPlus.Tests/`, `tests/Calcseum.Ti30xPlus.Plugin.Tests/` -- each row of Examples and of Verification with its source; unit tests of `Probability` and `RandomSequence`; layout tests; the random entries of `ClassicTests` also with the new signs; a click test with the menu -- proof
+- [x] `ti30x-behaviour.md`, `CLAUDE.md`, `README.md` -- further own choices, state of the model -- documentation
 
 **Acceptance Criteria:**
 - REQ-09: WHEN the user types 5 sto→ 2nd [random] 1 enter, then 2nd [random] 1 enter, the TI-30X Plus shall show `0.000093165`.
@@ -93,9 +93,16 @@ Paths without a folder are in `src/Calcseum.Ti30xPlus/`.
 
 ## Implementation Notes
 
+- randint( is no entry of `Symbol.Functions`, because its calculation needs the random numbers of the calculator; the evaluator handles it beside `sum(` and `prod(`.
+- The work of nCr and nPr is counted by their steps: measured, 336 nCr 168 takes as long as a sine or more, 5 nCr 2 far less. 10000 terms with 336 nCr 168 take about 1 second in a Release build.
+
 ## Plan Change Log
 
 ## Review Triage Log
+
+| Finding | Verdict | Route | Evidence |
+| --- | --- | --- | --- |
+| Wrong comma in the README, "statistics, and the kept state" | low | patch | The list has only two items since probability left it; the comma is gone. |
 
 ## Design Notes
 

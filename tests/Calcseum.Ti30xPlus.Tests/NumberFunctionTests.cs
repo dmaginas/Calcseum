@@ -191,7 +191,7 @@ public class NumberFunctionTests
     }
 
     /// <summary>
-    /// REQ-10, own choices Terms with much work and Many roots: no entry blocks the app. The limit is generous, because the
+    /// REQ-10, own choices Terms with much work, Many roots, and Exact values of story 15: no entry blocks the app. The limit is generous, because the
     /// tests run beside each other: alone, each entry takes at most about 2 seconds.
     /// </summary>
     [Theory]
@@ -200,6 +200,11 @@ public class NumberFunctionTests
     [InlineData("math 5 1 ▶ 2 ▶ ( math 5 1 ▶ 50 ▶ 2nd √ x ▶ ▶ ▶ ) xⁿ 1000 enter <Error; ; Overflow; >")]
     [InlineData("( ( 1 + 2nd √ 2 ▶ ) ( 1 + 2nd √ 3 ▶ ) ( 1 + 2nd √ 5 ▶ ) ( 1 + 2nd √ 7 ▶ ) ( 1 + 2nd √ 11 ▶ ) ÷ 400 ) xⁿ 1000 enter [((1+√{2})(1+√{3})(1+√{5})(1+√{7})(1+√{11})/400)^{1000}|1.423779451E-76]")]
     [InlineData("math 5 1 ▶ 10000 ▶ 2nd √ x ▶ ▶ + 2nd √ x + 1 enter [Σ_{1}^{10000}(√{x}+√{x+1})|1333531.923]")]
+    [InlineData("1 EE 10 prb prb 5 EE 9 enter <Error; ; Overflow; >")]
+    [InlineData("1 EE 99 prb prb prb 1 EE 98 enter <Error; ; Overflow; >")]
+    [InlineData("math 5 1 ▶ 10000 ▶ 336 prb prb 168 ÷ 1 EE 99 enter [Σ_{1}^{10000}(336 nCr 168/1E99)|60887.17586]")]
+    [InlineData("math 5 1 ▶ 10000 ▶ 0", "+ 336 prb prb 168 − 336 prb prb 168", 12, "enter <Error; ; Break; >")]
+    [InlineData("math 5 1 ▶ 10000 ▶ 0", "× 69 prb", 40, "enter <Error; ; Break; >")]
     [InlineData("math 5 1 ▶ 10000 ▶ x", "2nd %", 150, "enter <Error; ; Break; >")]
     [InlineData("mode ▼ ▼ ▼ ▼ ▼ ▶ enter clear math 5 x", "n/d x", 100, "2nd , x 2nd , 1 2nd , 10000 ) enter <Error; ; Break; >")]
     public async Task HeavyEntriesEnd(string start, string repeated = "", int times = 0, string end = "")

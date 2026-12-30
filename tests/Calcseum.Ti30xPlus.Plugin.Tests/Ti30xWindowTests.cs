@@ -232,6 +232,38 @@ public class Ti30xWindowTests
         Assert.Equal(["253▸Pfactor", "|11*23", ""], Screen(window).Lines.TakeLast(3));
     }
 
+    /// <summary>REQ-08, REQ-09, p. 42, 43: 52 ! ! 5 enter, then 5 sto→ 2nd [random] 1 enter, 2nd [random] 1 enter, by clicks.</summary>
+    [AvaloniaFact]
+    public void ClicksCalculateProbabilities()
+    {
+        var window = Open();
+        Click(window, Ti30xKey.Digit5, Ti30xKey.Digit2, Ti30xKey.Probability, Ti30xKey.Probability);
+        Assert.True(Screen(window).MultiTap);
+        Click(window, Ti30xKey.Digit5, Ti30xKey.Enter);
+        Assert.Equal(["52 nCr 5", "|2598960", ""], Screen(window).Lines);
+
+        Click(window, Ti30xKey.Digit5, Ti30xKey.Store, Ti30xKey.Second, Ti30xKey.Probability);
+        Assert.Equal(["RANDOM", "1:rand", "2:randint(", ""], Screen(window).Lines);
+        Click(window, Ti30xKey.Digit1, Ti30xKey.Enter, Ti30xKey.Second, Ti30xKey.Probability, Ti30xKey.Digit1, Ti30xKey.Enter);
+        Assert.Equal(["5→rand|5", "rand", "|0.000093165", ""], Screen(window).Lines);
+    }
+
+    /// <summary>REQ-09, own choice Start: each new calculator of the app starts with a random number.</summary>
+    [AvaloniaFact]
+    public void CalculatorsHaveDifferentRandomNumbers()
+    {
+        var numbers = new HashSet<string>();
+        for (var i = 0; i < 2; i++)
+        {
+            var window = Open();
+            Click(window, Ti30xKey.Second, Ti30xKey.Probability, Ti30xKey.Digit1, Ti30xKey.Enter);
+            numbers.Add(Screen(window).Lines[^2]);
+            window.Close();
+        }
+
+        Assert.Equal(2, numbers.Count);
+    }
+
     /// <summary>REQ-11, p. 2: each sign of the modes changes the status line above the same empty home screen.</summary>
     [AvaloniaFact]
     public void StatusLineShowsTheModes()
@@ -297,6 +329,8 @@ public class Ti30xWindowTests
                 Ti30xKey.Mode, .. Enumerable.Repeat(Ti30xKey.Down, 5), Ti30xKey.Right, Ti30xKey.Enter, Ti30xKey.Clear,
                 Ti30xKey.Logarithm, Ti30xKey.Logarithm, Ti30xKey.Logarithm, Ti30xKey.PowerOfE, Ti30xKey.PowerOfE,
             ],
+            [Ti30xKey.Digit5, Ti30xKey.Probability, Ti30xKey.Right, Ti30xKey.Probability, Ti30xKey.Probability, Ti30xKey.Digit2],
+            [Ti30xKey.Second, Ti30xKey.Probability],
             [Ti30xKey.Mode],
             [Ti30xKey.Mode, Ti30xKey.Down, Ti30xKey.Down, Ti30xKey.Down, Ti30xKey.Down],
             [

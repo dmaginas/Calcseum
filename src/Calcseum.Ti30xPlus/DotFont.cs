@@ -17,7 +17,7 @@ internal sealed class DotFont
     public const int GlyphColumns = 5;
     public const int GlyphRows = 7;
 
-    /// <summary>◂▸ in one place, as in the menu math (p. 23).</summary>
+    /// <summary>◂▸ in one place, as in the menu math and at the end of an entry (p. 20, 23).</summary>
     public const char ToggleInOnePlace = '\uE000';
 
     /// <summary>⁻¹ in one place, as in the names of functions (p. 27).</summary>
@@ -49,6 +49,7 @@ internal sealed class DotFont
         ['/'] = [".....", "....#", "...#.", "..#..", ".#...", "#....", "....."],
         ['('] = ["...#.", "..#..", ".#...", ".#...", ".#...", "..#..", "...#."],
         [')'] = [".#...", "..#..", "...#.", "...#.", "...#.", "..#..", ".#..."],
+        ['!'] = ["..#..", "..#..", "..#..", "..#..", "..#..", ".....", "..#.."],
         ['%'] = ["##...", "##..#", "...#.", "..#..", ".#...", "#..##", "...##"],
         ['▸'] = [".....", "#....", "##...", "###..", "##...", "#....", "....."],
         ['◂'] = [".....", "..#..", ".##..", "###..", ".##..", "..#..", "....."],

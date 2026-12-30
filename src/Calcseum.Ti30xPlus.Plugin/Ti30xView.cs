@@ -6,7 +6,8 @@ namespace Calcseum.Ti30xPlus.Plugin;
 /// <summary>The TI-30X Plus: passes clicks to the engine and shows its display. The computer keyboard comes with story 7.</summary>
 public sealed class Ti30xView : CalculatorView
 {
-    private readonly Ti30xCalculator _calculator = new();
+    /// <summary>Its random numbers start anew for each calculator (own choice of story 15).</summary>
+    private readonly Ti30xCalculator _calculator = new(Random.Shared.Next());
     private readonly DotDisplay _display = new() { Name = "Display" };
 
     public Ti30xView()

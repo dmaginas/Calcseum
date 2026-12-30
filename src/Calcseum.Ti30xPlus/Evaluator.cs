@@ -4,7 +4,7 @@ namespace Calcseum.Ti30xPlus;
 
 /// <summary>
 /// Evaluates the entry tree in the order of the section Order of operations of ti30x-behaviour.md: parentheses and
-/// templates, functions, then x², xⁿ, %, and the unit signs of angles from left to right, negation, ×, ÷, and implied multiplication, then + and −. The
+/// templates, functions, then x², xⁿ, %, !, and the unit signs of angles from left to right, negation, nCr and nPr, ×, ÷, and implied multiplication, then + and −. The
 /// symbols of Classic have their own levels (Own choices of story 12), whatever mode is set, because both kinds can stand
 /// in one entry. Each step keeps the exact form where the section Exact results allows it (<see cref="Arithmetic"/>).
 /// </summary>
@@ -28,6 +28,9 @@ internal sealed class Evaluator
     private const int WorkOfFunction = 100;
     private const int WorkOfRoot = 15;
     private const int WorkOfRootArgument = 300;
+
+    /// <summary>The factors of a factorial that take one unit of work; each step of nCr and nPr takes one.</summary>
+    private const int FactorsOfFactorial = 8;
 
     /// <summary>The work of two roots that are multiplied.</summary>
     private const int WorkOfPair = 3;
@@ -61,19 +64,21 @@ internal sealed class Evaluator
 
     /// <summary>What all fields and arguments of one evaluation see.</summary>
     /// <param name="Variables">The values of the variables; the running one of a sum hides the stored one.</param>
+    /// <param name="Random">The random numbers of the calculator; each rand and randint( takes the next one.</param>
     /// <param name="Terms">The terms of all sums and products of the evaluation.</param>
     /// <param name="Term">The term of the innermost sum or product around the field, if there is one.</param>
     private sealed record Surroundings(
-        Value Answer, Func<char, Value> Variables, AngleUnit Unit, TermCount Terms, TermCount.Term? Term = null);
+        Value Answer, Func<char, Value> Variables, AngleUnit Unit, RandomSequence Random, TermCount Terms, TermCount.Term? Term = null);
 
     /// <summary>Evaluates the whole entry and chooses the form of its result.</summary>
     /// <param name="variables">The value of each variable, as its result gave it to <c>ans</c>.</param>
     /// <param name="unit">The set unit, in which angles go in and come out (p. 23).</param>
+    /// <param name="random">The random numbers of the calculator. An error does not give them back (own choice).</param>
     /// <param name="isAnswerMixed">The last result is shown as a mixed number, for ▸n/d◂▸Un/d.</param>
-    /// <returns>The result, and the variable that <c>→v</c> at the end of the entry stores it into, if there is one.</returns>
+    /// <returns>The result, and the variable or rand behind → at the end of the entry, which stores it, if there is one.</returns>
     /// <exception cref="Ti30xException">The entry cannot be evaluated.</exception>
-    public static (Ti30xResult Result, char? Store) Evaluate(
-        Row entry, Value answer, Func<char, Value> variables, AngleUnit unit, bool isAnswerMixed = false)
+    public static (Ti30xResult Result, Symbol? Store) Evaluate(
+        Row entry, Value answer, Func<char, Value> variables, AngleUnit unit, RandomSequence random, bool isAnswerMixed = false)
     {
         if (Nesting(entry, 0) > LargestNesting)
         {
@@ -108,7 +113,7 @@ internal sealed class Evaluator
         }
 
         var row = new Row(items.Take(items.Count - (conversion is null ? 0 : 1)).Select(item => item.Clone()));
-        var value = EvaluateRow(row.Items, new Surroundings(answer, variables, unit, new TermCount()));
+        var value = EvaluateRow(row.Items, new Surroundings(answer, variables, unit, random, new TermCount()));
 
         // ′ and ″ count like ÷ (own choice): 1°30′ gives 1.5.
         var hasDivision = all.OfType<Symbol>().Any(symbol =>
@@ -228,12 +233,12 @@ internal sealed class Evaluator
     }
 
     /// <summary>
-    /// sto→ has level 13, after all operations: → and one variable end the entry, outside of parentheses and
+    /// sto→ has level 13, after all operations: → and one variable, or rand (p. 43), end the entry, outside of parentheses and
     /// templates, and only once (p. 10, 12, D30).
     /// </summary>
-    /// <returns>The variable, or null if the entry has no →.</returns>
+    /// <returns>The variable or rand, or null if the entry has no →.</returns>
     /// <exception cref="Ti30xException">Syntax: → stands anywhere else.</exception>
-    private static char? FindStore(Row entry, List<Item> all)
+    private static Symbol? FindStore(Row entry, List<Item> all)
     {
         var arrows = all.Count(item => item is Symbol { Text: Symbol.Store });
         if (arrows == 0)
@@ -242,10 +247,10 @@ internal sealed class Evaluator
         }
 
         var items = entry.Items;
-        var isAtEnd = arrows == 1 && items is [.., Symbol { Text: Symbol.Store }, Symbol { IsVariable: true } variable]
+        var isAtEnd = arrows == 1 && items is [.., Symbol { Text: Symbol.Store }, Symbol { IsVariable: true } or Symbol { Text: Symbol.Random }]
             && items.Take(items.Count - 2).OfType<Symbol>().Count(symbol => symbol.IsOpen)
                 == items.Take(items.Count - 2).OfType<Symbol>().Count(symbol => symbol.Text == Symbol.Close);
-        return isAtEnd ? ((Symbol)items[^1]).Text[0] : throw new Ti30xException(Ti30xError.Syntax);
+        return isAtEnd ? (Symbol)items[^1] : throw new Ti30xException(Ti30xError.Syntax);
     }
 
     private static Value EvaluateRow(IReadOnlyList<Item> items, Surroundings surroundings)
@@ -293,22 +298,22 @@ internal sealed class Evaluator
     /// <summary>Level 8: ×, ÷, and implied multiplication, which has the level of ×.</summary>
     private Value Product()
     {
-        var value = Fraction();
+        var value = Choice();
         while (true)
         {
             if (NextIs(Symbol.Multiply))
             {
                 _place++;
-                value = Multiply(value, Fraction());
+                value = Multiply(value, Choice());
             }
             else if (NextIs(Symbol.Divide))
             {
                 _place++;
-                value = Divide(value, Fraction());
+                value = Divide(value, Choice());
             }
             else if (StartsOperand(Next))
             {
-                value = Multiply(value, Fraction());
+                value = Multiply(value, Choice());
             }
             else
             {
@@ -324,6 +329,22 @@ internal sealed class Evaluator
         Template => true,
         _ => false,
     };
+
+    /// <summary>Level 7: nCr and nPr, from left to right among each other (p. 10, own choice).</summary>
+    private Value Choice()
+    {
+        var value = Fraction();
+        while (Next is Symbol { IsChoice: true } sign)
+        {
+            _place++;
+            var chosen = Fraction();
+            value = Spend(
+                sign.Text == Symbol.Combinations ? Probability.Combinations(value, chosen) : Probability.Permutations(value, chosen),
+                WorkOfStep + Probability.StepsOf(sign.Text, value, chosen));
+        }
+
+        return value;
+    }
 
     /// <summary>
     /// Level 6, only for the symbols of Classic: <c>⁄</c> from left to right, or one mixed number <c>w␣n⁄d</c>. The sign
@@ -412,7 +433,7 @@ internal sealed class Evaluator
     }
 
     /// <summary>
-    /// Level 3 and 4: x², xⁿ as a template, %, the unit signs of angles, and <c>⁻¹</c> of Classic after their argument,
+    /// Level 3 and 4: x², xⁿ as a template, %, !, the unit signs of angles, and <c>⁻¹</c> of Classic after their argument,
     /// from left to right.
     /// </summary>
     private Value Postfix()
@@ -437,6 +458,10 @@ internal sealed class Evaluator
                 case Symbol { Text: Symbol.Percent }:
                     _place++;
                     value = Divide(value, Value.Exact(Rational.FromInteger(100)));
+                    break;
+                case Symbol { Text: Symbol.Factorial }:
+                    _place++;
+                    value = Spend(Probability.Factorial(value), WorkOfStep + ((int)value.Number.Numerator / FactorsOfFactorial));
                     break;
                 case Symbol { Text: Symbol.Radian }:
                     _place++;
@@ -494,7 +519,7 @@ internal sealed class Evaluator
             : null;
     }
 
-    /// <summary>Level 1: numbers, ans, π and e, the variables, parentheses, functions, and the templates before their argument.</summary>
+    /// <summary>Level 1: numbers, ans, π and e, rand, the variables, parentheses, functions, and the templates before their argument.</summary>
     private Value Primary()
     {
         var item = Next ?? throw new Ti30xException(Ti30xError.Syntax);
@@ -516,6 +541,9 @@ internal sealed class Evaluator
                 // e is never exact (D25).
                 _place++;
                 return Spend(Value.Decimal(Euler));
+            case Symbol { Text: Symbol.Random }:
+                _place++;
+                return Spend(Probability.Random(_surroundings.Random));
             case Symbol { Text: Symbol.Open }:
                 _place++;
                 return InParentheses();
@@ -525,6 +553,9 @@ internal sealed class Evaluator
             case Symbol { Function: { } function } symbol:
                 _place++;
                 return Function(symbol, function.Calculate, function.Arguments);
+            case Symbol { Text: Symbol.RandomInteger } symbol:
+                _place++;
+                return Function(symbol, (arguments, _) => Probability.RandomInteger(arguments[0], arguments[1], _surroundings.Random), 2);
             case Symbol { IsSeries: true } series:
                 _place++;
                 return SeriesOfClassic(isProduct: series.Text == Symbol.Product);

@@ -1,7 +1,7 @@
 namespace Calcseum.Ti30xPlus;
 
 /// <summary>
-/// Draws the screens: the home screen with the history, an error, the menus RESET, RECALL VAR, CLEAR VAR, MODE, and math, and
+/// Draws the screens: the home screen with the history, an error, the menus RESET, RECALL VAR, CLEAR VAR, RANDOM, MODE, and math, and
 /// MEMORY CLEARED. The calculator adds the signs of the modes.
 /// </summary>
 internal static class Screens
@@ -21,8 +21,8 @@ internal static class Screens
     private const int ModeInvertedHeight = 9;
     private const int ModeLineRow = 10;
 
-    /// <summary>A result stands beside its entry if one place stays free between them (own choice).</summary>
-    private const int ResultSpace = 12;
+    /// <summary>A result stands beside its entry if two places stay free between them (p. 42, section Room for a result).</summary>
+    private const int ResultSpace = 24;
 
     /// <summary>
     /// The history and the entry, from the top; the oldest content moves out at the top, also by a part of a line
@@ -114,8 +114,8 @@ internal static class Screens
         Menu(picture, "RESET", ["1:No", "2:Yes"], choice, second);
 
     /// <summary>
-    /// A menu at the left; the title and the number of the chosen item are inverted (D2, D31). The fourth line is
-    /// empty.
+    /// A menu at the left; the title and the number of the chosen item are inverted (D2, D31, p. 43). The fourth line
+    /// is empty.
     /// </summary>
     /// <param name="choice">The chosen item, counted from 0.</param>
     public static Ti30xScreen Menu(Picture picture, string title, string[] items, int choice, bool second)

@@ -846,6 +846,14 @@ What no source shows, story 15 chose as follows. A test that relies on one names
 - **Drawing:** nCr and nPr take five places with their blanks, rand four, randint( eight. In the small font, the blanks stay.
 - **Text form:** for tests as on the screen: `4!`, `52 nCr 5`, `5→rand`, `randint(3,5)`.
 
+The build added:
+
+- **Digits of rand:** a random number is decimal and has 13 digits, as every decimal number.
+- **Start behind a conversion:** →rand takes the value that `ans` gets from the line: `10/2▸f◂▸d→rand` starts at 5. enter on the empty line after `5→rand` starts there again.
+- **Errors of randint:** the arguments are calculated first, then their number is checked, then their values; only a randint without an error takes a number of the sequence.
+- **Work of terms:** in a sum or a product, !, nCr, and nPr count for the limit of story 14 with the length of their calculation. So 10000 terms are possible with 5 nCr 2 many times in each, but with 336 nCr 168 only once; twice gives Break.
+- **Menu RANDOM:** it opens with rand chosen, also from the history; ▲ on rand and ▼ on randint( go to the other item, as in the menu RESET.
+
 ## Readings of the device
 
 Each reading starts with clear and the default settings. Until a reading is entered here, no test may state its result. All readings for story 1 were entered on 2026-12-29; those for story 2 also on 2026-12-29. D27 to D32 for story 10 were entered on 2026-12-29; the owner ended the readings there, and what they leave open is an own choice of story 10. On 2026-12-30, the owner decided to take no more readings at all: later stories rest on the guidebook and on own choices.

@@ -16,7 +16,7 @@ internal abstract class Item
 
 /// <summary>
 /// One character or word of the entry. <see cref="Text"/> is one of the constants: digits, the point, the operators,
-/// the parentheses, the postfix signs, the constants π, e, and i, the conversions at the end, → of sto→, the eight
+/// the parentheses, the postfix signs, nCr and nPr, the constants π, e, and i, rand, the conversions at the end, → of sto→, the eight
 /// variables, the functions with their open parenthesis, the comma, the unit signs of angles, and the symbols of Classic,
 /// which stand for the templates of MathPrint.
 /// </summary>
@@ -123,6 +123,21 @@ internal sealed class Symbol(string text) : Item
     public const string Maximum = "max(";
     public const string Modulo = "mod(";
 
+    /// <summary>The factorial of the operand before it (p. 42).</summary>
+    public const string Factorial = "!";
+
+    /// <summary>The number of combinations, with the blanks that p. 42 shows.</summary>
+    public const string Combinations = " nCr ";
+
+    /// <summary>The number of permutations, with the blanks that p. 43 shows.</summary>
+    public const string Permutations = " nPr ";
+
+    /// <summary>The next random number between 0 and 1; behind → the start of the sequence (p. 42, 43).</summary>
+    public const string Random = "rand";
+
+    /// <summary><c>randint(A,B)</c>, a random whole number from A to B (p. 42).</summary>
+    public const string RandomInteger = "randint(";
+
     /// <summary>
     /// The functions with their calculation and the number of their arguments; each is one symbol with its open parenthesis
     /// (own choice).
@@ -177,17 +192,20 @@ internal sealed class Symbol(string text) : Item
     /// <summary>A symbol that opens a parenthesis: <c>(</c>, <c>√(</c>, or a function.</summary>
     public bool IsOpen => Text is Open or SquareRoot || IsFunction;
 
-    /// <summary>A function such as <c>sin(</c>, <c>sum(</c> and <c>prod(</c> among them.</summary>
-    public bool IsFunction => IsSeries || Functions.ContainsKey(Text);
+    /// <summary>A function such as <c>sin(</c>, <c>sum(</c>, <c>prod(</c>, and <c>randint(</c> among them.</summary>
+    public bool IsFunction => IsSeries || Text == RandomInteger || Functions.ContainsKey(Text);
 
     /// <summary><c>sum(</c> or <c>prod(</c>, whose expression is evaluated once for each term.</summary>
     public bool IsSeries => Text is Sum or Product;
 
     /// <summary>
     /// The calculation of the function and the number of its arguments, if the symbol is one that is calculated from the
-    /// values of its arguments; null for <c>sum(</c> and <c>prod(</c>.
+    /// values of its arguments alone; null for <c>sum(</c>, <c>prod(</c>, and <c>randint(</c>.
     /// </summary>
     public (Calculation Calculate, int Arguments)? Function => Functions.TryGetValue(Text, out var function) ? function : null;
+
+    /// <summary>nCr or nPr between two operands, with a level of their own (p. 10).</summary>
+    public bool IsChoice => Text is Combinations or Permutations;
 
     /// <summary>°, ′, ″, ʳ, or ᵍ behind an angle.</summary>
     public bool IsUnit => Text is Degree or Minute or Second or Radian or Gradian;
@@ -198,8 +216,8 @@ internal sealed class Symbol(string text) : Item
     /// <summary>One of the eight variables x, y, z, t, a, b, c, d.</summary>
     public bool IsVariable => Text.Length == 1 && Variables.Contains(Text[0], StringComparison.Ordinal);
 
-    /// <summary>π, e, or i of the multi-tap key, ans, or a variable: a value of one symbol.</summary>
-    public bool IsConstant => Text is Pi or Euler or Imaginary or Answer || IsVariable;
+    /// <summary>π, e, or i of the multi-tap key, ans, rand, or a variable: a value of one symbol.</summary>
+    public bool IsConstant => Text is Pi or Euler or Imaginary or Answer or Random || IsVariable;
 
     public override Item Clone() => new Symbol(Text);
 

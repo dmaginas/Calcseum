@@ -118,7 +118,9 @@ internal static class NumberFunctions
     internal static BigInteger? WholeOf(Value value) =>
         value.Form is null && value.Number.IsWhole ? value.Number.Numerator : null;
 
-    private static BigInteger Natural(Value value) =>
+    /// <summary>The whole number of 0 or more that the value is, also as a decimal number.</summary>
+    /// <exception cref="Ti30xException">Domain for any other value.</exception>
+    internal static BigInteger Natural(Value value) =>
         WholeOf(value) is { Sign: >= 0 } whole ? whole : throw new Ti30xException(Ti30xError.Domain);
 
     private static BigInteger Truncate(Value value) =>

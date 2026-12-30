@@ -310,16 +310,17 @@ internal sealed class Layout(Row? cursorRow = null, int cursorPlace = 0, bool is
         return Join(bar, value, bar);
     }
 
+    /// <summary>The characters of a symbol: ◂▸ takes one place (p. 20), and so does ⁻¹ in the name of a function (p. 27).</summary>
     private static string Shown(string symbol) => symbol switch
     {
         Ti30xPlus.Symbol.Multiply => "*",
         Ti30xPlus.Symbol.Divide => "/",
         Ti30xPlus.Symbol.Subtract => "-",
         Ti30xPlus.Symbol.Exponent => "ᴇ",
-        Ti30xPlus.Symbol.ConvertToMixed => symbol.Replace(Ti30xPlus.Symbol.Toggle, $"{DotFont.ToggleInOnePlace}", StringComparison.Ordinal),
-        _ when symbol != Ti30xPlus.Symbol.Reciprocal =>
-            symbol.Replace(Ti30xPlus.Symbol.Reciprocal, $"{DotFont.InverseInOnePlace}", StringComparison.Ordinal),
-        _ => symbol,
+        Ti30xPlus.Symbol.Reciprocal => symbol,
+        _ => symbol
+            .Replace(Ti30xPlus.Symbol.Reciprocal, $"{DotFont.InverseInOnePlace}", StringComparison.Ordinal)
+            .Replace(Ti30xPlus.Symbol.Toggle, $"{DotFont.ToggleInOnePlace}", StringComparison.Ordinal),
     };
 
     private static Box Space(int width) => new(width, 0, 0, (_, _, _) => { });

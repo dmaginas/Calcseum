@@ -114,22 +114,94 @@ public class LayoutTests
     }
 
     /// <summary>
-    /// REQ-13, D18, p. 8: ◂▸ takes two places of the normal font, so the result of 2√2◂▸ stands in the next line, while
-    /// that of 2π◂▸ stays beside it (p. 20).
+    /// REQ-02, D18, p. 8: ◂▸ takes one place of the normal font. The result of 2√2◂▸ stands in the next line, because fewer
+    /// than two places would stay free, while those of 2π◂▸ (p. 20) and √37◂▸ (p. 8) stay beside it.
     /// </summary>
     [Fact]
-    public void ToggleSignTakesTwoPlaces()
+    public void ToggleSignTakesOnePlace()
     {
         var root = Keys.Check("D18", "2nd √ 8 enter ◂▸≈ [2√{2}◂▸|2.828427125]").Screen;
         Assert.Equal(["√{8}|2√{2}", "2√{2}◂▸", "|2.828427125", ""], root.Lines);
 
-        // 2 (12 dots), the root of 2 (20 dots), and ◂▸ (24 dots): nothing to the right of 56 in the line of the entry.
+        // 2 (12 dots), the root of 2 (20 dots), and ◂▸ (12 dots): nothing to the right of 44 in the line of the entry.
         var line = Enumerable.Range(Ti30xScreen.LineHeight, Ti30xScreen.LineHeight).ToList();
-        Assert.Contains(line, row => Enumerable.Range(44, 12).Any(column => root.Dots[row, column]));
-        Assert.DoesNotContain(line, row => Enumerable.Range(56, Ti30xScreen.Width - 56).Any(column => root.Dots[row, column]));
+        Assert.Contains(line, row => Enumerable.Range(32, 12).Any(column => root.Dots[row, column]));
+        Assert.DoesNotContain(line, row => Enumerable.Range(44, Ti30xScreen.Width - 44).Any(column => root.Dots[row, column]));
 
         var pi = Keys.Check("G p. 20", "2 × π enter ◂▸≈ [2π◂▸|6.283185307]").Screen;
         Assert.Equal(["2*π|2π", "2π◂▸|6.283185307", ""], pi.Lines);
+        Assert.True(ShowsGlyph(pi, DotFont.ToggleInOnePlace, place: 2, line: 1, isInverted: false));
+        Assert.True(ShowsGlyph(pi, '6', place: 5, line: 1, isInverted: false));
+
+        var other = Keys.Check("G p. 8", "2nd √ 37 enter ◂▸≈ [√{37}◂▸|6.08276253]").Screen;
+        Assert.Equal(["√{37}|√{37}", "√{37}◂▸|6.08276253", ""], other.Lines);
+    }
+
+    /// <summary>REQ-02, section Room for a result: 7 and 8 places for the result beside an entry of 7 places.</summary>
+    [Theory]
+    [InlineData("1000000 enter", "1000000|1000000")]
+    [InlineData("1000000. enter", "1000000.; |1000000")]
+    public void ResultNeedsTwoFreePlaces(string keys, string lines) => Assert.Equal(lines, string.Join("; ", Press(keys).Lines.SkipLast(1)));
+
+    /// <summary>REQ-08, p. 16: ▸f◂▸d takes four places, with ◂▸ in one.</summary>
+    [Fact]
+    public void ConversionTakesFourPlaces() => AssertPlaces(Press("5 2nd f◂▸d"), $"5▸f{DotFont.ToggleInOnePlace}d", line: 0);
+
+    /// <summary>REQ-08, p. 42, 43: ! takes one place, nCr and nPr five with their blanks, rand four, and randint( eight.</summary>
+    [Theory]
+    [InlineData("4 prb", "4!")]
+    [InlineData("52 prb prb 5", "52 nCr 5")]
+    [InlineData("8 prb prb prb 3", "8 nPr 3")]
+    [InlineData("5 sto→ 2nd random 1", "5→rand")]
+    [InlineData("2nd random 2 3 2nd , 5 )", "randint(3,5)")]
+    public void ProbabilityTakesWholePlaces(string keys, string places) => AssertPlaces(Press(keys), places, line: 0);
+
+    /// <summary>Own choice, Drawing: in the small font, the blanks stay.</summary>
+    [Fact]
+    public void CombinationsKeepTheirBlanksInAnExponent()
+    {
+        var screen = Press("2 xⁿ 5 prb prb 2");
+        const string places = "5 nCr 2";
+        for (var place = 0; place < places.Length; place++)
+        {
+            Assert.True(ShowsGlyphAt(screen, DotFont.Small, places[place], 12 + (6 * place), top: 0), $"{places[place]} is drawn otherwise");
+        }
+    }
+
+    /// <summary>The cursor covers nCr whole, as it covers every symbol.</summary>
+    [Fact]
+    public void CursorCoversCombinationsWhole()
+    {
+        var cursor = Press("5 prb prb ◀").Cursor!;
+        Assert.Equal((12, 60), (cursor.Left, cursor.Pattern.GetLength(1)));
+    }
+
+    /// <summary>REQ-08, p. 43: the menu RANDOM with its title and the number of the chosen item inverted; the fourth line is empty.</summary>
+    [Fact]
+    public void RandomMenuHasItsPlaces()
+    {
+        var screen = Press("2nd random ▼");
+        AssertPlaces(screen, "RANDOM", line: 0, isInverted: true, hasCursor: false);
+        AssertPlaces(screen, "1:rand", line: 1, hasCursor: false);
+        AssertPlaces(screen, "2:", line: 2, isInverted: true, hasCursor: false);
+        Assert.True(ShowsGlyph(screen, 'r', place: 2, line: 2, isInverted: false));
+        Assert.True(ShowsGlyph(screen, '(', place: 9, line: 2, isInverted: false));
+        Assert.DoesNotContain(Enumerable.Range(48, Ti30xScreen.Height - 48), row => Enumerable.Range(0, Ti30xScreen.Width).Any(column => screen.Dots[row, column]));
+        Assert.Null(screen.Cursor);
+    }
+
+    /// <summary>The characters of the normal font from the left end of a line, with the cursor behind them.</summary>
+    private static void AssertPlaces(Ti30xScreen screen, string places, int line, bool isInverted = false, bool hasCursor = true)
+    {
+        for (var place = 0; place < places.Length; place++)
+        {
+            Assert.True(ShowsGlyph(screen, places[place], place, line, isInverted), $"{places[place]} of {places} is drawn otherwise");
+        }
+
+        if (hasCursor)
+        {
+            Assert.Equal(places.Length * DotFont.Large.Width, screen.Cursor!.Left);
+        }
     }
 
     /// <summary>D20: √2 over 2 as a result: a root bar above a longer fraction bar, at the right of its line.</summary>
