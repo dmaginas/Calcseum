@@ -1,6 +1,6 @@
 # Behaviour of the TI-30X Plus MathPrint
 
-As of 2026-12-30. This document covers the stories 1, 2, and 9 to 14; each later story adds its sections. The user owns a device. The owner takes no more readings since 2026-12-30; what no source shows is an own choice of the story that needs it.
+As of 2026-12-30. This document covers the stories 1, 2, and 9 to 15; each later story adds its sections. The user owns a device. The owner takes no more readings since 2026-12-30; what no source shows is an own choice of the story that needs it.
 
 ## Sources, in the order of their rank
 
@@ -185,7 +185,7 @@ The message fills the screen, centred (D9, 2026-12-29): line 1 is `Error`, inver
 | Argument | a function has the wrong number of arguments (story 9); the lower bound of a sum or a product is above the upper one (story 14) |
 | Break | the on key ended the evaluation (story 14, see its own choice Long sums) |
 | Division by 0 | the entry divides by 0 |
-| Domain | ⁿ√y with n = 0, or y < 0 and n not an odd integer; 0 to the power 0; √ of a negative number; ln, log, or logBASE of 0 or less (story 13) |
+| Domain | ⁿ√y with n = 0, or y < 0 and n not an odd integer; 0 to the power 0; √ of a negative number; ln, log, or logBASE of 0 or less (story 13); ! of anything but a whole number from 0 to 69, nCr or nPr with anything but whole numbers of 0 or more (story 15) |
 | Expression is too long | a pasted text exceeds the length of an entry |
 | Overflow | a value outside the range of the calculator |
 | Syntax | functions, arguments, parentheses, or commas in the wrong place |
@@ -225,7 +225,7 @@ What no source shows, the build of story 1 chose as follows. A test that relies 
 
 - **Size of the entry:** the entry is full at 300 symbols; a template counts as one, and so does `ans`. A further key is refused with the chequered cursor.
 - **Dot font and measures:** our own characters of 5 × 7 dots. The normal font draws each dot as 2 × 2 dots in a place of 12 × 16, the small one as 1 dot in a place of 6 × 8. A fraction bar has one free column at each side, one free row above and below it; an exponent ends 3 rows above the middle of a normal character, 1 above a small one; the root sign is 7 columns wide, 5 in the small font. The cursor does not blink.
-- **Result beside its entry:** if one place of 12 dots stays free between them; else the result stands at the right of the next line.
+- **Result beside its entry:** if two places of 12 dots stay free between them; else the result stands at the right of the next line. Story 15 changed this from one place, because p. 42 shows `2598960` below `52 nCr 5`, see its section Room for a result.
 - **Cursor:** typed over a template, a character is put before it, and the cursor is then an underline. At the end of a field of a template it is a block with ▸. insert lasts until the cursor moves, enter, or clear.
 - **Moving:** ▶ at the end of a field goes to the next field of its template, after the last one behind the template; ◀ goes the same way back, and ◀ after a template goes to the end of its last field. ▼ and ▲ also work from a template deeper inside a numerator or a denominator; elsewhere ▼ does nothing. 2nd ◀ and 2nd ▶ go to the start and the end of the whole entry.
 - **delete:** a template under the cursor, or before it at the end of a row, is removed whole; in an empty field, delete does nothing.
@@ -343,7 +343,7 @@ What no source shows, the build of story 2 chose as follows. A test that relies 
 - 2nd [clear var] shows the menu CLEAR VAR with `1:Yes` and `2:No`; 1 sets all eight variables to 0 (p. 12). Both go back to the home screen as it was, with the entry; `ans` stays (D31).
 - 2nd [reset] 2 clears the variables too (p. 11).
 - The variables stay after the calculator is switched off (p. 1); this is the matter of story 6.
-- Which value the statistics, the table, and the expression evaluator write into the variables (p. 29, 45, 54) is the matter of the stories 3 and 4. Storing into rand (p. 43) is the matter of story 15.
+- Which value the statistics, the table, and the expression evaluator write into the variables (p. 29, 45, 54) is the matter of the stories 3 and 4. Storing into rand (p. 43) is in the section Probability.
 
 ## Examples of the guidebook for story 10
 
@@ -777,6 +777,74 @@ The build added:
 - **Range of a sum:** each step has the range of numbers, so a sum or a product that leaves it on the way gives Overflow.
 - **Order of the errors:** in a sum or a product, an empty field comes first, in Classic also a wrong number of arguments and a wrong variable; then the lower bound, the upper bound, and the expression follow.
 - **Comma in a field:** as in story 13, a comma in a field of abs, sum, or prod gives Syntax in MathPrint and can give Argument in one line.
+
+## Keys of story 15
+
+| Key | Function |
+|---|---|
+| ! nCr nPr | multi-tap: `!`, `nCr`, `nPr`, and `!` again (p. 6, 42) |
+| 2nd [random] | menu RANDOM: 1:rand, 2:randint( (p. 42, 43) |
+
+## Probability (p. 6, 9, 10, 42, 43, 63)
+
+- n! is the factorial, for a whole number n from 0 to 69; 0! is 1 (p. 42). Any other value gives Domain (p. 63).
+- n nCr r is the number of combinations, n nPr r the number of permutations, for whole numbers n and r of 0 or more (p. 42). Any other value gives Domain (p. 63). Both have level 7, after fractions and before × (p. 10).
+- On the screen, a blank stands on each side of nCr and nPr: `52 nCr 5` (p. 42).
+- 2nd [random] shows the menu RANDOM: the title inverted, then `1:rand` and `2:randint(`; the fourth line is empty (p. 43). The number of an item types it at once (p. 43).
+- rand gives a random number between 0 and 1 (p. 42).
+- randint(A,B) gives a random whole number from A to B, both included (p. 42).
+- A whole number of 0 or more stored into rand sets the start of the sequence (p. 42). The line shows `5→rand` with `5` as its result (p. 43).
+
+### Random numbers
+
+The guidebook prints two random results after `5→rand`: rand gives `0.000093165`, and then randint(3,5) gives `5` (p. 43). Both follow from this published generator, so a stored start gives the same sequence here as in the guidebook:
+
+- The state is a whole number s from 1 to 2147483562. Each random number first replaces s by 40014 × s mod 2147483563; then rand is s ÷ 2147483563, and randint(A,B) is A plus the whole part of (B − A + 1) × s ÷ 2147483563.
+- Storing 5 sets s to 5. The states after it are 200070 and 1563150291: 200070 ÷ 2147483563 is 0.0000931648574, and 1563150291 ÷ 2147483563 is 0.7278986056, which gives 3 + 2 = 5.
+- These are the multiplier and the modulus of the first of the two generators in P. L'Ecuyer, *Efficient and Portable Combined Random Number Generators*, Communications of the ACM 31 (1988). The first printed number agrees in all its digits; the second is one of only three possible values and proves less. That the device goes on in this way is an assumption; further numbers are own calculations.
+- The guidebook also says that the start is chosen anew at random with each random number (p. 42). This document reads it as the change of s with each number, because the second printed number fits it.
+
+### Room for a result
+
+- A result stands beside its entry only if two places stay free between them. p. 42 shows `52 nCr 5` (8 places) with `2598960` (7 places) in the next line, although one place would stay free. With two free places, `350*560→x` with `196E3` (p. 13) and `2π◂▸` with `6.283185307` (p. 20) stand in one line.
+- ◂▸ takes one place, also at the end of an entry and in ▸f◂▸d (p. 16, 18, 20). Up to story 14, it took two there.
+
+## Examples of the guidebook for story 15
+
+Default settings. The first row starts with clear, the last one too.
+
+| Keys | Entry on the screen | Result | Page |
+|---|---|---|---|
+| 4 ! enter | 4! | 24 | 42 |
+| then 52 ! ! 5 enter | 52 nCr 5 | 2598960, in the next line | 42 |
+| then 8 ! ! ! 3 enter | 8 nPr 3 | 336 | 43 |
+| then 5 sto→ 2nd [random] | menu RANDOM: 1:rand, 2:randint( | none | 43 |
+| then 1 enter | 5→rand | 5 | 43 |
+| then 2nd [random] 1 enter | rand | 0.000093165, in the next line | 43 |
+| then 2nd [random] 2 3 2nd [,] 5 ) enter | randint(3,5) | 5 | 43 |
+| 25 ! ! 3 enter | 25 nCr 3 | 2300 | 43 |
+
+`!` in the column Keys is the key ! nCr nPr.
+
+## Own choices of story 15
+
+What no source shows, story 15 chose as follows. A test that relies on one names it as `Own choice`.
+
+- **Multi-tap:** as that of π e i (Own choices of story 2). On an empty line, the key puts `ans` before `!`, as an operator does, and it stays there for nCr and nPr. For 3!!, ▶ stands between the two presses.
+- **Level of !:** 3, as a function after its argument (p. 9), from left to right with x², xⁿ, and %: 3!² is 36, and 2³! in MathPrint is 8!. The negative sign comes later, so −3! is −6. In Classic, `^` comes later too: 2^3! is 64.
+- **nCr and nPr:** from left to right among each other, so 5 nCr 2 nCr 3 is 120. 2×5 nCr 2 and 2(5) nCr 2 are 20. A negative sign belongs to its number, so −5 nCr 2 gives Domain. If r is above n, the result is 0.
+- **Exact values:** the results are whole numbers and exact. A decimal number with a whole value is taken as one, `4.!`, and makes the result decimal. A value from 1E100 on gives Overflow: 70 nPr 70, 337 nCr 168.
+- **Operands:** `!` belongs to the operand before it, so n/d and the other templates take 4! whole. Of 5 nCr 2, they take only the 2. rand is a value of one symbol like `ans`: 2rand is 2 × rand.
+- **Menu RANDOM:** it works as the menu RESET: ▲ and ▼ choose, enter takes the item; clear and 2nd [quit] go back to the entry as it was, all other keys do nothing, also after 2nd. insert stays on, as for the menu math.
+- **rand:** each rand and each randint( takes the next number of the sequence, in the order in which the entry is evaluated, also in each term of a sum. enter on an empty line evaluates the entry again and so gives a new number. An entry that ends with an error does not give its numbers back.
+- **Start:** a stored number is taken modulo 2147483563. If this gives 0, the start is 12345. Each new calculator in the app starts with a random number; without one, for tests, the engine starts as after `0→rand`.
+- **Storing into rand:** anything but a whole number of 0 or more gives Domain, and the sequence goes on as before. →rand ends the entry as →x does, with the same errors, and a conversion may stand before it. sto→ on an empty line gives `ans→rand`.
+- **reset and CLEAR VAR:** the sequence goes on. Whether it is kept after the app is closed is the matter of story 6.
+- **randint:** A and B are whole numbers, also below 0, else Domain; A above B gives Domain too. If both are exact, the result is exact. In a range of more than 2147483562 numbers, not every one of them can come.
+- **Errors:** Argument for randint with one or three arguments. Syntax for a missing number before or after nCr and nPr, for `!` without a number before it, for an empty argument, and for i, until story 5.
+- **From MathPrint into one line:** a power before `!` gets parentheses with its base, `(2^3)!`; so does a fraction, a mixed number, 1/x, or an n-th root. Beside nCr and nPr, none of them needs any.
+- **Drawing:** nCr and nPr take five places with their blanks, rand four, randint( eight. In the small font, the blanks stay.
+- **Text form:** for tests as on the screen: `4!`, `52 nCr 5`, `5→rand`, `randint(3,5)`.
 
 ## Readings of the device
 

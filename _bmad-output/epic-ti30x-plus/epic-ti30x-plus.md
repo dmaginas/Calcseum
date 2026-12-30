@@ -76,7 +76,7 @@ The user calculates on the TI-30X Plus, in MathPrint and in Classic, with all fu
 | **S9** | Desktop: trigonometric and hyperbolic functions, DMS, and R◂▸P | REQ-03 (parentheses), REQ-08, REQ-09, REQ-10 | INV-1, INV-2, INV-3 | none |
 | **S13** | Desktop: logarithms and powers of e and 10 | REQ-08, REQ-09, REQ-10 | INV-1, INV-2, INV-3 | none |
 | **S14** | Desktop: the menus MATH and NUM | REQ-08, REQ-09, REQ-10 | INV-1, INV-2, INV-3 | none |
-| **S15** | Desktop: probability | REQ-08, REQ-09, REQ-10 | INV-1, INV-2, INV-3 | none |
+| **S15** | Desktop: probability | REQ-02 (place of the result), REQ-08, REQ-09, REQ-10 | INV-1, INV-2, INV-3 | none |
 | **S3** | Desktop: data editor, statistics, regressions, and distributions | REQ-15, REQ-16, REQ-17 | INV-1, INV-2, INV-3 | none |
 | **S4** | Desktop: table, stored operation, constants, and conversions | REQ-18, REQ-19, REQ-22 | INV-1, INV-2, INV-3 | none |
 | **S5** | Desktop: number bases and complex numbers | REQ-20, REQ-21 | INV-1, INV-2, INV-3 | none |
