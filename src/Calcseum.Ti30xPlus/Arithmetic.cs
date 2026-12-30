@@ -88,7 +88,10 @@ internal static class Arithmetic
     {
         PiMultiple pi => Value.OfPi(-pi.Factor),
         Surd surd => Value.Of(Surd.Scale(surd, -Rational.One)),
-        _ => Value.Of(-value.Number, value.IsDecimal),
+        _ => Value.Of(-value.Number, value.IsDecimal) with
+        {
+            Unconverted = value.Unconverted is { } angle ? angle with { Number = -angle.Number } : null,
+        },
     };
 
     /// <summary>A rational or a sum of roots as a sum of roots.</summary>

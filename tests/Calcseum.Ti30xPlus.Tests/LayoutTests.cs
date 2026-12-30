@@ -1,6 +1,6 @@
 namespace Calcseum.Ti30xPlus.Tests;
 
-/// <summary>REQ-02, REQ-03, REQ-11, and REQ-14 on the dots of the screen (section Display; the measures are own choices).</summary>
+/// <summary>REQ-02, REQ-03, REQ-08, REQ-11, and REQ-14 on the dots of the screen (section Display; the measures are own choices).</summary>
 public class LayoutTests
 {
     /// <summary>REQ-01: the empty line with the filled cursor at its start.</summary>
@@ -217,6 +217,119 @@ public class LayoutTests
 
         Assert.True(ShowsGlyph(screen, '→', place: 2, line: 0, isInverted: false));
         Assert.True(ShowsGlyph(screen, 'x', place: 3, line: 0, isInverted: false));
+    }
+
+    /// <summary>
+    /// REQ-03, p. 24: the parentheses of sin(π/6) are as high as the fraction, 19 rows, also while the closing one is
+    /// missing. The last one ends then at the end of the row.
+    /// </summary>
+    [Fact]
+    public void ParenthesesGrowWithAFraction()
+    {
+        // sin takes three places, the parenthesis one, the fraction 8 columns, and the closing parenthesis one place.
+        var closed = Keys.Check("G p. 24", "sin π n/d 6 ▶ ) + 1 [sin({π/6})+1]").Screen;
+        AssertParenthesis(closed, left: 36, isOpen: true, top: 0, height: 19);
+        AssertParenthesis(closed, left: 56, isOpen: false, top: 0, height: 19);
+
+        var open = Keys.Check("Own choice: Drawing", "sin π n/d 6 ▶ [sin({π/6}]").Screen;
+        AssertParenthesis(open, left: 36, isOpen: true, top: 0, height: 19);
+    }
+
+    /// <summary>REQ-03: only the parenthesis around the fraction grows, and each one that encloses it.</summary>
+    [Fact]
+    public void OnlyParenthesesAroundATemplateGrow()
+    {
+        // ( 2 ) ( ( n/d 1 2 ) × ( 3 ) ): places of 12 columns, with 8 for the fraction.
+        var screen = Keys.Check("Own choice: Drawing", "( 2 ) ( ( n/d 1 ▼ 2 ▶ ) × ( 3 ) ) [(2)(({1/2})*(3))]").Screen;
+        AssertParenthesis(screen, left: 36, isOpen: true, top: 0, height: 19);
+        AssertParenthesis(screen, left: 48, isOpen: true, top: 0, height: 19);
+        AssertParenthesis(screen, left: 68, isOpen: false, top: 0, height: 19);
+        AssertParenthesis(screen, left: 128, isOpen: false, top: 0, height: 19);
+
+        // The others are characters, in the 16 rows around the middle line, which is one row lower here.
+        Assert.Equal(6, CountRows(screen, 0 + 3));
+        Assert.Equal(6, CountRows(screen, 92 + 3));
+
+        static int CountRows(Ti30xScreen screen, int column) =>
+            Enumerable.Range(0, Ti30xScreen.LineHeight + 3).Count(row => screen.Dots[row, column]);
+    }
+
+    /// <summary>REQ-03: sin(90) and (3²) keep their characters, and sin(90) its line of 16 rows; ⁻¹ of a function takes one place (p. 27).</summary>
+    [Fact]
+    public void FunctionWithoutATemplateIsALineOf16Rows()
+    {
+        var sine = Keys.Check("Own choice: Exact values", "sin 90 ) enter [sin(90)|1]").Screen;
+        Assert.Equal(Ti30xScreen.LineHeight, sine.Cursor!.Top);
+
+        var entry = Keys.Check("G p. 27", "tan tan 1 math ▶ ▶ 1 30 math ▶ ▶ 2 5 math ▶ ▶ 3 ) [tan⁻¹(1°30′5″)]").Screen;
+        var places = $"tan{DotFont.InverseInOnePlace}(1°30′5″)";
+        for (var place = 0; place < places.Length; place++)
+        {
+            Assert.True(ShowsGlyph(entry, places[place], place, line: 0, isInverted: false), $"{places[place]} is drawn otherwise");
+        }
+
+        Assert.Equal((places.Length * 12, 0), (entry.Cursor!.Left, entry.Cursor.Top));
+
+        // x² is no template; the middle line stands 3 rows lower, and the stroke of the character has 6 rows.
+        var square = Keys.Check("Own choice: Drawing", "( 3 x² ) [(3²)]").Screen;
+        Assert.Equal(6, Enumerable.Range(0, 19).Count(row => square.Dots[row, 3]));
+    }
+
+    /// <summary>p. 23: r and g stand raised behind the angle, so nothing of them is below the middle of the line but the tail of g.</summary>
+    [Fact]
+    public void RadianAndGradianStandRaised()
+    {
+        var screen = Keys.Check("G p. 23", "1 math ▶ ▶ 4 1 math ▶ ▶ 5 [1ʳ1ᵍ]").Screen;
+
+        Assert.True(ShowsGlyph(screen, 'ʳ', place: 1, line: 0, isInverted: false));
+        Assert.True(ShowsGlyph(screen, 'ᵍ', place: 3, line: 0, isInverted: false));
+        Assert.DoesNotContain(Enumerable.Range(11, 5), row => Enumerable.Range(12, 12).Any(column => screen.Dots[row, column]));
+    }
+
+    /// <summary>Own choice: Functions as symbols: the cursor covers the whole function, also one whose parenthesis has grown.</summary>
+    [Fact]
+    public void CursorCoversAFunction()
+    {
+        var small = Keys.Check("Own choice: Functions as symbols", "sin 30 2nd ◀ [sin(30]").Screen.Cursor!;
+        Assert.Equal((0, 0, 16, 48), (small.Left, small.Top, small.Pattern.GetLength(0), small.Pattern.GetLength(1)));
+
+        var grown = Keys.Check("Own choice: Functions as symbols", "sin π n/d 6 2nd ◀ [sin({π/6}]").Screen.Cursor!;
+        Assert.Equal((0, 0, 19, 48), (grown.Left, grown.Top, grown.Pattern.GetLength(0), grown.Pattern.GetLength(1)));
+    }
+
+    /// <summary>REQ-08, p. 23: the four tabs fill the first line, the open one inverted, and ◂▸ takes one place.</summary>
+    [Fact]
+    public void MathMenuHasItsPlaces()
+    {
+        var dms = Keys.Check("G p. 23", "math ▶ ▶ <MATH NUM [DMS] R◂▸P; 1:°; 2:′; 3↓″>").Screen;
+        var titles = $"MATH NUM DMS R{DotFont.ToggleInOnePlace}P";
+        for (var place = 0; place < titles.Length; place++)
+        {
+            Assert.True(ShowsGlyph(dms, titles[place], place, line: 0, isInverted: place is >= 9 and < 12), $"place {place} is drawn otherwise");
+        }
+
+        Assert.True(ShowsGlyph(dms, '1', place: 0, line: 1, isInverted: true));
+        Assert.True(ShowsGlyph(dms, '↓', place: 1, line: 3, isInverted: false));
+        Assert.True(ShowsGlyph(dms, '″', place: 2, line: 3, isInverted: false));
+        Assert.Null(dms.Cursor);
+
+        var polar = Keys.Check("G p. 26", "math ◀ <MATH NUM DMS [R◂▸P]; 1:P▸Rx(; 2:P▸Ry(; 3↓R▸Pr(>").Screen;
+        Assert.True(ShowsGlyph(polar, DotFont.ToggleInOnePlace, place: 14, line: 0, isInverted: true));
+        Assert.True(ShowsGlyph(polar, '▸', place: 3, line: 1, isInverted: false));
+    }
+
+    /// <summary>The strokes of a parenthesis of this height: its ends in the first and last two rows, the long stroke between.</summary>
+    private static void AssertParenthesis(Ti30xScreen screen, int left, bool isOpen, int top, int height)
+    {
+        for (var y = 0; y < height; y++)
+        {
+            var step = Math.Min(Math.Min(y, height - 1 - y) / 2, 2);
+            var stroke = left + 1 + (2 * (isOpen ? 3 - step : 1 + step));
+            for (var x = left + 1; x < left + 11; x++)
+            {
+                Assert.True(screen.Dots[top + y, x] == (x == stroke || x == stroke + 1), $"row {y}, column {x - left} of the parenthesis at {left}");
+            }
+        }
     }
 
     /// <summary>

@@ -3,14 +3,14 @@ title: 'Users calculate with angles on a TI-30X Plus'
 type: feature
 ticket: '9'
 created: '2026-12-30'
-status: ready-for-dev
-baseline_revision: ''
+status: built
+baseline_revision: 'a0f187ea1e4639f1b1f447a65cb42f997eed777a'
 route: 'full'
 route_source: 'auto'
 risk: 'medium'
 review: 'quick'
 review_source: 'pinned'
-lenses_ran: []
+lenses_ran: ['quick']
 review_loop_iteration: 0
 context: ['_bmad-output/epic-ti30x-plus/ti30x-behaviour.md', '_bmad-output/epic-ti30x-plus/tickets/story-users-calculate-with-angles-on-a-ti-30x-plus.md']
 ---
@@ -71,14 +71,14 @@ All rows of the table Verification of the story are binding.
 ## Tasks & Acceptance
 
 **Execution:**
-- [ ] `Items.cs`, `Ti30xCalculator.cs`, `Evaluator.cs`, `Trigonometry.cs` (new) -- tracer bullet: sin 30 ) enter gives 1 over 2 in DEG, and `sin(π/6)` does in RAD -- REQ-08, REQ-09
-- [ ] `Trigonometry.cs`, `Powers.cs` -- all twelve functions, the four of R◂▸P, exact values, domains, and extreme angles -- REQ-09, REQ-10
-- [ ] `Items.cs`, `Evaluator.cs`, `Ti30xResult.cs`, `Ti30xError.cs` -- unit signs, one angle of °, ′, and ″, the comma and the number of arguments, ▸DMS and its toggle -- REQ-09, REQ-10
-- [ ] `MathMenu.cs` (new), `Ti30xCalculator.cs`, `Screens.cs` -- the menu with its four tabs; multi-taps with symbols of several characters -- REQ-08
-- [ ] `Entry.cs`, `ClassicForm.cs` -- what templates take; functions, units, and the comma in one line -- REQ-09
-- [ ] `Layout.cs`, `DotFont.cs` -- growing parentheses, raised r and g, new characters -- REQ-03
-- [ ] `tests/cases/ti-30x-plus.json`, `tests/Calcseum.Ti30xPlus.Tests/`, `tests/Calcseum.Ti30xPlus.Plugin.Tests/` -- each row of Examples and of Verification with its source; unit tests of `Trigonometry` against digits calculated outside of the engine; layout tests of the parentheses; a click test with sin and math -- proof
-- [ ] `ti30x-behaviour.md`, `CLAUDE.md`, `README.md` -- further own choices; state of the model -- documentation
+- [x] `Items.cs`, `Ti30xCalculator.cs`, `Evaluator.cs`, `Trigonometry.cs` (new) -- tracer bullet: sin 30 ) enter gives 1 over 2 in DEG, and `sin(π/6)` does in RAD -- REQ-08, REQ-09
+- [x] `Trigonometry.cs`, `Powers.cs` -- all twelve functions, the four of R◂▸P, exact values, domains, and extreme angles -- REQ-09, REQ-10
+- [x] `Items.cs`, `Evaluator.cs`, `Ti30xResult.cs`, `Ti30xError.cs` -- unit signs, one angle of °, ′, and ″, the comma and the number of arguments, ▸DMS and its toggle -- REQ-09, REQ-10
+- [x] `MathMenu.cs` (new), `Ti30xCalculator.cs`, `Screens.cs` -- the menu with its four tabs; multi-taps with symbols of several characters -- REQ-08
+- [x] `Entry.cs`, `ClassicForm.cs` -- what templates take; functions, units, and the comma in one line -- REQ-09
+- [x] `Layout.cs`, `DotFont.cs` -- growing parentheses, raised r and g, new characters -- REQ-03
+- [x] `tests/cases/ti-30x-plus.json`, `tests/Calcseum.Ti30xPlus.Tests/`, `tests/Calcseum.Ti30xPlus.Plugin.Tests/` -- each row of Examples and of Verification with its source; unit tests of `Trigonometry` against digits calculated outside of the engine; layout tests of the parentheses; a click test with sin and math -- proof
+- [x] `ti30x-behaviour.md`, `CLAUDE.md`, `README.md` -- further own choices; state of the model -- documentation
 
 **Acceptance Criteria:**
 - REQ-09: WHEN the user types sin 30 ) enter, the TI-30X Plus shall show 1 over 2 in DEG and `-0.988031624` in RAD.
@@ -87,9 +87,23 @@ All rows of the table Verification of the story are binding.
 
 ## Implementation Notes
 
+- Part A gives `Trigonometry.cs` with the enum `AngleFunction` in place of the string of the Design Notes; `Symbol` maps each function to it with the number of its arguments.
+- `ListChoice` holds the chosen and the first visible item of a long menu; RECALL VAR and math share it and `Screens.Items`.
+- `Evaluator.NextPartOfAngle` and `Entry.CountOperand` share `Entry.ContinuesAngle`, so that a template takes exactly what the evaluator reads as one angle.
+- An angle of ▸DMS counts as an exact form in `Ti30xResult`: the modes leave it alone, and ◂▸≈ makes it decimal.
+- The random entries of `ClassicTests` also hold functions, unit signs, and commas, in all three angle units.
+
 ## Plan Change Log
 
 ## Review Triage Log
+
+| Finding | Verdict | Route | Evidence |
+|---|---|---|---|
+| 200 functions inside each other end the process with a stack overflow | high | patch | A limit of 50, with Expression is too long. The weakness was there before for 298 parentheses. |
+| A unit sign loses digits near quarter turns, tan(89.99999999999°) in RAD gives Domain | medium | patch | A function takes the angle before the conversion. |
+| ▸DMS from 1E10 seconds on makes an exact `ans` decimal | low | patch | `ans` is kept; shared case. |
+| 1E99▸DMS in RAD gives Overflow | low | patch | The result stays decimal; shared case. |
+| A mixed number gets parentheses if enter closes its function | low | patch | Shared case. |
 
 ## Design Notes
 

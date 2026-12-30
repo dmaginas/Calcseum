@@ -186,6 +186,22 @@ public class Ti30xWindowTests
         Assert.Equal(["3⁄4+1␣7⁄12|7⁄3", ""], Screen(window).Lines);
     }
 
+    /// <summary>REQ-08, REQ-09, p. 23, 24: sin 30 ) enter, then 1.5 math ▶ ▶ 6 enter, by clicks.</summary>
+    [AvaloniaFact]
+    public void ClicksCalculateWithAngles()
+    {
+        var window = Open();
+        Click(window, Ti30xKey.Sine);
+        Assert.True(Screen(window).MultiTap);
+        Click(window, Ti30xKey.Digit3, Ti30xKey.Digit0, Ti30xKey.CloseParenthesis, Ti30xKey.Enter);
+        Assert.Equal(["sin(30)|{1/2}", ""], Screen(window).Lines);
+
+        Click(window, Ti30xKey.Digit1, Ti30xKey.DecimalPoint, Ti30xKey.Digit5, Ti30xKey.Math, Ti30xKey.Right, Ti30xKey.Right);
+        Assert.Equal(["MATH NUM [DMS] R◂▸P", "1:°", "2:′", "3↓″"], Screen(window).Lines);
+        Click(window, Ti30xKey.Digit6, Ti30xKey.Enter);
+        Assert.Equal("1.5▸DMS|1°30′0″", Screen(window).Lines[^2]);
+    }
+
     /// <summary>REQ-11, p. 2: each sign of the modes changes the status line above the same empty home screen.</summary>
     [AvaloniaFact]
     public void StatusLineShowsTheModes()
@@ -231,6 +247,17 @@ public class Ti30xWindowTests
             [Ti30xKey.Digit5, Ti30xKey.Store, Ti30xKey.Variable, Ti30xKey.Variable],
             [Ti30xKey.Second, Ti30xKey.Store],
             [Ti30xKey.Second, Ti30xKey.Variable],
+            [Ti30xKey.Math],
+            [Ti30xKey.Math, Ti30xKey.Down, Ti30xKey.Down, Ti30xKey.Down, Ti30xKey.Down, Ti30xKey.Down],
+            [Ti30xKey.Math, Ti30xKey.Right],
+            [Ti30xKey.Math, Ti30xKey.Right, .. Enumerable.Repeat(Ti30xKey.Down, 7)],
+            [Ti30xKey.Math, Ti30xKey.Right, Ti30xKey.Right, .. Enumerable.Repeat(Ti30xKey.Down, 5)],
+            [Ti30xKey.Math, Ti30xKey.Left, Ti30xKey.Down, Ti30xKey.Down, Ti30xKey.Down],
+            [Ti30xKey.Sine, Ti30xKey.Digit1, Ti30xKey.Second, Ti30xKey.DecimalPoint, Ti30xKey.Digit2, Ti30xKey.Enter],
+            [
+                Ti30xKey.Tangent, Ti30xKey.Tangent, Ti30xKey.Pi, Ti30xKey.Fraction, Ti30xKey.Math, Ti30xKey.Right, Ti30xKey.Right, Ti30xKey.Digit4,
+                Ti30xKey.Math, Ti30xKey.Right, Ti30xKey.Right, Ti30xKey.Digit5, Ti30xKey.Math, Ti30xKey.Left, Ti30xKey.Digit4,
+            ],
             [Ti30xKey.Mode],
             [Ti30xKey.Mode, Ti30xKey.Down, Ti30xKey.Down, Ti30xKey.Down, Ti30xKey.Down],
             [

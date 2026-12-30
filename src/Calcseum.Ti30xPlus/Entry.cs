@@ -72,7 +72,7 @@ internal sealed class Entry
         return true;
     }
 
-    /// <summary>Puts another symbol in the place of the one just before the cursor (the multi-taps of π e i and of x).</summary>
+    /// <summary>Puts another symbol in the place of the one just before the cursor (the multi-taps of π e i, x, sin, cos, and tan).</summary>
     public void ReplaceBefore(string text) => Row.Replace(Place - 1, new Symbol(text));
 
     /// <summary>n/d: a number before the cursor becomes the numerator (p. 16, D13).</summary>
@@ -274,8 +274,9 @@ internal sealed class Entry
 
     /// <summary>
     /// The items before the place that a template takes: a number, <c>ans</c> or a constant such as π, a parenthesis
-    /// with its contents, or a template, each with the powers, reciprocals, and percent signs after it (D13; the rest is
-    /// an own choice). After <c>^</c> or <c>ˣ√</c> of Classic, it is only the operand behind them.
+    /// with its contents and the function that opens it, or a template, each with the powers, reciprocals, percent signs,
+    /// and unit signs after it (D13; the rest is an own choice). Degrees, minutes, and seconds behind each other are one
+    /// angle and are taken as a whole. After <c>^</c> or <c>ˣ√</c> of Classic, it is only the operand behind them.
     /// </summary>
     internal static int CountOperand(Row row, int place)
     {
@@ -290,6 +291,18 @@ internal sealed class Entry
             case PowerTemplate or Symbol { Text: Symbol.Square or Symbol.Percent or Symbol.Reciprocal }:
                 var before = CountOperand(row, place - 1);
                 return before == 0 ? 0 : before + 1;
+            case Symbol { IsUnit: true } unit:
+                var angle = CountOperand(row, place - 1);
+                if (angle == 0)
+                {
+                    return 0;
+                }
+
+                // A number with ′ or ″ goes on with the angle before it.
+                var start = place - 1 - angle;
+                var isPart = row[place - 2] is Symbol { IsNumberPart: true } && start > 0
+                    && row[start - 1] is Symbol sign && ContinuesAngle(sign.Text, unit.Text);
+                return 1 + angle + (isPart ? CountOperand(row, start) : 0);
             case Symbol { Text: Symbol.Close }:
                 var depth = 0;
                 for (var i = place - 1; i >= 0; i--)
@@ -319,4 +332,8 @@ internal sealed class Entry
                 return 0;
         }
     }
+
+    /// <summary>A number with the sign <paramref name="next"/> behind the sign before it is a part of the same angle (own choice).</summary>
+    internal static bool ContinuesAngle(string sign, string next) => (sign, next) is
+        (Symbol.Degree, Symbol.Minute) or (Symbol.Degree, Symbol.Second) or (Symbol.Minute, Symbol.Second);
 }

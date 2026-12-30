@@ -1,5 +1,8 @@
 namespace Calcseum.Ti30xPlus;
 
+/// <summary>An angle as it stood before a unit sign converted it.</summary>
+internal sealed record UnconvertedAngle(Rational Number, AngleUnit Unit);
+
 /// <summary>
 /// A value while an entry is evaluated: an exact rational, an exact irrational (<see cref="Form"/>, section Exact
 /// results), or a decimal number of 13 digits. A decimal number in the entry, or a step that does not stay exact, makes
@@ -9,6 +12,12 @@ namespace Calcseum.Ti30xPlus;
 /// <param name="Form">The exact irrational form, or null for a rational or a decimal number.</param>
 internal readonly record struct Value(Rational Number, bool IsDecimal, Form? Form = null)
 {
+    /// <summary>
+    /// For an angle that a unit sign converted into a decimal number: the angle before, so that a function loses no digits
+    /// by the rounding. Every step but the negative sign drops it.
+    /// </summary>
+    public UnconvertedAngle? Unconverted { get; init; }
+
     /// <summary>1E100.</summary>
     private static readonly Rational Limit = Rational.PowerOfTen(Ti30xNumber.MaxExponent + 1);
 

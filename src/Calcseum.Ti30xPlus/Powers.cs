@@ -209,7 +209,7 @@ internal static class Powers
     }
 
     /// <summary>The root of a value above 0, with far more than 13 correct digits.</summary>
-    private static Rational ApproximateRoot(Rational value, int degree)
+    internal static Rational ApproximateRoot(Rational value, int degree)
     {
         var places = 30 + Math.Max(0, -value.Magnitude() / degree);
         var radicand = value.Numerator * BigInteger.Pow(value.Denominator, degree - 1) * BigInteger.Pow(10, places * degree);
@@ -251,7 +251,7 @@ internal static class Powers
 
     /// <summary>e to the power, with far more than 13 correct digits.</summary>
     /// <exception cref="Ti30xException">Overflow.</exception>
-    private static Rational Exp(Rational exponent)
+    internal static Rational Exp(Rational exponent)
     {
         if (exponent > LargestNaturalExponent)
         {
@@ -281,7 +281,7 @@ internal static class Powers
     }
 
     /// <summary>The natural logarithm of a value above 0.</summary>
-    private static Rational Ln(Rational value)
+    internal static Rational Ln(Rational value)
     {
         // value = m × 2^k with m from 1/2 to 2, where the series of atanh is fast.
         var k = BitLength(value.Numerator) - BitLength(value.Denominator);

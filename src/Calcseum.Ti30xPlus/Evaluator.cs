@@ -4,7 +4,7 @@ namespace Calcseum.Ti30xPlus;
 
 /// <summary>
 /// Evaluates the entry tree in the order of the section Order of operations of ti30x-behaviour.md: parentheses and
-/// templates, then x², xⁿ, and % from left to right, negation, ×, ÷, and implied multiplication, then + and −. The
+/// templates, functions, then x², xⁿ, %, and the unit signs of angles from left to right, negation, ×, ÷, and implied multiplication, then + and −. The
 /// symbols of Classic have their own levels (Own choices of story 12), whatever mode is set, because both kinds can stand
 /// in one entry. Each step keeps the exact form where the section Exact results allows it (<see cref="Arithmetic"/>).
 /// </summary>
@@ -15,24 +15,36 @@ internal sealed class Evaluator
         BigInteger.Parse("27182818284590452353602874713526624977572", System.Globalization.CultureInfo.InvariantCulture),
         BigInteger.Pow(10, 40));
 
+    /// <summary>Parentheses and functions nest up to here (own choice), so that no entry exhausts the stack.</summary>
+    private const int LargestNesting = 50;
+
     private readonly IReadOnlyList<Item> _items;
     private readonly Value _answer;
     private readonly Func<char, Value> _variables;
+    private readonly AngleUnit _unit;
     private int _place;
 
-    private Evaluator(Row row, Value answer, Func<char, Value> variables)
+    private Evaluator(Row row, Value answer, Func<char, Value> variables, AngleUnit unit)
     {
         _items = row.Items;
         _answer = answer;
         _variables = variables;
+        _unit = unit;
     }
 
     /// <summary>Evaluates the whole entry and chooses the form of its result.</summary>
     /// <param name="variables">The value of each variable, as its result gave it to <c>ans</c>.</param>
+    /// <param name="unit">The set unit, in which angles go in and come out (p. 23).</param>
     /// <returns>The result, and the variable that <c>→v</c> at the end of the entry stores it into, if there is one.</returns>
     /// <exception cref="Ti30xException">The entry cannot be evaluated.</exception>
-    public static (Ti30xResult Result, char? Store) Evaluate(Row entry, Value answer, Func<char, Value> variables)
+    public static (Ti30xResult Result, char? Store) Evaluate(
+        Row entry, Value answer, Func<char, Value> variables, AngleUnit unit)
     {
+        if (Nesting(entry, 0) > LargestNesting)
+        {
+            throw new Ti30xException(Ti30xError.ExpressionTooLong);
+        }
+
         var all = entry.Descendants().ToList();
         var store = FindStore(entry, all);
         var items = store is null ? entry.Items : entry.Items.Take(entry.Count - 2).ToList();
@@ -47,11 +59,11 @@ internal sealed class Evaluator
         }
 
         string? conversion = null;
-        foreach (var symbol in all.OfType<Symbol>().Where(symbol => symbol.Text is Symbol.Convert or Symbol.Toggle))
+        foreach (var symbol in all.OfType<Symbol>().Where(symbol => symbol.IsConversion))
         {
             // A conversion stands only at the end of the entry (section Order of operations, level 12), before →v if
             // there is one (own choice: level 12 before 13); typed inside a root, ▸f◂▸d and ◂▸ are syntax errors (D19,
-            // D24).
+            // D24), and so is ▸DMS (own choice).
             if (items.Count == 0 || symbol != items[^1] || conversion is not null)
             {
                 throw new Ti30xException(Ti30xError.Syntax);
@@ -61,12 +73,37 @@ internal sealed class Evaluator
         }
 
         var row = new Row(items.Take(items.Count - (conversion is null ? 0 : 1)).Select(item => item.Clone()));
-        var value = EvaluateRow(row, answer, variables);
-        var hasDivision = all.OfType<Symbol>().Any(symbol => symbol.Text is Symbol.Divide or Symbol.Percent);
+        var value = EvaluateRow(row, answer, variables, unit);
+
+        // ′ and ″ count like ÷ (own choice): 1°30′ gives 1.5.
+        var hasDivision = all.OfType<Symbol>().Any(symbol =>
+            symbol.Text is Symbol.Divide or Symbol.Percent or Symbol.Minute or Symbol.Second);
         var hasFraction = all.Any(item => item is FractionTemplate or MixedTemplate or ReciprocalTemplate
             or Symbol { Text: Symbol.FractionSlash or Symbol.MixedSpace or Symbol.Reciprocal });
         var result = Ti30xResult.Choose(value, mayBeFraction: !hasDivision || hasFraction, converts: conversion == Symbol.Convert);
-        return (conversion == Symbol.Toggle ? Ti30xResult.Toggle(result) : result, store);
+        return (conversion switch
+        {
+            Symbol.Toggle => Ti30xResult.Toggle(result),
+            Symbol.ConvertToDms => result.ToDms(unit),
+            _ => result,
+        }, store);
+    }
+
+    /// <summary>The most parentheses and functions that are open at one place, those around a template counted in it.</summary>
+    private static int Nesting(Row row, int open)
+    {
+        var deepest = open;
+        foreach (var item in row.Items)
+        {
+            open += item is Symbol { IsOpen: true } ? 1 : item is Symbol { Text: Symbol.Close } ? -1 : 0;
+            deepest = Math.Max(deepest, open);
+            if (item is Template template)
+            {
+                deepest = Math.Max(deepest, template.Fields.Max(field => Nesting(field, open)));
+            }
+        }
+
+        return deepest;
     }
 
     /// <summary>
@@ -90,9 +127,9 @@ internal sealed class Evaluator
         return isAtEnd ? ((Symbol)items[^1]).Text[0] : throw new Ti30xException(Ti30xError.Syntax);
     }
 
-    private static Value EvaluateRow(Row row, Value answer, Func<char, Value> variables)
+    private static Value EvaluateRow(Row row, Value answer, Func<char, Value> variables, AngleUnit unit)
     {
-        var evaluator = new Evaluator(row, answer, variables);
+        var evaluator = new Evaluator(row, answer, variables, unit);
         var value = evaluator.Sum();
         if (evaluator._place < evaluator._items.Count)
         {
@@ -103,7 +140,7 @@ internal sealed class Evaluator
     }
 
     private Value Field(Row row) =>
-        row.Count == 0 ? throw new Ti30xException(Ti30xError.Syntax) : EvaluateRow(row, _answer, _variables);
+        row.Count == 0 ? throw new Ti30xException(Ti30xError.Syntax) : EvaluateRow(row, _answer, _variables, _unit);
 
     private Item? Next => _place < _items.Count ? _items[_place] : null;
 
@@ -254,7 +291,8 @@ internal sealed class Evaluator
     }
 
     /// <summary>
-    /// Level 3 and 4: x², xⁿ as a template, % and <c>⁻¹</c> of Classic after their argument, from left to right.
+    /// Level 3 and 4: x², xⁿ as a template, %, the unit signs of angles, and <c>⁻¹</c> of Classic after their argument,
+    /// from left to right.
     /// </summary>
     private Value Postfix()
     {
@@ -279,13 +317,63 @@ internal sealed class Evaluator
                     _place++;
                     value = Arithmetic.Divide(value, Value.Exact(Rational.FromInteger(100)));
                     break;
+                case Symbol { Text: Symbol.Radian }:
+                    _place++;
+                    value = Trigonometry.Convert(value, AngleUnit.Radian, _unit);
+                    break;
+                case Symbol { Text: Symbol.Gradian }:
+                    _place++;
+                    value = Trigonometry.Convert(value, AngleUnit.Gradian, _unit);
+                    break;
+                case Symbol { IsUnit: true }:
+                    value = Trigonometry.Convert(Degrees(value), AngleUnit.Degree, _unit);
+                    break;
                 default:
                     return value;
             }
         }
     }
 
-    /// <summary>Level 1: numbers, ans, π and e, the variables, parentheses, and the templates before their argument.</summary>
+    /// <summary>
+    /// The angle before °, ′, or ″ in degrees, together with the numbers behind it that go on with ′ and ″: 1°30′ is 1.5
+    /// (p. 24). Any other value behind the sign is multiplied (own choice).
+    /// </summary>
+    private Value Degrees(Value value)
+    {
+        var sign = ((Symbol)Next!).Text;
+        _place++;
+        var degrees = InDegrees(value, sign);
+        while (NextPartOfAngle(sign) is { } next)
+        {
+            var part = Number();
+            _place++;
+            degrees = Arithmetic.Add(degrees, InDegrees(part, next));
+            sign = next;
+        }
+
+        return degrees;
+
+        static Value InDegrees(Value value, string sign) => sign == Symbol.Degree
+            ? value
+            : Arithmetic.Divide(value, Value.Exact(Rational.FromInteger(sign == Symbol.Minute ? 60 : 3600)));
+    }
+
+    /// <summary>The sign behind a number that stands here and goes on with the angle, or null if there is none.</summary>
+    private string? NextPartOfAngle(string sign)
+    {
+        var end = _place;
+        while (end < _items.Count && _items[end] is Symbol part
+            && (part.IsNumberPart || (part.Text == Symbol.Negative && end > _place && _items[end - 1] is Symbol { Text: Symbol.Exponent })))
+        {
+            end++;
+        }
+
+        return end > _place && end < _items.Count && _items[end] is Symbol next && Entry.ContinuesAngle(sign, next.Text)
+            ? next.Text
+            : null;
+    }
+
+    /// <summary>Level 1: numbers, ans, π and e, the variables, parentheses, functions, and the templates before their argument.</summary>
     private Value Primary()
     {
         var item = Next ?? throw new Ti30xException(Ti30xError.Syntax);
@@ -313,6 +401,9 @@ internal sealed class Evaluator
             case Symbol { Text: Symbol.SquareRoot }:
                 _place++;
                 return Powers.SquareRoot(InParentheses());
+            case Symbol { Function: { } function }:
+                _place++;
+                return Function(function.Function, function.Arguments);
             case FractionTemplate fraction:
                 _place++;
                 return Divide(Field(fraction.Numerator), Field(fraction.Denominator));
@@ -332,11 +423,33 @@ internal sealed class Evaluator
         }
     }
 
-    /// <summary>The rest of a parenthesis that <c>(</c> or <c>√(</c> opened.</summary>
+    /// <summary>A function with its arguments up to its <c>)</c>. An empty argument is a syntax error (own choice).</summary>
+    /// <param name="count">The number of arguments that it must have.</param>
+    /// <exception cref="Ti30xException">Argument, Syntax, or what the function itself throws.</exception>
+    private Value Function(AngleFunction function, int count)
+    {
+        var arguments = new List<Value> { Sum() };
+        for (; NextIs(Symbol.Comma); arguments.Add(Sum()))
+        {
+            _place++;
+        }
+
+        Close();
+        return arguments.Count == count
+            ? Trigonometry.Evaluate(function, arguments, _unit)
+            : throw new Ti30xException(Ti30xError.Argument);
+    }
+
+    /// <summary>The rest of a parenthesis that <c>(</c> or <c>√(</c> opened. A comma in it is a syntax error.</summary>
     private Value InParentheses()
     {
         var value = Sum();
+        Close();
+        return value;
+    }
 
+    private void Close()
+    {
         // enter closes open parentheses (D11).
         if (NextIs(Symbol.Close))
         {
@@ -346,8 +459,6 @@ internal sealed class Evaluator
         {
             throw new Ti30xException(Ti30xError.Syntax);
         }
-
-        return value;
     }
 
     /// <summary>The sign of the whole number belongs to the whole mixed number (own choice).</summary>

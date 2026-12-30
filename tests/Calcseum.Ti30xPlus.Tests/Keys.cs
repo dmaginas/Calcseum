@@ -10,12 +10,14 @@ namespace Calcseum.Ti30xPlus.Tests;
 /// <item><c>[entry|result]</c>: the newest pair of the history; a result in a line of its own counts too.</item>
 /// <item><c>[entry]</c>: the entry line.</item>
 /// <item><c>&lt;line; line&gt;</c>: all visible lines, see <see cref="Ti30xScreen.Lines"/>; in the MODE menu, a set item
-/// stands in <c>[ ]</c>, <c>›</c> before the chosen one, and the arrow to the other page at the end of its row.</item>
+/// stands in <c>[ ]</c>, <c>›</c> before the chosen one, and the arrow to the other page at the end of its row; in the menu
+/// math, the open tab stands in <c>[ ]</c>.</item>
 /// <item><c>{2ND FIX SCI DEG ▲ ▼ ▸ FULL}</c>: the signs of the status line, with ENG for SCI and RAD or GRAD for DEG,
 /// ▸ of the multi-tap, and FULL for the chequered cursor.</item>
 /// </list>
 /// The text form of the entry is that of the plan of story 1: <c>{a/b}</c>, <c>w{a/b}</c>, <c>√{x}</c>,
-/// <c>{n}√{x}</c>, <c>^{n}</c>, and in Classic <c>a⁄b</c>, <c>w␣a⁄b</c>, <c>√(x)</c>, <c>nˣ√x</c>, <c>x^n</c>, <c>x⁻¹</c>; × is <c>*</c>, ÷ <c>/</c>, − <c>-</c>, and the negative sign <c>⁻</c>.
+/// <c>{n}√{x}</c>, <c>^{n}</c>, and in Classic <c>a⁄b</c>, <c>w␣a⁄b</c>, <c>√(x)</c>, <c>nˣ√x</c>, <c>x^n</c>, <c>x⁻¹</c>; a function is
+/// <c>sin⁻¹(x)</c> or <c>P▸Rx(r,θ)</c>, a unit sign <c>30°</c>, <c>2πʳ</c>; × is <c>*</c>, ÷ <c>/</c>, − <c>-</c>, and the negative sign <c>⁻</c>.
 /// </summary>
 internal static class Keys
 {
@@ -67,6 +69,7 @@ internal static class Keys
         ["."] = Ti30xKey.DecimalPoint,
         ["(−)"] = Ti30xKey.Negative,
         ["answer"] = Ti30xKey.Negative,
+        [","] = Ti30xKey.DecimalPoint,
         ["enter"] = Ti30xKey.Enter,
         ["0"] = Ti30xKey.Digit0,
         ["1"] = Ti30xKey.Digit1,

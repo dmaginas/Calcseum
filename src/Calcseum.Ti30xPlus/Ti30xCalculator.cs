@@ -1,11 +1,14 @@
+using System.Collections.Immutable;
+
 namespace Calcseum.Ti30xPlus;
 
 /// <summary>
 /// The TI-30X Plus MathPrint after its guidebook and the readings of the device (ti30x-behaviour.md), as far as the
-/// stories 1, 2, and 10 to 12 of its epic go: the entry in MathPrint and in Classic, the order of operations, the history,
-/// fractions, powers, and roots, exact roots and multiples of π, the toggle ◂▸≈, and the eight variables with sto→, RECALL VAR, and CLEAR
-/// VAR, and the MODE menu with the angle unit, SCI, ENG, FIX, and CLASSIC. The keys of later stories do nothing. It has no clock
-/// and no state outside itself (INV-3).
+/// stories 1, 2, and 9 to 12 of its epic go: the entry in MathPrint and in Classic, the order of operations, the history,
+/// fractions, powers, and roots, exact roots and multiples of π, the toggle ◂▸≈, the eight variables with sto→, RECALL VAR, and CLEAR VAR,
+/// the MODE menu with the angle unit, SCI, ENG, FIX, and CLASSIC, and the trigonometric and hyperbolic functions with the
+/// tabs DMS and R◂▸P of the menu math. The keys of later stories do nothing. It has no clock and no state outside itself
+/// (INV-3).
 /// </summary>
 public sealed class Ti30xCalculator
 {
@@ -28,9 +31,11 @@ public sealed class Ti30xCalculator
     private int _modeRow;
     private int _modeItem;
 
-    /// <summary>The chosen item of RECALL VAR, and the first one of the three that it shows.</summary>
-    private int _recallChoice;
-    private int _recallTop;
+    private ListChoice _recallChoice;
+
+    /// <summary>The open tab of the menu math, and the chosen item in it.</summary>
+    private int _mathTab;
+    private ListChoice _mathChoice;
 
     /// <summary>The results that the eight variables keep, in the order of <see cref="Symbol.Variables"/>.</summary>
     private readonly Ti30xResult[] _variables = new Ti30xResult[Symbol.Variables.Length];
@@ -43,7 +48,7 @@ public sealed class Ti30xCalculator
     /// <summary>The last result as it is shown, for ◂▸≈; null before the first one and after <c>i</c>.</summary>
     private Ti30xResult? _last;
 
-    /// <summary>The key of the multi-tap that lasts, π e i or x: its next press changes the symbol just typed.</summary>
+    /// <summary>The key of the multi-tap that lasts, see <see cref="Cycle"/>: its next press changes the symbol just typed.</summary>
     private Ti30xKey? _multiTap;
 
     public Ti30xCalculator()
@@ -62,6 +67,7 @@ public sealed class Ti30xCalculator
         RecallMenu,
         ClearVarMenu,
         ModeMenu,
+        MathMenu,
     }
 
     public Ti30xScreen Screen { get; private set; }
@@ -110,6 +116,9 @@ public sealed class Ti30xCalculator
                     break;
                 case Mode.ModeMenu:
                     PressInModeMenu(key, isSecond);
+                    break;
+                case Mode.MathMenu:
+                    PressInMathMenu(key, isSecond);
                     break;
                 case Mode.MemoryCleared:
                     // The screen stays until clear (D2).
@@ -190,14 +199,15 @@ public sealed class Ti30xCalculator
             case Ti30xKey.Fraction:
                 Refuse(_entry.InsertFraction());
                 break;
-            case Ti30xKey.Pi:
-                Type(Symbol.Pi);
+            case Ti30xKey.Pi or Ti30xKey.Variable or Ti30xKey.Sine or Ti30xKey.Cosine or Ti30xKey.Tangent:
+                // After a result, x starts a new entry without ans (D27), and so do the others.
+                Type(Cycle(key)[0]);
                 _multiTap = _cursorFull ? null : key;
                 break;
-            case Ti30xKey.Variable:
-                // After a result, x starts a new entry without ans (D27).
-                Type($"{Symbol.Variables[0]}");
-                _multiTap = _cursorFull ? null : key;
+            case Ti30xKey.Math:
+                // The menu opens on MATH (p. 23); insert stays on (own choice).
+                (_mathTab, _mathChoice) = (0, default);
+                _mode = Mode.MathMenu;
                 break;
             case Ti30xKey.Store:
                 // In a field of a template, sto→ types nothing (D30b); on an empty line it puts ans first (p. 13).
@@ -329,13 +339,16 @@ public sealed class Ti30xCalculator
             case Ti30xKey.Negative:
                 Type(Symbol.Answer);
                 break;
+            case Ti30xKey.DecimalPoint:
+                Type(Symbol.Comma);
+                break;
             case Ti30xKey.Digit0:
                 _resetChoice = 0;
                 _mode = Mode.ResetMenu;
                 break;
             case Ti30xKey.Store:
                 _entry.IsInserting = false;
-                (_recallChoice, _recallTop) = (0, 0);
+                _recallChoice = default;
                 _mode = Mode.RecallMenu;
                 break;
             case Ti30xKey.Variable:
@@ -427,19 +440,16 @@ public sealed class Ti30xCalculator
     /// </summary>
     private void PressInRecallMenu(Ti30xKey key, bool isSecond)
     {
-        var last = _variables.Length - 1;
         switch (key)
         {
-            case Ti30xKey.Up when _recallChoice > 0:
-                _recallChoice--;
-                _recallTop = Math.Min(_recallTop, _recallChoice);
+            case Ti30xKey.Up:
+                _recallChoice = _recallChoice.Up();
                 break;
-            case Ti30xKey.Down when _recallChoice < last:
-                _recallChoice++;
-                _recallTop = Math.Max(_recallTop, _recallChoice - (Screens.MenuItems - 1));
+            case Ti30xKey.Down:
+                _recallChoice = _recallChoice.Down(_variables.Length);
                 break;
             case Ti30xKey.Enter when !isSecond:
-                Recall(_recallChoice);
+                Recall(_recallChoice.Item);
                 break;
             case Ti30xKey.Clear:
             case Ti30xKey.Mode when isSecond:
@@ -557,6 +567,70 @@ public sealed class Ti30xCalculator
         }
     }
 
+    /// <summary>
+    /// The menu math: ▶ and ◀ change the tab, round the ends (p. 23, 26), with its first item chosen; ▲ and ▼ choose an
+    /// item as in RECALL VAR; enter, or the number of an item at once, types it (p. 23, 25). clear and 2nd [quit] go back
+    /// to the entry as it was; everything else, also after 2nd, does nothing (own choice).
+    /// </summary>
+    private void PressInMathMenu(Ti30xKey key, bool isSecond)
+    {
+        if (isSecond)
+        {
+            if (key == Ti30xKey.Mode)
+            {
+                _mode = Mode.Home;
+            }
+
+            return;
+        }
+
+        var tabs = MathMenu.Tabs.Length;
+        var items = MathMenu.Tabs[_mathTab].Items;
+        switch (key)
+        {
+            case Ti30xKey.Right:
+                (_mathTab, _mathChoice) = ((_mathTab + 1) % tabs, default);
+                break;
+            case Ti30xKey.Left:
+                (_mathTab, _mathChoice) = ((_mathTab + tabs - 1) % tabs, default);
+                break;
+            case Ti30xKey.Up:
+                _mathChoice = _mathChoice.Up();
+                break;
+            case Ti30xKey.Down:
+                _mathChoice = _mathChoice.Down(items.Length);
+                break;
+            case Ti30xKey.Enter:
+                TypeItem(items[_mathChoice.Item]);
+                break;
+            case Ti30xKey.Clear:
+                _mode = Mode.Home;
+                break;
+            case var _ when ItemNumber(key) is { } number && number <= items.Length:
+                TypeItem(items[number - 1]);
+                break;
+        }
+    }
+
+    /// <summary>Types an item of the menu math at the cursor; one that is not built yet leaves the menu open.</summary>
+    private void TypeItem(MathItem item)
+    {
+        if (item.Text is not { } text)
+        {
+            return;
+        }
+
+        _mode = Mode.Home;
+        if (item.FollowsAnswer)
+        {
+            TypeAfterAnswer(text);
+        }
+        else
+        {
+            Type(text);
+        }
+    }
+
     /// <summary>Each variable is 0 at the start, after CLEAR VAR, and after a reset (p. 6, 11, 12).</summary>
     private void ClearVariables()
     {
@@ -642,20 +716,31 @@ public sealed class Ti30xCalculator
     private Row ForPaste(Row content) => _settings.IsClassic ? ClassicForm.Of(content, _entry.Row, _entry.Place) : content;
 
     /// <summary>
-    /// The multi-tap: the key again puts the next symbol of its cycle in the place of the one just typed, π → e → i → π
-    /// (p. 6, 20, 29, D25) and x → y → z → t → a → b → c → d → x (p. 6, 12, D27).
+    /// The symbols of a multi-tap key in their order; the first one follows the last one: π, e, i (p. 6, 20, 29, D25), x to
+    /// d (p. 6, 12, D27), and a function with its inverse and their hyperbolic forms (p. 6, 26, 28).
     /// </summary>
+    private static ImmutableArray<string> Cycle(Ti30xKey key) => key switch
+    {
+        Ti30xKey.Pi => [Symbol.Pi, Symbol.Euler, Symbol.Imaginary],
+        Ti30xKey.Variable => [.. Symbol.Variables.Select(name => $"{name}")],
+        Ti30xKey.Sine => ["sin(", "sin⁻¹(", "sinh(", "sinh⁻¹("],
+        Ti30xKey.Cosine => ["cos(", "cos⁻¹(", "cosh(", "cosh⁻¹("],
+        Ti30xKey.Tangent => ["tan(", "tan⁻¹(", "tanh(", "tanh⁻¹("],
+        _ => throw new ArgumentOutOfRangeException(nameof(key)),
+    };
+
+    /// <summary>The multi-tap: the key again puts the next symbol of its cycle in the place of the one just typed.</summary>
     private void Tap(Ti30xKey key)
     {
-        var cycle = key == Ti30xKey.Pi ? Symbol.Pi + Symbol.Euler + Symbol.Imaginary : Symbol.Variables;
-        var place = _entry.Before is Symbol { Text.Length: 1 } typed ? cycle.IndexOf(typed.Text[0], StringComparison.Ordinal) : -1;
+        var cycle = Cycle(key);
+        var place = _entry.Before is Symbol typed ? cycle.IndexOf(typed.Text) : -1;
         if (place < 0)
         {
             PressAtHome(key, isSecond: false);
             return;
         }
 
-        _entry.ReplaceBefore($"{cycle[(place + 1) % cycle.Length]}");
+        _entry.ReplaceBefore(cycle[(place + 1) % cycle.Length]);
         _multiTap = key;
     }
 
@@ -720,7 +805,7 @@ public sealed class Ti30xCalculator
 
         try
         {
-            var (result, store) = Evaluator.Evaluate(_entry.Top, _answer, ValueOf);
+            var (result, store) = Evaluator.Evaluate(_entry.Top, _answer, ValueOf, _settings.Angle);
 
             // →v stores the result into v, and the line shows it as its result (p. 12).
             if (store is { } variable)
@@ -759,9 +844,13 @@ public sealed class Ti30xCalculator
                 }
             }
 
-            // A mixed number that already stands in parentheses, after a repeat or a paste, gets no further pair.
-            var isEnclosed = i > 0 && i + 1 < row.Count
-                && row[i - 1] is Symbol { Text: Symbol.Open } && row[i + 1] is Symbol { Text: Symbol.Close };
+            // A mixed number that already stands in parentheses, after a repeat or a paste, gets no further pair, nor
+            // does one that is a whole argument of a function, also if enter closes it (own choice).
+            var startsArgument = i > 0 && row[i - 1] is Symbol { Text: Symbol.Comma } or Symbol { IsFunction: true };
+            var isEnclosed = i + 1 == row.Count
+                ? startsArgument
+                : (startsArgument || (i > 0 && row[i - 1] is Symbol { Text: Symbol.Open }))
+                    && row[i + 1] is Symbol { Text: Symbol.Close or Symbol.Comma };
             if (row[i] is MixedTemplate && i > 0 && !isEnclosed)
             {
                 row.Insert(i, new Symbol(Symbol.Open));
@@ -782,8 +871,9 @@ public sealed class Ti30xCalculator
             Mode.ResetMenu => Screens.ResetMenu(picture, _resetChoice, _second),
             Mode.MemoryCleared => Screens.MemoryCleared(picture),
             Mode.RecallMenu => Screens.RecallMenu(
-                picture, _variables.Select(result => result.In(_settings.Format)).ToList(), _recallChoice, _recallTop, _second),
+                picture, _variables.Select(result => result.In(_settings.Format)).ToList(), _recallChoice, _second),
             Mode.ClearVarMenu => Screens.Menu(picture, "CLEAR VAR", ["1:Yes", "2:No"], _clearChoice, _second),
+            Mode.MathMenu => Screens.MathMenu(picture, _mathTab, _mathChoice, _second),
             Mode.ModeMenu => Screens.Mode(picture, _settings, _modeRow, _modeItem, _second),
             _ => Screens.Home(
                 picture, _history.Skip(_shownFrom).ToList(), _shownFrom > 0, _entry,

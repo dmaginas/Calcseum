@@ -1,8 +1,10 @@
 namespace Calcseum.Ti30xPlus;
 
-/// <summary>The messages of the section Errors of ti30x-behaviour.md that story 1 needs.</summary>
+/// <summary>The messages of the section Errors of ti30x-behaviour.md that the stories built so far need.</summary>
 public enum Ti30xError
 {
+    /// <summary>A function has the wrong number of arguments (p. 62).</summary>
+    Argument,
     DivisionByZero,
     Domain,
     ExpressionTooLong,

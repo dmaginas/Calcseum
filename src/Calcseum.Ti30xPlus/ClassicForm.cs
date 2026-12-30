@@ -103,30 +103,30 @@ internal static class ClassicForm
     }
 
     /// <summary>
-    /// A fraction, a mixed number, 1/x, or an n-th root needs no parentheses alone or beside + − × ÷ → a parenthesis, a
-    /// negative sign before it, or a conversion after it. The sign of an exponent after E is no such sign.
+    /// A fraction, a mixed number, 1/x, or an n-th root needs no parentheses alone or beside + − × ÷ → a comma, a
+    /// parenthesis, a negative sign before it, or a conversion after it. The sign of an exponent after E is no such sign.
     /// </summary>
     private static bool CanStandFree(Item[] items, int place)
     {
         var start = SkipSigns(items, place);
         var isFreeBefore = start == 0
-            || items[start - 1] is Symbol { IsOpen: true } or Symbol { Text: Symbol.Add or Symbol.Subtract or Symbol.Multiply or Symbol.Divide }
+            || items[start - 1] is Symbol { IsOpen: true } or Symbol { Text: Symbol.Add or Symbol.Subtract or Symbol.Multiply or Symbol.Divide or Symbol.Comma }
             || (start < place && items[start - 1] is not Symbol { Text: Symbol.Power or Symbol.Root or Symbol.FractionSlash or Symbol.MixedSpace or Symbol.Exponent });
-        return isFreeBefore && (place + 1 == items.Length || items[place + 1] is Symbol
+        return isFreeBefore && (place + 1 == items.Length || items[place + 1] is Symbol { IsConversion: true } or Symbol
         {
-            Text: Symbol.Add or Symbol.Subtract or Symbol.Multiply or Symbol.Divide or Symbol.Store or Symbol.Close or Symbol.Convert or Symbol.Toggle,
+            Text: Symbol.Add or Symbol.Subtract or Symbol.Multiply or Symbol.Divide or Symbol.Comma or Symbol.Store or Symbol.Close,
         });
     }
 
     /// <summary>
-    /// A power needs parentheses, with its base, before x², x⁻¹, or %, which would work on the exponent alone, and before
-    /// a number, whose digits would join it; also after <c>^</c> or <c>ˣ√</c>, which would take only the base.
+    /// A power needs parentheses, with its base, before x², x⁻¹, %, or a unit sign, which would work on the exponent
+    /// alone, and before a number, whose digits would join it; also after <c>^</c> or <c>ˣ√</c>, which would take only the base.
     /// </summary>
     private static bool CanPowerStandFree(Item[] items, int start, int place)
     {
         var before = SkipSigns(items, start);
         return !(before > 0 && items[before - 1] is Symbol { Text: Symbol.Power or Symbol.Root })
-            && !(place + 1 < items.Length && items[place + 1] is Symbol { IsNumberPart: true }
+            && !(place + 1 < items.Length && items[place + 1] is Symbol { IsNumberPart: true } or Symbol { IsUnit: true }
                 or Symbol { Text: Symbol.Square or Symbol.Percent or Symbol.Reciprocal });
     }
 

@@ -1,7 +1,7 @@
 namespace Calcseum.Ti30xPlus;
 
 /// <summary>
-/// Draws the screens: the home screen with the history, an error, the menus RESET, RECALL VAR, CLEAR VAR, and MODE, and
+/// Draws the screens: the home screen with the history, an error, the menus RESET, RECALL VAR, CLEAR VAR, MODE, and math, and
 /// MEMORY CLEARED. The calculator adds the signs of the modes.
 /// </summary>
 internal static class Screens
@@ -86,6 +86,7 @@ internal static class Screens
     {
         var message = error switch
         {
+            Ti30xError.Argument => "Argument",
             Ti30xError.DivisionByZero => "Division by 0",
             Ti30xError.Domain => "Domain",
             Ti30xError.ExpressionTooLong => "Expression is too long",
@@ -130,27 +131,63 @@ internal static class Screens
     }
 
     /// <summary>
-    /// RECALL VAR: the title inverted, then three items <c>n:v=value</c>, of which the chosen one has its number
-    /// inverted (p. 12). The colon of the last item shown is ↓ while more follow (p. 12, D28), that of the first one ↑
-    /// while more lie above (own choice). The value stands as it is shown, a fraction in one line (D28); one that is too
+    /// RECALL VAR: the title inverted, then three items <c>n:v=value</c> (p. 12). The value stands as it is shown, a fraction in one line (D28); one that is too
     /// wide is cut off with ▸ at the right, as a long entry of the history, or before its exponent (own choice).
     /// </summary>
     /// <param name="variables">The results of the eight variables.</param>
-    /// <param name="choice">The chosen variable, counted from 0.</param>
-    /// <param name="top">The first variable shown.</param>
-    public static Ti30xScreen RecallMenu(Picture picture, IReadOnlyList<Ti30xResult> variables, int choice, int top, bool second)
+    public static Ti30xScreen RecallMenu(Picture picture, IReadOnlyList<Ti30xResult> variables, ListChoice choice, bool second)
     {
         const string title = "RECALL VAR";
+        DotFont.Large.DrawText(picture, title, 0, 0);
+        picture.Invert(0, 0, title.Length * DotFont.Large.Width, LineHeight);
+        var items = variables.Select((result, item) => $"{Symbol.Variables[item]}={OneLine(result.Shown)}").ToList();
+        return Fixed(picture, [title, .. Items(picture, items, choice)], second);
+    }
+
+    /// <summary>
+    /// The menu math: its four tabs in the first line, the open one inverted, then three items as in RECALL VAR (p. 23).
+    /// </summary>
+    /// <param name="tab">The open tab, counted from 0.</param>
+    /// <returns>For tests, the open tab stands in <c>[ ]</c>.</returns>
+    public static Ti30xScreen MathMenu(Picture picture, int tab, ListChoice choice, bool second)
+    {
+        var titles = new List<string>();
+        var left = 0;
+        for (var i = 0; i < Ti30xPlus.MathMenu.Tabs.Length; i++)
+        {
+            var title = Ti30xPlus.MathMenu.Tabs[i].Title;
+            var width = DotFont.Large.DrawText(picture, InMenuPlaces(title), left, 0);
+            if (i == tab)
+            {
+                picture.Invert(left, 0, width, LineHeight);
+            }
+
+            titles.Add(i == tab ? $"[{title}]" : title);
+            left += width + DotFont.Large.Width;
+        }
+
+        var items = Ti30xPlus.MathMenu.Tabs[tab].Items.Select(item => item.Label).ToList();
+        return Fixed(picture, [string.Join(' ', titles), .. Items(picture, items, choice)], second);
+    }
+
+    /// <summary>In the menu math, ◂▸ takes one place, so that the four tabs fit in a line (p. 23).</summary>
+    private static string InMenuPlaces(string text) => text.Replace(Symbol.Toggle, $"{DotFont.ToggleInOnePlace}", StringComparison.Ordinal);
+
+    /// <summary>
+    /// The three items shown of a longer menu, below its title, of which the chosen one has its number inverted (p. 12).
+    /// The colon of the last item shown is ↓ while more follow (p. 12, 23, D28), that of the first one ↑ while more lie
+    /// above (own choice).
+    /// </summary>
+    /// <returns>The lines for tests, an item written whole.</returns>
+    private static List<string> Items(Picture picture, IReadOnlyList<string> items, ListChoice choice)
+    {
         var font = DotFont.Large;
-        font.DrawText(picture, title, 0, 0);
-        picture.Invert(0, 0, title.Length * font.Width, LineHeight);
-        var texts = new List<string> { title };
+        var texts = new List<string>();
         for (var line = 1; line <= MenuItems; line++)
         {
-            var item = top + line - 1;
-            var mark = line == 1 && top > 0 ? '↑' : line == MenuItems && item < variables.Count - 1 ? '↓' : ':';
-            var value = OneLine(variables[item].Shown);
-            var shown = $"{item + 1}{mark}{Symbol.Variables[item]}={value}";
+            var item = choice.Top + line - 1;
+            var mark = line == 1 && choice.Top > 0 ? '↑' : line == MenuItems && item < items.Count - 1 ? '↓' : ':';
+            var shown = $"{item + 1}{mark}{items[item]}";
             var lineTop = line * LineHeight;
             if (shown.Length > Width / font.Width)
             {
@@ -160,17 +197,17 @@ internal static class Screens
             }
             else
             {
-                font.DrawText(picture, shown, 0, lineTop);
+                font.DrawText(picture, InMenuPlaces(shown), 0, lineTop);
             }
 
             texts.Add(shown.Replace('⁻', '-').Replace('ᴇ', 'E'));
-            if (item == choice)
+            if (item == choice.Item)
             {
                 InvertNumber(picture, line);
             }
         }
 
-        return Fixed(picture, [.. texts], second);
+        return texts;
     }
 
     /// <summary>
@@ -235,7 +272,7 @@ internal static class Screens
 
     /// <summary>
     /// A shown result in one line of the normal font: <c>{1/3}</c> as <c>1/3</c>, <c>{1+√{2}/2}</c> as
-    /// <c>(1+√2)/2</c>, <c>2√{2}</c> as <c>2√2</c> (D28; the parentheses are an own choice).
+    /// <c>(1+√2)/2</c>, <c>2√{2}</c> as <c>2√2</c>, an angle of ▸DMS as it is (D28; the parentheses are an own choice).
     /// </summary>
     internal static string OneLine(Row row) => string.Concat(row.Items.Select(item => item switch
     {

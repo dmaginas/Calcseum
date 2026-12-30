@@ -9,11 +9,18 @@ namespace Calcseum.Ti30xPlus;
 /// <c>*</c> stands for ×; <c>◂▸</c> is the sign of the toggle, <c>→</c> that of sto→, and <c>↑</c> <c>↓</c> mark the
 /// items of a menu that lie above or below; <c>∠</c> and <c>θ</c> stand in the MODE menu; <c>√</c> is the root of a value
 /// in one line. Classic has the thick slash <c>⁄</c>, <c>␣</c>, <c>^</c>, <c>²</c>, and the parts of <c>ˣ√</c> and <c>⁻¹</c>.
+/// Behind an angle stand <c>°</c>, <c>′</c>, <c>″</c>, and <c>ʳ</c> and <c>ᵍ</c>, small and high in their places.
 /// </summary>
 internal sealed class DotFont
 {
     public const int GlyphColumns = 5;
     public const int GlyphRows = 7;
+
+    /// <summary>◂▸ in one place, as in the menu math (p. 23).</summary>
+    public const char ToggleInOnePlace = '\uE000';
+
+    /// <summary>⁻¹ in one place, as in the names of functions (p. 27).</summary>
+    public const char InverseInOnePlace = '\uE001';
 
     public static readonly DotFont Large = new(2, 12, 16, 1, 1);
     public static readonly DotFont Small = new(1, 6, 8, 0, 0);
@@ -55,6 +62,13 @@ internal sealed class DotFont
         ['ˣ'] = ["..#.#", "...#.", "..#.#", ".....", ".....", ".....", "....."],
         ['¹'] = [".#...", "##...", ".#...", ".#...", ".....", ".....", "....."],
         ['²'] = ["##...", "..#..", ".#...", "###..", ".....", ".....", "....."],
+        ['°'] = [".##..", "#..#.", "#..#.", ".##..", ".....", ".....", "....."],
+        ['′'] = ["..#..", "..#..", ".#...", ".....", ".....", ".....", "....."],
+        ['″'] = [".#.#.", ".#.#.", "#.#..", ".....", ".....", ".....", "....."],
+        ['ʳ'] = ["#.#..", "##.#.", "#....", "#....", ".....", ".....", "....."],
+        ['ᵍ'] = [".###.", "#..#.", ".###.", "...#.", ".##..", ".....", "....."],
+        [ToggleInOnePlace] = [".....", ".#.#.", "##.##", "##.##", "##.##", ".#.#.", "....."],
+        [InverseInOnePlace] = ["...#.", "..##.", "##.#.", "...#.", ".....", ".....", "....."],
         ['∠'] = [".....", "....#", "...#.", "..#..", ".#...", "#....", "#####"],
         ['θ'] = [".###.", "#...#", "#...#", "#####", "#...#", "#...#", ".###."],
         ['π'] = [".....", "#####", ".#.#.", ".#.#.", ".#.#.", ".#.#.", "#..#."],

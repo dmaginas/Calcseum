@@ -23,6 +23,9 @@ public class SharedCaseTests
     /// <summary>The 13 rows of the table Examples of the guidebook for story 12, one "then" in the case before it.</summary>
     private const int ExampleCasesOfStory12 = 12;
 
+    /// <summary>The 28 rows of the table Examples of the guidebook for story 9, the chains of "then" together.</summary>
+    private const int ExampleCasesOfStory9 = 9;
+
     [Theory]
     [MemberData(nameof(ReadCases))]
     public void ShowsTheScreensOfTheCases(string group, string source, string steps) =>
@@ -32,7 +35,7 @@ public class SharedCaseTests
         SharedCase.ReadAll(Cases).Select(row => new TheoryDataRow<string, string, string>(row.Group, row.Source, row.Steps));
 
     /// <summary>
-    /// INV-2: each case names its group and its source; the examples of the guidebook for the stories 1, 2, and 10 to 12 are
+    /// INV-2: each case names its group and its source; the examples of the guidebook for the stories 1, 2, and 9 to 12 are
     /// all there.
     /// </summary>
     [Fact]
@@ -47,6 +50,7 @@ public class SharedCaseTests
         Assert.True(cases.Count(row => row.Group == "REQ-14 Examples") >= ExampleCasesOfStory10);
         Assert.True(cases.Count(row => row.Group == "REQ-11 Examples") >= ExampleCasesOfStory11);
         Assert.True(cases.Count(row => row.Group == "REQ-04, 05 Examples") >= ExampleCasesOfStory12);
+        Assert.True(cases.Count(row => row.Group == "REQ-08, 09 Examples") >= ExampleCasesOfStory9);
     }
 
     /// <summary>INV-2: a case without a source, or with another field missing or added, fails while the file is read.</summary>

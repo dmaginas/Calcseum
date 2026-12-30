@@ -617,6 +617,25 @@ What no source shows, story 9 chose as follows. A test that relies on one names 
 - **Drawing:** each character of a function takes one place, ⁻¹ together one, and °, ′, ″, ʳ, and ᵍ one each. A parenthesis grows from its opening to its closing sign or to the end of its field. Our fraction 5√2 over 2 is narrower than that of the device, so `5√2/2◂▸` and 3.535533906 fit in one line; p. 27 shows two.
 - **Classic:** functions, signs, and the comma are the same. A fraction, mixed number, 1/x, or n-th root needs no parentheses beside a comma; before a unit sign it gets them, and so does a power: `(2^3)°`.
 
+The build added:
+
+- **One angle:** only a number that is typed as digits goes on with an angle; its `E` with a sign belongs to it. x², a power, or a reciprocal after the last sign counts for the whole angle: 1°30′² gives 2.25. A template takes the whole angle, 1°30′ n/d 2 gives 1°30′ over 2.
+- **▸DMS:** it stands just before `→v`, as the other conversions do, and works on the whole entry after an open parenthesis. `ans` gets what it would get without ▸DMS, so π▸DMS in RAD keeps π. Zeros are written: `0°20′0″`. The limit of 1E10 seconds counts after the rounding.
+- **Toggle of an angle:** ◂▸≈ adds the line `1°30′0″◂▸` with 1.5. enter on the empty line after it evaluates what the line shows, so it gives 3 over 2, as 1.5◂▸ does.
+- **RECALL VAR:** an angle of ▸DMS stands there with its signs and is pasted so; pasted under another unit, it is converted, while the variable in an entry keeps its number.
+- **Menu of math:** after 2nd, only 2nd [quit] works, as in the MODE menu. ◂▸ takes one place in the items too.
+- **Order of the errors:** the arguments are calculated first, so sin(1÷0,2) gives Division by 0. An empty argument is Syntax, also beside a wrong number of arguments.
+- **Mixed numbers:** enter puts no parentheses around a mixed number that is a whole argument of a function, also if enter closes the function.
+- **Growing parentheses:** they grow only around a template that is higher than a line, not around x², and only as high as their contents. The parentheses outside of them grow as well. The cursor covers a function whole, with its grown parenthesis.
+- **Text form:** for tests, the menu stands as `MATH NUM [DMS] R◂▸P`, the open tab in `[ ]`.
+- **Quarter turns behind a unit sign:** the rule for decimal numbers in RAD holds there too, so tan((π×0.5)ʳ) gives Domain in DEG as well. It holds only for decimal values.
+- **Exact coordinates:** multiples of π stay exact among themselves: R▸Pr(3π,4π) gives `5π`, P▸Ry(π,30) π over 2. If the sum of the squares in R▸Pr has more than 40 digits, only a rational root stays exact.
+- **R▸Pθ just below the negative x-axis:** an angle that rounds to −180° is shown as -180, for example R▸Pθ(-1,-1E-50).
+- **Digits behind a unit sign:** a function takes the angle before its unit sign, not the converted one with 13 digits: tan(89.9999°) gives the same in RAD as in DEG. A step between the sign and the function, except a negative sign, works with 13 digits.
+- **Very large angles with ▸DMS:** if the angle in degrees leaves the range, the result stays decimal too, as from 1E10 seconds on. `ans` keeps its exact value there.
+- **Nesting:** at most 50 parentheses and functions can stand inside each other; one more gives Expression is too long.
+- **Overflow of angles:** a unit sign whose converted angle leaves the range gives Overflow, as 1E99ʳ in DEG, and so does tan very near a quarter turn.
+
 ## Readings of the device
 
 Each reading starts with clear and the default settings. Until a reading is entered here, no test may state its result. All readings for story 1 were entered on 2026-12-29; those for story 2 also on 2026-12-29. D27 to D32 for story 10 were entered on 2026-12-29; the owner ended the readings there, and what they leave open is an own choice of story 10. On 2026-12-30, the owner decided to take no more readings at all: later stories rest on the guidebook and on own choices.

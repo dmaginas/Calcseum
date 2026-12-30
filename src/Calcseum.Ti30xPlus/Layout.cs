@@ -41,6 +41,10 @@ internal sealed class Layout(Row? cursorRow = null, int cursorPlace = 0, bool is
     /// <summary>The space between the whole number and the fraction of a mixed number.</summary>
     private const int MixedSpace = 2;
 
+    /// <summary>The columns of a parenthesis in a character: its ends, the steps beside them, and its long stroke.</summary>
+    private const int ParenthesisEnd = 3;
+    private const int ParenthesisStroke = 1;
+
     /// <summary>Where the cursor was drawn, once a box with it was drawn.</summary>
     public Area? CursorArea { get; private set; }
 
@@ -49,6 +53,7 @@ internal sealed class Layout(Row? cursorRow = null, int cursorPlace = 0, bool is
     public Box Row(Row row, DotFont font)
     {
         var boxes = row.Items.Select(item => Item(item, font)).ToList();
+        GrowParentheses(row, boxes, font);
         var hasCursor = row == cursorRow;
         if (row.Count == 0)
         {
@@ -91,9 +96,13 @@ internal sealed class Layout(Row? cursorRow = null, int cursorPlace = 0, bool is
 
         void MarkItem(Item item, Box box, int x, int middle)
         {
-            if (item is Symbol && !isInserting)
+            if (item is Symbol symbol && !isInserting)
             {
-                SetCursor(new Area(x, middle - font.Up, box.Width, font.Height), CursorForm.Block);
+                // The block covers the whole symbol, also a parenthesis that has grown.
+                var isParenthesis = symbol.IsOpen || symbol.Text == Symbol.Close;
+                var up = isParenthesis ? Math.Max(font.Up, box.Up) : font.Up;
+                var down = isParenthesis ? Math.Max(font.Down, box.Down) : font.Down;
+                SetCursor(new Area(x, middle - up, box.Width, up + down), CursorForm.Block);
             }
             else
             {
@@ -162,6 +171,68 @@ internal sealed class Layout(Row? cursorRow = null, int cursorPlace = 0, bool is
         }
     }
 
+    /// <summary>
+    /// A parenthesis that encloses a template is as high as its contents, if they are higher than a line (p. 24, 25, 27,
+    /// 28). It ends at its closing sign or, without one, at the end of its row.
+    /// </summary>
+    private static void GrowParentheses(Row row, List<Box> boxes, DotFont font)
+    {
+        var open = new Stack<int>();
+        for (var i = 0; i < row.Count; i++)
+        {
+            if (row[i] is Symbol { IsOpen: true })
+            {
+                open.Push(i);
+            }
+            else if (row[i] is Symbol { Text: Symbol.Close } && open.TryPop(out var start))
+            {
+                Grow(start, i);
+            }
+        }
+
+        while (open.TryPop(out var start))
+        {
+            Grow(start, row.Count);
+        }
+
+        void Grow(int start, int end)
+        {
+            var contents = Enumerable.Range(start + 1, end - start - 1).ToList();
+            if (!contents.Exists(place => row[place] is Template))
+            {
+                return;
+            }
+
+            var up = Math.Max(font.Up, contents.Max(place => boxes[place].Up));
+            var down = Math.Max(font.Down, contents.Max(place => boxes[place].Down));
+            if (up == font.Up && down == font.Down)
+            {
+                return;
+            }
+
+            var name = Shown(((Symbol)row[start]).Text)[..^1];
+            boxes[start] = Join(Text(name, font), Parenthesis(isOpen: true, up, down, font));
+            if (end < row.Count)
+            {
+                boxes[end] = Parenthesis(isOpen: false, up, down, font);
+            }
+        }
+    }
+
+    /// <summary>A parenthesis of this height, in the strokes of the character: two steps at each end.</summary>
+    private static Box Parenthesis(bool isOpen, int up, int down, DotFont font) => new(font.Width, up, down, (picture, left, middle) =>
+    {
+        var top = middle - up;
+        var height = up + down;
+        for (var y = 0; y < height; y++)
+        {
+            var step = Math.Min(y, height - 1 - y) / font.Scale;
+            var column = Math.Max(ParenthesisEnd - step, ParenthesisStroke);
+            column = isOpen ? column : DotFont.GlyphColumns - 1 - column;
+            picture.Fill(left + font.GlyphLeft + (column * font.Scale), top + y, font.Scale, 1);
+        }
+    });
+
     private void SetCursor(Area area, CursorForm form)
     {
         CursorArea = area;
@@ -188,6 +259,8 @@ internal sealed class Layout(Row? cursorRow = null, int cursorPlace = 0, bool is
         Ti30xPlus.Symbol.Divide => "/",
         Ti30xPlus.Symbol.Subtract => "-",
         Ti30xPlus.Symbol.Exponent => "ᴇ",
+        _ when symbol != Ti30xPlus.Symbol.Reciprocal =>
+            symbol.Replace(Ti30xPlus.Symbol.Reciprocal, $"{DotFont.InverseInOnePlace}", StringComparison.Ordinal),
         _ => symbol,
     };
 

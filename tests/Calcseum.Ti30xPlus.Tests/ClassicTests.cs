@@ -2,13 +2,19 @@ using System.Text.RegularExpressions;
 
 namespace Calcseum.Ti30xPlus.Tests;
 
-/// <summary>REQ-04, REQ-05, REQ-11: Classic, where it is not a case of the shared file.</summary>
+/// <summary>REQ-04, REQ-05, REQ-09, REQ-11: Classic, where it is not a case of the shared file.</summary>
 public class ClassicTests
 {
     /// <summary>Sets CLASSIC, from the home screen.</summary>
     private const string SetClassic = $"{ChooseClassic} clear";
 
     private const string ChooseClassic = "mode ▼ ▼ ▼ ▼ ▼ ▶ enter";
+
+    private static readonly System.Collections.Immutable.ImmutableArray<string> Functions =
+    [
+        "sin(", "sin⁻¹(", "sinh(", "sinh⁻¹(", "cos(", "cos⁻¹(", "tan(", "tan⁻¹(", "tanh(", Symbol.PolarToX, Symbol.PolarToY, Symbol.RectangularToR,
+        Symbol.RectangularToTheta,
+    ];
 
     private static readonly Func<char, Value> Variables = name => Value.Exact(Rational.FromInteger(name == 'x' ? 0 : -3));
 
@@ -58,8 +64,8 @@ public class ClassicTests
     }
 
     /// <summary>
-    /// The same for 5000 entries of a fixed random sequence, which also mix templates with symbols of Classic: each that
-    /// MathPrint can evaluate has the same result in one line.
+    /// The same for 5000 entries of a fixed random sequence, which also mix templates with symbols of Classic, functions,
+    /// and unit signs, in each angle unit: each that MathPrint can evaluate has the same result in one line.
     /// </summary>
     [Fact]
     public void RandomEntriesKeepTheirValueInOneLine()
@@ -69,13 +75,14 @@ public class ClassicTests
         for (var i = 0; i < 5_000; i++)
         {
             var entry = CreateRow(random, 3);
+            var unit = (AngleUnit)random.Next(3);
             var line = ClassicForm.Of(entry);
             Assert.DoesNotContain(line.Items, item => item is Template);
-            if (Evaluate(entry) is { } expected)
+            if (Evaluate(entry, unit) is { } expected)
             {
                 compared++;
-                var actual = Evaluate(line);
-                Assert.True(expected == actual, $"{entry.ToText()} is {expected}, but {line.ToText()} is {actual}");
+                var actual = Evaluate(line, unit);
+                Assert.True(expected == actual, $"{entry.ToText()} is {expected} in {unit}, but {line.ToText()} is {actual}");
             }
         }
 
@@ -103,6 +110,14 @@ public class ClassicTests
     [InlineData("2 xⁿ 3 ▶ 5", "(2^3)5")]
     [InlineData("2 xⁿ 3 ▶ x² xⁿ 2 ▶ 2nd %", "((2^3)²^2)%")]
     [InlineData("5 2nd 1/x", "1⁄5")]
+    [InlineData("2 xⁿ 3 ▶ math ▶ ▶ 1", "(2^3)°")]
+    [InlineData("n/d 1 ▼ 2 ▶ math ▶ ▶ 4", "(1⁄2)ʳ")]
+    [InlineData("n/d 1 ▼ 2 ▶ math ▶ ▶ 6", "1⁄2▸DMS")]
+    [InlineData("math ◀ 1 n/d 1 ▼ 2 ▶ 2nd , n/d 3 ▼ 4 ▶ )", "P▸Rx(1⁄2,3⁄4)")]
+    [InlineData("math ◀ 1 2 2nd , (−) n/d 3 ▼ 4 ▶ )", "P▸Rx(2,⁻3⁄4)")]
+    [InlineData("2 xⁿ 1 math ▶ ▶ 1 30 math ▶ ▶ 2 ▶ + 1", "2^1°30′+1")]
+    [InlineData("n/d sin 30 ▼ 2", "sin(30)⁄2")]
+    [InlineData("n/d 2 sin 30 ) ▼ cos 60 )", "(2sin(30))⁄cos(60)")]
     [InlineData("n/d", "⁄")]
     [InlineData("1 + n/d 2", "1+2⁄")]
     [InlineData("2nd √", "√()")]
@@ -189,11 +204,11 @@ public class ClassicTests
     }
 
     /// <summary>The result in one line, the error, or null for a syntax error.</summary>
-    private static string? Evaluate(Row entry)
+    private static string? Evaluate(Row entry, AngleUnit unit)
     {
         try
         {
-            var result = Evaluator.Evaluate(entry, Value.Exact(Rational.Create(2, 3)), Variables).Result;
+            var result = Evaluator.Evaluate(entry, Value.Exact(Rational.Create(2, 3)), Variables, unit).Result;
             return ClassicForm.Of(result.Shown).ToText();
         }
         catch (Ti30xException exception)
@@ -224,7 +239,11 @@ public class ClassicTests
             AddOperand(row, random, depth);
             for (var after = random.Next(6); after < 2; after++)
             {
-                string[] signs = [Symbol.Square, Symbol.Square, Symbol.Percent, Symbol.Reciprocal];
+                string[] signs =
+                [
+                    Symbol.Square, Symbol.Square, Symbol.Percent, Symbol.Reciprocal, Symbol.Degree, Symbol.Degree, Symbol.Minute, Symbol.Second,
+                    Symbol.Radian, Symbol.Gradian,
+                ];
                 if (depth > 0 && random.Next(2) == 0)
                 {
                     row.Add(new PowerTemplate(CreateRow(random, depth - 1)));
@@ -250,7 +269,7 @@ public class ClassicTests
     private static void AddOperand(Row row, Random random, int depth)
     {
         Row Field() => CreateRow(random, depth - 1);
-        switch (random.Next(depth > 0 ? 14 : 6))
+        switch (random.Next(depth > 0 ? 16 : 6))
         {
             case 4:
                 row.Add(new Symbol(random.Next(2) == 0 ? "x" : "y"));
@@ -285,6 +304,25 @@ public class ClassicTests
                 break;
             case 13:
                 row.Add(new ReciprocalTemplate(Field()));
+                break;
+            case 14 or 15:
+                // Now and then with a wrong number of arguments, and without the closing parenthesis.
+                var function = new Symbol(Functions[random.Next(Functions.Length)]);
+                var arguments = function.Function!.Value.Arguments + (random.Next(20) == 0 ? 1 : 0);
+                row.Add(function);
+                for (var i = 0; i < arguments; i++)
+                {
+                    foreach (var item in (i > 0 ? Field().Items.Prepend(new Symbol(Symbol.Comma)) : Field().Items).ToList())
+                    {
+                        row.Add(item.Clone());
+                    }
+                }
+
+                if (random.Next(5) > 0)
+                {
+                    row.Add(new Symbol(Symbol.Close));
+                }
+
                 break;
             default:
                 row.Add(new Symbol($"{random.Next(10)}"));

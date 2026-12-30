@@ -1,3 +1,5 @@
+using System.Collections.Frozen;
+
 namespace Calcseum.Ti30xPlus;
 
 /// <summary>A part of a row of the entry: a symbol or a template.</summary>
@@ -15,7 +17,8 @@ internal abstract class Item
 /// <summary>
 /// One character or word of the entry. <see cref="Text"/> is one of the constants: digits, the point, the operators,
 /// the parentheses, the postfix signs, the constants π, e, and i, the conversions at the end, → of sto→, the eight
-/// variables, and the symbols of Classic, which stand for the templates of MathPrint.
+/// variables, the functions with their open parenthesis, the comma, the unit signs of angles, and the symbols of Classic,
+/// which stand for the templates of MathPrint.
 /// </summary>
 internal sealed class Symbol(string text) : Item
 {
@@ -59,6 +62,49 @@ internal sealed class Symbol(string text) : Item
     /// <summary>The eight variables in the order of the multi-tap of the x key and of RECALL VAR (p. 6, 12, D27).</summary>
     public const string Variables = "xyztabcd";
 
+    /// <summary>Between two arguments of a function (p. 26).</summary>
+    public const string Comma = ",";
+
+    public const string Degree = "°";
+    public const string Minute = "′";
+    public const string Second = "″";
+
+    /// <summary>The raised r of the menu DMS: the angle before it is in radians (p. 23).</summary>
+    public const string Radian = "ʳ";
+
+    /// <summary>The raised g of the menu DMS: the angle before it is in grads (p. 23).</summary>
+    public const string Gradian = "ᵍ";
+
+    /// <summary>Shows an angle in degrees, minutes, and seconds, at the end of an entry (p. 10, 23).</summary>
+    public const string ConvertToDms = "▸DMS";
+
+    public const string PolarToX = "P▸Rx(";
+    public const string PolarToY = "P▸Ry(";
+    public const string RectangularToR = "R▸Pr(";
+    public const string RectangularToTheta = "R▸Pθ(";
+
+    /// <summary>The functions with the number of their arguments; each is one symbol with its open parenthesis (own choice).</summary>
+    private static readonly FrozenDictionary<string, (AngleFunction Function, int Arguments)> Functions =
+        new Dictionary<string, (AngleFunction, int)>
+        {
+            ["sin("] = (AngleFunction.Sin, 1),
+            ["sin⁻¹("] = (AngleFunction.ArcSin, 1),
+            ["sinh("] = (AngleFunction.Sinh, 1),
+            ["sinh⁻¹("] = (AngleFunction.ArSinh, 1),
+            ["cos("] = (AngleFunction.Cos, 1),
+            ["cos⁻¹("] = (AngleFunction.ArcCos, 1),
+            ["cosh("] = (AngleFunction.Cosh, 1),
+            ["cosh⁻¹("] = (AngleFunction.ArCosh, 1),
+            ["tan("] = (AngleFunction.Tan, 1),
+            ["tan⁻¹("] = (AngleFunction.ArcTan, 1),
+            ["tanh("] = (AngleFunction.Tanh, 1),
+            ["tanh⁻¹("] = (AngleFunction.ArTanh, 1),
+            [PolarToX] = (AngleFunction.PolarToX, 2),
+            [PolarToY] = (AngleFunction.PolarToY, 2),
+            [RectangularToR] = (AngleFunction.RectangularToR, 2),
+            [RectangularToTheta] = (AngleFunction.RectangularToTheta, 2),
+        }.ToFrozenDictionary();
+
     public string Text { get; } = text;
 
     public bool IsDigit => Text.Length == 1 && char.IsAsciiDigit(Text[0]);
@@ -66,8 +112,20 @@ internal sealed class Symbol(string text) : Item
     /// <summary>A digit, the point, or E: a part of a number.</summary>
     public bool IsNumberPart => IsDigit || Text is Point or Exponent;
 
-    /// <summary>A symbol that opens a parenthesis: <c>(</c> or <c>√(</c>.</summary>
-    public bool IsOpen => Text is Open or SquareRoot;
+    /// <summary>A symbol that opens a parenthesis: <c>(</c>, <c>√(</c>, or a function.</summary>
+    public bool IsOpen => Text is Open or SquareRoot || IsFunction;
+
+    /// <summary>A function such as <c>sin(</c>.</summary>
+    public bool IsFunction => Functions.ContainsKey(Text);
+
+    /// <summary>The function and the number of its arguments, if the symbol is one.</summary>
+    public (AngleFunction Function, int Arguments)? Function => Functions.TryGetValue(Text, out var function) ? function : null;
+
+    /// <summary>°, ′, ″, ʳ, or ᵍ behind an angle.</summary>
+    public bool IsUnit => Text is Degree or Minute or Second or Radian or Gradian;
+
+    /// <summary>▸f◂▸d, ◂▸, or ▸DMS, which stands only at the end of an entry.</summary>
+    public bool IsConversion => Text is Convert or Toggle or ConvertToDms;
 
     /// <summary>One of the eight variables x, y, z, t, a, b, c, d.</summary>
     public bool IsVariable => Text.Length == 1 && Variables.Contains(Text[0], StringComparison.Ordinal);

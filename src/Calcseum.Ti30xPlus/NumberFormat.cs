@@ -2,7 +2,7 @@ using System.Globalization;
 
 namespace Calcseum.Ti30xPlus;
 
-/// <summary>The unit of angles of the MODE menu; it is only set and shown until story 9.</summary>
+/// <summary>The unit of angles of the MODE menu, in which angles go in and come out (p. 23).</summary>
 public enum AngleUnit
 {
     Degree,

@@ -6,13 +6,16 @@ namespace Calcseum.Ti30xPlus;
 
 /// <summary>
 /// The result of an entry as the screen shows it: a reduced improper fraction (section Fractions), an exact root or
-/// multiple of π (section Exact results), or a decimal number of at most 10 digits (section Digits).
+/// multiple of π (section Exact results), an angle in degrees, minutes, and seconds, or a decimal number of at most 10
+/// digits (section Digits).
 /// </summary>
 /// <param name="Value">The whole value with its exact form, which the toggle shows in the other form.</param>
 /// <param name="Answer">What <c>ans</c> gets: an exact result stays exact, a decimal one gets 13 digits.</param>
 /// <param name="Shown">The result in the notation of the entry, which the screen lays out and enter in the history
-/// pastes: <c>{41/9}</c>, <c>2√{2}</c>, <c>{5π/6}</c>, <c>0.625</c>, <c>6.67E⁻11</c>.</param>
-/// <param name="IsExact">A fraction, a root, or a multiple of π is shown; false for a decimal or whole number.</param>
+/// pastes: <c>{41/9}</c>, <c>2√{2}</c>, <c>{5π/6}</c>, <c>0.625</c>, <c>6.67E⁻11</c>,
+/// <c>1°30′0″</c>.</param>
+/// <param name="IsExact">A fraction, a root, a multiple of π, or an angle of ▸DMS is shown: a form that the modes leave
+/// alone and that ◂▸≈ makes decimal. False for a decimal or whole number.</param>
 internal sealed record Ti30xResult(Value Value, Value Answer, Row Shown, bool IsExact)
 {
     /// <summary>The reduced denominator is at most 1000 (D5d).</summary>
@@ -20,6 +23,9 @@ internal sealed record Ti30xResult(Value Value, Value Answer, Row Shown, bool Is
 
     /// <summary>The value is below 1000 (D5f).</summary>
     private static readonly Rational FractionLimit = Rational.FromInteger(1000);
+
+    /// <summary>From 1E10 seconds on, an angle stays decimal (own choice).</summary>
+    private static readonly Rational SecondsLimit = Rational.PowerOfTen(10);
 
     private static readonly Rational LargestWholeAnswer = Rational.PowerOfTen(Ti30xNumber.Digits);
 
@@ -51,7 +57,7 @@ internal sealed record Ti30xResult(Value Value, Value Answer, Row Shown, bool Is
     }
 
     /// <summary>
-    /// ◂▸≈: an exact result becomes decimal; a decimal one becomes its exact form if it fits, else the fraction that
+    /// ◂▸≈: an exact result, or an angle of ▸DMS, becomes decimal; a decimal one becomes its exact form if it fits, else the fraction that
     /// ▸f◂▸d finds; a whole number stays (p. 8, D18).
     /// </summary>
     /// <exception cref="Ti30xException">Overflow.</exception>
@@ -83,13 +89,49 @@ internal sealed record Ti30xResult(Value Value, Value Answer, Row Shown, bool Is
             : Decimal(value);
     }
 
+    /// <summary>
+    /// ▸DMS: the same value and <c>ans</c>, shown in degrees, minutes, and seconds (p. 23, 24). The angle is rounded as a
+    /// number of seconds, to at most 10 digits and at most 6 decimals (own choice).
+    /// </summary>
+    /// <param name="unit">The unit of the value.</param>
+    /// <exception cref="Ti30xException">Overflow.</exception>
+    public Ti30xResult ToDms(AngleUnit unit)
+    {
+        const int digits = 10;
+        const int mostPlaces = 6;
+        Rational degrees;
+        try
+        {
+            degrees = Trigonometry.Convert(Value, unit, AngleUnit.Degree).Number;
+        }
+        catch (Ti30xException)
+        {
+            // In degrees the angle leaves the range, so it is far above the limit of the seconds.
+            return Decimal(Value) with { Answer = Answer };
+        }
+
+        var exact = degrees * Rational.FromInteger(3600);
+        var places = Math.Clamp(digits - 1 - (exact.IsZero ? 0 : exact.Magnitude()), 0, mostPlaces);
+        var seconds = Ti30xNumber.RoundToPlaces(exact, places).ToRational();
+        if (seconds.Abs() >= SecondsLimit)
+        {
+            return Decimal(Value) with { Answer = Answer };
+        }
+
+        var whole = BigInteger.Divide(BigInteger.Abs(seconds.Numerator), seconds.Denominator);
+        var rest = seconds.Abs() - Rational.FromInteger(whole - (whole % 60));
+        var text = $"{(seconds.Sign < 0 ? "-" : "")}{whole / 3600}{Symbol.Degree}{whole / 60 % 60}{Symbol.Minute}"
+            + $"{FormatFixed(Ti30xNumber.RoundToPlaces(rest, places))}{Symbol.Second}";
+        return this with { Shown = DigitRow(text), IsExact = true };
+    }
+
     /// <summary><c>i</c> alone (D25); <c>ans</c> stays as it was (own choice until story 5).</summary>
     public static Ti30xResult Imaginary(Value answer) =>
         new(answer, answer, new Row(new Symbol(Symbol.Imaginary)), IsExact: false) { CanToggle = false };
 
     /// <summary>
-    /// The result as the modes show it: a decimal or whole number in this form, from its 13 digits; an exact result and
-    /// <c>i</c> stay (REQ-11). The values stay in full.
+    /// The result as the modes show it: a decimal or whole number in this form, from its 13 digits; an exact result, an
+    /// angle of ▸DMS, and <c>i</c> stay (REQ-11, p. 24). The values stay in full.
     /// </summary>
     public Ti30xResult In(NumberFormat format) =>
         IsExact || !CanToggle ? this : this with { Shown = DigitRow(format.Format(Answer.Number)) };
