@@ -1,6 +1,6 @@
 # Behaviour of the TI-30X Plus MathPrint
 
-As of 2026-12-30. This document covers the stories 1, 2, and 9 to 13; each later story adds its sections. The user owns a device. The owner takes no more readings since 2026-12-30; what no source shows is an own choice of the story that needs it.
+As of 2026-12-30. This document covers the stories 1, 2, and 9 to 14; each later story adds its sections. The user owns a device. The owner takes no more readings since 2026-12-30; what no source shows is an own choice of the story that needs it.
 
 ## Sources, in the order of their rank
 
@@ -182,7 +182,8 @@ The message fills the screen, centred (D9, 2026-12-29): line 1 is `Error`, inver
 
 | Message | Cause |
 |---|---|
-| Argument | a function has the wrong number of arguments (story 9) |
+| Argument | a function has the wrong number of arguments (story 9); the lower bound of a sum or a product is above the upper one (story 14) |
+| Break | the on key ended the evaluation (story 14, see its own choice Long sums) |
 | Division by 0 | the entry divides by 0 |
 | Domain | ⁿ√y with n = 0, or y < 0 and n not an odd integer; 0 to the power 0; √ of a negative number; ln, log, or logBASE of 0 or less (story 13) |
 | Expression is too long | a pasted text exceeds the length of an entry |
@@ -693,6 +694,76 @@ The build added:
 - **Order of the errors:** in logBASE, the value is calculated before the base, in MathPrint and in Classic.
 - **Comma in a field:** e□ or logBASE with a comma in a field gives Syntax in MathPrint. In one line, the comma counts as one of the function, so there it can give Argument.
 - **Drawing in a small field:** in an exponent or a part of a fraction, the base of logBASE also starts at the middle line; it reaches below the small line there. The parentheses of logBASE grow only with the value, by the rule of story 9.
+
+## Keys of story 14
+
+| Key | Function |
+|---|---|
+| math 1 to 6 | MATH: ▸n/d◂▸Un/d, lcm(, gcd(, ▸Pfactor, sum(, prod( (p. 7, 20, 21) |
+| math ▶ 1 to 8 | NUM: abs(, round(, iPart(, fPart(, int(, min(, max(, mod( (p. 7, 21, 22) |
+
+## Menus MATH and NUM (p. 10, 15 to 17, 20 to 22, 62)
+
+- ▸n/d◂▸Un/d at the end of an entry changes between an improper fraction and a mixed number. It has level 12, as ▸f◂▸d has (p. 10, 15). In Classic, the mixed number is `4␣1/2` (p. 17).
+- lcm(a,b) is the least common multiple, gcd(a,b) the greatest common divisor (p. 20).
+- ▸Pfactor shows the prime factors of a number, with `*` between them. It is valid only at the end of an entry on the home screen (p. 10, 20, 21).
+- sum( and prod( are templates in MathPrint: Σ or Π with the upper bound above it and `x=` with the lower bound below it, in the small font, then the expression in parentheses that belong to the template and grow with it. The cursor starts in the lower bound; ▶ goes to the upper one, then into the expression (p. 21).
+- In Classic they are sum(expression,variable,lower,upper) and prod(expression,variable,lower,upper) (p. 21).
+- A lower bound above the upper one gives Argument (p. 62).
+- abs( is a template in MathPrint, the value between two bars; its result can be exact (p. 22). In Classic it is abs(value) (p. 21).
+- round(value,decimals) rounds to a number of decimals: 1.245 to `1.2`, 1.255 to `1.3` (p. 21, 22).
+- iPart(value) is the whole part, fPart(value) the part behind the point, int(value) the largest whole number that is not above the value (p. 21, 22).
+- min(a,b) and max(a,b) give the smaller and the larger one of two numbers, mod(a,b) the rest of a ÷ b (p. 22).
+
+## Examples of the guidebook for story 14
+
+Default settings. Each row starts with clear unless it says "then".
+
+| Keys | Entry on the screen | Result | Page |
+|---|---|---|---|
+| 9 n/d 2 ▶ math 1 enter | 9 over 2▸n/d◂▸Un/d | 4 1/2 | 16, 21 |
+| CLASSIC: 9 n/d 2 math 1 enter | 9/2▸n/d◂▸Un/d | 4␣1/2, in the next line | 17 |
+| math 2 6 2nd [,] 9 ) enter | lcm(6,9) | 18 | 21 |
+| math 3 18 2nd [,] 33 ) enter | gcd(18,33) | 3 | 21 |
+| 253 math 4 enter | 253▸Pfactor | 11*23, in the next line | 21 |
+| math 5 1 ▶ 4 ▶ x × 2 enter | Σ from x=1 to 4 of (x*2) | 20 | 21 |
+| math 6 1 ▶ 5 ▶ 1 n/d x ▶ ▶ enter | Π from x=1 to 5 of (1 over x) | 1 over 120 | 21 |
+| math ▶ 1 (−) 2nd [√] 5 enter | -√5 between bars | √5 | 22 |
+| math ▶ 2 1.245 2nd [,] 1 ) enter | round(1.245,1) | 1.2, in the next line | 22 |
+| then ▲ ▲ enter ◀ ◀ ◀ ◀ ◀ 5 enter | round(1.255,1) | 1.3, in the next line | 22 |
+| 4.9 sto→ x enter | 4.9→x | 4.9 | 22 |
+| then math ▶ 3 x ) enter | iPart(x) | 4 | 22 |
+| then math ▶ 4 x ) enter | fPart(x) | 0.9 | 22 |
+| math ▶ 5 (−) 5.6 ) enter | int(-5.6) | -6 | 22 |
+| math ▶ 6 4 2nd [,] (−) 5 ) enter | min(4,-5) | -5 | 22 |
+| then math ▶ 7 .6 2nd [,] .7 ) enter | max(.6,.7) | 0.7 | 22 |
+| math ▶ 8 17 2nd [,] 12 ) enter | mod(17,12) | 5 | 22 |
+| then ▲ ▲ enter ◀ ◀ 6 enter | mod(17,16) | 1 | 22 |
+
+The picture of the row with Π shows the indicator SCI, which the keys do not set; the fraction is the same with it.
+
+## Own choices of story 14
+
+What no source shows, story 14 chose as follows. A test that relies on one names it as `Own choice`.
+
+- **Typing from the menu:** ▸n/d◂▸Un/d and ▸Pfactor on an empty line put `ans` before them, all others do not. The functions are symbols with an open parenthesis, as sin( is. The templates abs, sum, and prod count for the four levels, and are put before the character under the cursor and refused as every template is.
+- **▸n/d◂▸Un/d:** a result that is a fraction above 1 or below −1 is shown as a mixed number, and the sign stands before the whole number. If the entry is nothing but a mixed number, or nothing but `ans` after a result shown as one, its improper fraction is shown. Every other result stays: a proper fraction, a whole or a decimal number, a root, a multiple of π. The limits of a fraction apply to the improper one, so ÷ without a fraction template stays decimal.
+- **▸Pfactor:** equal factors are a power, raised in MathPrint and with `^` in Classic: 72 gives 2³*3². A prime number and 1 give themselves. A value that is no whole number from 1 to 9999999999 gives Domain.
+- **After both conversions:** `ans` and →x get the value, not its form. SCI, ENG, and FIX leave the form alone. ◂▸≈ shows the decimal number, for ▸Pfactor the number itself. The history and RECALL VAR paste what is shown; RECALL VAR shows `4␣1/2` and `2^3*3^2`. Only one conversion may stand at the end, just before `→x` if there is one; elsewhere it gives Syntax.
+- **Wide results:** factors that are wider than the line are cut off at the right with ▸, as a long entry is; a paste takes them whole.
+- **lcm and gcd:** both values are whole numbers of 0 or more, else Domain. gcd(0,5) is 5, gcd(0,0) is 0, and lcm with 0 is 0. An lcm outside of the range gives Overflow.
+- **Variable of a sum:** it is always x in the template. In Classic, the second argument is one of the eight variables and nothing else, else Syntax. In the expression, the variable stands for the running whole number; the stored variable keeps its value, and the bounds see the stored one. In a sum inside a sum, the inner x hides the outer one.
+- **Bounds:** they are whole numbers, also below 0, else Domain. A bound with a point makes the result decimal.
+- **Terms:** they are added or multiplied with the rules of + and ×, so exact terms give an exact result: 1 over x from 1 to 4 gives 25 over 12. A decimal result is rounded to 13 digits only once, at the end. More than 50 different roots make a sum decimal.
+- **Long sums:** the calculator has no clock and the key on ends nothing here, so an entry evaluates at most 10000 terms, those of nested sums multiplied. One more gives Break, the message of the guidebook for an evaluation that was ended.
+- **round:** the number of decimals is a whole number from 0 to 9, as in FIX, else Domain. Ties go away from zero. The result is a decimal number, also for a fraction or a root.
+- **iPart, fPart, int:** iPart cuts towards zero, so iPart(-5.6) is -5 and fPart(-5.6) is -0.6. fPart is the value minus its iPart by the rules of −: fPart(7 over 2) is 1 over 2, fPart(√5) is -2+√5.
+- **mod:** a − b × int(a ÷ b), so the result has the sign of b: mod(-17,12) is 7. The values need not be whole: mod(7 over 2,1) is 1 over 2. b = 0 gives Division by 0.
+- **Exact values:** abs, min, max, iPart, fPart, int, mod, lcm, and gcd keep an exact value exact. If one value is decimal, the result is decimal: min(1 over 2,.7) gives `0.5`.
+- **Errors:** Argument for a wrong number of arguments, also of sum( and prod(. Syntax for an empty field or argument and for i, until story 5. The bounds are evaluated before the expression, also in Classic.
+- **From MathPrint into one line:** the templates become `abs(…)`, `sum(…,x,lower,upper)`, and `prod(…,x,lower,upper)`, without parentheses around them.
+- **Drawing:** a bar of abs takes one place and is as high as the value. Σ and Π take one place of the normal font, with the bounds centred above and below. Each character of a function takes one place, and so does ◂▸: ▸n/d◂▸Un/d takes nine.
+- **Text form:** for tests, `|⁻√{5}|`, `Σ_{1}^{4}(x*2)`, and `Π_{1}^{5}({1/x})`; in Classic as on the screen.
 
 ## Readings of the device
 
