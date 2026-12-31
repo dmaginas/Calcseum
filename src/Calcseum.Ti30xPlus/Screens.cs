@@ -4,7 +4,7 @@ namespace Calcseum.Ti30xPlus;
 
 /// <summary>
 /// Draws the screens: the home screen with the history, the data editor, an error, the menus RESET, RECALL VAR, CLEAR VAR,
-/// RANDOM, MODE, math, those of the data editor and of the statistics, the setup screen, StatVars, the pages of OPS and of DISTR, and MEMORY CLEARED. The function table has a file of its own. The calculator adds the signs of the modes.
+/// RANDOM, MODE, math, those of the data editor and of the statistics, the setup screen, StatVars, the pages of OPS and of DISTR, and MEMORY CLEARED. The function table has a file of its own, with the page of the stored operation. The calculator adds the signs of the modes.
 /// </summary>
 internal static partial class Screens
 {
@@ -28,6 +28,9 @@ internal static partial class Screens
 
     /// <summary>A result stands beside its entry if two places stay free between them (p. 42, section Room for a result).</summary>
     private const int ResultSpace = 24;
+
+    /// <summary>The free place between the counter of 2nd [op] and the result (section Measures of the stored operation).</summary>
+    private const int CounterSpace = 12;
 
     /// <summary>The upright lines beside L2 and L3 and the line across above the edit line (section Measures of the data editor).</summary>
     private const int SecondListLine = 63;
@@ -93,7 +96,7 @@ internal static partial class Screens
 
     /// <summary>
     /// The history and the entry, from the top; the oldest content moves out at the top, also by a part of a line
-    /// (p. 8, 13). In the history, the marked entry or result is shown inverted and kept in view (own choice).
+    /// (p. 8, 13). Directly after 2nd [op], no empty line stands below its result (p. 45). In the history, the marked entry or result is shown inverted and kept in view (own choice).
     /// </summary>
     /// <param name="hasHiddenPairs">clear on an empty line hid older pairs, which ▲ still reaches.</param>
     /// <param name="marked">The marked pair, counted from the first one shown, and whether its entry is marked.</param>
@@ -109,7 +112,10 @@ internal static partial class Screens
         }
 
         var layout = marked is null ? new Layout(entry.Row, entry.Place, entry.IsInserting, isClassic) : new Layout(isClassic: isClassic);
-        lines.Add(EntryLine(layout, layout.Row(entry.Top, DotFont.Large), entry.Top.ToText(), DotFont.Large));
+        if (!entry.IsEmpty || marked is not null || pairs is not [.., { Count: not null }])
+        {
+            lines.Add(EntryLine(layout, layout.Row(entry.Top, DotFont.Large), entry.Top.ToText(), DotFont.Large));
+        }
 
         var total = lines.Sum(line => line.Height);
         var scroll = Math.Max(0, total - Ti30xScreen.Height);
@@ -170,6 +176,7 @@ internal static partial class Screens
             Ti30xError.Mean => ["Mean:", "Enter mu>0", ""],
             Ti30xError.MemoryLimit => ["Memory limit", "reached", ""],
             Ti30xError.NothingCalculated => ["Calculate", "1-Var,2-Var Stat", "or a regression."],
+            Ti30xError.OperationNotDefined => ["[2nd][set op]:", "Operation", "is not defined."],
             Ti30xError.Overflow => ["", "Overflow", ""],
             Ti30xError.Probability => ["Probability:", "Enter 0≤p≤1", ""],
             Ti30xError.Statistics => ["", "Statistics", ""],
@@ -937,7 +944,8 @@ internal static partial class Screens
 
     /// <summary>
     /// An entry and its result: in one line if there is room, else the result at the right of the next line. An entry
-    /// that is too long is cut off with ▸ at the right (p. 24), and so are prime factors (own choice).
+    /// that is too long is cut off with ▸ at the right (p. 24), and so are prime factors (own choice). The counter of 2nd [op]
+    /// takes room as a part of the result; if both are wider than a line, only the result is shown (own choice).
     /// </summary>
     /// <param name="markedEntry">True if the entry is marked, false if the result is, null if neither.</param>
     private static void AddPair(List<Line> lines, HistoryPair pair, bool? markedEntry)
@@ -945,8 +953,19 @@ internal static partial class Screens
         var entry = new Layout(isClassic: pair.IsClassic).Row(pair.Entry, DotFont.Large);
         var result = Layout.Result(pair.Result);
         var text = pair.Entry.ToText();
-        var shownWidth = Math.Min(entry.Width, Width);
+        var resultText = pair.Result.Text;
         var resultWidth = Math.Min(result.Width, Width);
+        if (pair.Count is { } count)
+        {
+            var counter = $"n={count}";
+            var counted = Layout.Join(Counter(counter), result);
+            if (counted.Width <= Width)
+            {
+                (result, resultText) = (counted, $"{counter} {resultText}");
+            }
+        }
+
+        var shownWidth = Math.Min(entry.Width, Width);
         var resultArea = new Area(Width - resultWidth, 0, resultWidth, 0);
         if (entry.Width + ResultSpace + result.Width <= Width)
         {
@@ -958,7 +977,7 @@ internal static partial class Screens
                 false => resultArea,
                 null => (Area?)null,
             };
-            lines.Add(new Line(up + down, $"{text}|{pair.Result.Text}", marked, (picture, top) =>
+            lines.Add(new Line(up + down, $"{text}|{resultText}", marked, (picture, top) =>
             {
                 entry.DrawAt(picture, 0, top + up);
                 result.DrawAt(picture, Width - result.Width, top + up);
@@ -973,8 +992,17 @@ internal static partial class Screens
 
         var resultUp = Math.Max(DotFont.Large.Up, result.Up);
         var resultHeight = resultUp + Math.Max(DotFont.Large.Down, result.Down);
-        lines.Add(new Line(resultHeight, $"|{pair.Result.Text}", markedEntry == false ? resultArea : null, (picture, top) =>
-            DrawCut(picture, result, Width - resultWidth, top, resultUp, resultHeight)));
+        lines.Add(new Line(resultHeight, $"|{resultText}", markedEntry == false ? resultArea : null, (picture, top) =>
+            DrawCut(picture, result, Width - Math.Min(result.Width, Width), top, resultUp, resultHeight)));
+    }
+
+    /// <summary>The counter with the free place behind it; its characters end in the same row as those of the result.</summary>
+    private static Box Counter(string text)
+    {
+        var (font, line) = (DotFont.Editor, DotFont.Large);
+        var top = line.GlyphTop + (DotFont.GlyphRows * line.Scale) - font.GlyphTop - (DotFont.GlyphRows * font.Scale);
+        return new Box((text.Length * font.Width) + CounterSpace, line.Up, line.Down, (picture, left, middle) =>
+            font.DrawText(picture, text, left, middle - line.Up + top));
     }
 
     /// <summary>Draws a line; one that is wider than the picture is cut off with ▸ in the last place.</summary>

@@ -491,6 +491,28 @@ public class Ti30xWindowTests
         Assert.Contains("f(2)|68", Screen(window).Lines);
     }
 
+    /// <summary>REQ-19 (G p. 45): clicks store +35 and apply it eight times from 0 on; the last line shows 245+35, n=8, and 280.</summary>
+    [AvaloniaFact]
+    public void ClicksRepeatAStoredOperation()
+    {
+        var window = Open();
+        Click(window, Ti30xKey.Second, Ti30xKey.Multiply);
+        Assert.Equal(["op=", "", "Enter operation.", "Set op:[enter] ↓"], Screen(window).Lines);
+        Click(window, Ti30xKey.Clear, Ti30xKey.Add, Ti30xKey.Digit3, Ti30xKey.Digit5);
+        Assert.Equal(["op=+35 ↓"], Screen(window).Lines);
+        Click(window, Ti30xKey.Enter);
+        Assert.Equal(["Operation set!", "[2nd][op] pastes", "to Home Screen."], Screen(window).Lines);
+
+        Click(window, Ti30xKey.Digit0);
+        for (var i = 0; i < 8; i++)
+        {
+            Click(window, Ti30xKey.Second, Ti30xKey.CloseParenthesis);
+        }
+
+        Assert.Equal(["140+35|n=5 175", "175+35|n=6 210", "210+35|n=7 245", "245+35|n=8 280"], Screen(window).Lines);
+        Assert.Null(Screen(window).Cursor);
+    }
+
     /// <summary>Each kind of screen is drawn; a character without a drawing would end the app.</summary>
     [AvaloniaFact]
     public void EachScreenCanBeDrawn()
@@ -567,6 +589,11 @@ public class Ti30xWindowTests
                 Ti30xKey.Data, Ti30xKey.Digit1, Ti30xKey.Divide, Ti30xKey.Digit3, Ti30xKey.Enter,
                 Ti30xKey.Data, Ti30xKey.Left, Ti30xKey.Digit4, Ti30xKey.Enter, Ti30xKey.Enter,
             ],
+            [Ti30xKey.Second, Ti30xKey.Multiply],
+            [Ti30xKey.Second, Ti30xKey.Multiply, Ti30xKey.Add, Ti30xKey.Digit3],
+            [Ti30xKey.Second, Ti30xKey.Multiply, Ti30xKey.Add, Ti30xKey.Digit3, Ti30xKey.Enter],
+            [Ti30xKey.Second, Ti30xKey.Multiply, Ti30xKey.Add, Ti30xKey.Digit3, Ti30xKey.Enter, Ti30xKey.Second, Ti30xKey.CloseParenthesis],
+            [Ti30xKey.Second, Ti30xKey.CloseParenthesis],
             [Ti30xKey.Table],
             [Ti30xKey.Table, Ti30xKey.Digit1],
             [Ti30xKey.Table, Ti30xKey.Digit1, Ti30xKey.Digit1, Ti30xKey.Fraction, Ti30xKey.Variable, Ti30xKey.Enter, Ti30xKey.Enter],

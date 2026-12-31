@@ -1,6 +1,6 @@
 # Behaviour of the TI-30X Plus MathPrint
 
-As of 2026-12-31. This document covers the stories 1 to 4 and 9 to 20; each later story adds its sections. The user owns a device. The owner takes no more readings since 2026-12-30; what no source shows is an own choice of the story that needs it.
+As of 2026-12-31. This document covers the stories 1 to 4 and 9 to 21; each later story adds its sections. The user owns a device. The owner takes no more readings since 2026-12-30; what no source shows is an own choice of the story that needs it.
 
 ## Sources, in the order of their rank
 
@@ -1591,6 +1591,18 @@ What no source shows, story 21 chose as follows. A test that relies on one names
 - **History:** the mark covers the entry or the result, not the counter. A pasted entry has no counter and holds the shown digits of the last result; so does enter on the empty line, which evaluates the line again.
 - **Errors:** after an error, clear shows the whole entry with the text of the operation, and with `ans` in the place of the last result. If this entry is then evaluated with enter, it gets no counter. A line that gets too long shows Expression is too long; after it and after `is not defined.`, clear shows the entry as it was.
 - **Text form:** `<op=*2+3 ↓>`, `<op=; ; Enter operation.; Set op:[enter] ↓>`, `<Operation set!; [2nd][op] pastes; to Home Screen.>`, and for a line with its counter `[4*2+3|n=1 11]`.
+
+The build added:
+
+- **Parentheses around the last result:** a sum gets them before everything except +, −, →, and a conversion; a product and a negative result before x², x□, and !, a product also before x⁻¹, nCr, and nPr. Before % and a unit sign, a product and a negative result need none, because the value is the same: -5%. The fractions `1⁄2` and the powers `2^3` of Classic follow the order of operations in the same way: (1⁄2)². In CLASSIC, a fraction also gets the parentheses of the section From MathPrint into one line.
+- **After i:** `ans` keeps its value (story 2), and the line shows this value and not i: 5+1.
+- **CLASSIC:** the whole line comes into one line, so that a power finds its base: x□ 2 ▶ x² as the operation gives (3^2)² behind 3. If the entry still holds a template from MATHPRINT, it comes into one line too.
+- **Mixed numbers:** one in the operation gets the parentheses that enter adds; the last result keeps its form without them.
+- **Too long:** both lines count, the one with `ans` and the one with the shown digits. This is checked before anything is evaluated. An entry with more than 50 open parentheses stays as it was too.
+- **Counter:** storing the same text again also starts it at 1. After an error of 2nd [op] on an empty line, two times clear and 2nd [op] go on counting, because the history has no new line; but a newly stored operation starts at 1 with its first result, also if an error came before it. Beside a fraction, the counter stands in the row of a number.
+- **Empty line:** if ▲ marks a result, the empty line is there again, and the screen moves up by it. A removed operation or a visit to a menu does not bring it back.
+- **Error message:** `is not defined.` ends insert and puts the cursor at the end of the entry, as every error does.
+- **Characters:** [ and ] are drawn in our own font.
 
 ## Readings of the device
 

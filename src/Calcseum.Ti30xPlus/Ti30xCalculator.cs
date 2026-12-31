@@ -4,11 +4,11 @@ namespace Calcseum.Ti30xPlus;
 
 /// <summary>
 /// The TI-30X Plus MathPrint after its guidebook and the readings of the device (ti30x-behaviour.md), as far as the
-/// stories 1 to 4 and 9 to 20 of its epic go: the entry in MathPrint and in Classic, the order of operations, the history,
+/// stories 1 to 4 and 9 to 21 of its epic go: the entry in MathPrint and in Classic, the order of operations, the history,
 /// fractions, powers, and roots, exact roots and multiples of π, the toggle ◂▸≈, the eight variables with sto→, RECALL VAR, and CLEAR VAR,
 /// the MODE menu with the angle unit, SCI, ENG, FIX, and CLASSIC, the trigonometric and hyperbolic functions with the
 /// tabs DMS and R◂▸P of the menu math, logarithms and powers of e and 10, the tabs MATH and NUM, and factorials, combinations,
-/// permutations, random numbers, the data editor with its three lists, their formulas, and their sorts, sequences, and sums, the statistics of one or two of them, nine regressions, the distributions, and the functions f(x) and g(x) with their table. The keys of later stories do
+/// permutations, random numbers, the data editor with its three lists, their formulas, and their sorts, sequences, and sums, the statistics of one or two of them, nine regressions, the distributions, the functions f(x) and g(x) with their table, and the stored operation. The keys of later stories do
 /// nothing. It has no clock, no random source, and no state outside itself (INV-3).
 /// </summary>
 public sealed class Ti30xCalculator
@@ -79,6 +79,12 @@ public sealed class Ti30xCalculator
     /// <summary>The table while it is open.</summary>
     private FunctionTable? _table;
 
+    /// <summary>The text of 2nd [set op], as it was typed; empty without one.</summary>
+    private Row _operation = new();
+
+    /// <summary>The operation was stored after 2nd [op] gave its last result, so that the counter starts again (own choice).</summary>
+    private bool _isOperationNew;
+
     /// <summary>The chosen item of the menu NAMES.</summary>
     private ListChoice _nameChoice;
 
@@ -101,6 +107,9 @@ public sealed class Ti30xCalculator
     private int _shownFrom;
 
     private Value _answer = Value.Exact(Rational.Zero);
+
+    /// <summary><c>ans</c> as the last result showed it, for the line of 2nd [op].</summary>
+    private Row _shownAnswer = Ti30xResult.DigitRow("0");
 
     /// <summary>The last result as it is shown, for ◂▸≈; null before the first one and after <c>i</c>.</summary>
     private Ti30xResult? _last;
@@ -141,6 +150,9 @@ public sealed class Ti30xCalculator
         StatSetup,
         StatVars,
         TableMenu,
+
+        /// <summary>Operation set! until the next key (p. 65).</summary>
+        OperationSet,
     }
 
     private enum Opened
@@ -152,6 +164,9 @@ public sealed class Ti30xCalculator
         /// <summary>The page of f(x) or g(x).</summary>
         Function,
         Table,
+
+        /// <summary>The page of the stored operation.</summary>
+        Operation,
     }
 
     private enum Typed
@@ -170,8 +185,8 @@ public sealed class Ti30xCalculator
         /// <summary>The chosen field of a page; until then, the page keeps its text.</summary>
         Field,
 
-        /// <summary>The text of f(x) or g(x), as long as its page is open.</summary>
-        Function,
+        /// <summary>The text of f(x), g(x), or the stored operation, as long as its page is open.</summary>
+        Text,
     }
 
     /// <summary>The edit line is in use: the data editor, a page, or the table is open. The entry of the home screen waits then.</summary>
@@ -180,8 +195,8 @@ public sealed class Ti30xCalculator
     /// <summary>The entry that keys type into: that of the home screen, or the edit line of the data editor and of the pages.</summary>
     private Entry Entry => UsesEditLine ? _editLine : _homeEntry;
 
-    /// <summary>Keys type the symbols of Classic: CLASSIC is set, or they type into the edit line (own choice), but not on the page of a function (p. 50).</summary>
-    private bool TypesClassic => _settings.IsClassic || (UsesEditLine && _opened != Opened.Function);
+    /// <summary>Keys type the symbols of Classic: CLASSIC is set, or they type into the edit line (own choice), but not on the page of a function (p. 50) or of the stored operation.</summary>
+    private bool TypesClassic => _settings.IsClassic || (UsesEditLine && _opened is not (Opened.Function or Opened.Operation));
 
     public Ti30xScreen Screen { get; private set; }
 
@@ -194,6 +209,17 @@ public sealed class Ti30xCalculator
         // Any key ends the multi-tap; the key that started it goes on with it.
         var tapping = _multiTap;
         _multiTap = null;
+        if (_mode == Mode.OperationSet)
+        {
+            // Any key closes the message and works at once (p. 44, 65); enter and clear only close it (own choice).
+            _mode = Mode.Home;
+            if (key is Ti30xKey.Enter or Ti30xKey.Clear)
+            {
+                Screen = BuildScreen();
+                return;
+            }
+        }
+
         if (key == Ti30xKey.Second && _mode != Mode.MemoryCleared)
         {
             // 2nd pressed again takes 2nd back (p. 2).
@@ -321,8 +347,8 @@ public sealed class Ti30xCalculator
                 case (Opened.Home, _):
                     PressAtHome(key, isSecond);
                     break;
-                case (Opened.Function, _):
-                    PressInFunction(key, isSecond);
+                case (Opened.Function or Opened.Operation, _):
+                    PressOnTextPage(key, isSecond);
                     break;
                 case (Opened.Table, _) when _table is { } table:
                     PressInTable(table, key, isSecond);
@@ -394,6 +420,12 @@ public sealed class Ti30xCalculator
             case (Ti30xKey.Mode, true):
                 // 2nd [quit] on the home screen leaves it as it is (own choice).
                 Entry.IsInserting = false;
+                break;
+            case (Ti30xKey.Multiply, true):
+                OpenOperation();
+                break;
+            case (Ti30xKey.CloseParenthesis, true):
+                ApplyOperation();
                 break;
             case (Ti30xKey.Up, true):
                 // 2nd ▲ goes to the history also from a denominator.
@@ -1312,7 +1344,7 @@ public sealed class Ti30xCalculator
 
     /// <summary>
     /// FUNCTION TABLE works as RECALL VAR: 1 opens the page of f(x), 2 and 3 type f( and g( (p. 49, 51). On a page of OPS or
-    /// DISTR, 1 does nothing (own choice).
+    /// DISTR and on that of the stored operation, 1 does nothing (own choice).
     /// </summary>
     private void PressInTableMenu(Ti30xKey key, bool isSecond)
     {
@@ -1350,7 +1382,7 @@ public sealed class Ti30xCalculator
         {
             if (item == 0)
             {
-                if (_pages is null or TableSetup)
+                if (_pages is null or TableSetup && _opened != Opened.Operation)
                 {
                     _mode = Mode.Home;
                     OpenFunction(0);
@@ -1374,16 +1406,16 @@ public sealed class Ti30xCalculator
     {
         CloseEditor();
         _homeEntry.IsInserting = false;
-        (_opened, _function, _typed) = (Opened.Function, function, Typed.Function);
+        (_opened, _function, _typed) = (Opened.Function, function, Typed.Text);
         _editLine.Set(_functions[function].Clone());
         _editLine.MoveToStart();
     }
 
     /// <summary>
-    /// The page of f(x) or g(x), an entry in the set mode: enter and ▼ go on (p. 40, 50, 51), ▲ goes back, both first inside a
-    /// template; clear empties the text and stays (p. 50). mode, data, and the menu of the statistics do nothing (own choice).
+    /// The page of f(x), g(x), or the stored operation, an entry in the set mode: enter and ▼ go on (p. 40, 44, 50, 51), ▲ goes back, both first inside a
+    /// template; clear empties the text and stays (p. 45, 50). mode, data, and the menu of the statistics do nothing (own choice).
     /// </summary>
-    private void PressInFunction(Ti30xKey key, bool isSecond)
+    private void PressOnTextPage(Ti30xKey key, bool isSecond)
     {
         switch (key, isSecond)
         {
@@ -1392,7 +1424,11 @@ public sealed class Ti30xCalculator
                 _editLine.IsInserting = false;
                 break;
             case (Ti30xKey.Enter or Ti30xKey.Down, false):
-                if (_function < Functions.Count - 1)
+                if (_opened == Opened.Operation)
+                {
+                    StoreOperation();
+                }
+                else if (_function < Functions.Count - 1)
                 {
                     OpenFunction(_function + 1);
                 }
@@ -1403,7 +1439,7 @@ public sealed class Ti30xCalculator
 
                 break;
             case (Ti30xKey.Up, false):
-                if (_function > 0)
+                if (_opened == Opened.Function && _function > 0)
                 {
                     OpenFunction(_function - 1);
                 }
@@ -1422,6 +1458,58 @@ public sealed class Ti30xCalculator
                 PressForEntry(key, isSecond);
                 break;
         }
+    }
+
+    /// <summary>Opens the page <c>op=</c> with the cursor at the start of the stored text (p. 44; own choice).</summary>
+    private void OpenOperation()
+    {
+        _homeEntry.IsInserting = false;
+        (_opened, _typed) = (Opened.Operation, Typed.Text);
+        _editLine.Set(_operation.Clone());
+        _editLine.MoveToStart();
+    }
+
+    /// <summary>
+    /// enter on the page <c>op=</c> stores its text without a check and says so (p. 44); an empty one removes the operation
+    /// without a message (own choice).
+    /// </summary>
+    private void StoreOperation()
+    {
+        _operation = _editLine.Top.Clone();
+        _isOperationNew = true;
+        CloseEditor();
+        _mode = _operation.Count > 0 ? Mode.OperationSet : Mode.Home;
+    }
+
+    /// <summary>
+    /// 2nd [op] evaluates the entry with the operation behind it, on an empty line <c>ans</c> with its full value; there
+    /// the line shows the last result in the place of this <c>ans</c> (p. 44; own choice). If a line would get too long,
+    /// the entry stays.
+    /// </summary>
+    private void ApplyOperation()
+    {
+        Entry.IsInserting = false;
+        if (_operation.Count == 0)
+        {
+            ShowError(Ti30xError.OperationNotDefined);
+            return;
+        }
+
+        var followsResult = Entry.IsEmpty;
+        var before = followsResult ? new Row(new Symbol(Symbol.Answer)) : Entry.Top;
+        var shown = followsResult ? StoredOperation.Enclose(_shownAnswer, _operation[0]) : before;
+
+        // In one line, a power needs its base before it to find the place of its parentheses.
+        var entry = InSetFormat(StoredOperation.Append(before, _operation));
+        var line = InSetFormat(StoredOperation.Append(shown, _operation));
+        if (Math.Max(entry.Size, line.Size) > Entry.LargestSize)
+        {
+            ShowError(Ti30xError.ExpressionTooLong);
+            return;
+        }
+
+        var count = followsResult && !_isOperationNew && _history is [.., { Count: { } last }] ? last + 1 : 1;
+        Evaluate(entry, WithParentheses(line, start: followsResult ? shown.Count : 0), count);
     }
 
     /// <summary>TABLE SETUP opens on Start, with what was set before (p. 50, 51).</summary>
@@ -1992,7 +2080,7 @@ public sealed class Ti30xCalculator
     private Value ValueOf(char variable) => _variables[Symbol.Variables.IndexOf(variable, StringComparison.Ordinal)].Answer;
 
     /// <summary>
-    /// 2nd [reset] 2 sets the default modes and clears the variables, the lists with their formulas, the statistics, the functions with TABLE SETUP, pending operations, the history, and <c>ans</c>
+    /// 2nd [reset] 2 sets the default modes and clears the variables, the lists with their formulas, the statistics, the functions with TABLE SETUP, the stored operation, pending operations, the history, and <c>ans</c>
     /// (p. 11).
     /// </summary>
     private void Reset()
@@ -2006,10 +2094,12 @@ public sealed class Ti30xCalculator
         _history.Clear();
         _shownFrom = 0;
         _answer = Value.Exact(Rational.Zero);
+        _shownAnswer = Ti30xResult.DigitRow("0");
         _last = null;
         _statistics = null;
         _functions.Clear();
         _tableSetup = new TableSetup();
+        _operation = new Row();
         _mode = Mode.MemoryCleared;
     }
 
@@ -2022,9 +2112,10 @@ public sealed class Ti30xCalculator
         Type(text);
     }
 
+    /// <summary>Not on the page of the stored operation, whose text comes behind something (p. 44, 45).</summary>
     private void PutAnswerFirst()
     {
-        if (Entry.IsEmpty)
+        if (Entry.IsEmpty && _opened != Opened.Operation)
         {
             Entry.Type(Symbol.Answer);
         }
@@ -2143,11 +2234,12 @@ public sealed class Ti30xCalculator
     /// Only here a result takes the form of the modes, so that earlier lines keep theirs (p. 18). <c>ans</c> and the
     /// variables keep the full value (p. 4).
     /// </summary>
-    private void AddToHistory(Row entry, Ti30xResult result)
+    /// <param name="count">The counter of 2nd [op]; null for every other line.</param>
+    private void AddToHistory(Row entry, Ti30xResult result, int? count = null)
     {
         result = result.In(_settings.Format);
         result = result with { Shown = InSetFormat(result.Shown) };
-        _history.Add(new HistoryPair(entry, result, _settings.IsClassic));
+        _history.Add(new HistoryPair(entry, result, _settings.IsClassic, count));
         if (_history.Count > HistoryLength)
         {
             _history.RemoveAt(0);
@@ -2156,6 +2248,9 @@ public sealed class Ti30xCalculator
 
         _answer = result.Answer;
         _last = result.CanToggle ? result : null;
+
+        // i leaves ans as it was.
+        _shownAnswer = result.CanToggle ? result.Shown : _shownAnswer;
     }
 
     /// <summary>A copy of the row, in one line if CLASSIC is set.</summary>
@@ -2174,18 +2269,37 @@ public sealed class Ti30xCalculator
             Entry.Set(InSetFormat(_history[^1].Entry));
         }
 
+        Evaluate(Entry.Top, WithParentheses(Entry.Top.Clone()));
+    }
+
+    /// <summary>
+    /// Evaluates an entry of the home screen and adds it to the history. After an error it stands in the entry line (D9),
+    /// but one that is too long does not take the place of what was typed (own choice of story 21).
+    /// </summary>
+    /// <param name="line">The entry as the history shows it.</param>
+    /// <param name="count">The counter of 2nd [op], if this key evaluates.</param>
+    private void Evaluate(Row entry, Row line, int? count = null)
+    {
         try
         {
             var (result, store) = Evaluator.Evaluate(
-                Entry.Top, _answer, ValueOf, _settings.Angle, _random, isAnswerMixed: _last is { IsMixed: true },
+                entry, _answer, ValueOf, _settings.Angle, _random, isAnswerMixed: _last is { IsMixed: true },
                 statistics: _statistics?.Values, functions: _functions);
 
             Store(result, store);
-            AddToHistory(WithParentheses(Entry.Top.Clone()), result);
+            AddToHistory(line, result, count);
+
+            // Only a result of 2nd [op] starts the count; after an error, a new operation is still new.
+            _isOperationNew &= count is null;
             Entry.Clear();
         }
         catch (Ti30xException exception)
         {
+            if (exception.Error != Ti30xError.ExpressionTooLong)
+            {
+                Entry.Set(entry);
+            }
+
             ShowError(exception.Error);
         }
     }
@@ -2219,9 +2333,10 @@ public sealed class Ti30xCalculator
     /// After enter, a mixed number after something else stands in parentheses (p. 16); not one at the start (p. 5) or
     /// before ▸f◂▸d (p. 16). The rule is an own choice.
     /// </summary>
-    private static Row WithParentheses(Row row)
+    /// <param name="start">The items before this place, the last result before a stored operation, stay as they are.</param>
+    private static Row WithParentheses(Row row, int start = 0)
     {
-        for (var i = 0; i < row.Count; i++)
+        for (var i = start; i < row.Count; i++)
         {
             if (row[i] is Template template)
             {
@@ -2275,6 +2390,9 @@ public sealed class Ti30xCalculator
                 picture, pages, _settings.Format, _typed == Typed.Field ? _editLine : null, _second, _cursorFull, _multiTap is not null),
             _ when _opened == Opened.Function => Screens.Function(
                 picture, _function, _editLine, _second, _cursorFull, _multiTap is not null, _settings.IsClassic),
+            Mode.OperationSet => Screens.OperationSet(picture, _second),
+            _ when _opened == Opened.Operation => Screens.Operation(
+                picture, _editLine, _second, _cursorFull, _multiTap is not null, _settings.IsClassic),
             _ when _table is { } table => Screens.Table(
                 picture, table, _settings.Format, _typed == Typed.Nothing ? null : _editLine, _second, _cursorFull, _multiTap is not null),
             _ when _opened == Opened.Editor => Screens.Data(
@@ -2297,4 +2415,5 @@ public sealed class Ti30xCalculator
 
 /// <summary>An evaluated entry, with the parentheses that enter added, and its result, both in the form they were shown in.</summary>
 /// <param name="IsClassic">CLASSIC was set, so the line keeps 16 rows.</param>
-internal sealed record HistoryPair(Row Entry, Ti30xResult Result, bool IsClassic);
+/// <param name="Count">The counter if 2nd [op] made the line (p. 44); null for all other lines.</param>
+internal sealed record HistoryPair(Row Entry, Ti30xResult Result, bool IsClassic, int? Count = null);

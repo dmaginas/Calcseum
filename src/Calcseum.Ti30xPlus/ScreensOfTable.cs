@@ -1,9 +1,12 @@
 namespace Calcseum.Ti30xPlus;
 
-/// <summary>The screens of the function table (sections Function table and Measures of the function table).</summary>
+/// <summary>
+/// The screens of the function table (sections Function table and Measures of the function table), and those of the stored
+/// operation, whose page works as the pages of the functions (section Stored operation).
+/// </summary>
 internal static partial class Screens
 {
-    /// <summary>The places of the pages f(x)= and g(x)=: ↑ and ↓ stand at the right of the 15 that a line can use.</summary>
+    /// <summary>The places of the pages f(x)=, g(x)=, and op=: ↑ and ↓ stand at the right of the 15 that a line can use.</summary>
     private const int FunctionLineWidth = 180;
     private const int PageArrowLeft = 184;
     private const int PageUpTop = -1;
@@ -26,16 +29,60 @@ internal static partial class Screens
         TitledMenu(picture, "FUNCTION TABLE", ["Add/Edit Func", Symbol.OfFunction(0), Symbol.OfFunction(1)], choice, second);
 
     /// <summary>
-    /// The page of f(x) or g(x) with its text in the characters of an entry, in textbook form if it was typed so. While the
-    /// text goes on at the right, ▸ stands in the last place (p. 40); the line moves so that the cursor stays before it, and
-    /// a text that is higher than the screen moves up (own choice).
+    /// The page of f(x) or g(x), with ↑ and ↓.
     /// </summary>
     /// <param name="isClassic">CLASSIC is set.</param>
     public static Ti30xScreen Function(
         Picture picture, int function, Entry text, bool second, bool cursorFull, bool multiTap, bool isClassic)
     {
-        var font = DotFont.Large;
         var name = $"{Functions.NameOf(function)}=";
+        DotFont.Editor.Draw(picture, '↑', PageArrowLeft, PageUpTop);
+        return TextPage(picture, name, text, [$"{name}{text.Top.ToText()} ↑↓"], second, cursorFull, multiTap, isClassic);
+    }
+
+    /// <summary>The page of the stored operation, with ↓ alone; while it is empty, its two last lines say what to do (p. 44).</summary>
+    /// <param name="isClassic">CLASSIC is set.</param>
+    public static Ti30xScreen Operation(Picture picture, Entry text, bool second, bool cursorFull, bool multiTap, bool isClassic)
+    {
+        const string name = "op=";
+        string[] lines = [$"{name}{text.Top.ToText()} ↓"];
+        if (text.IsEmpty)
+        {
+            string[] hint = ["Enter operation.", "Set op:[enter]"];
+            for (var i = 0; i < hint.Length; i++)
+            {
+                DotFont.Large.DrawText(picture, hint[i], 0, (i + 2) * LineHeight);
+            }
+
+            lines = [name, "", hint[0], $"{hint[1]} ↓"];
+        }
+
+        return TextPage(picture, name, text, lines, second, cursorFull, multiTap, isClassic);
+    }
+
+    /// <summary>The message after an operation was stored; half a line stays free below its first line (p. 44).</summary>
+    public static Ti30xScreen OperationSet(Picture picture, bool second)
+    {
+        (string Text, int Top)[] lines = [("Operation set!", 0), ("[2nd][op] pastes", 24), ("to Home Screen.", 40)];
+        foreach (var (text, top) in lines)
+        {
+            DotFont.Large.DrawText(picture, text, (Width - (text.Length * DotFont.Large.Width)) / 2, top);
+        }
+
+        return Fixed(picture, [.. lines.Select(line => line.Text)], second);
+    }
+
+    /// <summary>
+    /// A page with a name and its text in the characters of an entry, in textbook form if it was typed so. While the
+    /// text goes on at the right, ▸ stands in the last place (p. 40); the line moves so that the cursor stays before it, and
+    /// a text that is higher than the screen moves up (own choice).
+    /// </summary>
+    /// <param name="lines">The text form of the page.</param>
+    /// <param name="isClassic">CLASSIC is set.</param>
+    private static Ti30xScreen TextPage(
+        Picture picture, string name, Entry text, string[] lines, bool second, bool cursorFull, bool multiTap, bool isClassic)
+    {
+        var font = DotFont.Large;
         var layout = new Layout(text.Row, text.Place, text.IsInserting, isClassic);
         var box = Layout.Join(Layout.Text(name, font), layout.Row(text.Top, font));
 
@@ -67,10 +114,9 @@ internal static partial class Screens
         }
 
         picture.Draw(part, 0, 0);
-        DotFont.Editor.Draw(picture, '↑', PageArrowLeft, PageUpTop);
         DotFont.Editor.Draw(picture, '↓', PageArrowLeft, PageDownTop);
         return new Ti30xScreen(
-            picture.Dots, [$"{name}{text.Top.ToText()} ↑↓"], CreateCursor(layout.CursorArea!.Value, layout.CursorForm), second,
+            picture.Dots, lines, CreateCursor(layout.CursorArea!.Value, layout.CursorForm), second,
             MoreAbove: false, MoreBelow: false, cursorFull, multiTap);
     }
 

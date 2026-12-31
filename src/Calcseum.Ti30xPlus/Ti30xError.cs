@@ -52,6 +52,9 @@ public enum Ti30xError
 
     /// <summary>StatVars, or a name of it that the last statistics do not have, without a calculation for it (p. 62).</summary>
     NothingCalculated,
+
+    /// <summary>2nd [op] without a stored operation (p. 64, 65).</summary>
+    OperationNotDefined,
     Overflow,
 
     /// <summary>p of a binomial distribution is outside 0 to 1 (p. 65).</summary>

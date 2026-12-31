@@ -7,7 +7,8 @@ namespace Calcseum.Ti30xPlus.Tests;
 /// sign. A second label names its key, so 2nd is written before it: <c>2nd √</c>, <c>2nd U</c> for U n/d. Spaces
 /// between the keys do not count; <c>2nd clrvar</c> is 2nd [clear var], <c>prb</c> the key ! nCr nPr, and <c>2nd data</c> 2nd [stat-reg/distr]. Checks in the steps:
 /// <list type="bullet">
-/// <item><c>[entry|result]</c>: the newest pair of the history; a result in a line of its own counts too.</item>
+/// <item><c>[entry|result]</c>: the newest pair of the history; a result in a line of its own counts too. A line of 2nd [op] has
+/// its counter before the result, <c>[4*2+3|n=1 11]</c>.</item>
 /// <item><c>[entry]</c>: the entry line, or the edit line of the data editor, as <c>[L1(1)=45]</c>.</item>
 /// <item><c>&lt;line; line&gt;</c>: all visible lines, see <see cref="Ti30xScreen.Lines"/>; in the MODE menu, a set item
 /// stands in <c>[ ]</c>, <c>›</c> before the chosen one, and the arrow to the other page at the end of its row; in the menu
@@ -22,7 +23,8 @@ namespace Calcseum.Ti30xPlus.Tests;
 /// that with the fields of a sequence has <c>›</c> before the name of the chosen one: <c>&lt;EXPR IN x:πx ↑; ›START x:1; END x:4; STEP SIZE:1; SEQUENCE FILL&gt;</c>.
 /// So are those of a distribution: <c>&lt;Binomialpdf LIST ↑; TRIALS=n=20; ›p(SUCCESS)=0.6 ↓&gt;</c>.
 /// The page of a function is <c>&lt;f(x)=x(36-x) ↑↓&gt;</c>, TABLE SETUP <c>&lt;TABLE SETUP ↑; ›Start=15; Step=3; [Auto] x = ?; CALC&gt;</c>,
-/// and the table has its heads, three rows, and the line below: <c>&lt;x|f(x)|; ›15|315|; 18|324|; 21|315|; x=15&gt;</c>.</item>
+/// and the table has its heads, three rows, and the line below: <c>&lt;x|f(x)|; ›15|315|; 18|324|; 21|315|; x=15&gt;</c>.
+/// The page of the stored operation is <c>&lt;op=*2+3 ↓&gt;</c>, and empty <c>&lt;op=; ; Enter operation.; Set op:[enter] ↓&gt;</c>.</item>
 /// <item><c>{2ND FIX SCI DEG ▲ ▼ ▸ FULL}</c>: the signs of the status line, with ENG for SCI and RAD or GRAD for DEG,
 /// ▸ of the multi-tap, FULL for the chequered cursor, and L1 L2 L3 for the marks of the data editor.</item>
 /// </list>
@@ -67,7 +69,9 @@ internal static class Keys
         ["1/x"] = Ti30xKey.Fraction,
         ["("] = Ti30xKey.OpenParenthesis,
         [")"] = Ti30xKey.CloseParenthesis,
+        ["op"] = Ti30xKey.CloseParenthesis,
         ["×"] = Ti30xKey.Multiply,
+        ["set op"] = Ti30xKey.Multiply,
         ["x²"] = Ti30xKey.Square,
         ["√"] = Ti30xKey.Square,
         ["U"] = Ti30xKey.Digit7,
@@ -158,17 +162,25 @@ internal static class Keys
         }
     }
 
-    /// <summary>The line above the entry line, joined with the one above it if it holds only the result.</summary>
+    /// <summary>
+    /// The line above the entry line, joined with the one above it if it holds only the result. Directly after 2nd [op],
+    /// there is no entry line and no cursor, and the last line holds the result.
+    /// </summary>
     public static string ReadNewestPair(Ti30xScreen screen)
     {
         var lines = screen.Lines;
-        if (lines.Count < 2)
+        if (screen.Cursor is not null || !lines[^1].Contains('|'))
+        {
+            lines = [.. lines.SkipLast(1)];
+        }
+
+        if (lines.Count == 0)
         {
             return "no pair";
         }
 
         // The bars of abs start a line too; a line with only the result has no second bar.
-        return lines[^2].LastIndexOf('|') == 0 && lines.Count >= 3 ? lines[^3] + lines[^2] : lines[^2];
+        return lines[^1].LastIndexOf('|') == 0 && lines.Count >= 2 ? lines[^2] + lines[^1] : lines[^1];
     }
 
     public static string ReadSigns(Ti30xScreen screen)

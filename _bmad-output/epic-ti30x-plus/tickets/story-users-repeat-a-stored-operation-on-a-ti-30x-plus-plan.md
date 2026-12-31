@@ -3,7 +3,11 @@ title: 'Users repeat a stored operation on a TI-30X Plus'
 type: feature
 ticket: '21'
 created: '2026-12-31'
-status: ready-for-dev
+status: built
+review: quick
+review_source: pinned
+lenses_ran: ['quick']
+baseline_revision: 'bf5a6ad04461154f9782e4e589a8c4cec80e7198'
 route: 'full'
 route_source: 'auto'
 risk: 'low'
@@ -65,11 +69,11 @@ Paths without a folder are in `src/Calcseum.Ti30xPlus/`.
 ## Tasks & Acceptance
 
 **Execution:**
-- [ ] `Ti30xCalculator.cs`, `Screens.cs`, `ScreensOfTable.cs`, `Ti30xError.cs`, `DotFont.cs` -- tracer bullet: the page `op=`, the message, and `4 2nd [op]` with `n=1` -- REQ-19
-- [ ] the same files -- the last result with its full value and its parentheses, the counter with its rules, and the screen without an empty line -- REQ-19
-- [ ] the same files -- CLASSIC, the menus on the page, the errors, reset -- REQ-19
-- [ ] `tests/cases/ti-30x-plus.json`, `tests/Calcseum.Ti30xPlus.Tests/`, `tests/Calcseum.Ti30xPlus.Plugin.Tests/` -- each row of Examples, Verification, and the matrix with its source; layout tests with the measures; a click test of the problem of p. 45 -- proof
-- [ ] `ti30x-behaviour.md`, `CLAUDE.md`, `README.md` -- further own choices, state of the model -- documentation
+- [x] `Ti30xCalculator.cs`, `Screens.cs`, `ScreensOfTable.cs`, `Ti30xError.cs`, `DotFont.cs` -- tracer bullet: the page `op=`, the message, and `4 2nd [op]` with `n=1` -- REQ-19
+- [x] the same files -- the last result with its full value and its parentheses, the counter with its rules, and the screen without an empty line -- REQ-19
+- [x] the same files -- CLASSIC, the menus on the page, the errors, reset -- REQ-19
+- [x] `tests/cases/ti-30x-plus.json`, `tests/Calcseum.Ti30xPlus.Tests/`, `tests/Calcseum.Ti30xPlus.Plugin.Tests/` -- each row of Examples, Verification, and the matrix with its source; layout tests with the measures; a click test of the problem of p. 45 -- proof
+- [x] `ti30x-behaviour.md`, `CLAUDE.md`, `README.md` -- further own choices, state of the model -- documentation
 
 **Acceptance Criteria:**
 - REQ-19: WHEN the user follows the problem of p. 45 to its end, the TI-30X Plus shall show 245+35 with n=8 and 280 in the last line.
@@ -78,9 +82,20 @@ Paths without a folder are in `src/Calcseum.Ti30xPlus/`.
 
 ## Implementation Notes
 
+- `StoredOperation.cs` is new: it joins the texts and decides the parentheses of the last result, from how firmly the result holds together and what the first item needs. `StoredOperationTests.ShownResultKeepsTheValue` compares each kind of result with each kind of first item, in both notations and in DEGREE and RADIAN; it also finds parentheses that are not needed.
+- `ClassicForm.cs` did not change: the entry and the operation are joined first and then brought into one line, so that a power at the start of the operation finds its base.
+- `HeavyEntriesEnd` (× 69 prb) exceeds its 10 seconds in full runs on this computer, also at the baseline revision; alone it passes.
+- `Evaluate` has a second form with the entry, its line, and the counter; enter and 2nd [op] share it.
+
 ## Plan Change Log
 
 ## Review Triage Log
+
+| Finding | Verdict | Route | Evidence |
+|---|---|---|---|
+| `Ti30xCalculator.cs`: a newly stored operation goes on with the old count after an error | medium | patch, fixed | The flag was cleared before the evaluation. It is now cleared only by a result of 2nd [op]; a new case proves it. |
+| `README.md`: the list of what is lost on closing leaves out the stored operation | low | patch, fixed | Story 6 keeps it; the list now names it. |
+| `Screens.cs`: double blank line in `Home` | low | patch, fixed | Formatting only. |
 
 ## Design Notes
 
