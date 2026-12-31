@@ -266,6 +266,7 @@ after = [11]
 hitl = false
 risk = "medium"
 refine = true
+notes = ["Decision: 2026-12-31, story 5 also tests the second half of the example of p. 55 (2nd [expr-eval] with z = √45 i, giving 4√10+3√5i), which story 23 leaves out."]
 
 [[entry]]
 id = 6

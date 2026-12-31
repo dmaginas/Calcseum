@@ -1,6 +1,6 @@
 # Behaviour of the TI-30X Plus MathPrint
 
-As of 2026-12-31. This document covers the stories 1 to 4 and 9 to 22; each later story adds its sections. The user owns a device. The owner takes no more readings since 2026-12-30; what no source shows is an own choice of the story that needs it.
+As of 2026-12-31. This document covers the stories 1 to 4 and 9 to 23; each later story adds its sections. The user owns a device. The owner takes no more readings since 2026-12-30; what no source shows is an own choice of the story that needs it.
 
 ## Sources, in the order of their rank
 
@@ -1744,6 +1744,63 @@ The build added:
 - **Unit signs of angles:** the conversion takes the angle in the set unit with its 13 digits.
 - **Earlier cases:** two cases of the stories 1 and 3 took 2nd 8 as a key that does nothing yet; they press 2nd 9 now.
 - **Characters:** µ and ε are drawn in our own font.
+
+## Keys of story 23
+
+| Key | Function |
+|---|---|
+| 2nd [expr-eval] | the page `Expr=` for the evaluation of an expression (p. 54) |
+
+## Expression evaluation (p. 54, 55)
+
+- 2nd [expr-eval] opens the page `Expr=`, where the user types an expression with numbers, functions, and variables (p. 54).
+- While the page is empty, the third line says `Enter Expression`. ↓ stands at the right of the last line (p. 54).
+- If the home screen holds an entry, 2nd [expr-eval] puts it into `Expr=`. If the cursor is in the history, it puts the marked expression there (p. 54).
+- Without both, the page shows the expression of the last time: `Expr=2x+z` again (p. 55).
+- enter asks for each of the variables x, y, z, t, a, b, c, and d that the expression uses, one after the other: `x=`, then `z=` for 2x+z. The question shows the stored value of the variable; clear empties it, and the user types a new one or keeps it. ↑ stands at the right of the first line and ↓ at the right of the last (p. 54, 55).
+- A value is typed as an entry, with templates and functions: `x=1/4` as a stacked fraction, `z=√27` (p. 54).
+- The calculator stores each value in its variable (p. 54).
+- enter on the last question shows the expression and its result on the home screen, in the form of an entry: `2x+z` with 1+6√3 over 2 (p. 55).
+- The small ▸ at the right of the status line in the pictures of p. 54 and 55 is that of a multi-tap of x and of π e i (section Keys of story 10).
+
+### Measures of the expression evaluation (measured from the pictures of p. 54 and 55)
+
+Dots of the 192 × 72 of the display, the first one 0.
+
+- The page uses the grid of an entry: `Expr=` takes the first five of the 16 places of the first line. `Enter Expression` fills the 16 places of the third line. ↓ stands at the columns 185 to 190 down to row 70, as on the page `op=`.
+- A question uses the grid of an entry: `x=` takes the first two places of the first line, and the value follows in the characters of an entry. ↑ stands at the top of the first text line in the columns of ↓, and ↓ as on the page.
+
+## Examples of the guidebook for story 23
+
+Default settings, an empty history, all variables 0.
+
+| Keys | Screen | Page |
+|---|---|---|
+| 2nd [expr-eval] clear | Expr=; ; Enter Expression ↓ | 54 |
+| then 2 x + x x x | Expr=2x+z ↓ | 54 |
+| then enter clear n/d 1 ▼ 4 | x=1/4 as a stacked fraction ↑ ↓ | 54 |
+| then enter clear 2nd [√] 27 | z=√27, the cursor at the end of the root ↑ ↓ | 54 |
+| then enter | 2x+z with 1+6√3 over 2 | 55 |
+| then 2nd [expr-eval] | Expr=2x+z ↓ | 55 |
+| then enter clear 2nd [√] 40 | x=√40 ↑ ↓ | 55 |
+
+- The rest of the example of p. 55 types `z=√45i` and gives 4√10+3√5i. It needs complex numbers and is a case of story 5.
+
+## Own choices of story 23
+
+What no source shows, story 23 chose as follows. A test that relies on one names it as `Own choice`.
+
+- **Where the key works:** on the home screen and in the history, which it leaves. In the data editor, on the pages, in the table, and in menus, it does nothing.
+- **Taking the entry:** the unfinished entry moves into `Expr=`, and the home line is empty after the result. 2nd [quit] on the page or on a question gives it back. A marked result comes in with its shown digits, as enter pastes it.
+- **Page:** it opens with the cursor at the end of the text and edits as an entry, as the page `op=` does: no key puts `ans` first, and the menus that type into `op=` type into it. clear empties the page and never leaves it. ▼ works as enter, but first moves inside a template.
+- **Order of the questions:** that of the variables in RECALL VAR, x, y, z, t, a, b, c, d, each once, whatever their place and number in the expression. An expression without variables gives its result at once.
+- **Question:** it edits as an entry and opens with the stored value in its exact form, the cursor at its end. enter and ▼ store and go on; ▲ goes back to the question before, and from the first to the page. Only a confirmed value is stored. enter on an empty question gives Syntax.
+- **Value:** it is evaluated when it is confirmed, with the values stored at that moment, and stored as sto→ stores it, also exact. A value with → or a conversion, and until story 5 a value with i, give Syntax.
+- **Errors:** an error in a value shows its message; clear goes back to its question as it was. An error of the expression comes after the last question; clear then shows the expression as the entry of the home screen, as after enter. The values confirmed before stay stored.
+- **Same as enter:** the expression and its result go into the history and set `ans`, as an evaluated entry does. → gives Syntax, because the page stores only the asked values; a conversion at the end works.
+- **Kept expression:** it stays until a new expression is put there or 2nd [reset] 2 clears it. An empty page that is confirmed with enter does nothing.
+- **CLASSIC:** the page and the questions type the symbols of Classic; the result follows the rules of Classic.
+- **Text form:** `<Expr=2x+z ↓>`, `<Expr=; ; Enter Expression ↓>`, `<x=1/4 ↑ ↓>`.
 
 ## Readings of the device
 
