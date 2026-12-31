@@ -1,6 +1,6 @@
 # Behaviour of the TI-30X Plus MathPrint
 
-As of 2026-12-31. This document covers the stories 1 to 3 and 9 to 17; each later story adds its sections. The user owns a device. The owner takes no more readings since 2026-12-30; what no source shows is an own choice of the story that needs it.
+As of 2026-12-31. This document covers the stories 1 to 3, 9 to 18, and 20; each later story adds its sections. The user owns a device. The owner takes no more readings since 2026-12-30; what no source shows is an own choice of the story that needs it.
 
 ## Sources, in the order of their rank
 
@@ -185,8 +185,9 @@ The message fills the screen, centred (D9, 2026-12-29): line 1 is `Error`, inver
 | Argument | a function has the wrong number of arguments (story 9); the lower bound of a sum or a product is above the upper one (story 14) |
 | Break | the on key ended the evaluation (story 14, see its own choice Long sums) |
 | Calculate 1-Var,2-Var Stat or a regression. | StatVars was chosen before any statistics (story 16) |
-| Dimension mismatch | 2-VAR STATS with lists of different lengths (story 16) |
+| Dimension mismatch | 2-VAR STATS with lists of different lengths (story 16); a formula of such lists (story 18) |
 | Division by 0 | the entry divides by 0 |
+| Formula | a formula of a list has no name of a list, or leads back to its own list (story 18) |
 | Domain | ⁿ√y with n = 0, or y < 0 and n not an odd integer; 0 to the power 0; √ of a negative number; ln, log, or logBASE of 0 or less (story 13); ! of anything but a whole number from 0 to 69, nCr or nPr with anything but whole numbers of 0 or more (story 15) |
 | Expression is too long | a pasted text exceeds the length of an entry |
 | Frequency: Enter FREQ≥0 | an element of the list chosen for FREQ is negative (story 16) |
@@ -891,7 +892,7 @@ The build added:
 | | 5:Clear ALL | |
 
 - An item of CLR clears its list and goes back to the editor; after 4:Clear ALL, typing starts in L1(1) (p. 35, 40).
-- The formulas and OPS are the matter of story 18, statistics of the stories 16 and 17, distributions of story 19.
+- The formulas are the matter of story 18, OPS of story 20, statistics of the stories 16 and 17, distributions of story 19.
 
 ### Measures of the data editor (measured from the pictures of p. 35 to 41 and 47)
 
@@ -935,7 +936,7 @@ What no source shows, story 3 chose as follows. A test that relies on one names 
 - **Moving:** ▲ in row 1, ▼ on the dashes, ◀ in L1, and ▶ in L3 do nothing. ◀ and ▶ go to the same row, at most to the dashes of the other list. 2nd ▼ goes to the dashes, or to element 50 of a full list; 2nd ◀ and 2nd ▶ do nothing on a highlighted cell. The rows shown move only as far as the highlighted cell needs.
 - **delete:** the elements below move up. On the dashes it does nothing.
 - **Edit line:** it takes everything in one line in the symbols of Classic, also in MATHPRINT: n/d types `⁄`, and recall and the other menus paste in this form. It has 24 places of 8 dots, a point as wide as the others; a longer entry scrolls as on the home screen, and a longer value is cut off with ▸. An operator at the start of an entry puts `ans` before it, as on the home screen. The value of a cell does not become `ans` and does not go into the history.
-- **sto→:** in the edit line it works as in an entry, `L1(1)=3→x`, also into rand. On a highlighted cell it does nothing until story 18.
+- **sto→:** in the edit line it works as in an entry, `L1(1)=3→x`, also into rand. On a highlighted cell it opens the formula of the list (story 18).
 - **Errors:** an entry that cannot be evaluated shows its error; clear goes back to the edit line with the cursor at its end, 2nd [quit] to the home screen. The list stays as it was. i gives Syntax until story 5, also alone.
 - **Unfinished entry:** 2nd [quit] and mode drop it. A menu leaves it: clear goes back to it, and an item types into it. An item of CLR drops it.
 - **Entry of the home screen:** an unfinished one waits while the editor is open; data ends insert there. data also opens the editor from the history.
@@ -943,7 +944,7 @@ What no source shows, story 3 chose as follows. A test that relies on one names 
 - **Shown value of a cell:** as the modes show a result, if it fits into the seven characters and the point; the signs and E count. Else a decimal or whole number is rounded to fit. It takes an exponent if it is below 0.001 or has more than seven characters before the point; then zeros at the end stay if digits were cut off: 1 ÷ 3000 gives `3.333E-4`, 12345678 `1.2346E7`, 12000000 `1.2E7`. Otherwise zeros at the end are left out, but for FIX: 2 ÷ 3 gives `0.666667`, −2 ÷ 3 `-0.66667`. SCI and ENG round what stands before the E: 2 ÷ 3 gives `6.667E-1` and `666.7E-3`; where ENG does not fit, the cell is shown as in SCI. An exact value that is too wide is cut off after six characters with ▸: `123⁄10▸`.
 - **Shown value of the edit line:** as a result on the home screen, in one line, with up to 10 digits. A change of the modes changes all cells at once.
 - **◂▸≈ on a cell:** toggles it as a result; the new form stays, and a later calculation takes it: √2 becomes its 13 digits. A line without another form stays.
-- **Menu of the editor:** the item chosen and the tab work as in the menu math; data does nothing in it. Clear ALL goes to L1(1); Clear L1 to L3 stay in their column, at most on its dashes. The items 2 to 5 of FORMULA go back to the editor, as there is no formula to clear; FORMULA 1 and all items of OPS are shown and do nothing until story 18.
+- **Menu of the editor:** the item chosen and the tab work as in the menu math; data does nothing in it. Clear ALL goes to L1(1); Clear L1 to L3 stay in their column, at most on its dashes. The items 2 to 5 of FORMULA go back to the editor, also if there is no formula to clear; story 18 built FORMULA. All items of OPS are shown and do nothing until story 20.
 - **mode in the editor:** opens the MODE menu; clear goes to the home screen (p. 4). The other menus go back to the editor.
 - **Other keys:** table, 2nd [set op], and the other keys of later stories do nothing. A multi-tap key starts an entry and works as on the home screen.
 - **Status line:** the marks L1 to L3 stand beside the other signs. GRAD, whose place is an own choice of story 11, moves to the right of the mark L3.
@@ -1157,6 +1158,127 @@ The build added:
 - **x′( after a flat curve:** with b = 0, or b = 1 for ExpReg, it gives Division by 0 before the logarithm is taken, so also for a y of 0 or less.
 - **Range of the estimates:** they calculate the equation as an entry would, so the range of the calculator holds for each part of it: a power from 1E100 on gives Overflow, and one below 1E-99 is 0, also where the product with a would lie inside the range. The same holds for a itself: ExpReg of the years 2000 to 2004 with the y of p. 40 has an a far below 1E-99, so StatVars shows `a=0`, and y′(2002) gives Overflow. Years counted from 0 avoid it.
 - **Highlights of RegEQ→:** f(x) and g(x) are inverted over 29 dots, which end with the last dot of the parenthesis in our own font too.
+
+## Keys of story 18
+
+| Key | Function |
+|---|---|
+| data, while a formula is typed | the menu NAMES with L1, L2, and L3 (p. 46, 47) |
+| sto→ on a highlighted cell | opens the formula of its list (p. 46) |
+
+## List formulas (p. 45 to 49, 62 to 65)
+
+- 1:Add/Edit Frmla opens the formula of the highlighted column: the whole column is inverted, and the edit line shows a lock and `L2=` (p. 47, 48). data there opens the menu NAMES; its item puts L1, L2, or L3 into the formula (p. 46, 47).
+- enter calculates the list and highlights its first element (p. 47, 49). The formula is calculated once for each row: L2 = 9/5*L1+32 gives 46.4, 30.2, and 39.2 for 8, −1, and 4 (p. 49). A conversion at the end works on each element: L1▸f◂▸d gives 0.25, 0.5, 0.75, and 1 (p. 47).
+- While a list has a formula, the name of a highlighted cell in the edit line is inverted (p. 46, 47, 49). An opened cell shows its name plain (p. 49).
+- The list is calculated again when a list in its formula changes: 21 as the fourth element of L1 gives 69.8 in L2 (p. 46, 49).
+- enter, 2nd ▶, sto→, and a variable store an element of such a list (p. 49).
+- → in a formula stores the last element of the calculated list into the variable. A list cannot be stored (p. 46).
+- A formula can use all functions of the calculator and real numbers (p. 47).
+- To delete a list with a formula, its formula is cleared first, then the list (p. 46). FORMULA 2 to 4 clear one formula, 5 all of them.
+
+| Message | Condition (p. 62 to 65) |
+|---|---|
+| Formula | A formula has no name of a list, or the name of its own list |
+| Dimension / mismatch | The lists of a formula have different lengths |
+
+### Measures of the list formulas (measured from the pictures of p. 47 to 49)
+
+Dots of the 192 × 72 of the display, the first one 0. The characters are those of the data editor; a blank takes 5 dots, a colon and a point 4.
+
+- The inverted column of L2 has the columns 65 to 125 and the rows 8 to 55. The lock stands at the columns 1 to 9 of the edit line, L2= begins behind it at 12.
+- The inverted name `L2(1)=` has the columns 0 to 43 and the rows 60 to 71.
+- NAMES is a menu in the large characters, its title inverted.
+
+## Examples of the guidebook for story 18
+
+Default settings, empty lists. "L1 = …" stands for typing the list as in story 3.
+
+| Keys | Screen | Page |
+|---|---|---|
+| data 1 n/d 4 ▼ 2 n/d 4 ▼ 3 n/d 4 ▼ 4 n/d 4 enter ▶ data ▶ enter | 1⁄4, 1⁄2, 3⁄4, 1; the column L2 inverted; 🔒L2= | 47 |
+| then data | [NAMES]; ›1:L1; 2:L2; 3:L3 | 47 |
+| then enter 2nd [f◂▸d] | 🔒L2=L1▸f◂▸d | 47 |
+| then enter | L2: ›0.25, 0.5, 0.75, 1; L2(1)=0.25, its name inverted | 47 |
+| data data 4 data ▶ 5 8 ▼ (−) 1 ▼ 4 ▼ ▶ data ▶ 1 | 8, −1, 4; the column L2 inverted; 🔒L2= | 48 |
+| then 9 ÷ 5 × data 1 + 32 | 🔒L2=9/5*L1+32 | 49 |
+| then enter | L2: ›46.4, 30.2, 39.2; L2(1)=46.4, its name inverted | 49 |
+| then ◀ ▼ ▼ ▼ 21 enter | L1: −1, 4, 21, ›-------; L2: 30.2, 39.2, 69.8, -------; L1(5)= | 49 |
+| then ▲ ▶ enter 2nd ▶ sto→ x x x | L2(4)=69.8→z | 49 |
+| then enter 2nd [recall] ▼ ▼ | RECALL VAR; 1:x=0; 2:y=0; ›3↓z=69.8 | 49 |
+
+## Own choices of story 18
+
+What no source shows, story 18 chose as follows. A test that relies on one names it as `Own choice`.
+
+- **Opening a formula:** an unfinished entry of a cell is dropped. After Add/Edit Frmla, the formula belongs to the column of the highlighted cell, whichever row it has.
+- **Typing a formula:** the edit line works as for a cell; L1, L2, and L3 are one symbol each and multiply as `ans` does: 2L1. They exist only in a formula. A formula that is there opens with the cursor at its end. ▲ and ▼ do nothing. clear clears the line; on an empty line it goes back to the cell. An empty line with enter clears the formula. In NAMES, clear goes back to the formula. 2nd [quit] and mode drop what was typed.
+- **Errors of a formula:** after enter, an error is shown, and the formula and the list stay as they were; clear goes back to the typed line. The first check is Syntax, then Formula, then Dimension mismatch, then the calculation. A circle over two or three lists, L1 = L2 and L2 = L1, gives Formula too.
+- **Calculated again:** each change of an element, of its form, or of the length of a list calculates all lists that depend on it, also over another formula. Variables, `ans`, and rand have their values of that moment; a change of them, or of the angle unit, calculates nothing. → stores each time. All elements of one calculation see the variables of before.
+- **No longer calculable:** the change of a list always stays. If a formula then gives an error, for example Dimension mismatch while the second list is still being typed, its list is empty without a message, and its formula stays; it is filled again as soon as it can be calculated. enter on the opened formula shows the error.
+- **Empty lists:** a formula of an empty list gives an empty list. The cell L2(1) is then highlighted.
+- **A list with a formula is protected:** on a highlighted cell, keys and menus type nothing, and delete does nothing. enter opens an element, but only →v behind it has an effect; any other change is dropped. ◂▸≈ changes the form of an element until the next calculation. CLR leaves the list alone, also Clear ALL; it is empty then if the lists of its formula are.
+- **Clearing a formula:** the values stay in the list and can be changed again. The highlighted cell stays.
+- **Long calculations:** the limits of story 14 for the terms and the work of an entry hold for all elements of one calculation together; beyond them, Break is shown.
+- **OPS:** its items are shown and do nothing until story 20.
+- **Reset:** 2nd [reset] 2 deletes the formulas too.
+- **Text form:** the lock is `🔒`, and an inverted name stands in `[ ]`: `[L2(1)=]0.25`. In the inverted column, `›` stands before each of its four cells.
+
+## Keys of story 20
+
+No new key. The items of the menu OPS get their function (p. 47).
+
+## OPS (p. 41, 47, 48, 62 to 65)
+
+- OPS sorts a list from small to large or from large to small, fills a list with a sequence, and sums a list, whose sum can be stored into a variable (p. 47).
+- 3:Sequence... shows the title SEQUENCE FILL and FILL LIST with L1 L2 L3 above `1≤dim(list)≤50`, then a second page with EXPR IN x, START x, END x, STEP SIZE, and SEQUENCE FILL in place of CALC (p. 47, 48). enter there fills the list and highlights its first element (p. 48).
+- 4:Sum List... shows the title SUM LIST and the row SUM LIST with L1 L2 L3 above CALC. After CALC stand SUM OF LIST with the exact sum, STORE with No and the eight variables, and DONE (p. 41, 48).
+- A sum that is too long for its line is cut off and ends with …: 0.0758915335… (p. 41). An own calculation gives 0.07589153353142.
+
+| Message | Condition (p. 62 to 65) |
+|---|---|
+| List Dimension / 1≤dim(list)≤50 | The sum of an empty list, or a sequence with no element or more than 50 |
+| Step size must / not be 0. | STEP SIZE is 0 |
+
+### Measures of OPS (measured from the pictures of p. 41, 47, and 48)
+
+As those of the list formulas.
+
+- SEQUENCE FILL, page 1: the title in the rows 8 to 19 from the column 0, FILL LIST: from the row 21 on. Its lists are inverted at the columns 82, 106, and 130 over 16 dots. `1≤dim(list)≤50` stands in the row 60, ↑ and ↓ at the right of the first and the last row.
+- SEQUENCE FILL, page 2: the rows begin at 8, 21, 34, and 47, the values at the column 72. EXPR and STEP begin at the column 0; the colons stand below each other. SEQUENCE FILL is inverted at the columns 90 to 191 in the rows 60 to 71.
+- SUM LIST: the lists are inverted at the columns 77, 101, and 125 over 16 dots.
+- After CALC: SUM OF LIST= in the row 21 with its value from the column 92 on; … at the columns 184 to 188. STORE: in the row 34 has No at 52, x at 76, y at 92, and z, t, a, b, c, and d 14 or 15 dots apart from 106 on, each inverted over 8 dots. DONE is inverted at the columns 159 to 191.
+
+## Examples of the guidebook for story 20
+
+Default settings. The first row follows the example of p. 47 in story 18.
+
+| Keys | Screen | Page |
+|---|---|---|
+| then ▶ data ◀ 3 ▶ ▶ enter | SEQUENCE FILL; FILL LIST: L1 L2 [L3]; 1≤dim(list)≤50 | 47 |
+| then π x enter 1 enter 4 enter 1 enter | EXPR IN x:πx; START x:1; END x:4; STEP SIZE:1; on SEQUENCE FILL | 48 |
+| then enter | L3: ›π, 2π, 3π, 4π; L3(1)=π | 48 |
+| then data ◀ 4 enter | SUM LIST; SUM LIST: [L1] L2 L3; on CALC | 48 |
+| then enter ▶ ▶ ▶ enter | SUM OF LIST=5⁄2; STORE: No x y [z] t a b c d; on DONE | 48 |
+| then enter | z is 5⁄2 | 48 |
+| L2 = 4.230370987868E-5, 0.004854350708579, 0.07099487911296: data ◀ 4 ▶ enter enter ▶ ▶ ▶ ▶ enter | SUM OF LIST=0.0758915335…; STORE with [t]; on DONE | 41 |
+
+- p. 41 and 48 print one enter more behind the choice of the variable than their pictures show: it presses DONE.
+- The lists of p. 41 come from Binomialpdf, which is the matter of story 19; story 20 types its values.
+
+## Own choices of story 20
+
+What no source shows, story 20 chose as follows. A test that relies on one names it as `Own choice`.
+
+- **Sorting:** the items open a page SORT SM-LG or SORT LG-SM with the row SORT LIST and SORT in place of CALC, with the places of SUM LIST. It goes by the values, keeps their exact forms and the order of equal ones, and highlights the first element. An empty or a single-element list stays. The other lists do not move with it.
+- **Setup screens of OPS:** they work as that of the statistics: a line under an item shows the chosen place, enter sets and goes on, ▼ goes on without setting. They always open with L1 and No. clear goes back to the editor, 2nd [quit] to the home screen.
+- **Two pages of SEQUENCE FILL:** p. 47 shows page 1 still after enter. So enter and ▼ go to its last row, and the next enter, ▼, or key that types goes to page 2; a typed key goes into EXPR. ▲ on EXPR goes back to page 1.
+- **Fields of a sequence:** EXPR opens empty, START, END, and STEP SIZE with 1. A key that types replaces the value of a field as in a cell, enter and ▼ take it over, and ▲ goes up. Each field takes an expression in the symbols of Classic. An empty field gives Syntax at SEQUENCE FILL. After an error, clear goes back to the page.
+- **Values of a sequence:** x takes START, START + STEP, and so on, up to END; the step can be negative or a fraction. The variable x keeps its value. `→` in a field gives Syntax. The sequence replaces the whole list; if one term gives an error, the list stays.
+- **Order of the errors of a sequence:** Formula for a protected list, Syntax, Step size, List Dimension, then those of the terms.
+- **Sum:** it is added by the rules of +, so that fractions, roots, and multiples of π stay exact, and is shown in one line as in the edit line, a decimal one with all of its 13 digits in NORMAL and FLOAT. … stands for what does not fit. DONE stores it, if No is not set, and goes back to the highlighted cell. Neither `ans` nor the history changes.
+- **List with a formula:** FILL LIST and a sort of such a list give Formula, as its formula is cleared first (story 18).
+- **Text form:** `<SEQUENCE FILL ↑; FILL LIST: L1 L2 [L3]; ›1≤dim(list)≤50 ↓>`, `<EXPR IN x:πx ↑; START x:1; END x:4; STEP SIZE:1; ›SEQUENCE FILL>`, `<SUM LIST ↑; SUM OF LIST=5⁄2; STORE: No x y [z] t a b c d; ›DONE>`.
 
 ## Readings of the device
 
