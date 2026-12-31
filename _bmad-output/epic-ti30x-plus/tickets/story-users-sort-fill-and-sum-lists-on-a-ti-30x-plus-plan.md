@@ -3,7 +3,11 @@ title: 'Users sort, fill, and sum lists on a TI-30X Plus'
 type: feature
 ticket: '20'
 created: '2026-12-31'
-status: ready-for-dev
+status: built
+review: quick
+review_source: pinned
+lenses_ran: ['quick']
+baseline_revision: '6bbe42028d2dacbad071c11dfd08c1f6d92a9668'
 route: 'full'
 route_source: 'auto'
 risk: 'medium'
@@ -69,12 +73,12 @@ Paths without a folder are in `src/Calcseum.Ti30xPlus/`.
 ## Tasks & Acceptance
 
 **Execution:**
-- [ ] `ListOperation.cs` (new), `DataEditor.cs`, `DataMenu.cs`, `Ti30xCalculator.cs`, `Screens.cs` -- tracer bullet: both sorts, from the menu to the sorted list -- REQ-16
-- [ ] `ListOperation.cs`, `Ti30xCalculator.cs`, `Screens.cs`, `DotFont.cs` -- SUM LIST with its second page, STORE, and DONE -- REQ-16
-- [ ] `ListOperation.cs`, `Evaluator.cs`, `Ti30xCalculator.cs`, `Screens.cs` -- SEQUENCE FILL with its two pages and four fields -- REQ-16
-- [ ] `Ti30xError.cs`, `Screens.cs` -- List Dimension and Step size, in the order of the own choices -- REQ-16
-- [ ] `tests/cases/ti-30x-plus.json`, `tests/Calcseum.Ti30xPlus.Tests/`, `tests/Calcseum.Ti30xPlus.Plugin.Tests/` -- each row of Examples and of Verification with its source; unit tests of the sort, the sequence, and the sum; layout tests with the measures; a click test -- proof
-- [ ] `ti30x-behaviour.md`, `CLAUDE.md`, `README.md` -- further own choices, state of the model -- documentation
+- [x] `ListOperation.cs` (new), `DataEditor.cs`, `DataMenu.cs`, `Ti30xCalculator.cs`, `Screens.cs` -- tracer bullet: both sorts, from the menu to the sorted list -- REQ-16
+- [x] `ListOperation.cs`, `Ti30xCalculator.cs`, `Screens.cs`, `DotFont.cs` -- SUM LIST with its second page, STORE, and DONE -- REQ-16
+- [x] `ListOperation.cs`, `Evaluator.cs`, `Ti30xCalculator.cs`, `Screens.cs` -- SEQUENCE FILL with its two pages and four fields -- REQ-16
+- [x] `Ti30xError.cs`, `Screens.cs` -- List Dimension and Step size, in the order of the own choices -- REQ-16
+- [x] `tests/cases/ti-30x-plus.json`, `tests/Calcseum.Ti30xPlus.Tests/`, `tests/Calcseum.Ti30xPlus.Plugin.Tests/` -- each row of Examples and of Verification with its source; unit tests of the sort, the sequence, and the sum; layout tests with the measures; a click test -- proof
+- [x] `ti30x-behaviour.md`, `CLAUDE.md`, `README.md` -- further own choices, state of the model -- documentation
 
 **Acceptance Criteria:**
 - REQ-16: WHEN the user fills L3 with πx from 1 to 4, the TI-30X Plus shall show π, 2π, 3π, and 4π.
@@ -85,9 +89,17 @@ Paths without a folder are in `src/Calcseum.Ti30xPlus/`.
 
 ## Implementation Notes
 
+- The page is `_operation` in `Ti30xCalculator`; `CloseEditor` drops it. An opened field is the edit line with `Typed.Field`, so `Entry` stayed as it was.
+- The number of elements is `Floor((END − START) ÷ STEP)` by `Arithmetic`, so that π and roots divide exactly.
+- `ClassicTests.EntriesOfTheSharedCasesKeepTheirValueInOneLine` skips the fields of OPS, as it skips the data editor: neither has MathPrint.
+
 ## Plan Change Log
 
 ## Review Triage Log
+
+| Finding | Verdict | Route | Evidence |
+|---|---|---|---|
+| `Screens.DrawTotal`: a sum such as -6.5E-10 is cut to `-0.000000000…` | low | patch, fixed | `AllDigits` gives such a negative value without an exponent, and the cut removed all of its digits other than 0. It takes an exponent now, as in StatVars; two cases cover it. |
 
 ## Design Notes
 

@@ -35,9 +35,10 @@ public class ClassicTests
                 var keys = Regex.Replace(row.Steps[..enter.Index], @"\[[^\]]*\]|<[^>]*>|\{[^}]*\}", " ");
                 var inClassic = new Ti30xCalculator();
                 Keys.Press(inClassic, keys);
-                if (inClassic.Screen.Cursor is null || inClassic.Screen.Second || inClassic.Screen.ListMarks)
+                if (inClassic.Screen.Cursor is null || inClassic.Screen.Second || inClassic.Screen.ListMarks
+                    || inClassic.Screen.Lines[0].Contains("EXPR IN x:", StringComparison.Ordinal))
                 {
-                    continue; // enter works in a menu, in the history, after 2nd, or in the data editor, which has no MathPrint.
+                    continue; // enter works in a menu, in the history, after 2nd, or in the data editor and a field of OPS, which have no MathPrint.
                 }
 
                 Keys.Press(inClassic, SetClassic);

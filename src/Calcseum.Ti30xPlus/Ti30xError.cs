@@ -26,12 +26,18 @@ public enum Ti30xError
     /// <summary>A frequency is negative (p. 62 to 65).</summary>
     Frequency,
 
+    /// <summary>The sum of an empty list, or a sequence with no element or more than 50 (p. 62 to 65).</summary>
+    ListDimension,
+
     /// <summary>StatVars, or a name of it that the last statistics do not have, without a calculation for it (p. 62).</summary>
     NothingCalculated,
     Overflow,
 
     /// <summary>No data points, or a value that is Error (p. 62 to 65; own choice).</summary>
     Statistics,
+
+    /// <summary>The step of a sequence is 0 (p. 62 to 65).</summary>
+    StepSize,
     Syntax,
 }
 

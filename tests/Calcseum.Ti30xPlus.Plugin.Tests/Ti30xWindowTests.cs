@@ -411,6 +411,35 @@ public class Ti30xWindowTests
         Assert.Equal(["-1|30.2|", "4|39.2|", "21|69.8|", "›-------|-------|", "L1(5)="], Screen(window).Lines);
     }
 
+    /// <summary>REQ-16 (G p. 47, 48): clicks fill L3 with πx, sum L1, and store the sum into z.</summary>
+    [AvaloniaFact]
+    public void ClicksFillAndSumLists()
+    {
+        var window = Open();
+        Click(window, Ti30xKey.Data);
+        for (var key = Ti30xKey.Digit1; key <= Ti30xKey.Digit3; key++)
+        {
+            Click(window, key, Ti30xKey.Fraction, Ti30xKey.Digit4, Ti30xKey.Down);
+        }
+
+        Click(window, Ti30xKey.Digit4, Ti30xKey.Fraction, Ti30xKey.Digit4, Ti30xKey.Enter);
+        Click(window, Ti30xKey.Data, Ti30xKey.Left, Ti30xKey.Digit3, Ti30xKey.Right, Ti30xKey.Right, Ti30xKey.Enter);
+        Assert.Equal(["SEQUENCE FILL ↑", "FILL LIST: L1 L2 [L3]", "›1≤dim(list)≤50 ↓"], Screen(window).Lines);
+
+        Click(
+            window, Ti30xKey.Enter, Ti30xKey.Pi, Ti30xKey.Variable, Ti30xKey.Enter, Ti30xKey.Digit1, Ti30xKey.Enter, Ti30xKey.Digit4,
+            Ti30xKey.Enter, Ti30xKey.Digit1, Ti30xKey.Enter);
+        Assert.Equal(["EXPR IN x:πx ↑", "START x:1", "END x:4", "STEP SIZE:1", "›SEQUENCE FILL"], Screen(window).Lines);
+        Click(window, Ti30xKey.Enter);
+        Assert.Equal(["1⁄4|-------|›π", "1⁄2||2π", "3⁄4||3π", "1||4π", "L3(1)=π"], Screen(window).Lines);
+
+        Click(window, Ti30xKey.Data, Ti30xKey.Left, Ti30xKey.Digit4, Ti30xKey.Enter, Ti30xKey.Enter);
+        Click(window, Ti30xKey.Right, Ti30xKey.Right, Ti30xKey.Right, Ti30xKey.Enter);
+        Assert.Equal(["SUM LIST ↑", "SUM OF LIST=5⁄2", "STORE: No x y [z] t a b c d", "›DONE"], Screen(window).Lines);
+        Click(window, Ti30xKey.Enter, Ti30xKey.Second, Ti30xKey.Store);
+        Assert.Contains("z=5/2", Screen(window).Lines[^1]);
+    }
+
     /// <summary>Each kind of screen is drawn; a character without a drawing would end the app.</summary>
     [AvaloniaFact]
     public void EachScreenCanBeDrawn()
@@ -468,6 +497,18 @@ public class Ti30xWindowTests
             [Ti30xKey.Data, Ti30xKey.Store, Ti30xKey.Data],
             [Ti30xKey.Data, Ti30xKey.Store, Ti30xKey.Digit5, Ti30xKey.Enter],
             [Ti30xKey.Data, Ti30xKey.Right, Ti30xKey.Store, Ti30xKey.Data, Ti30xKey.Digit1, Ti30xKey.Enter],
+            [Ti30xKey.Data, Ti30xKey.Data, Ti30xKey.Left, Ti30xKey.Digit1],
+            [Ti30xKey.Data, Ti30xKey.Data, Ti30xKey.Left, Ti30xKey.Digit2],
+            [Ti30xKey.Data, Ti30xKey.Data, Ti30xKey.Left, Ti30xKey.Digit3],
+            [Ti30xKey.Data, Ti30xKey.Data, Ti30xKey.Left, Ti30xKey.Digit3, Ti30xKey.Enter, Ti30xKey.Enter],
+            [Ti30xKey.Data, Ti30xKey.Data, Ti30xKey.Left, Ti30xKey.Digit3, Ti30xKey.Enter, Ti30xKey.Digit1, .. Enumerable.Repeat(Ti30xKey.Down, 3), Ti30xKey.Digit0,
+                Ti30xKey.Enter, Ti30xKey.Enter],
+            [Ti30xKey.Data, Ti30xKey.Data, Ti30xKey.Left, Ti30xKey.Digit4],
+            [Ti30xKey.Data, Ti30xKey.Data, Ti30xKey.Left, Ti30xKey.Digit4, Ti30xKey.Enter, Ti30xKey.Enter],
+            [
+                Ti30xKey.Data, Ti30xKey.Digit1, Ti30xKey.Divide, Ti30xKey.Digit3, Ti30xKey.Enter,
+                Ti30xKey.Data, Ti30xKey.Left, Ti30xKey.Digit4, Ti30xKey.Enter, Ti30xKey.Enter,
+            ],
             [Ti30xKey.Second, Ti30xKey.Data],
             [Ti30xKey.Second, Ti30xKey.Data, Ti30xKey.Up],
             [Ti30xKey.Second, Ti30xKey.Data, Ti30xKey.Right],

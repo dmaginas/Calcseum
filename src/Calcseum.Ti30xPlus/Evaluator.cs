@@ -92,7 +92,7 @@ internal sealed class Evaluator
         bool isCell = false, Statistics? statistics = null, Func<int, Value>? elements = null, TermCount? terms = null) => Evaluate(
         entry, new Surroundings(answer, variables, unit, random, statistics, terms ?? new TermCount(), elements), isAnswerMixed, isCell);
 
-    /// <summary>Checks the formula of a list without its values, so that Syntax comes before all other errors (own choice of story 18).</summary>
+    /// <summary>Checks the formula of a list or a field of a sequence without its values, so that Syntax comes before all other errors (own choices of the stories 18 and 20).</summary>
     /// <exception cref="Ti30xException">Syntax, or Expression is too long.</exception>
     public static void CheckSyntax(Row formula)
     {

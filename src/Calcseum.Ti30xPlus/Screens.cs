@@ -1,8 +1,10 @@
+using System.Collections.Immutable;
+
 namespace Calcseum.Ti30xPlus;
 
 /// <summary>
 /// Draws the screens: the home screen with the history, the data editor, an error, the menus RESET, RECALL VAR, CLEAR VAR,
-/// RANDOM, MODE, math, those of the data editor and of the statistics, the setup screen, StatVars, and MEMORY CLEARED. The calculator adds the signs of the modes.
+/// RANDOM, MODE, math, those of the data editor and of the statistics, the setup screen, StatVars, the pages of OPS, and MEMORY CLEARED. The calculator adds the signs of the modes.
 /// </summary>
 internal static class Screens
 {
@@ -35,7 +37,10 @@ internal static class Screens
 
     /// <summary>The columns that the highlight of a value covers, and those of the point in a cell.</summary>
     private const int CellWidth = 62;
-    private const int CellPointWidth = 4;
+    private const int NarrowPointWidth = 4;
+
+    /// <summary>The columns of a blank in a page of OPS (sections Measures of the list formulas and of OPS).</summary>
+    private const int NarrowBlankWidth = 5;
 
     /// <summary>
     /// The inverted column of a formula begins one column behind the edge of its list; the lock with the space behind it, and
@@ -58,6 +63,25 @@ internal static class Screens
     private const int SetupColonLeft = 52;
     private const int SetupEquationLeft = 2;
     private const int SetupSecondFunctionLeft = 134;
+
+    /// <summary>
+    /// The pages of OPS, with the rows of the setup screen (section Measures of OPS): the first list on them, the fields of a
+    /// sequence with their colons, and the sum.
+    /// </summary>
+    private const int FillListsLeft = 82;
+    private const int ChoiceLabelGap = 4;
+    private const int ListsLeft = 77;
+    private const int FieldColonLeft = 67;
+    private const int FieldLeft = 72;
+    private const int FieldWidth = 112;
+    private const int TotalLeft = 91;
+    private const int EllipsisLeft = 183;
+
+    /// <summary>Where No and the eight variables of STORE begin.</summary>
+    private static readonly ImmutableArray<int> StoreLefts = [52, 76, 92, 106, 120, 135, 149, 164, 178];
+
+    /// <summary>The length that a list can have, on the first page of SEQUENCE FILL and in the message List Dimension (p. 47, 64).</summary>
+    private const string ListLengths = "1≤dim(list)≤50";
 
     /// <summary>
     /// The history and the entry, from the top; the oldest content moves out at the top, also by a part of a line
@@ -130,9 +154,11 @@ internal static class Screens
             Ti30xError.ExpressionTooLong => ["Expression", "is too long", ""],
             Ti30xError.Formula => ["", "Formula", ""],
             Ti30xError.Frequency => ["Frequency:", "Enter FREQ≥0", ""],
+            Ti30xError.ListDimension => ["List Dimension", ListLengths, ""],
             Ti30xError.NothingCalculated => ["Calculate", "1-Var,2-Var Stat", "or a regression."],
             Ti30xError.Overflow => ["", "Overflow", ""],
             Ti30xError.Statistics => ["", "Statistics", ""],
+            Ti30xError.StepSize => ["Step size must", "not be 0.", ""],
             _ => ["", "Syntax", ""],
         };
         string[] lines = ["Error", .. message];
@@ -244,26 +270,8 @@ internal static class Screens
             {
                 var label = row.Items[item];
                 var (left, start, width) = SetupItemPlace(label, item);
-                font.DrawText(picture, label, left, top);
-                if (item == row.SetItem)
-                {
-                    picture.Invert(start, top, width, font.Height);
-                    label = $"[{label}]";
-                }
-
-                if (setup.Row == i && setup.Item == item)
-                {
-                    // In an inverted item, a free row sets the line apart.
-                    for (var column = start; column < start + width; column++)
-                    {
-                        picture.Set(column, top + font.Height - 2, isSet: false);
-                    }
-
-                    picture.Fill(start, top + font.Height - 1, width, 1);
-                    label = $"›{label}";
-                }
-
-                labels.Add(label);
+                labels.Add(DrawSetupItem(
+                    picture, label, left, start, width, top, isSet: item == row.SetItem, isChosen: setup.Row == i && setup.Item == item));
             }
 
             texts.Add(string.Join(' ', labels));
@@ -308,6 +316,225 @@ internal static class Screens
         };
     }
 
+    /// <summary>An item of a setup screen or of a page of OPS, inverted if it is set, with a line under it if it is chosen.</summary>
+    /// <param name="left">Where the text begins.</param>
+    /// <param name="start">The first column of the highlight and of the line, whose width is given.</param>
+    /// <returns>The item for tests, with <c>[ ]</c> and <c>›</c>.</returns>
+    private static string DrawSetupItem(
+        Picture picture, string label, int left, int start, int width, int top, bool isSet, bool isChosen)
+    {
+        var font = DotFont.Editor;
+        font.DrawText(picture, label, left, top);
+        var text = label;
+        if (isSet)
+        {
+            picture.Invert(start, top, width, font.Height);
+            text = $"[{text}]";
+        }
+
+        if (isChosen)
+        {
+            // In an inverted item, a free row sets the line apart.
+            for (var column = start; column < start + width; column++)
+            {
+                picture.Set(column, top + font.Height - 2, isSet: false);
+            }
+
+            picture.Fill(start, top + font.Height - 1, width, 1);
+            text = $"›{text}";
+        }
+
+        return text;
+    }
+
+    /// <summary>
+    /// A page of OPS in the characters of the data editor (section OPS and its measures). A page with items has its title
+    /// inverted, the row of the items, and a last line; the second page of a sequence has its four fields. The line that
+    /// calculates or stores is inverted if it is chosen.
+    /// </summary>
+    /// <param name="editLine">The opened field with its cursor; null while no field is opened.</param>
+    /// <returns>For tests, a set item stands in <c>[ ]</c>, and <c>›</c> before the chosen item, field, or line.</returns>
+    public static Ti30xScreen Operation(
+        Picture picture, ListOperation operation, NumberFormat format, Entry? editLine, bool second, bool cursorFull, bool multiTap)
+    {
+        var font = DotFont.Editor;
+        var texts = new List<string>();
+        Ti30xCursor? cursor = null;
+        if (operation.HasFields)
+        {
+            for (var field = 0; field < operation.Fields.Count; field++)
+            {
+                var (text, place) = DrawField(picture, operation, field, editLine);
+                texts.Add(text);
+                cursor ??= place;
+            }
+        }
+        else
+        {
+            var width = DrawNarrow(picture, operation.Title, 0, 0);
+            picture.Invert(0, 0, width, font.Height);
+            texts.Add(operation.Title);
+            var top = SetupRowStep;
+            if (operation.Total is { } total)
+            {
+                const string name = "SUM OF LIST=";
+                DrawNarrow(picture, name, 0, top);
+                texts.Add(name + DrawTotal(picture, total, format, top));
+                top += SetupRowStep;
+            }
+
+            texts.Add(DrawChoice(picture, operation, top));
+        }
+
+        font.Draw(picture, '↑', Width - font.Width, 0);
+        texts[0] += " ↑";
+        texts.Add(DrawLastLine(picture, operation));
+        return new Ti30xScreen(picture.Dots, texts, cursor, second, MoreAbove: false, MoreBelow: false, cursorFull, multiTap);
+    }
+
+    /// <summary>The row of the three lists, or STORE with No and the variables.</summary>
+    private static string DrawChoice(Picture picture, ListOperation operation, int top)
+    {
+        var choice = operation.Choice;
+        var isTotal = operation.Total is not null;
+        var first = isTotal ? StoreLefts[0] : operation.Kind == ListOperationKind.Sequence ? FillListsLeft : ListsLeft;
+        DrawNarrow(picture, choice.Label, first - ChoiceLabelGap - NarrowWidth(choice.Label), top);
+        var labels = new List<string> { choice.Label };
+        for (var item = 0; item < choice.Items.Length; item++)
+        {
+            var left = isTotal ? StoreLefts[item] : first + (item * SetupItemStep);
+            var label = choice.Items[item];
+            labels.Add(DrawSetupItem(
+                picture, label, left, left, label.Length * DotFont.Editor.Width, top, isSet: item == choice.SetItem,
+                isChosen: operation.IsOnItems && operation.Item == item));
+        }
+
+        return string.Join(' ', labels);
+    }
+
+    /// <summary>
+    /// The line at the bottom of a page of OPS: SORT, CALC, SEQUENCE FILL, or DONE at the right; on the first page of a
+    /// sequence, the length of a list at the left, with a line under it if it is chosen (own choice), and ↓.
+    /// </summary>
+    private static string DrawLastLine(Picture picture, ListOperation operation)
+    {
+        var font = DotFont.Editor;
+        var top = Ti30xScreen.Height - font.Height;
+        if (operation is { Kind: ListOperationKind.Sequence, HasFields: false })
+        {
+            var length = DrawNarrow(picture, ListLengths, 0, top);
+            if (operation.IsBeforeFields)
+            {
+                picture.Fill(0, top + font.Height - 1, length, 1);
+            }
+
+            font.Draw(picture, '↓', Width - font.Width, top);
+            return $"{(operation.IsBeforeFields ? "›" : "")}{ListLengths} ↓";
+        }
+
+        var action = operation.Kind switch
+        {
+            ListOperationKind.Sequence => "SEQUENCE FILL",
+            ListOperationKind.Sum => operation.Total is null ? "CALC" : "DONE",
+            _ => "SORT",
+        };
+        var width = NarrowWidth(action);
+        DrawNarrow(picture, action, Width - width, top);
+        if (operation.IsOnAction)
+        {
+            // The highlights of the second pages begin a column before the text, as that of ONE does.
+            var margin = operation.IsSecondPage ? 1 : 0;
+            picture.Invert(Width - width - margin, top, width + margin, font.Height);
+        }
+
+        return operation.IsOnAction ? $"›{action}" : action;
+    }
+
+    /// <summary>
+    /// A field of a sequence with its name, which ends at the colon; those of EXPR and STEP SIZE begin at the first column. The
+    /// chosen one shows its cursor, at the start of its text until it is opened, and scrolls; every other one is cut off with ▸
+    /// (own choice).
+    /// </summary>
+    private static (string Text, Ti30xCursor? Cursor) DrawField(Picture picture, ListOperation operation, int field, Entry? editLine)
+    {
+        var font = DotFont.Editor;
+        var top = field * SetupRowStep;
+        var name = ListOperation.FieldNames[field];
+        var isWide = field is ListOperation.Expression or ListOperation.StepSize;
+        DrawNarrow(picture, name, isWide ? 0 : FieldColonLeft - NarrowWidth(name), top);
+        DrawNarrow(picture, ":", FieldColonLeft, top);
+
+        // Its own picture cuts the text off at both ends.
+        var isChosen = operation.Field == field;
+        var text = isChosen && editLine is not null ? editLine.Top : operation.Fields[field];
+        var part = new Picture(FieldWidth, font.Height);
+        Ti30xCursor? cursor = null;
+        if (isChosen)
+        {
+            var layout = editLine is null
+                ? new Layout(text, isClassic: true)
+                : new Layout(editLine.Row, editLine.Place, editLine.IsInserting, isClassic: true);
+            EntryLine(layout, layout.Row(text, font), "", font).Draw(part, 0);
+            cursor = layout.CursorArea is { } area
+                ? CreateCursor(area with { Left = FieldLeft + area.Left, Top = top + area.Top }, layout.CursorForm)
+                : null;
+        }
+        else
+        {
+            DrawCut(part, new Layout(isClassic: true).Row(text, font), 0, 0, font.Up, font.Height, font);
+        }
+
+        picture.Draw(part, FieldLeft, top);
+        return ($"{(isChosen ? "›" : "")}{name}:{text.ToText()}", cursor);
+    }
+
+    /// <summary>
+    /// The sum in one line: a decimal one with all of its 13 digits in NORMAL and FLOAT, else as in the edit line. … stands
+    /// for what does not fit, before the exponent if there is one (p. 41; own choice).
+    /// </summary>
+    /// <returns>What is shown, for tests.</returns>
+    private static string DrawTotal(Picture picture, Ti30xResult total, NumberFormat format, int top)
+    {
+        var isWhole = !total.IsExact && format == default;
+        var text = isWhole
+            ? InFont(StatFormat.AllDigits(total.Answer.Number))
+            : OneLine(ClassicForm.Of(total.In(format).Shown));
+        if (isWhole && !Fits(text) && Cut(text).Digits.AsSpan().IndexOfAnyInRange('1', '9') < 0)
+        {
+            // As in StatVars, a value is not shown as 0 if it is none.
+            text = InFont(StatFormat.WithExponent(total.Answer.Number));
+        }
+
+        if (Fits(text))
+        {
+            DrawNarrow(picture, text, TotalLeft, top);
+            return InTestForm(text);
+        }
+
+        var (cut, exponent, ellipsisLeft) = Cut(text);
+        DrawNarrow(picture, cut, TotalLeft, top);
+        DotFont.Editor.Draw(picture, '…', ellipsisLeft, top);
+        DrawNarrow(picture, exponent, ellipsisLeft + DotFont.Editor.Width, top);
+        return InTestForm($"{cut}…{exponent}");
+
+        static string InFont(string number) => number.Replace('-', '⁻').Replace('E', 'ᴇ');
+
+        static bool Fits(string text) => NarrowWidth(text) <= Width - TotalLeft;
+
+        static (string Digits, string Exponent, int EllipsisLeft) Cut(string text)
+        {
+            var exponent = text.IndexOf('ᴇ', StringComparison.Ordinal) is >= 0 and var start ? text[start..] : "";
+            var ellipsisLeft = EllipsisLeft - NarrowWidth(exponent);
+            var cut = text[..^exponent.Length];
+            while (TotalLeft + NarrowWidth(cut) > ellipsisLeft)
+            {
+                cut = cut[..^1];
+            }
+
+            return (cut, exponent, ellipsisLeft);
+        }
+    }
+
     /// <summary>
     /// StatVars: the calculation with its lists, inverted, then three of its values <c>n:name=value</c>, cut off at the end
     /// of the line without ▸ (p. 35 to 38).
@@ -349,7 +576,7 @@ internal static class Screens
                 var isDashes = place == values.Count && place < DataEditor.LargestLength;
                 var cell = place < values.Count ? CellFormat.Of(values[place], format) : isDashes ? new string('-', CellFormat.Characters) : "";
                 var left = list switch { 0 => 0, 1 => SecondListLine + 1, _ => ThirdListLine + 1 };
-                var width = DrawCell(picture, cell, left, row * font.Height);
+                var width = DrawNarrow(picture, cell, left, row * font.Height);
                 cells[list] = InTestForm(cell);
                 if (isFormula && list == data.List)
                 {
@@ -420,29 +647,33 @@ internal static class Screens
         int WidthOf(char character) => character is '(' or ')' ? NameParenthesisWidth : font.Width;
     }
 
-    /// <summary>Draws the characters of a cell; the point takes only four columns (p. 41).</summary>
+    /// <summary>
+    /// Draws a text in which the point and the colon take only four columns and a blank five, as in a cell and in the pages of
+    /// OPS (p. 41, 48).
+    /// </summary>
     /// <returns>The width.</returns>
-    private static int DrawCell(Picture picture, string text, int left, int top)
+    private static int DrawNarrow(Picture picture, string text, int left, int top)
     {
         var font = DotFont.Editor;
         var x = left;
         foreach (var character in text)
         {
-            if (character == '.')
-            {
-                // Its dots are the second and the third column of the character.
-                font.Draw(picture, character, x - 1, top);
-                x += CellPointWidth;
-            }
-            else
-            {
-                font.Draw(picture, character, x, top);
-                x += font.Width;
-            }
+            // The dots of a point and of a colon are the second and the third column of the character.
+            font.Draw(picture, character, character is '.' or ':' ? x - 1 : x, top);
+            x += NarrowWidth(character);
         }
 
         return x - left;
     }
+
+    private static int NarrowWidth(string text) => text.Sum(NarrowWidth);
+
+    private static int NarrowWidth(char character) => character switch
+    {
+        '.' or ':' => NarrowPointWidth,
+        ' ' => NarrowBlankWidth,
+        _ => DotFont.Editor.Width,
+    };
 
     /// <summary>The signs of a number as tests write them.</summary>
     private static string InTestForm(string text) => text.Replace('⁻', '-').Replace('ᴇ', 'E');
@@ -631,13 +862,13 @@ internal static class Screens
             DrawCut(picture, result, Width - resultWidth, top, resultUp, resultHeight)));
     }
 
-    /// <summary>Draws a line; one that is wider than the screen is cut off with ▸ in the last place.</summary>
+    /// <summary>Draws a line; one that is wider than the picture is cut off with ▸ in the last place.</summary>
     /// <param name="up">The rows of the line above its middle.</param>
     /// <param name="placeFont">The font of the line; without it the normal one.</param>
     private static void DrawCut(Picture picture, Box box, int left, int top, int up, int height, DotFont? placeFont = null)
     {
         box.DrawAt(picture, left, top + up);
-        if (box.Width <= Width)
+        if (box.Width <= picture.Width)
         {
             return;
         }
@@ -645,13 +876,13 @@ internal static class Screens
         var font = placeFont ?? DotFont.Large;
         for (var row = top; row < top + height; row++)
         {
-            for (var column = Width - font.Width; column < Width; column++)
+            for (var column = picture.Width - font.Width; column < picture.Width; column++)
             {
                 picture.Set(column, row, isSet: false);
             }
         }
 
-        font.Draw(picture, '▸', Width - font.Width, top + up - font.Up);
+        font.Draw(picture, '▸', picture.Width - font.Width, top + up - font.Up);
     }
 
     /// <summary>The entry line; while typing, the entry moves to the left so that the cursor stays visible.</summary>
@@ -661,8 +892,8 @@ internal static class Screens
         var up = Math.Max(font.Up, box.Up);
         var height = up + Math.Max(font.Down, box.Down);
         box.DrawAt(Picture.None, 0, up);
-        var offset = layout.CursorArea is { } area ? Math.Max(0, area.Left + area.Width - Width) : 0;
-        return new Line(height, text, null, (picture, top) => box.DrawAt(picture, -offset, top + up));
+        var end = layout.CursorArea is { } area ? area.Left + area.Width : 0;
+        return new Line(height, text, null, (picture, top) => box.DrawAt(picture, -Math.Max(0, end - picture.Width), top + up));
     }
 
     private static Ti30xCursor CreateCursor(Area area, CursorForm form)

@@ -45,5 +45,20 @@ internal sealed class Picture(int width, int height)
         }
     }
 
+    /// <summary>Draws the dots of another picture into this one.</summary>
+    public void Draw(Picture part, int left, int top)
+    {
+        for (var row = 0; row < part.Height; row++)
+        {
+            for (var column = 0; column < part.Width; column++)
+            {
+                if (part[column, row])
+                {
+                    Set(left + column, top + row);
+                }
+            }
+        }
+    }
+
     private bool IsInside(int column, int row) => column >= 0 && row >= 0 && column < Width && row < Height;
 }

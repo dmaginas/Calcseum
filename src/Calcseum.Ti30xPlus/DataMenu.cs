@@ -7,12 +7,15 @@ internal sealed record MenuTab(string Title, ImmutableArray<string> Labels);
 
 /// <summary>
 /// The menu of the key data in the data editor with its three tabs (section Data editor), and NAMES, the menu of the same
-/// key while a formula is typed (section List formulas). OPS comes with story 20; until then, its items do nothing.
+/// key while a formula is typed (section List formulas). The items of OPS open a <see cref="ListOperation"/>.
 /// </summary>
 internal static class DataMenu
 {
     public const int ClearTab = 0;
     public const int FormulaTab = 1;
+
+    /// <summary>OPS, whose items stand in the order of <see cref="ListOperationKind"/>.</summary>
+    public const int OperationsTab = 2;
 
     public static readonly ImmutableArray<MenuTab> Tabs =
     [

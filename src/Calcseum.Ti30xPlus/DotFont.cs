@@ -11,7 +11,7 @@ namespace Calcseum.Ti30xPlus;
 /// items of a menu that lie above or below; <c>∠</c> and <c>θ</c> stand in the MODE menu; <c>√</c> is the root of a value
 /// in one line. Classic has the thick slash <c>⁄</c>, <c>␣</c>, <c>^</c>, <c>²</c>, and the parts of <c>ˣ√</c> and <c>⁻¹</c>;
 /// <c>⏨</c> is the narrow 10 of 10□, low in its place (p. 29).
-/// <c>Σ</c> and <c>Π</c> are the signs of sum and prod, <c>σ</c>, <c>ȳ</c>, and x with a bar names of the statistics, and <c>³</c> stands in the equation of a cubic. Behind an angle stand <c>°</c>, <c>′</c>, <c>″</c>, and <c>ʳ</c> and <c>ᵍ</c>, small and high in their places.
+/// <c>Σ</c> and <c>Π</c> are the signs of sum and prod, <c>σ</c>, <c>ȳ</c>, and x with a bar names of the statistics, and <c>³</c> stands in the equation of a cubic. <c>≤</c> stands in the message List Dimension, and <c>…</c> where a sum is cut off. Behind an angle stand <c>°</c>, <c>′</c>, <c>″</c>, and <c>ʳ</c> and <c>ᵍ</c>, small and high in their places.
 /// </summary>
 internal sealed class DotFont
 {
@@ -99,6 +99,8 @@ internal sealed class DotFont
         ['ȳ'] = ["#####", ".....", "#...#", "#...#", ".####", "....#", ".###."],
         ['σ'] = [".....", ".....", ".####", "#..#.", "#...#", "#...#", ".###."],
         ['≥'] = ["#....", ".##..", "...##", ".##..", "#....", ".....", "#####"],
+        ['≤'] = ["....#", "..##.", "##...", "..##.", "....#", ".....", "#####"],
+        ['…'] = [".....", ".....", ".....", ".....", ".....", ".....", "#.#.#"],
         [ToggleInOnePlace] = [".....", ".#.#.", "##.##", "##.##", "##.##", ".#.#.", "....."],
         [InverseInOnePlace] = ["...#.", "..##.", "##.#.", "...#.", ".....", ".....", "....."],
         ['∠'] = [".....", "....#", "...#.", "..#..", ".#...", "#....", "#####"],

@@ -944,7 +944,7 @@ What no source shows, story 3 chose as follows. A test that relies on one names 
 - **Shown value of a cell:** as the modes show a result, if it fits into the seven characters and the point; the signs and E count. Else a decimal or whole number is rounded to fit. It takes an exponent if it is below 0.001 or has more than seven characters before the point; then zeros at the end stay if digits were cut off: 1 ÷ 3000 gives `3.333E-4`, 12345678 `1.2346E7`, 12000000 `1.2E7`. Otherwise zeros at the end are left out, but for FIX: 2 ÷ 3 gives `0.666667`, −2 ÷ 3 `-0.66667`. SCI and ENG round what stands before the E: 2 ÷ 3 gives `6.667E-1` and `666.7E-3`; where ENG does not fit, the cell is shown as in SCI. An exact value that is too wide is cut off after six characters with ▸: `123⁄10▸`.
 - **Shown value of the edit line:** as a result on the home screen, in one line, with up to 10 digits. A change of the modes changes all cells at once.
 - **◂▸≈ on a cell:** toggles it as a result; the new form stays, and a later calculation takes it: √2 becomes its 13 digits. A line without another form stays.
-- **Menu of the editor:** the item chosen and the tab work as in the menu math; data does nothing in it. Clear ALL goes to L1(1); Clear L1 to L3 stay in their column, at most on its dashes. The items 2 to 5 of FORMULA go back to the editor, also if there is no formula to clear; story 18 built FORMULA. All items of OPS are shown and do nothing until story 20.
+- **Menu of the editor:** the item chosen and the tab work as in the menu math; data does nothing in it. Clear ALL goes to L1(1); Clear L1 to L3 stay in their column, at most on its dashes. The items 2 to 5 of FORMULA go back to the editor, also if there is no formula to clear; story 18 built FORMULA. Story 20 built OPS.
 - **mode in the editor:** opens the MODE menu; clear goes to the home screen (p. 4). The other menus go back to the editor.
 - **Other keys:** table, 2nd [set op], and the other keys of later stories do nothing. A multi-tap key starts an entry and works as on the home screen.
 - **Status line:** the marks L1 to L3 stand beside the other signs. GRAD, whose place is an own choice of story 11, moves to the right of the mark L3.
@@ -1220,7 +1220,6 @@ What no source shows, story 18 chose as follows. A test that relies on one names
 - **A list with a formula is protected:** on a highlighted cell, keys and menus type nothing, and delete does nothing. enter opens an element, but only →v behind it has an effect; any other change is dropped. ◂▸≈ changes the form of an element until the next calculation. CLR leaves the list alone, also Clear ALL; it is empty then if the lists of its formula are.
 - **Clearing a formula:** the values stay in the list and can be changed again. The highlighted cell stays.
 - **Long calculations:** the limits of story 14 for the terms and the work of an entry hold for all elements of one calculation together; beyond them, Break is shown.
-- **OPS:** its items are shown and do nothing until story 20.
 - **Reset:** 2nd [reset] 2 deletes the formulas too.
 - **Text form:** the lock is `🔒`, and an inverted name stands in `[ ]`: `[L2(1)=]0.25`. In the inverted column, `›` stands before each of its four cells.
 
@@ -1292,6 +1291,16 @@ What no source shows, story 20 chose as follows. A test that relies on one names
 - **Sum:** it is added by the rules of +, so that fractions, roots, and multiples of π stay exact, and is shown in one line as in the edit line, a decimal one with all of its 13 digits in NORMAL and FLOAT. … stands for what does not fit. After CALC, STORE is chosen on No; ▲ does not go back to the choice of the list. The sum of an empty list gives its error at CALC, and clear goes back to the page. A list with a formula can be summed. DONE stores it, if No is not set, and goes back to the highlighted cell. Neither `ans` nor the history changes.
 - **List with a formula:** a sequence into such a list and a sort of it give Formula at SEQUENCE FILL and at SORT, as its formula is cleared first (story 18). clear goes back to the page.
 - **Text form:** `<SEQUENCE FILL ↑; FILL LIST: L1 L2 [L3]; ›1≤dim(list)≤50 ↓>`, `<EXPR IN x:πx ↑; START x:1; END x:4; STEP SIZE:1; ›SEQUENCE FILL>`, `<SUM LIST ↑; SUM OF LIST=5⁄2; STORE: No x y [z] t a b c d; ›DONE>`.
+
+The build added:
+
+- **Page 1 of SEQUENCE FILL:** on its last row, the keys of the menus go to page 2 too, and what they type goes into EXPR. ◀, ▶, delete, and insert do nothing there; ▲ goes back to FILL LIST. What page 1 and page 2 hold stays when the page changes.
+- **Opening a field:** ◀ and ▶ open it without 2nd; behind ▶, insert is on, so that a digit goes before the text. Until a field is opened, delete, 2nd [insert], 2nd ◀, and 2nd ▶ do nothing.
+- **Keys that do nothing:** mode and 2nd [stat-reg/distr] do nothing on all pages, also in a field. 2nd [reset] works in a field.
+- **Number of elements:** (END − START) ÷ STEP by the rules of − and ÷, rounded down, plus 1. A decimal quotient is rounded to 13 digits first, so 0 to 1 with the step 1÷3 has 4 elements. A quotient beyond the range of the calculator gives List Dimension.
+- **A long sum:** if it has an exponent, … stands before the exponent, which stays visible: `3.333333…E-21`. If only zeros of another number would stay, it takes an exponent, as in StatVars: `-6.5E-10`.
+- **Drawing:** a row of items has its label 4 dots before the first item. The names START x and END x end at the colons, whose places begin at the column 67. A field has the columns 72 to 183. The last row of page 1 has a line under it when it is chosen. SORT and CALC are inverted at the columns 160 to 191. ≤ and … are drawn in our own font.
+- **Text form:** `›` before the name of a field shows that it is chosen: `›START x:1`.
 
 ## Readings of the device
 

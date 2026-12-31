@@ -26,13 +26,13 @@ internal static class StatFormat
         return text.Replace('-', '⁻').Replace('E', 'ᴇ');
     }
 
-    /// <summary>All 13 digits, with an exponent where a result has one (own choice).</summary>
-    private static string AllDigits(Rational number) =>
+    /// <summary>All 13 digits, with an exponent where a result has one (own choice); SUM LIST shows them too.</summary>
+    internal static string AllDigits(Rational number) =>
         Ti30xResult.FormatDecimal(number).Contains('E', StringComparison.Ordinal)
             ? WithExponent(number)
             : Ti30xResult.FormatFixed(Ti30xNumber.FromRational(number));
 
-    private static string WithExponent(Rational number)
+    internal static string WithExponent(Rational number)
     {
         var exponent = Ti30xNumber.FromRational(number).FirstExponent;
         var mantissa = Ti30xNumber.FromRational(number / Rational.PowerOfTen(exponent));

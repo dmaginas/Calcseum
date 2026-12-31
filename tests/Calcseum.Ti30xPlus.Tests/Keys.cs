@@ -18,7 +18,8 @@ namespace Calcseum.Ti30xPlus.Tests;
 /// in its menu, in NAMES, and in that of the statistics, <c>›</c> stands before the chosen item. StatVars is <c>&lt;1-Var:L1,1; ›1:n=4; 2:x̄=52.5; 3↓Sx=5&gt;</c>,
 /// with a blank for the number from the tenth value on; the setup screen has the set items in <c>[ ]</c>:
 /// <c>&lt;1-VAR STATS ↑; DATA: [L1] L2 L3; FREQ: [ONE] L1 L2 L3; ›CALC&gt;</c>,
-/// and that of a regression begins with <c>xDATA: [L1] L2 L3 ↑</c> and ends with its equation, <c>y=ab^x ›CALC</c>.</item>
+/// and that of a regression begins with <c>xDATA: [L1] L2 L3 ↑</c> and ends with its equation, <c>y=ab^x ›CALC</c>. A page of OPS is written in the same way, <c>&lt;SORT SM-LG ↑; SORT LIST: [L1] L2 L3; ›SORT&gt;</c>;
+/// that with the fields of a sequence has <c>›</c> before the name of the chosen one: <c>&lt;EXPR IN x:πx ↑; ›START x:1; END x:4; STEP SIZE:1; SEQUENCE FILL&gt;</c>.</item>
 /// <item><c>{2ND FIX SCI DEG ▲ ▼ ▸ FULL}</c>: the signs of the status line, with ENG for SCI and RAD or GRAD for DEG,
 /// ▸ of the multi-tap, FULL for the chequered cursor, and L1 L2 L3 for the marks of the data editor.</item>
 /// </list>

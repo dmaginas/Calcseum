@@ -123,6 +123,24 @@ internal sealed class DataEditor(Func<ListFormula, IReadOnlyList<Ti30xResult>> c
     }
 
     /// <summary>
+    /// Puts new elements in the place of a whole list, for a sort or a sequence, as one change, and highlights the first one.
+    /// After an error, the list stays (own choice of story 20).
+    /// </summary>
+    /// <param name="create">Creates all new elements from those of before.</param>
+    /// <exception cref="Ti30xException">First Formula for a list with a formula, then what the creation throws.</exception>
+    public void Replace(int list, Func<IReadOnlyList<Ti30xResult>, IReadOnlyList<Ti30xResult>> create)
+    {
+        if (_formulas[list] is not null)
+        {
+            throw new Ti30xException(Ti30xError.Formula);
+        }
+
+        _lists[list] = [.. create(_lists[list])];
+        Follow(list);
+        MoveTo(list, 0);
+    }
+
+    /// <summary>
     /// Gives the list of the highlighted cell a formula, fills the list with it, and highlights its first element (p. 47).
     /// After an error, the formula and the list of before stay (own choice).
     /// </summary>
