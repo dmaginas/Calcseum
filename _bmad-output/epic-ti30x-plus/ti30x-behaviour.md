@@ -1,6 +1,6 @@
 # Behaviour of the TI-30X Plus MathPrint
 
-As of 2026-12-31. This document covers the stories 1 to 4 and 9 to 23; each later story adds its sections. The user owns a device. The owner takes no more readings since 2026-12-30; what no source shows is an own choice of the story that needs it.
+As of 2026-12-31. This document covers the stories 1 to 5 and 9 to 23; each later story adds its sections. The user owns a device. The owner takes no more readings since 2026-12-30; what no source shows is an own choice of the story that needs it.
 
 ## Sources, in the order of their rank
 
@@ -404,7 +404,7 @@ What no source shows, the build of story 10 chose as follows. A test that relies
 - Exact results stay exact: with SCI, 1/4 stays a fraction (p. 18); with FIX, `2π` and `√58` stay (p. 5, 28). Their decimal form follows the mode.
 - RECALL VAR shows the values in the set notation, `1:x=196E3` and `3↓z=0E0` in ENG, but enter pastes `196000` (p. 13).
 - 2nd [reset] 2 sets the default modes (p. 11).
-- What RADIAN and GRADIAN change is in the section Angles and trigonometry; the complex formats and the number bases that of story 5.
+- What RADIAN and GRADIAN change is in the section Angles and trigonometry; the complex formats that of story 5, the number bases that of story 24.
 
 ## Classic (p. 5, 6, 9, 15, 17)
 
@@ -456,7 +456,7 @@ The owner takes no more readings (decision of 2026-12-30). What the guidebook le
 
 - **Drawing of the menu:** the characters of the small font in places of 8 × 12 dots, with 6 dots between two items; this comes close to the pictures of p. 4. The chosen item has a line under it, the set item is inverted; an item can have both.
 - **Moving:** ▼ and ▲ go to the first item of the next row, also across the pages; the second page shows its two rows alone. p. 28 shows that ▼ does not go to the set item. ▲ in the first row, ▼ in the last one, ◀ on the first item, and ▶ on the last one do nothing.
-- **Items not yet built:** a+bi, r∠θ, HEX, BIN, and OCT (story 5) are shown and can be chosen, but enter leaves the setting as it is. CLASSIC did so until story 12.
+- **Items not yet built:** a+bi and r∠θ (story 5), HEX, BIN, and OCT (story 24) are shown and can be chosen, but enter leaves the setting as it is. CLASSIC did so until story 12.
 - **Other keys:** they do nothing in the menu, also after 2nd, but for 2nd [quit]. clear and 2nd [quit] go back to the home screen with the entry as it was, as D31 shows for CLEAR VAR.
 - **SCI:** up to 10 digits before the E, zeros at the end left out: 5 gives `5E0`, 0 `0E0`, 2 ÷ 3 `6.666666667E-1`.
 - **ENG:** the same with one to three digits before the point: 2 ÷ 3 gives `666.6666667E-3`, 0.00012 `120E-6`. If rounding gives 1000, the exponent grows: 999.99999999999 gives `1E3`.
@@ -1462,7 +1462,7 @@ Further values, an own calculation with mpmath 1.3.0: with 400 digits, those of 
 - With `x = ?`, enter behind a typed x calculates its row and goes to the next one; behind the third x it stays there (p. 51).
 - ◂▸≈ on a value of the table changes its form (p. 49). clear goes back to TABLE SETUP (p. 50), 2nd [quit] to the home screen (p. 11, 51).
 - 2 and 3 of the menu type `f(` and `g(` into an entry, for example `f(8)` (p. 49, 51).
-- The table shows real numbers and works only in DEC; complex functions are evaluated only on the home screen (p. 50). This is the matter of story 5.
+- The table shows real numbers and works only in DEC; complex functions are evaluated only on the home screen (p. 50). This is the matter of the stories 5 and 24.
 - RegEQ→ stores the equation of a regression into f(x) or g(x) (p. 30, 40).
 
 | Message | Condition (p. 64) |
@@ -1812,6 +1812,86 @@ The build added:
 - **Sums and products:** an x in a sum or a product counts as a variable of the expression, also where it is the running x, and is asked for.
 - **Text form:** a question shows its value in the text form of an entry, so `<x={1/4} ↑ ↓>` replaces the form `<x=1/4 ↑ ↓>` of the Text form above.
 - **Earlier cases:** a case of an earlier story took 2nd [expr-eval] as a key that does nothing yet; it presses 2nd [complex] now.
+
+## Keys of story 5
+
+| Key | Function |
+|---|---|
+| 2nd [complex] | the menu of the complex numbers (p. 59, 60) |
+| π e i, three times | i, which now calculates (p. 59) |
+
+## Complex numbers (p. 4, 6, 11, 15, 50, 59 to 61, 64)
+
+- The calculator adds, subtracts, multiplies, and divides complex numbers, and calculates their argument, absolute value, reciprocal, square, cube, and conjugate (p. 59).
+- The row Complex of the MODE menu sets the format of complex results: REAL, a+bi, or r∠θ (p. 4, 59). The status line has no sign for it (p. 2, 60).
+- Complex results are only shown after complex numbers were typed (p. 59). Under REAL, the examples of p. 60 and 61 show their results as a+bi: 5∠π/2 gives `5i`.
+- √ of a negative real number gives Domain (p. 63), and under a+bi and r∠θ its complex root (p. 6).
+- i is typed by the multi-tap of π e i (p. 59). The variables hold real or complex numbers (p. 11, 59).
+- Fractions may hold complex numbers (p. 15). The parts of a result are exact where they can be: 4√10+3√5i (p. 55), 5∠π/2 (p. 60).
+- conj(, real(, and imag( take an argument in either form. conj( gives its result in the set format; real( and imag( give real numbers (p. 59, 60).
+- Set DEGREE or RADIAN as needed (p. 60): the angle of ∠, angle(, and ▸r∠θ is in the set unit.
+- ▸r∠θ and ▸a+bi stand only at the end of an entry (p. 60) and only on the home screen; elsewhere they are ignored (p. 8).
+- The table shows only real numbers in DEC; complex functions are evaluated only on the home screen (p. 50).
+
+| Menu item | Types | Result |
+|---|---|---|
+| 1:∠ | ∠ between the absolute value and the angle, 5∠π | the complex number of this polar form |
+| 2:polar angle | angle( | its argument |
+| 3:magnitude | abs(, the template of the bars in MATHPRINT | its absolute value |
+| 4:▸r∠θ | ▸r∠θ | the result in polar form |
+| 5:▸a+bi | ▸a+bi | the result in Cartesian form |
+| 6:conjugate | conj( | its conjugate |
+| 7:real | real( | its real part |
+| 8:imaginary | imag( | its imaginary part |
+
+| Message | Condition |
+|---|---|
+| Input / must be Real | an input needs a real number (p. 64) |
+| Invalid / data type | the argument of a command or function has the wrong type, as sin(i) or min(i,7), whose arguments must be real (p. 64) |
+
+### Measures of the complex numbers (measured from the pictures of p. 54, 55, 60, and 61)
+
+Dots of the 192 × 72 of the display, the first one 0.
+
+- i, ∠, and θ take one place each in the characters of an entry. ▸r∠θ and ▸a+bi take one place for each character, with no free place before them.
+- A result of p. 60 and 61 stands beside its entry when two places stay free, as any result: `5∠π/2` with `5i`; `angle(3+4i)` has its result in the next line.
+
+## Examples of the guidebook for story 5
+
+RADIAN set, an empty history, unless a row names others. Fractions stand stacked.
+
+| Keys | Screen | Page |
+|---|---|---|
+| 5 2nd [complex] enter π n/d 2 enter | 5∠π/2 with 5i | 60 |
+| clear 2nd [complex] ▼ enter 3 + 4 π e i π e i π e i ) enter | angle(3+4i), 0.927295218 in the next line | 60 |
+| clear 2nd [complex] 3 ( 3 + 4 π e i π e i π e i ) enter | \|(3+4i)\| with 5 | 60 |
+| clear 3 + 4 π e i π e i π e i 2nd [complex] 4 enter | 3+4i▸r∠θ, 5∠0.927295218 in the next line | 61 |
+| clear 5 2nd [complex] enter 3 π n/d 2 ▶ 2nd [complex] 5 enter | 5∠3π/2▸a+bi with -5i | 61 |
+| clear 2nd [complex] 6 5 − 6 π e i π e i π e i ) enter | conj(5-6i) with 5+6i | 61 |
+| clear 2nd [complex] 7 5 − 6 π e i π e i π e i ) enter | real(5-6i) with 5 | 61 |
+| DEGREE: the first half of the example of story 23, then enter clear 2nd [√] 40 enter clear 2nd [√] 45 ▶ π e i π e i π e i | z=√45i ↑ ↓ | 55 |
+| then enter | 2x+z with 4√10+3√5i | 55 |
+
+## Own choices of story 5
+
+What no source shows, story 5 chose as follows. A test that relies on one names it as `Own choice`.
+
+- **REAL:** a result is shown as a+bi if the entry or a variable it uses holds a complex number, also through ans. A real entry whose result would not be real gives Domain, as before.
+- **r∠θ:** only results that are not real take the polar form; a real result stays real, also a negative one: −5 stays −5. The angle lies above −π and up to π, or the same in degrees and gradians.
+- **Real result:** a result whose imaginary part is 0 is real and is shown as before, in every format: (1+i)(1−i) gives 2.
+- **Operations with complex numbers:** +, −, ×, ÷, x², x⁻¹, a power with the exponent 2 or 3, √ of a negative real number under a+bi and r∠θ, n/d, %, abs, angle(, conj(, real(, imag(, ∠, ▸r∠θ, and ▸a+bi. Any other function or power with a complex argument gives Invalid data type: sin(i), ln(i), e^(i), 2^i, i^4, ⁿ√, !, nCr, round(, min(, sum(, prod(, ▸f◂▸d, ▸DMS, ▸Pfactor, and the conversions of units.
+- **∠:** it has the level of × and ÷ and stands between the absolute value and the angle: 2∠π/2 is 2i, and 1+2∠0 is 3. A negative absolute value gives Domain.
+- **Exact parts:** each part follows the rules of an exact real result on its own: 4√10+3√5i, 1/2−1/2 i with stacked fractions. If one part cannot be exact, the whole result is decimal. In r∠θ, the angle is a multiple of π only in RADIAN.
+- **Form of a+bi:** the imaginary part follows with its sign, and i stands behind it; 1 before i is left out, as in `5+i` and `-i`; a real part 0 is left out, as in `5i`.
+- **Digits:** FIX, SCI, and ENG apply to each part, as to a real result; ◂▸≈ turns both parts at once. ◂▸≈ on a result that has no other form shows it again, as for 5 (D18).
+- **Wide result:** a result wider than the line breaks before the sign of its imaginary part, or before ∠; both lines stand at the right, the first above the second.
+- **Variables and ans:** they keep a complex value with its exact parts. RECALL VAR shows it in the set format, as on the home screen; a value wider than its line is cut with ▸.
+- **Input must be Real:** a complex value in a cell or a formula of the data editor, in a field of a page of DISTR, STAT, or TABLE SETUP, or as a value of f or g in the table. The table shows such a value as it shows a value that is not defined (story 4); the other places show the message.
+- **Pages of the home screen:** `op=` and `Expr=` take complex numbers, as an entry does. A value of a question of `Expr=` may be complex.
+- **Menu:** it works as the menu RANDOM, with the title `COMPLEX` and three items below; ↓ stands at the colon of the last one shown while more follow. A number from 1 to 8 types its item at once. Items 4 and 5 on an empty line put `ans` before them. clear and 2nd [quit] go back to the entry as it was. It opens where the menu math opens.
+- **Errors:** (1+i)÷0 gives Division by 0; a part outside the range gives Overflow.
+- **Earlier cases:** the cases of earlier stories that gave Syntax for i follow the rules above.
+- **Text form:** `3+4i`, `5∠0.927295218`; a stacked part as `{1/2}`. The menu as RANDOM, `<COMPLEX; ›1:∠; 2:polar angle; 3↓magnitude>`.
 
 ## Readings of the device
 

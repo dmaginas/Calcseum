@@ -257,16 +257,30 @@ notes = ["Added on 2026-12-31: the guidebook describes it on page 54, and no sto
 [[entry]]
 id = 5
 type = "story"
-title = "Users calculate in number bases and with complex numbers on a TI-30X Plus"
-description = "The number bases with their logic operators and the complex numbers in both formats work as the guidebook describes."
-verify = "The examples of the guidebook in the sections Number bases and Complex numbers show their printed results."
-covers = ["REQ-20", "REQ-21"]
+title = "Users calculate with complex numbers on a TI-30X Plus"
+description = "Complex numbers are typed with i, calculated, stored, and shown in the set format a+bi or r∠θ, as the guidebook describes."
+verify = "The examples of the guidebook in the section Complex numbers show their printed results."
+covers = ["REQ-21"]
 invariants = ["INV-1", "INV-2", "INV-3"]
 after = [11]
 hitl = false
 risk = "medium"
 refine = true
 notes = ["Decision: 2026-12-31, story 5 also tests the second half of the example of p. 55 (2nd [expr-eval] with z = √45 i, giving 4√10+3√5i), which story 23 leaves out."]
+
+[[entry]]
+id = 24
+type = "story"
+title = "Users calculate in number bases on a TI-30X Plus"
+description = "DEC, HEX, BIN, and OCT, the menu base n with its conversions, and the operators of the menu LOGIC work as the guidebook describes."
+verify = "The examples of the guidebook in the section Number bases show their printed results."
+covers = ["REQ-20"]
+invariants = ["INV-1", "INV-2", "INV-3"]
+after = [11]
+hitl = false
+risk = "medium"
+refine = true
+notes = ["Split off from story 5 on 2026-12-31."]
 
 [[entry]]
 id = 6

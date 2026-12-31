@@ -88,7 +88,8 @@ The user calculates on the TI-30X Plus, in MathPrint and in Classic, with all fu
 | **S21** | Desktop: the stored operation | REQ-19 | INV-1, INV-2, INV-3 | none |
 | **S22** | Desktop: constants and conversions | REQ-22 | INV-1, INV-2, INV-3 | none |
 | **S23** | Desktop: expressions evaluated for asked values | REQ-33 | INV-1, INV-2, INV-3 | none |
-| **S5** | Desktop: number bases and complex numbers | REQ-20, REQ-21 | INV-1, INV-2, INV-3 | none |
+| **S5** | Desktop: complex numbers | REQ-21 | INV-1, INV-2, INV-3 | none |
+| **S24** | Desktop: number bases | REQ-20 | INV-1, INV-2, INV-3 | none |
 | **S6** | Desktop: power-off and the kept state | REQ-23, REQ-24, REQ-25 | INV-1, INV-2, INV-3, INV-4 | none |
 | **S7** | Desktop: look, computer keyboard, documents, and package | REQ-26, REQ-27, REQ-28, REQ-29, REQ-30 | INV-1, INV-4 | none |
 | **S8** | Web: the TI-30X Plus in `calcseum-models` with the kept state | REQ-31, REQ-32, and in the browser REQ-02 to REQ-27 and REQ-33 | INV-1, INV-2, INV-3, INV-4 | none |
@@ -132,6 +133,7 @@ The user calculates on the TI-30X Plus, in MathPrint and in Classic, with all fu
 - Decision: 2026-12-31, Story 4 is split in three, because the parts work on their own: the function table (4), the stored operation (21), and constants and conversions (22).
 - Decision: 2026-12-31, The evaluation of expressions with 2nd [expr-eval] (p. 54) had no requirement and no story; it becomes REQ-33 and story 23.
 - Decision: 2026-12-31, The web version (story 8) stays the last story; the engine is ported once, when it is complete.
+- Decision: 2026-12-31, Story 5 is split in two, because the parts work on their own: complex numbers (5) and number bases (24). Story 5 comes first, because complex numbers reach into variables, functions, and the evaluation.
 - The user owns a TI-30X Plus MathPrint (stated on 2026-12-29). Its readings are the second source after the guidebook.
 - The guidebook shows the screen after most examples. Its pictures give a display of 192 × 72 dots. The keys come from a photo of the device, which stays out of the repository.
 - Assumption: Digits that neither the guidebook nor the device shows are calculated, and the behaviour document names each such case as an own calculation.
