@@ -171,6 +171,8 @@ internal static partial class Screens
             Ti30xError.ExpressionTooLong => ["Expression", "is too long", ""],
             Ti30xError.Formula => ["", "Formula", ""],
             Ti30xError.Frequency => ["Frequency:", "Enter FREQ≥0", ""],
+            Ti30xError.InputMustBeReal => ["Input", "must be Real", ""],
+            Ti30xError.InvalidDataType => ["Invalid", "data type", ""],
             Ti30xError.InvalidFunction => ["Invalid", "function", ""],
             Ti30xError.ListDimension => ["List Dimension", ListOperation.ListLengths, ""],
             Ti30xError.Mean => ["Mean:", "Enter mu>0", ""],
@@ -229,6 +231,11 @@ internal static partial class Screens
         var items = variables.Select((result, item) => $"{Symbol.Variables[item]}={OneLine(result.Shown)}").ToList();
         return TitledMenu(picture, "RECALL VAR", items, choice, second);
     }
+
+    /// <summary>COMPLEX: the title inverted, then three of its eight items as in RECALL VAR (Own choices of story 5: Menu).</summary>
+    /// <returns>For tests, <c>›</c> stands before the chosen item.</returns>
+    public static Ti30xScreen ComplexMenu(Picture picture, ListChoice choice, bool second) =>
+        TitledMenu(picture, "COMPLEX", Ti30xPlus.ComplexMenu.Labels, choice, second, namesChoice: true);
 
     /// <summary>A menu with one inverted title and three of its items, as RECALL VAR, FUNCTION TABLE, and CONVERSIONS.</summary>
     /// <param name="namesChoice">For tests, <c>›</c> stands before the chosen item.</param>
@@ -1003,10 +1010,30 @@ internal static partial class Screens
         lines.Add(new Line(entryHeight, text, markedEntry == true ? new Area(0, 0, shownWidth, 0) : null, (picture, top) =>
             DrawCut(picture, entry, 0, top, entryUp, entryHeight)));
 
+        if (result.Width > Width && pair.Count is null && pair.Result.BreakPlace is { } place)
+        {
+            // Before the sign of the imaginary part or before ∠, both lines at the right (Own choices of story 5: Wide result).
+            var shown = pair.Result.Shown;
+            AddResultLine(new Row(shown.Items.Take(place).Select(item => item.Clone())));
+            AddResultLine(new Row(shown.Items.Skip(place).Select(item => item.Clone())));
+            return;
+        }
+
         var resultUp = Math.Max(DotFont.Large.Up, result.Up);
         var resultHeight = resultUp + Math.Max(DotFont.Large.Down, result.Down);
         lines.Add(new Line(resultHeight, $"|{resultText}", markedEntry == false ? resultArea : null, (picture, top) =>
             DrawCut(picture, result, Width - Math.Min(result.Width, Width), top, resultUp, resultHeight)));
+
+        void AddResultLine(Row part)
+        {
+            var box = new Layout().Row(part, DotFont.Large);
+            var up = Math.Max(DotFont.Large.Up, box.Up);
+            var height = up + Math.Max(DotFont.Large.Down, box.Down);
+            var width = Math.Min(box.Width, Width);
+            var text = part.ToText().Replace(Symbol.Negative, "-", StringComparison.Ordinal);
+            lines.Add(new Line(height, $"|{text}", markedEntry == false ? new Area(Width - width, 0, width, 0) : null, (picture, top) =>
+                DrawCut(picture, box, Width - width, top, up, height)));
+        }
     }
 
     /// <summary>The counter with the free place behind it; its characters end in the same row as those of the result.</summary>

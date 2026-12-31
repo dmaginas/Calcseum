@@ -7,6 +7,8 @@ namespace Calcseum.Ti30xPlus;
 /// templates, functions, then x², xⁿ, %, !, and the unit signs of angles from left to right, negation, nCr and nPr, ×, ÷, and implied multiplication, then + and −. The
 /// symbols of Classic have their own levels (Own choices of story 12), whatever mode is set, because both kinds can stand
 /// in one entry. Each step keeps the exact form where the section Exact results allows it (<see cref="Arithmetic"/>).
+/// Complex values go through the operations of Own choices of story 5; every other function or power refuses them with
+/// Invalid data type.
 /// </summary>
 internal sealed class Evaluator
 {
@@ -71,9 +73,11 @@ internal sealed class Evaluator
     /// <param name="IsCheck">Only the syntax is checked: every value is 1, and no function is calculated, so that no step fails.</param>
     /// <param name="Functions">The texts of f(x) and g(x), already checked for all that the entry uses; null while only the syntax is checked.</param>
     /// <param name="Term">The term of the innermost sum or product around the field, if there is one.</param>
+    /// <param name="Complex">The set format of complex results: under REAL, √ of a negative number gives Domain.</param>
     private sealed record Surroundings(
         Value Answer, Func<char, Value> Variables, AngleUnit Unit, RandomSequence Random, Statistics? Statistics, TermCount Terms,
-        Func<int, Value>? Elements = null, bool IsCheck = false, Functions? Functions = null, TermCount.Term? Term = null);
+        Func<int, Value>? Elements = null, bool IsCheck = false, Functions? Functions = null, TermCount.Term? Term = null,
+        ComplexFormat Complex = ComplexFormat.Real);
 
     private static readonly Value One = Value.Exact(Rational.One);
 
@@ -87,13 +91,17 @@ internal sealed class Evaluator
     /// <param name="elements">For the formula of a list, the element of each list in the row; without it, a name of a list gives Syntax.</param>
     /// <param name="terms">Counts the terms of several evaluations together, as those of the rows of a formula.</param>
     /// <param name="functions">The texts of f(x) and g(x); without them, f( and g( give Invalid function.</param>
+    /// <param name="complex">The set format of complex results, in which a complex result is shown (p. 4, 59).</param>
     /// <returns>The result, and the variable or rand behind → at the end of the entry, which stores it, if there is one.</returns>
     /// <exception cref="Ti30xException">The entry cannot be evaluated.</exception>
     public static (Ti30xResult Result, Symbol? Store) Evaluate(
         Row entry, Value answer, Func<char, Value> variables, AngleUnit unit, RandomSequence random, bool isAnswerMixed = false,
         bool isCell = false, Statistics? statistics = null, Func<int, Value>? elements = null, TermCount? terms = null,
-        Functions? functions = null) => Evaluate(
-        entry, new Surroundings(answer, variables, unit, random, statistics, terms ?? new TermCount(), elements, Functions: functions ?? new Functions()), isAnswerMixed, isCell);
+        Functions? functions = null, ComplexFormat complex = ComplexFormat.Real) => Evaluate(
+        entry,
+        new Surroundings(answer, variables, unit, random, statistics, terms ?? new TermCount(), elements, Functions: functions ?? new Functions(), Complex: complex),
+        isAnswerMixed,
+        isCell);
 
     /// <summary>Checks the formula of a list or a field of a sequence without its values, so that Syntax comes before all other errors (own choices of the stories 18 and 20).</summary>
     /// <exception cref="Ti30xException">Syntax, or Expression is too long.</exception>
@@ -101,11 +109,7 @@ internal sealed class Evaluator
     {
         var surroundings = new Surroundings(
             One, _ => One, AngleUnit.Degree, new RandomSequence(0), Statistics: null, new TermCount(), _ => One, IsCheck: true);
-        if (!Evaluate(formula, surroundings, isAnswerMixed: false, isCell: true).Result.CanToggle)
-        {
-            // i, also alone, until story 5 (own choice).
-            throw new Ti30xException(Ti30xError.Syntax);
-        }
+        Evaluate(formula, surroundings, isAnswerMixed: false, isCell: true);
     }
 
     private static (Ti30xResult Result, Symbol? Store) Evaluate(Row entry, Surroundings surroundings, bool isAnswerMixed, bool isCell)
@@ -118,15 +122,6 @@ internal sealed class Evaluator
         var all = entry.Descendants().ToList();
         var store = FindStore(entry, all);
         var items = store is null ? entry.Items : entry.Items.Take(entry.Count - 2).ToList();
-
-        // Until story 5, i alone gives i, and any other entry with i is a syntax error (decision of 2026-12-29); so is
-        // i stored into a variable (own choice).
-        if (all.Any(item => item is Symbol { Text: Symbol.Imaginary }))
-        {
-            return store is null && items is [Symbol { Text: Symbol.Imaginary }]
-                ? (Ti30xResult.Imaginary(surroundings.Answer), null)
-                : throw new Ti30xException(Ti30xError.Syntax);
-        }
 
         Symbol? conversion = null;
         foreach (var symbol in all.OfType<Symbol>().Where(symbol => symbol.IsConversion))
@@ -156,6 +151,15 @@ internal sealed class Evaluator
         var row = new Row(items.Take(items.Count - (conversion is null ? 0 : 1)).Select(item => item.Clone()));
         var value = EvaluateRow(row.Items, surroundings);
 
+        // Of the conversions, only ◂▸, ▸r∠θ, and ▸a+bi take a complex value (Own choices of story 5); those that a cell
+        // ignores do not count there.
+        if (value.IsComplex && conversion?.Text is { } text
+            && text is not (Symbol.Toggle or Symbol.ConvertToPolar or Symbol.ConvertToRectangular)
+            && !(isCell && text is Symbol.ConvertToDms or Symbol.ConvertToFactors))
+        {
+            throw new Ti30xException(Ti30xError.InvalidDataType);
+        }
+
         if (conversion?.UnitConversion is { } units)
         {
             // The value of the whole entry (p. 10, 56), which is decimal from here on.
@@ -167,7 +171,17 @@ internal sealed class Evaluator
             symbol.Text is Symbol.Divide or Symbol.Percent or Symbol.Minute or Symbol.Second);
         var hasFraction = counted.Any(item => item is FractionTemplate or MixedTemplate or ReciprocalTemplate
             or Symbol { Text: Symbol.FractionSlash or Symbol.MixedSpace or Symbol.Reciprocal });
-        var result = Ti30xResult.Choose(value, mayBeFraction: !hasDivision || hasFraction, converts: conversion?.Text == Symbol.Convert);
+        // ▸r∠θ and ▸a+bi count only on the home screen (p. 8, 60); else a complex result takes the set format.
+        var format = conversion?.Text switch
+        {
+            Symbol.ConvertToPolar when !isCell => ComplexFormat.Polar,
+            Symbol.ConvertToRectangular when !isCell => ComplexFormat.Rectangular,
+            _ => surroundings.Complex,
+        };
+        var result = !isCell && conversion?.Text == Symbol.ConvertToPolar
+            ? Ti30xResult.Polar(value, surroundings.Unit)
+            : Ti30xResult.Choose(
+                value, mayBeFraction: !hasDivision || hasFraction, converts: conversion?.Text == Symbol.Convert, format, surroundings.Unit);
         return (conversion?.Text switch
         {
             Symbol.Toggle => Ti30xResult.Toggle(result),
@@ -369,7 +383,7 @@ internal sealed class Evaluator
         }
     }
 
-    /// <summary>Level 8: ×, ÷, and implied multiplication, which has the level of ×.</summary>
+    /// <summary>Level 8: ×, ÷, ∠, and implied multiplication, which have the level of ×.</summary>
     private Value Product()
     {
         var value = Choice();
@@ -384,6 +398,19 @@ internal sealed class Evaluator
             {
                 _place++;
                 value = Divide(value, Choice());
+            }
+            else if (NextIs(Symbol.Angle))
+            {
+                // r∠θ (p. 60): 1+2∠0 is 3, and the angle takes the operands that follow it without a sign, so that 5∠3{π/2}
+                // has the angle 3π/2 (own choices).
+                _place++;
+                var angle = Choice();
+                while (StartsOperand(Next))
+                {
+                    angle = Multiply(angle, Choice());
+                }
+
+                value = Spend(ComplexNumbers.Polar(Real(value), Real(angle), _unit), WorkOfFunction);
             }
             else if (StartsOperand(Next))
             {
@@ -411,7 +438,8 @@ internal sealed class Evaluator
         while (Next is Symbol { IsChoice: true } sign)
         {
             _place++;
-            var chosen = Fraction();
+            var chosen = Real(Fraction());
+            value = Real(value);
             value = Spend(
                 sign.Text == Symbol.Combinations ? Probability.Combinations(value, chosen) : Probability.Permutations(value, chosen),
                 WorkOfStep + Probability.StepsOf(sign.Text, value, chosen));
@@ -438,7 +466,7 @@ internal sealed class Evaluator
             }
 
             _place++;
-            value = Mixed(value, Divide(numerator, Negation()));
+            value = Mixed(Real(value), Real(Divide(Real(numerator), Real(Negation()))));
             return isNegative ? Arithmetic.Negate(value) : value;
         }
 
@@ -477,7 +505,7 @@ internal sealed class Evaluator
             else if (NextIs(Symbol.Root))
             {
                 _place++;
-                value = Spend(Powers.Root(value, SignedPostfix()), WorkOfFunction);
+                value = Spend(Powers.Root(Real(value), Real(SignedPostfix())), WorkOfFunction);
             }
             else
             {
@@ -535,18 +563,19 @@ internal sealed class Evaluator
                     break;
                 case Symbol { Text: Symbol.Factorial }:
                     _place++;
+                    value = Real(value);
                     value = Spend(Probability.Factorial(value), WorkOfStep + ((int)value.Number.Numerator / FactorsOfFactorial));
                     break;
                 case Symbol { Text: Symbol.Radian }:
                     _place++;
-                    value = Spend(Trigonometry.Convert(value, AngleUnit.Radian, _unit));
+                    value = Spend(Trigonometry.Convert(Real(value), AngleUnit.Radian, _unit));
                     break;
                 case Symbol { Text: Symbol.Gradian }:
                     _place++;
-                    value = Spend(Trigonometry.Convert(value, AngleUnit.Gradian, _unit));
+                    value = Spend(Trigonometry.Convert(Real(value), AngleUnit.Gradian, _unit));
                     break;
                 case Symbol { IsUnit: true }:
-                    value = Spend(Trigonometry.Convert(Degrees(value), AngleUnit.Degree, _unit));
+                    value = Spend(Trigonometry.Convert(Degrees(Real(value)), AngleUnit.Degree, _unit));
                     break;
                 default:
                     return value;
@@ -565,7 +594,7 @@ internal sealed class Evaluator
         var degrees = InDegrees(value, sign);
         while (NextPartOfAngle(sign) is { } next)
         {
-            var part = Number();
+            var part = Real(Number());
             _place++;
             degrees = Spend(Arithmetic.Add(degrees, InDegrees(part, next)));
             sign = next;
@@ -615,6 +644,10 @@ internal sealed class Evaluator
             case Symbol { Text: Symbol.Pi }:
                 _place++;
                 return Spend(Value.OfPi(Rational.One));
+            case Symbol { Text: Symbol.Imaginary }:
+                // i calculates from story 5 on (p. 59).
+                _place++;
+                return Spend(_surroundings.IsCheck ? One : Value.I);
             case Symbol { Text: Symbol.Euler }:
                 // e is never exact (D25).
                 _place++;
@@ -654,23 +687,23 @@ internal sealed class Evaluator
                 return Divide(Field(fraction.Numerator), Field(fraction.Denominator));
             case MixedTemplate mixed:
                 _place++;
-                return Mixed(Field(mixed.Whole), Divide(Field(mixed.Numerator), Field(mixed.Denominator)));
+                return Mixed(Real(Field(mixed.Whole)), Real(Divide(Real(Field(mixed.Numerator)), Real(Field(mixed.Denominator)))));
             case RootTemplate root:
                 _place++;
                 return root.Index is null
                     ? SquareRoot(Field(root.Radicand))
-                    : Spend(Powers.Root(Field(root.Index), Field(root.Radicand)), WorkOfFunction);
+                    : Spend(Powers.Root(Real(Field(root.Index)), Real(Field(root.Radicand))), WorkOfFunction);
             case ReciprocalTemplate reciprocal:
                 _place++;
                 return Divide(Value.Exact(Rational.One), Field(reciprocal.Denominator));
             case ExponentialTemplate power:
                 _place++;
                 return Spend(
-                    power.IsTen ? Logarithms.PowerOfTen(Field(power.Exponent)) : Logarithms.PowerOfE(Field(power.Exponent)), WorkOfFunction);
+                    power.IsTen ? Logarithms.PowerOfTen(Real(Field(power.Exponent))) : Logarithms.PowerOfE(Real(Field(power.Exponent))), WorkOfFunction);
             case LogarithmTemplate logarithm:
                 // The value first, as in Classic, so that of two errors both show the same.
                 _place++;
-                var (value, @base) = (Field(logarithm.Value), Field(logarithm.Base));
+                var (value, @base) = (Real(Field(logarithm.Value)), Real(Field(logarithm.Base)));
                 return SpendOnLogarithm(Logarithms.ToBase(value, @base), @base);
             case AbsoluteTemplate absolute:
                 _place++;
@@ -706,6 +739,12 @@ internal sealed class Evaluator
         if (arguments.Count != count)
         {
             throw new Ti30xException(Ti30xError.Argument);
+        }
+
+        // The one place where every function refuses a complex argument, unless it is one of those that take it (p. 64).
+        if (!symbol.TakesComplex && arguments.Exists(argument => argument.IsComplex))
+        {
+            throw new Ti30xException(Ti30xError.InvalidDataType);
         }
 
         var value = calculate(arguments, _unit);
@@ -791,29 +830,59 @@ internal sealed class Evaluator
             throw new Ti30xException(Ti30xError.Syntax);
         }
 
+        // A sum or a product takes only real numbers, also as its terms (own choice of story 5).
         return Series.Evaluate(
             isProduct,
-            EvaluateRow(lower, _surroundings),
-            EvaluateRow(upper, _surroundings),
+            Real(EvaluateRow(lower, _surroundings)),
+            Real(EvaluateRow(upper, _surroundings)),
             terms => _surroundings.Terms.Take(terms, _surroundings.Term),
-            number => EvaluateRow(expression, _surroundings with
+            number => Real(EvaluateRow(expression, _surroundings with
             {
                 Variables = name => name == variable ? number : _surroundings.Variables(name),
                 Term = new TermCount.Term(),
-            }));
+            })));
     }
 
-    /// <summary>A whole power is multiplied out; any other one takes a logarithm and a power of e.</summary>
-    private Value Raise(Value @base, Value exponent) => Spend(
-        Powers.Power(@base, exponent),
-        WorkOfStep + (exponent.Form is null && exponent.Number.IsWhole ? WorkOfPower(@base, exponent.Number.Abs()) : WorkOfFunction));
+    /// <summary>
+    /// A whole power is multiplied out; any other one takes a logarithm and a power of e. A complex base takes only the
+    /// exponent 2 or 3, and no exponent may be complex (own choice of story 5).
+    /// </summary>
+    private Value Raise(Value @base, Value exponent)
+    {
+        if (@base.IsComplex)
+        {
+            return Spend(ComplexNumbers.Power(@base, exponent), WorkOfStep * 2);
+        }
 
-    /// <summary>A long radicand takes many divisions in the search for its square factors.</summary>
-    private Value SquareRoot(Value radicand) => Spend(
-        Powers.SquareRoot(radicand),
-        radicand.IsRational && radicand.Number.Numerator * radicand.Number.Denominator > ulong.MaxValue ? 6 * WorkOfFunction : WorkOfFunction / 2);
+        exponent = Real(exponent);
+        return Spend(
+            Powers.Power(@base, exponent),
+            WorkOfStep + (exponent.Form is null && exponent.Number.IsWhole ? WorkOfPower(@base, exponent.Number.Abs()) : WorkOfFunction));
+    }
 
-    private static long LengthOf(Value value) => Powers.BitLength(value.Number.Numerator) + Powers.BitLength(value.Number.Denominator);
+    /// <summary>
+    /// A long radicand takes many divisions in the search for its square factors. Under a+bi and r∠θ, √ of a negative real
+    /// number is imaginary (p. 6); a complex radicand is refused (own choice of story 5).
+    /// </summary>
+    private Value SquareRoot(Value radicand)
+    {
+        radicand = Real(radicand);
+        if (_surroundings.Complex != ComplexFormat.Real && radicand.Number.Sign < 0)
+        {
+            return Value.Complex(Value.Exact(Rational.Zero), SquareRoot(Arithmetic.Negate(radicand)));
+        }
+
+        return Spend(
+            Powers.SquareRoot(radicand),
+            radicand.IsRational && radicand.Number.Numerator * radicand.Number.Denominator > ulong.MaxValue ? 6 * WorkOfFunction : WorkOfFunction / 2);
+    }
+
+    /// <summary>The value itself if it is real.</summary>
+    /// <exception cref="Ti30xException">Invalid data type for a complex value (p. 64).</exception>
+    private static Value Real(Value value) => ComplexNumbers.RealOnly(value);
+
+    private static long LengthOf(Value value) => Powers.BitLength(value.Number.Numerator) + Powers.BitLength(value.Number.Denominator)
+        + (value.Imaginary is { } imaginary ? LengthOf(imaginary.Value) : 0);
 
     /// <summary>
     /// An exact fraction gets as many times longer as the exponent says. A sum of roots is multiplied out as often, and gets

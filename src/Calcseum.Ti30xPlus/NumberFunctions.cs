@@ -29,7 +29,10 @@ internal static class NumberFunctions
     public static Value GreatestCommonDivisor(Value left, Value right) => Value.Of(
         Rational.FromInteger(BigInteger.GreatestCommonDivisor(Natural(left), Natural(right))), left.IsDecimal || right.IsDecimal);
 
-    public static Value Abs(Value value) => Trigonometry.Approximate(value).Sign < 0 ? Arithmetic.Negate(value) : value;
+    /// <summary>The absolute value; that of a complex value is √(a² + b²) (p. 60).</summary>
+    public static Value Abs(Value value) => value.IsComplex
+        ? ComplexNumbers.Abs(value)
+        : Trigonometry.Approximate(value).Sign < 0 ? Arithmetic.Negate(value) : value;
 
     /// <summary>The value with this number of decimals, as a decimal number; ties go away from zero (own choice).</summary>
     /// <exception cref="Ti30xException">Domain for a number of decimals other than 0 to 9.</exception>

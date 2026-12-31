@@ -456,7 +456,7 @@ The owner takes no more readings (decision of 2026-12-30). What the guidebook le
 
 - **Drawing of the menu:** the characters of the small font in places of 8 × 12 dots, with 6 dots between two items; this comes close to the pictures of p. 4. The chosen item has a line under it, the set item is inverted; an item can have both.
 - **Moving:** ▼ and ▲ go to the first item of the next row, also across the pages; the second page shows its two rows alone. p. 28 shows that ▼ does not go to the set item. ▲ in the first row, ▼ in the last one, ◀ on the first item, and ▶ on the last one do nothing.
-- **Items not yet built:** a+bi and r∠θ (story 5), HEX, BIN, and OCT (story 24) are shown and can be chosen, but enter leaves the setting as it is. CLASSIC did so until story 12.
+- **Items not yet built:** HEX, BIN, and OCT (story 24) are shown and can be chosen, but enter leaves the setting as it is. CLASSIC did so until story 12, a+bi and r∠θ until story 5.
 - **Other keys:** they do nothing in the menu, also after 2nd, but for 2nd [quit]. clear and 2nd [quit] go back to the home screen with the entry as it was, as D31 shows for CLEAR VAR.
 - **SCI:** up to 10 digits before the E, zeros at the end left out: 5 gives `5E0`, 0 `0E0`, 2 ÷ 3 `6.666666667E-1`.
 - **ENG:** the same with one to three digits before the point: 2 ÷ 3 gives `666.6666667E-3`, 0.00012 `120E-6`. If rounding gives 1000, the exponent grows: 999.99999999999 gives `1E3`.
@@ -1892,6 +1892,19 @@ What no source shows, story 5 chose as follows. A test that relies on one names 
 - **Errors:** (1+i)÷0 gives Division by 0; a part outside the range gives Overflow.
 - **Earlier cases:** the cases of earlier stories that gave Syntax for i follow the rules above.
 - **Text form:** `3+4i`, `5∠0.927295218`; a stacked part as `{1/2}`. The menu as RANDOM, `<COMPLEX; ›1:∠; 2:polar angle; 3↓magnitude>`.
+
+The build added:
+
+- **Exact parts:** a part may be a fraction also after ÷, as `1÷3+i` gives `{1/3}+i`: each part follows the rules of a fraction on its own, not of the entry. A part with a sign before it stands in parentheses, as in `(3√{2}/2)i` of CLASSIC or `-({3√{2}/2})i`. 1 before i is left out in every format, also as a decimal part `1.`.
+- **∠:** the angle behind ∠ takes the factors that follow it without a sign: 5∠3π/2 is 5∠(3π/2). ∠ in the stored operation of `op=` binds as ×.
+- **Operations with complex numbers:** a complex bound or term of sum( and prod(, a complex degree part of ° ′ ″, a unit sign r or g, logBASE, a mixed number, ▸n/d◂▸Un/d, and storing into rand give Invalid data type. f( and g( take a complex argument and give a complex value. In a cell, where ▸DMS and ▸Pfactor are left out, a complex value gives Input must be Real.
+- **Digits:** ◂▸≈ on i, or on any result whose parts have no other form, shows it again with ◂▸.
+- **Wide result:** only a result of the history without the counter of `op=` breaks into two lines; a value of a cell, of RECALL VAR, or of `op=` is cut with ▸ as before. CLASSIC breaks in the same way.
+- **Variables and ans:** the history, unlike a variable, keeps the text of its line, so a pasted polar line of the history reads its angle in the unit set at the paste. RECALL VAR shows and pastes a complex value in the format and the unit set at that time.
+- **Conversion of a real value:** ▸r∠θ shows a real value as r∠θ, 5∠0; ▸a+bi shows it as it is, 5.
+- **CLASSIC:** the examples of p. 60 and 61 give the same results in one line.
+- **Menu:** ▼ on the last item and ▲ on the first do nothing. The menu shows its items in the text form with `›` before the chosen one, as RANDOM.
+- **Earlier cases:** 2nd [π e i] opens the menu, so the case of a key of a later story uses 2nd [−] instead. ln(i), e^(i), and sin(i) give Invalid data type, i in a cell or a formula Input must be Real. A formula of the data editor with i is no syntax error; its value is refused when it is calculated.
 
 ## Readings of the device
 

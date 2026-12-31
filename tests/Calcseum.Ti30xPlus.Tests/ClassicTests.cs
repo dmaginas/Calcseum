@@ -58,12 +58,21 @@ public class ClassicTests
                 // The result of MathPrint, pasted in CLASSIC, is the text that the result of Classic must have.
                 Keys.Press(inMathPrint, $"{SetClassic} ▲ enter");
                 var expected = inMathPrint.Screen.Lines[^1].Replace('⁻', '-');
-                var actual = Keys.ReadNewestPair(inClassic.Screen).Split('|')[^1];
+                var actual = ReadResult(inClassic.Screen);
                 Assert.True(expected == actual, $"{name}: {actual} in Classic, {expected} in MathPrint");
             }
         }
 
         Assert.True(compared > 200, $"only {compared} entries were compared");
+    }
+
+    /// <summary>The newest result; one that is broken into two lines (Own choice of story 5: Wide result) is joined.</summary>
+    private static string ReadResult(Ti30xScreen screen)
+    {
+        var lines = screen.Lines.SkipLast(1).ToList();
+        return lines.Count >= 2 && lines[^1].LastIndexOf('|') == 0 && lines[^2].LastIndexOf('|') == 0
+            ? lines[^2][1..] + lines[^1][1..]
+            : Keys.ReadNewestPair(screen).Split('|')[^1];
     }
 
     /// <summary>

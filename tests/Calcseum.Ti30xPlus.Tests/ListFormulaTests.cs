@@ -70,9 +70,10 @@ public class ListFormulaTests
     [InlineData("L1 → x → y", false)]
     [InlineData("1 . 2 . 3", false)]
     [InlineData("1 E", false)]
-    [InlineData("i", false)]
-    [InlineData("L1 i", false)]
     [InlineData("1 ␣ 2", false)]
+    [InlineData("L1 ∠", false)]
+    // Own choices of story 18 (order of the errors) and of story 5 (Input must be Real): i counts as a value in the check.
+    [InlineData("i ! +", false)]
     [InlineData("1 ÷ ( L1 − L1 )", true)]
     [InlineData("⁻ 3 !", true)]
     [InlineData("( ⁻ 3 ) !", true)]
@@ -90,6 +91,11 @@ public class ListFormulaTests
     [InlineData("rand + randint( 5 , 1", true)]
     [InlineData("1 ° 3 0 ′ + 2 ʳ → rand", true)]
     [InlineData("ans + x + π + e ▸DMS", true)]
+
+    // Own choices of story 5: i is no syntax error; its value is refused when the formula is calculated.
+    [InlineData("i", true)]
+    [InlineData("L1 i", true)]
+    [InlineData("i !", true)]
     public void SyntaxIsCheckedWithoutValues(string formula, bool isRight)
     {
         if (isRight)

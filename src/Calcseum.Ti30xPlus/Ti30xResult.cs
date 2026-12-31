@@ -7,7 +7,7 @@ namespace Calcseum.Ti30xPlus;
 /// <summary>
 /// The result of an entry as the screen shows it: a reduced improper fraction (section Fractions), an exact root or
 /// multiple of π (section Exact results), an angle in degrees, minutes, and seconds, a mixed number, prime factors, or a decimal number of at most 10
-/// digits (section Digits).
+/// digits (section Digits). A complex result is a+bi or r∠θ, each part in one of these forms (Own choices of story 5).
 /// </summary>
 /// <param name="Value">The whole value with its exact form, which the toggle shows in the other form.</param>
 /// <param name="Answer">What <c>ans</c> gets: an exact result stays exact, a decimal one gets 13 digits.</param>
@@ -29,8 +29,36 @@ internal sealed record Ti30xResult(Value Value, Value Answer, Row Shown, bool Is
 
     private static readonly Rational LargestWholeAnswer = Rational.PowerOfTen(Ti30xNumber.Digits);
 
-    /// <summary>False for <c>i</c>, which has no other form (own choice until story 5).</summary>
-    public bool CanToggle { get; private init; } = true;
+    /// <summary>The parts of a result in the form a+bi or r∠θ; null for every other result.</summary>
+    public ComplexParts? Parts { get; private init; }
+
+    /// <summary>
+    /// Where a result in the form a+bi or r∠θ that is wider than the line breaks (Own choices of story 5: Wide result): the
+    /// place of the sign of its imaginary part, or of ∠, outside of parentheses; null if it has no such place.
+    /// </summary>
+    public int? BreakPlace
+    {
+        get
+        {
+            if (Parts is null)
+            {
+                return null;
+            }
+
+            int? place = null;
+            var depth = 0;
+            for (var i = 1; i < Shown.Count; i++)
+            {
+                depth += Shown[i - 1] is Symbol { IsOpen: true } ? 1 : Shown[i - 1] is Symbol { Text: Symbol.Close } ? -1 : 0;
+                if (depth == 0 && Shown[i] is Symbol { Text: Symbol.Add or Symbol.Subtract or Symbol.Angle })
+                {
+                    place = i;
+                }
+            }
+
+            return place;
+        }
+    }
 
     /// <summary>A mixed number is shown, in MathPrint or in Classic.</summary>
     public bool IsMixed => Shown.Items.Any(item => item is MixedTemplate or Symbol { Text: Symbol.MixedSpace });
@@ -40,9 +68,22 @@ internal sealed record Ti30xResult(Value Value, Value Answer, Row Shown, bool Is
 
     /// <param name="mayBeFraction">The entry has no ÷ or %, or it has a fraction template (D6, D12).</param>
     /// <param name="converts">The entry ends with ▸f◂▸d, which changes between fraction and decimal.</param>
+    /// <param name="format">The format of a complex result; a real one stays real (Own choices of story 5: r∠θ).</param>
+    /// <param name="unit">The unit of the angle of r∠θ.</param>
     /// <exception cref="Ti30xException">Overflow.</exception>
-    public static Ti30xResult Choose(Value value, bool mayBeFraction, bool converts)
+    public static Ti30xResult Choose(
+        Value value, bool mayBeFraction, bool converts, ComplexFormat format = ComplexFormat.Real, AngleUnit unit = AngleUnit.Degree)
     {
+        if (format == ComplexFormat.Polar && value.IsComplex)
+        {
+            return Polar(value, unit);
+        }
+
+        if (value.IsComplex)
+        {
+            return Rectangular(value);
+        }
+
         if (value.Form is { } form)
         {
             // ▸f◂▸d leaves an exact root or multiple of π as it is (D24, D24b).
@@ -67,9 +108,17 @@ internal sealed record Ti30xResult(Value Value, Value Answer, Row Shown, bool Is
     public static Ti30xResult Toggle(Ti30xResult shown)
     {
         var value = shown.Value;
-        if (!shown.CanToggle)
+        if (shown.Parts is { } parts)
         {
-            return shown;
+            // Both parts at once (Own choices of story 5: Digits).
+            var (first, second) = shown.IsExact
+                ? (Decimal(parts.First.Value), Decimal(parts.Second.Value))
+                : (Toggle(parts.First), Toggle(parts.Second));
+            // Parts that become exact give their exact value to ans, as a real result does (REQ-13).
+            var toggled = shown.IsExact || parts.IsPolar
+                ? value
+                : Value.Complex(first.Value, parts.IsNegative ? Arithmetic.Negate(second.Value) : second.Value);
+            return Combine(toggled, parts with { First = first, Second = second });
         }
 
         if (shown.IsExact)
@@ -175,16 +224,69 @@ internal sealed record Ti30xResult(Value Value, Value Answer, Row Shown, bool Is
         return this with { Shown = row.Count > 0 ? row : DigitRow("1"), IsExact = true };
     }
 
-    /// <summary><c>i</c> alone (D25); <c>ans</c> stays as it was (own choice until story 5).</summary>
-    public static Ti30xResult Imaginary(Value answer) =>
-        new(answer, answer, new Row(new Symbol(Symbol.Imaginary)), IsExact: false) { CanToggle = false };
-
     /// <summary>
     /// The result as the modes show it: a decimal or whole number in this form, from its 13 digits; an exact result, prime
-    /// factors, an angle of ▸DMS, and <c>i</c> stay (REQ-11, p. 24). The values stay in full.
+    /// factors, and an angle of ▸DMS stay (REQ-11, p. 24). The parts of a complex result each take the form on their own
+    /// (Own choices of story 5: Digits). The values stay in full.
     /// </summary>
-    public Ti30xResult In(NumberFormat format) =>
-        IsExact || !CanToggle ? this : this with { Shown = DigitRow(format.Format(Answer.Number)) };
+    public Ti30xResult In(NumberFormat format)
+    {
+        if (Parts is { } parts)
+        {
+            parts = parts with { First = parts.First.In(format), Second = parts.Second.In(format) };
+            return this with { Shown = parts.ToRow(), Parts = parts };
+        }
+
+        return IsExact ? this : this with { Shown = DigitRow(format.Format(Answer.Number)) };
+    }
+
+    /// <summary>
+    /// A complex result in the set format and unit, as RECALL VAR shows and pastes it (Own choices of story 5: Variables and
+    /// ans); a real result stays as it is.
+    /// </summary>
+    /// <exception cref="Ti30xException">Overflow.</exception>
+    public Ti30xResult In(ComplexFormat format, AngleUnit unit) => Parts is null
+        ? this
+        : Choose(Value, mayBeFraction: true, converts: false, format, unit) with { Answer = Answer };
+
+    /// <summary>a+bi, each part chosen as a real result, its fractions stacked also after ÷ (own choice of story 5).</summary>
+    private static Ti30xResult Rectangular(Value value)
+    {
+        var imaginary = value.ImaginaryValue;
+        var isNegative = Trigonometry.Approximate(imaginary).Sign < 0;
+        var parts = new ComplexParts(
+            ChoosePart(value.Real), ChoosePart(isNegative ? Arithmetic.Negate(imaginary) : imaginary), isNegative, IsPolar: false);
+        return Combine(value, parts);
+    }
+
+    /// <summary>
+    /// r∠θ: the absolute value and the argument in the set unit (p. 60), each chosen as a real result; ▸r∠θ shows a real
+    /// value so too, 5∠0 (own choice).
+    /// </summary>
+    /// <exception cref="Ti30xException">Overflow.</exception>
+    public static Ti30xResult Polar(Value value, AngleUnit unit) => Combine(
+        value,
+        new ComplexParts(ChoosePart(ComplexNumbers.Abs(value)), ChoosePart(ComplexNumbers.Angle(value, unit)), IsNegative: false, IsPolar: true));
+
+    private static Ti30xResult ChoosePart(Value part) => Choose(part, mayBeFraction: true, converts: false);
+
+    /// <summary>
+    /// The parts as one result. If one part cannot be exact, both are decimal (Own choices of story 5: Exact parts); <c>ans</c>
+    /// keeps the exact value of an exact result, else 13 digits of each part.
+    /// </summary>
+    private static Ti30xResult Combine(Value value, ComplexParts parts)
+    {
+        if (!CanBeExact(parts.First) || !CanBeExact(parts.Second))
+        {
+            parts = parts with { First = Decimal(parts.First.Value), Second = Decimal(parts.Second.Value) };
+        }
+
+        var isExact = parts.First.IsExact || parts.Second.IsExact;
+        var answer = isExact ? value : Value.Complex(Decimal(value.Real).Answer, Decimal(value.ImaginaryValue).Answer);
+        return new Ti30xResult(value, answer, parts.ToRow(), isExact) { Parts = parts };
+
+        static bool CanBeExact(Ti30xResult part) => part.IsExact || (part.Value.IsRational && part.Value.Number.IsWhole);
+    }
 
     private static Ti30xResult Exact(Value value)
     {
@@ -308,5 +410,66 @@ internal sealed record Ti30xResult(Value Value, Value Answer, Row Shown, bool Is
         }
 
         return text.ToString();
+    }
+}
+
+/// <summary>The shown parts of a complex result (Own choices of story 5: Form of a+bi).</summary>
+/// <param name="First">The real part, or the absolute value of r∠θ.</param>
+/// <param name="Second">The imaginary part without its sign, or the angle of r∠θ.</param>
+/// <param name="IsNegative">The imaginary part is negative.</param>
+internal sealed record ComplexParts(Ti30xResult First, Ti30xResult Second, bool IsNegative, bool IsPolar)
+{
+    /// <summary>
+    /// <c>5∠{π/2}</c>; <c>3+4i</c>, <c>5+i</c>, <c>-i</c>, <c>5i</c>: the imaginary part follows with its sign, 1 before i
+    /// and a real part 0 are left out, in every mode (own choice). An imaginary part with a sign between its terms stands in
+    /// parentheses (own choice).
+    /// </summary>
+    public Row ToRow()
+    {
+        var row = new Row(First.Shown.Clone().Items);
+        if (IsPolar)
+        {
+            row.Add(new Symbol(Symbol.Angle));
+            foreach (var item in Second.Shown.Clone().Items)
+            {
+                row.Add(item);
+            }
+
+            return row;
+        }
+
+        var hasReal = !First.Value.Number.IsZero;
+        if (!hasReal)
+        {
+            row = new Row();
+        }
+
+        if (IsNegative || hasReal)
+        {
+            row.Add(new Symbol(!hasReal ? Symbol.Negative : IsNegative ? Symbol.Subtract : Symbol.Add));
+        }
+
+        var factor = Second.Shown.Clone();
+        var isSum = factor.Items.Any(item => item is Symbol { Text: Symbol.Add or Symbol.Subtract });
+        if (isSum)
+        {
+            row.Add(new Symbol(Symbol.Open));
+        }
+
+        if (Second.Value.Form is not null || Second.Value.Number != Rational.One)
+        {
+            foreach (var item in factor.Items)
+            {
+                row.Add(item);
+            }
+        }
+
+        if (isSum)
+        {
+            row.Add(new Symbol(Symbol.Close));
+        }
+
+        row.Add(new Symbol(Symbol.Imaginary));
+        return row;
     }
 }

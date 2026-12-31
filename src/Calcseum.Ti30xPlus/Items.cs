@@ -123,6 +123,22 @@ internal sealed class Symbol(string text) : Item
     public const string Maximum = "max(";
     public const string Modulo = "mod(";
 
+    /// <summary>∠ between the absolute value and the angle of a complex number (p. 60), with the level of × and ÷ (own choice).</summary>
+    public const string Angle = "∠";
+
+    /// <summary>The argument of a complex number (p. 60).</summary>
+    public const string AngleOf = "angle(";
+
+    public const string ConjugateOf = "conj(";
+    public const string RealOf = "real(";
+    public const string ImaginaryOf = "imag(";
+
+    /// <summary>Shows a result in polar form, at the end of an entry (p. 60).</summary>
+    public const string ConvertToPolar = "▸r∠θ";
+
+    /// <summary>Shows a result in Cartesian form, at the end of an entry (p. 60).</summary>
+    public const string ConvertToRectangular = "▸a+bi";
+
     /// <summary>The factorial of the operand before it (p. 42).</summary>
     public const string Factorial = "!";
 
@@ -197,7 +213,17 @@ internal sealed class Symbol(string text) : Item
             [Minimum] = ((arguments, _) => NumberFunctions.Minimum(arguments[0], arguments[1]), 2),
             [Maximum] = ((arguments, _) => NumberFunctions.Maximum(arguments[0], arguments[1]), 2),
             [Modulo] = ((arguments, _) => NumberFunctions.Modulo(arguments[0], arguments[1]), 2),
+            [AngleOf] = ((arguments, unit) => ComplexNumbers.Angle(arguments[0], unit), 1),
+            [ConjugateOf] = ((arguments, _) => Arithmetic.Conjugate(arguments[0]), 1),
+            [RealOf] = ((arguments, _) => arguments[0].Real, 1),
+            [ImaginaryOf] = ((arguments, _) => arguments[0].ImaginaryValue, 1),
         }.ToFrozenDictionary();
+
+    /// <summary>
+    /// The functions that take a complex argument (Own choices of story 5: Operations with complex numbers); every other one,
+    /// also one added later, gives Invalid data type for it.
+    /// </summary>
+    private static readonly FrozenSet<string> ComplexFunctions = new[] { Absolute, AngleOf, ConjugateOf, RealOf, ImaginaryOf }.ToFrozenSet();
 
     /// <summary>Calculates a function from its arguments and the set angle unit. The caller checks their number.</summary>
     /// <exception cref="Ti30xException">Domain or Overflow.</exception>
@@ -249,14 +275,19 @@ internal sealed class Symbol(string text) : Item
     /// </summary>
     public (Calculation Calculate, int Arguments)? Function => Functions.TryGetValue(Text, out var function) ? function : null;
 
+    /// <summary>The function takes a complex argument: abs(, angle(, conj(, real(, imag(, and f( and g(, whose text decides.</summary>
+    public bool TakesComplex => ComplexFunctions.Contains(Text) || TableFunction is not null;
+
     /// <summary>nCr or nPr between two operands, with a level of their own (p. 10).</summary>
     public bool IsChoice => Text is Combinations or Permutations;
 
     /// <summary>°, ′, ″, ʳ, or ᵍ behind an angle.</summary>
     public bool IsUnit => Text is Degree or Minute or Second or Radian or Gradian;
 
-    /// <summary>▸f◂▸d, ◂▸, ▸DMS, ▸n/d◂▸Un/d, ▸Pfactor, or a conversion of units, which stands only at the end of an entry.</summary>
-    public bool IsConversion => Text is Convert or Toggle or ConvertToDms or ConvertToMixed or ConvertToFactors || UnitConversion is not null;
+    /// <summary>▸f◂▸d, ◂▸, ▸DMS, ▸n/d◂▸Un/d, ▸Pfactor, ▸r∠θ, ▸a+bi, or a conversion of units, which stands only at the end of an entry.</summary>
+    public bool IsConversion =>
+        Text is Convert or Toggle or ConvertToDms or ConvertToMixed or ConvertToFactors or ConvertToPolar or ConvertToRectangular
+        || UnitConversion is not null;
 
     /// <summary>One of the eight variables x, y, z, t, a, b, c, d.</summary>
     public bool IsVariable => Text.Length == 1 && Variables.Contains(Text[0], StringComparison.Ordinal);

@@ -548,6 +548,21 @@ public class Ti30xWindowTests
         Assert.Equal("2x+z|{1+6√{3}/2}", Screen(window).Lines[0]);
     }
 
+    /// <summary>REQ-21 (G p. 61): in RADIAN, 5∠3π/2 converted to a+bi by mouse is -5i.</summary>
+    [AvaloniaFact]
+    public void ClicksConvertAComplexNumber()
+    {
+        var window = Open();
+        Click(window, Ti30xKey.Mode, Ti30xKey.Right, Ti30xKey.Enter, Ti30xKey.Clear);
+        Click(window, Ti30xKey.Digit5, Ti30xKey.Second, Ti30xKey.Pi);
+        Assert.Equal(["COMPLEX", "›1:∠", "2:polar angle", "3↓magnitude"], Screen(window).Lines);
+        Click(window, Ti30xKey.Enter, Ti30xKey.Digit3, Ti30xKey.Pi, Ti30xKey.Fraction, Ti30xKey.Digit2, Ti30xKey.Right);
+        Click(window, Ti30xKey.Second, Ti30xKey.Pi, Ti30xKey.Digit5);
+        Assert.Equal("5∠3{π/2}▸a+bi", Screen(window).Lines[^1]);
+        Click(window, Ti30xKey.Enter);
+        Assert.Equal("5∠3{π/2}▸a+bi|-5i", Screen(window).Lines[^2]);
+    }
+
     /// <summary>Each kind of screen is drawn; a character without a drawing would end the app.</summary>
     [AvaloniaFact]
     public void EachScreenCanBeDrawn()
@@ -680,6 +695,14 @@ public class Ti30xWindowTests
             [.. statistics, Ti30xKey.Digit5, Ti30xKey.Second, Ti30xKey.Data, Ti30xKey.Digit1, Ti30xKey.Digit7],
             [Ti30xKey.Mode],
             [Ti30xKey.Mode, Ti30xKey.Down, Ti30xKey.Down, Ti30xKey.Down, Ti30xKey.Down],
+            [Ti30xKey.Second, Ti30xKey.Pi],
+            [Ti30xKey.Second, Ti30xKey.Pi, .. Enumerable.Repeat(Ti30xKey.Down, 7)],
+            [
+                Ti30xKey.Digit1, Ti30xKey.DecimalPoint, Ti30xKey.Digit2, Ti30xKey.Digit3, Ti30xKey.Digit4, Ti30xKey.Add, Ti30xKey.Digit9, Ti30xKey.DecimalPoint, Ti30xKey.Digit8,
+                Ti30xKey.Digit7, Ti30xKey.Digit6, Ti30xKey.Digit5, Ti30xKey.Digit4, Ti30xKey.Digit3, Ti30xKey.Digit2, Ti30xKey.Digit1, Ti30xKey.Digit9,
+                Ti30xKey.Pi, Ti30xKey.Pi, Ti30xKey.Pi, Ti30xKey.Enter,
+            ],
+            [Ti30xKey.Digit3, Ti30xKey.Add, Ti30xKey.Digit4, Ti30xKey.Pi, Ti30xKey.Pi, Ti30xKey.Pi, Ti30xKey.Second, Ti30xKey.Pi, Ti30xKey.Digit4, Ti30xKey.Enter],
             [
                 Ti30xKey.Mode, .. Enumerable.Repeat(Ti30xKey.Down, 5), Ti30xKey.Right, Ti30xKey.Enter, Ti30xKey.Clear,
                 Ti30xKey.Second, Ti30xKey.Square, Ti30xKey.Digit4, Ti30xKey.Second, Ti30xKey.Digit7, Ti30xKey.Digit1, Ti30xKey.Fraction,

@@ -48,3 +48,23 @@ internal static class MathMenu
     private static MathItem Function(string symbol, Func<Template>? createTemplate = null) =>
         new(symbol, symbol, CreateTemplate: createTemplate);
 }
+
+/// <summary>The menu of 2nd [complex] with its eight items (section Complex numbers, p. 60).</summary>
+internal static class ComplexMenu
+{
+    public static readonly ImmutableArray<MathItem> Items =
+    [
+        new("∠", Symbol.Angle),
+        new("polar angle", Symbol.AngleOf),
+        new("magnitude", Symbol.Absolute, CreateTemplate: () => new AbsoluteTemplate(new Row())),
+
+        // On an empty line, ans stands before them (Own choices of story 5: Menu).
+        new(Symbol.ConvertToPolar, Symbol.ConvertToPolar, FollowsAnswer: true),
+        new(Symbol.ConvertToRectangular, Symbol.ConvertToRectangular, FollowsAnswer: true),
+        new("conjugate", Symbol.ConjugateOf),
+        new("real", Symbol.RealOf),
+        new("imaginary", Symbol.ImaginaryOf),
+    ];
+
+    public static readonly ImmutableArray<string> Labels = [.. Items.Select(item => item.Label)];
+}

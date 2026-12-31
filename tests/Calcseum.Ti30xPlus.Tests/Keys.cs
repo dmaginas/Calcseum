@@ -62,6 +62,7 @@ internal static class Keys
         ["table"] = Ti30xKey.Table,
         ["clear"] = Ti30xKey.Clear,
         ["π"] = Ti30xKey.Pi,
+        ["complex"] = Ti30xKey.Pi,
         ["sin"] = Ti30xKey.Sine,
         ["cos"] = Ti30xKey.Cosine,
         ["tan"] = Ti30xKey.Tangent,

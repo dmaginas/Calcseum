@@ -607,6 +607,45 @@ public class LayoutTests
         }
     }
 
+    /// <summary>REQ-21, Measures of the complex numbers: i, ∠, and θ take one place each, ▸r∠θ and ▸a+bi one place per character.</summary>
+    [Theory]
+    [InlineData("3 + 4 π π π", "3+4i")]
+    [InlineData("5 2nd complex 1 2", "5∠2")]
+    [InlineData("3 + 4 π π π 2nd complex 4", "3+4i▸r∠θ")]
+    [InlineData("5 2nd complex 5", "5▸a+bi")]
+    public void ComplexSignsTakeOnePlace(string keys, string places) => AssertPlaces(Press(keys), places, line: 0);
+
+    /// <summary>REQ-21, Own choice Wide result: a complex result wider than the screen breaks before the sign of its imaginary part, both lines at the right.</summary>
+    [Fact]
+    public void WideComplexResultTakesTwoLines()
+    {
+        var screen = Keys.Check("Own choice: Wide result", "1.234567891 + 9.876543219 π π π enter <1.234567891+9.876543219i; |1.234567891; |+9.876543219i; >").Screen;
+        var first = "1.234567891";
+        var second = "+9.876543219i";
+        var places = Ti30xScreen.Width / DotFont.Large.Width;
+        for (var place = 0; place < first.Length; place++)
+        {
+            Assert.True(ShowsGlyph(screen, first[place], places - first.Length + place, line: 1, isInverted: false), $"{first[place]} of {first}");
+        }
+
+        for (var place = 0; place < second.Length; place++)
+        {
+            Assert.True(ShowsGlyph(screen, second[place], places - second.Length + place, line: 2, isInverted: false), $"{second[place]} of {second}");
+        }
+    }
+
+    /// <summary>REQ-21, p. 60: the menu COMPLEX has the title and three items, the chosen number inverted, ↓ beside the third.</summary>
+    [Fact]
+    public void ComplexMenuHasItsPlaces()
+    {
+        var screen = Keys.Check("G p. 60", "2nd complex <COMPLEX; ›1:∠; 2:polar angle; 3↓magnitude>").Screen;
+        AssertPlaces(screen, "COMPLEX", line: 0, isInverted: true, hasCursor: false);
+        Assert.True(ShowsGlyph(screen, '1', place: 0, line: 1, isInverted: true));
+        Assert.True(ShowsGlyph(screen, '∠', place: 2, line: 1, isInverted: false));
+        Assert.True(ShowsGlyph(screen, '↓', place: 1, line: 3, isInverted: false));
+        Assert.Null(screen.Cursor);
+    }
+
     /// <summary>
     /// REQ-11, p. 4: both pages of the MODE menu, with places of 8 × 12 dots and 6 dots between two items: each
     /// character, the inverted items, the line under the chosen one, and the arrow at the right.

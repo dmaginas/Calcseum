@@ -4,11 +4,11 @@ namespace Calcseum.Ti30xPlus;
 
 /// <summary>
 /// The TI-30X Plus MathPrint after its guidebook and the readings of the device (ti30x-behaviour.md), as far as the
-/// stories 1 to 4 and 9 to 23 of its epic go: the entry in MathPrint and in Classic, the order of operations, the history,
+/// stories 1 to 5 and 9 to 23 of its epic go: the entry in MathPrint and in Classic, the order of operations, the history,
 /// fractions, powers, and roots, exact roots and multiples of π, the toggle ◂▸≈, the eight variables with sto→, RECALL VAR, and CLEAR VAR,
 /// the MODE menu with the angle unit, SCI, ENG, FIX, and CLASSIC, the trigonometric and hyperbolic functions with the
 /// tabs DMS and R◂▸P of the menu math, logarithms and powers of e and 10, the tabs MATH and NUM, and factorials, combinations,
-/// permutations, random numbers, the data editor with its three lists, their formulas, and their sorts, sequences, and sums, the statistics of one or two of them, nine regressions, the distributions, the functions f(x) and g(x) with their table, the stored operation, 20 physical constants, the conversions of units, and the evaluation of an expression for asked values. The keys of later stories do
+/// permutations, random numbers, the data editor with its three lists, their formulas, and their sorts, sequences, and sums, the statistics of one or two of them, nine regressions, the distributions, the functions f(x) and g(x) with their table, the stored operation, 20 physical constants, the conversions of units, the evaluation of an expression for asked values, and complex numbers. The keys of later stories do
 /// nothing. It has no clock, no random source, and no state outside itself (INV-3).
 /// </summary>
 public sealed class Ti30xCalculator
@@ -29,6 +29,7 @@ public sealed class Ti30xCalculator
     private int _resetChoice;
     private int _clearChoice;
     private int _randomChoice;
+    private ListChoice _complexChoice;
 
     private ModeSettings _settings;
 
@@ -167,6 +168,9 @@ public sealed class Ti30xCalculator
         ModeMenu,
         MathMenu,
         RandomMenu,
+
+        /// <summary>The menu of 2nd [complex] (p. 60).</summary>
+        ComplexMenu,
         DataMenu,
         NamesMenu,
         StatMenu,
@@ -301,6 +305,9 @@ public sealed class Ti30xCalculator
                     break;
                 case Mode.RandomMenu:
                     PressInRandomMenu(key, isSecond);
+                    break;
+                case Mode.ComplexMenu:
+                    PressInComplexMenu(key, isSecond);
                     break;
                 case Mode.DataMenu:
                     PressInDataMenu(key, isSecond);
@@ -667,6 +674,11 @@ public sealed class Ti30xCalculator
                 _randomChoice = 0;
                 _mode = Mode.RandomMenu;
                 break;
+            case Ti30xKey.Pi:
+                // It opens where the menu math opens, and insert stays on (Own choices of story 5: Menu).
+                _complexChoice = default;
+                _mode = Mode.ComplexMenu;
+                break;
             case Ti30xKey.Data:
                 OpenStatMenu();
                 break;
@@ -815,7 +827,7 @@ public sealed class Ti30xCalculator
         _mode = Mode.Home;
         try
         {
-            Refuse(Entry.Paste(ForPaste(_variables[variable].Shown)));
+            Refuse(Entry.Paste(ForPaste(_variables[variable].In(_settings.Complex, _settings.Angle).Shown)));
         }
         catch (Ti30xException exception)
         {
@@ -896,6 +908,34 @@ public sealed class Ti30xCalculator
         {
             _mode = Mode.Home;
             Type(item == 0 ? Symbol.Random : Symbol.RandomInteger);
+        }
+    }
+
+    /// <summary>
+    /// COMPLEX works as RANDOM, with its eight items three at a time as in RECALL VAR: enter, or the number of an item at
+    /// once, types it at the cursor (Own choices of story 5: Menu).
+    /// </summary>
+    private void PressInComplexMenu(Ti30xKey key, bool isSecond)
+    {
+        if (LeavesMenu(key, isSecond) || isSecond)
+        {
+            return;
+        }
+
+        switch (key)
+        {
+            case Ti30xKey.Up:
+                _complexChoice = _complexChoice.Up();
+                break;
+            case Ti30xKey.Down:
+                _complexChoice = _complexChoice.Down(ComplexMenu.Items.Length);
+                break;
+            case Ti30xKey.Enter:
+                TypeItem(ComplexMenu.Items[_complexChoice.Item]);
+                break;
+            case var _ when ItemNumber(key) is { } number && number <= ComplexMenu.Items.Length:
+                TypeItem(ComplexMenu.Items[number - 1]);
+                break;
         }
     }
 
@@ -1799,7 +1839,7 @@ public sealed class Ti30xCalculator
     /// Evaluates the value of the question with the values stored now, and stores it as sto→ does. An offered value that was
     /// not changed, and that neither clear nor delete touched, stays as it is, with all of its digits (own choice of story 23).
     /// </summary>
-    /// <exception cref="Ti30xException">Syntax for an empty value, →, a conversion, or i; or the error of the value.</exception>
+    /// <exception cref="Ti30xException">Syntax for an empty value, →, or a conversion; or the error of the value.</exception>
     private void StoreAsked(char variable)
     {
         var value = _editLine.Top;
@@ -1813,16 +1853,10 @@ public sealed class Ti30xCalculator
             throw new Ti30xException(Ti30xError.Syntax);
         }
 
+        // A value may be complex (Own choices of story 5: Pages of the home screen).
         var (result, _) = Evaluator.Evaluate(
             value, _answer, ValueOf, _settings.Angle, _random, isAnswerMixed: _last is { IsMixed: true },
-            statistics: _statistics?.Values, functions: _functions);
-
-        // i, also alone, gives Syntax until story 5.
-        if (!result.CanToggle)
-        {
-            throw new Ti30xException(Ti30xError.Syntax);
-        }
-
+            statistics: _statistics?.Values, functions: _functions, complex: _settings.Complex);
         Store(result, new Symbol($"{variable}"));
     }
 
@@ -2283,10 +2317,10 @@ public sealed class Ti30xCalculator
     {
         var evaluated = Evaluator.Evaluate(
             entry, _answer, name => name == Symbol.RunningVariable[0] && x is { } running ? running : ValueOf(name), _settings.Angle, _random, isAnswerMixed: _last is { IsMixed: true }, isCell: true,
-            elements: elements, terms: terms, functions: _functions);
+            elements: elements, terms: terms, functions: _functions, complex: _settings.Complex);
 
-        // i, also alone, gives Syntax until story 5 (own choice).
-        return evaluated.Result.CanToggle ? evaluated : throw new Ti30xException(Ti30xError.Syntax);
+        // Cells, formulas, fields, and the table take only real numbers (Own choices of story 5: Input must be Real).
+        return evaluated.Result.Value.IsComplex ? throw new Ti30xException(Ti30xError.InputMustBeReal) : evaluated;
     }
 
     /// <summary>◂▸≈ on a cell changes its form, which it keeps (p. 8, 46).</summary>
@@ -2544,11 +2578,11 @@ public sealed class Ti30xCalculator
 
     /// <summary>
     /// ◂▸≈ on an empty line: a new line with the last result as it is shown and ◂▸, and its other form as the result,
-    /// which becomes <c>ans</c> (p. 8, D18, D19). Before the first result and after <c>i</c> it does nothing (own choice).
+    /// which becomes <c>ans</c> (p. 8, D18, D19). Before the first result it does nothing (own choice).
     /// </summary>
     private void ToggleLast()
     {
-        if (_last is not { CanToggle: true } last)
+        if (_last is not { } last)
         {
             return;
         }
@@ -2583,10 +2617,8 @@ public sealed class Ti30xCalculator
         }
 
         _answer = result.Answer;
-        _last = result.CanToggle ? result : null;
-
-        // i leaves ans as it was.
-        _shownAnswer = result.CanToggle ? result.Shown : _shownAnswer;
+        _last = result;
+        _shownAnswer = result.Shown;
     }
 
     /// <summary>A copy of the row, in one line if CLASSIC is set.</summary>
@@ -2620,7 +2652,7 @@ public sealed class Ti30xCalculator
         {
             var (result, store) = Evaluator.Evaluate(
                 entry, _answer, ValueOf, _settings.Angle, _random, isAnswerMixed: _last is { IsMixed: true },
-                statistics: _statistics?.Values, functions: _functions);
+                statistics: _statistics?.Values, functions: _functions, complex: _settings.Complex);
 
             Store(result, store);
             AddToHistory(line, result, count);
@@ -2642,15 +2674,15 @@ public sealed class Ti30xCalculator
 
     /// <summary>
     /// →v stores the result into v, and the line shows it as its result (p. 12); →rand starts the random numbers there
-    /// (p. 43), or gives Domain before anything has changed.
+    /// (p. 43), or gives Domain before anything has changed. A variable keeps a complex value too (p. 11, 59).
     /// </summary>
     /// <param name="target">What stands behind →; null without it.</param>
-    /// <exception cref="Ti30xException">Domain.</exception>
+    /// <exception cref="Ti30xException">Domain, or Invalid data type for a complex start (own choice of story 5).</exception>
     private void Store(Ti30xResult result, Symbol? target)
     {
         if (target is { Text: Symbol.Random })
         {
-            _random.Restart(NumberFunctions.Natural(result.Answer));
+            _random.Restart(NumberFunctions.Natural(ComplexNumbers.RealOnly(result.Answer)));
         }
         else if (target is { } variable)
         {
@@ -2709,10 +2741,11 @@ public sealed class Ti30xCalculator
             Mode.ResetMenu => Screens.ResetMenu(picture, _resetChoice, _second),
             Mode.MemoryCleared => Screens.MemoryCleared(picture),
             Mode.RecallMenu => Screens.RecallMenu(
-                picture, _variables.Select(result => result.In(_settings.Format)).ToList(), _recallChoice, _second),
+                picture, _variables.Select(result => result.In(_settings.Complex, _settings.Angle).In(_settings.Format)).ToList(), _recallChoice, _second),
             Mode.ClearVarMenu => Screens.Menu(picture, "CLEAR VAR", ["1:Yes", "2:No"], _clearChoice, _second),
             Mode.RandomMenu => Screens.Menu(
                 picture, "RANDOM", [$"1:{Symbol.Random}", $"2:{Symbol.RandomInteger}"], _randomChoice, _second),
+            Mode.ComplexMenu => Screens.ComplexMenu(picture, _complexChoice, _second),
             Mode.MathMenu => Screens.TabMenu(picture, MathMenu.Titles, _mathTab, _mathChoice, _second),
             Mode.ModeMenu => Screens.Mode(picture, _settings, _modeRow, _modeItem, _second),
             Mode.TableMenu => Screens.TableMenu(picture, _tableChoice, _second),

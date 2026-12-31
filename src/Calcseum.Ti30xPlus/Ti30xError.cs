@@ -35,6 +35,12 @@ public enum Ti30xError
     /// <summary>A frequency is negative (p. 62 to 65).</summary>
     Frequency,
 
+    /// <summary>A cell, a formula, or a field gets a complex value (p. 64; Own choices of story 5).</summary>
+    InputMustBeReal,
+
+    /// <summary>A function or a power that takes only real numbers gets a complex argument, as sin(i) (p. 64).</summary>
+    InvalidDataType,
+
     /// <summary>A function f or g is evaluated that has no text, or a table is made without one (p. 64).</summary>
     InvalidFunction,
 

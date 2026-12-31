@@ -18,7 +18,7 @@ public class FunctionTests
     [InlineData("g( x ) +", "", "f( 1 )", Ti30xError.Syntax)]
     [InlineData("g( x )", "x +", "f( 1 )", Ti30xError.Syntax)]
     [InlineData("g( x )", "x → y", "f( 1 )", Ti30xError.Syntax)]
-    [InlineData("i", "", "f( 1 )", Ti30xError.Syntax)]
+    [InlineData("i ∠", "", "f( 1 )", Ti30xError.Syntax)]
     [InlineData("g( x )", "", "f( 1 )", Ti30xError.InvalidFunction)]
     [InlineData("f( x ) + g( x )", "", "f( 1 )", Ti30xError.InvalidFunction)]
     [InlineData("g( x )", "g( x )", "f( 1 )", Ti30xError.MemoryLimit)]
@@ -40,6 +40,9 @@ public class FunctionTests
     [InlineData("x ÷ 3", "2 x", "g( f( 6 ) )", "4")]
     [InlineData("sum( x , x , 1 , 3 ) + x", "", "f( 10 )", "16")]
     [InlineData("x", "", "f( 2", "2")]
+    // Own choices of story 5: a complex value goes through f, as through an entry.
+    [InlineData("x ²", "", "f( i )", "⁻1")]
+    [InlineData("x + i", "", "f( 1 )", "1+i")]
     public void FunctionStandsForItsTextInParentheses(string f, string g, string entry, string expected) =>
         Assert.Equal(expected, Evaluate(f, g, entry).Shown.ToText());
 

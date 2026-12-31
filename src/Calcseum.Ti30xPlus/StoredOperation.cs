@@ -15,7 +15,7 @@ internal static class StoredOperation
         /// <summary><c>1+√{2}</c>.</summary>
         Sum,
 
-        /// <summary><c>2√{2}</c>, <c>5π</c>, or prime factors.</summary>
+        /// <summary><c>2√{2}</c>, <c>5π</c>, <c>5i</c>, <c>5∠{π/2}</c>, or prime factors.</summary>
         Product,
 
         /// <summary>A mixed number of Classic, <c>4␣1⁄2</c>, which takes no further <c>⁄</c>.</summary>
@@ -75,8 +75,10 @@ internal static class StoredOperation
                     Symbol { Text: Symbol.Add or Symbol.Subtract } => Binding.Sum,
                     Symbol { Text: Symbol.Multiply } => Binding.Product,
 
-                    // A root or π behind its factor.
+                    // A root, π, or i behind its factor, and r∠θ (own choice of story 5).
                     RootTemplate or Symbol { Text: Symbol.SquareRoot or Symbol.Pi } when i > 0 && result[i - 1] is Symbol { IsNumberPart: true } => Binding.Product,
+                    Symbol { Text: Symbol.Imaginary } when i > 0 && result[i - 1] is not Symbol { Text: Symbol.Negative } => Binding.Product,
+                    Symbol { Text: Symbol.Angle } => Binding.Product,
                     Symbol { Text: Symbol.MixedSpace } => Binding.MixedNumber,
                     Symbol { Text: Symbol.FractionSlash } => Binding.Fraction,
                     Symbol { Text: Symbol.Power } => Binding.Power,
