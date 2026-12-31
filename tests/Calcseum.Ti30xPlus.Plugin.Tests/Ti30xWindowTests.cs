@@ -389,6 +389,28 @@ public class Ti30xWindowTests
         Assert.Equal(modes.Length, images.Count);
     }
 
+    /// <summary>REQ-16 (G p. 48, 49): clicks fill L2 by a formula, and a further element of L1 changes it.</summary>
+    [AvaloniaFact]
+    public void ClicksFillAListByAFormula()
+    {
+        var window = Open();
+        Click(
+            window, Ti30xKey.Data, Ti30xKey.Digit8, Ti30xKey.Down, Ti30xKey.Negative, Ti30xKey.Digit1, Ti30xKey.Down, Ti30xKey.Digit4,
+            Ti30xKey.Down, Ti30xKey.Right, Ti30xKey.Data, Ti30xKey.Right, Ti30xKey.Digit1);
+        Assert.Equal(["8|›-------|-------", "-1|›|", "4|›|", "-------|›|", "🔒L2="], Screen(window).Lines);
+
+        Click(
+            window, Ti30xKey.Digit9, Ti30xKey.Divide, Ti30xKey.Digit5, Ti30xKey.Multiply, Ti30xKey.Data, Ti30xKey.Digit1, Ti30xKey.Add,
+            Ti30xKey.Digit3, Ti30xKey.Digit2);
+        Assert.Equal("🔒L2=9/5*L1+32", Screen(window).Lines[^1]);
+        Click(window, Ti30xKey.Enter);
+        Assert.Equal(["8|›46.4|-------", "-1|30.2|", "4|39.2|", "-------|-------|", "[L2(1)=]46.4"], Screen(window).Lines);
+
+        Click(
+            window, Ti30xKey.Left, Ti30xKey.Down, Ti30xKey.Down, Ti30xKey.Down, Ti30xKey.Digit2, Ti30xKey.Digit1, Ti30xKey.Enter);
+        Assert.Equal(["-1|30.2|", "4|39.2|", "21|69.8|", "›-------|-------|", "L1(5)="], Screen(window).Lines);
+    }
+
     /// <summary>Each kind of screen is drawn; a character without a drawing would end the app.</summary>
     [AvaloniaFact]
     public void EachScreenCanBeDrawn()
@@ -442,6 +464,10 @@ public class Ti30xWindowTests
             [Ti30xKey.Data, Ti30xKey.Data],
             [Ti30xKey.Data, Ti30xKey.Data, Ti30xKey.Right, .. Enumerable.Repeat(Ti30xKey.Down, 4)],
             [Ti30xKey.Data, Ti30xKey.Data, Ti30xKey.Left, Ti30xKey.Down, Ti30xKey.Down, Ti30xKey.Down],
+            [Ti30xKey.Data, Ti30xKey.Store],
+            [Ti30xKey.Data, Ti30xKey.Store, Ti30xKey.Data],
+            [Ti30xKey.Data, Ti30xKey.Store, Ti30xKey.Digit5, Ti30xKey.Enter],
+            [Ti30xKey.Data, Ti30xKey.Right, Ti30xKey.Store, Ti30xKey.Data, Ti30xKey.Digit1, Ti30xKey.Enter],
             [Ti30xKey.Second, Ti30xKey.Data],
             [Ti30xKey.Second, Ti30xKey.Data, Ti30xKey.Up],
             [Ti30xKey.Second, Ti30xKey.Data, Ti30xKey.Right],

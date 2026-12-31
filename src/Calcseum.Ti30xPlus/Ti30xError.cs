@@ -20,6 +20,9 @@ public enum Ti30xError
     Domain,
     ExpressionTooLong,
 
+    /// <summary>The formula of a list has no name of a list, or leads back to its own list (p. 62 to 65; own choice).</summary>
+    Formula,
+
     /// <summary>A frequency is negative (p. 62 to 65).</summary>
     Frequency,
 

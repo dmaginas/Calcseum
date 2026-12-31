@@ -1,4 +1,5 @@
 using System.Collections.Frozen;
+using System.Collections.Immutable;
 
 namespace Calcseum.Ti30xPlus;
 
@@ -31,6 +32,23 @@ internal sealed class DotFont
 
     /// <summary>The small characters in the wider places of the data editor (section Measures of the data editor).</summary>
     public static readonly DotFont Editor = new(1, 8, 12, 1, 2);
+
+    /// <summary>
+    /// The lock before a formula of a list, 9 × 9 dots of our own (INV-1): too wide for a character, it stands one column and
+    /// one row inside its place of the edit line (section Measures of the list formulas).
+    /// </summary>
+    private static readonly ImmutableArray<string> Lock =
+    [
+        "..#####..",
+        ".##...##.",
+        ".#.....#.",
+        ".#.....#.",
+        "#########",
+        "####.####",
+        "####.####",
+        "#########",
+        "#########",
+    ];
 
     private static readonly FrozenDictionary<char, string> Glyphs = new Dictionary<char, string[]>
     {
@@ -197,6 +215,21 @@ internal sealed class DotFont
                 {
                     picture.Fill(
                         left + GlyphLeft + (column * Scale), top + GlyphTop + (row * Scale), Scale, Scale);
+                }
+            }
+        }
+    }
+
+    /// <summary>Draws the lock into the line of the edit line whose upper left corner is given.</summary>
+    public static void DrawLock(Picture picture, int left, int top)
+    {
+        for (var row = 0; row < Lock.Length; row++)
+        {
+            for (var column = 0; column < Lock[row].Length; column++)
+            {
+                if (Lock[row][column] == '#')
+                {
+                    picture.Set(left + 1 + column, top + 1 + row);
                 }
             }
         }

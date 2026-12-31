@@ -67,9 +67,14 @@ internal sealed class Evaluator
     /// <param name="Random">The random numbers of the calculator; each rand and randint( takes the next one.</param>
     /// <param name="Statistics">The values of the last statistics; null if there are none.</param>
     /// <param name="Terms">The terms of all sums and products of the evaluation.</param>
+    /// <param name="Elements">The element of each list in the row of a formula; null outside of a formula.</param>
+    /// <param name="IsCheck">Only the syntax is checked: every value is 1, and no function is calculated, so that no step fails.</param>
     /// <param name="Term">The term of the innermost sum or product around the field, if there is one.</param>
     private sealed record Surroundings(
-        Value Answer, Func<char, Value> Variables, AngleUnit Unit, RandomSequence Random, Statistics? Statistics, TermCount Terms, TermCount.Term? Term = null);
+        Value Answer, Func<char, Value> Variables, AngleUnit Unit, RandomSequence Random, Statistics? Statistics, TermCount Terms,
+        Func<int, Value>? Elements = null, bool IsCheck = false, TermCount.Term? Term = null);
+
+    private static readonly Value One = Value.Exact(Rational.One);
 
     /// <summary>Evaluates the whole entry and chooses the form of its result.</summary>
     /// <param name="variables">The value of each variable, as its result gave it to <c>ans</c>.</param>
@@ -78,11 +83,29 @@ internal sealed class Evaluator
     /// <param name="isAnswerMixed">The last result is shown as a mixed number, for ▸n/d◂▸Un/d.</param>
     /// <param name="isCell">The entry is that of a cell of the data editor, which ignores ▸DMS and ▸Pfactor (p. 10).</param>
     /// <param name="statistics">The values of the last statistics, which their names in the entry stand for; null if there are none.</param>
+    /// <param name="elements">For the formula of a list, the element of each list in the row; without it, a name of a list gives Syntax.</param>
+    /// <param name="terms">Counts the terms of several evaluations together, as those of the rows of a formula.</param>
     /// <returns>The result, and the variable or rand behind → at the end of the entry, which stores it, if there is one.</returns>
     /// <exception cref="Ti30xException">The entry cannot be evaluated.</exception>
     public static (Ti30xResult Result, Symbol? Store) Evaluate(
         Row entry, Value answer, Func<char, Value> variables, AngleUnit unit, RandomSequence random, bool isAnswerMixed = false,
-        bool isCell = false, Statistics? statistics = null)
+        bool isCell = false, Statistics? statistics = null, Func<int, Value>? elements = null, TermCount? terms = null) => Evaluate(
+        entry, new Surroundings(answer, variables, unit, random, statistics, terms ?? new TermCount(), elements), isAnswerMixed, isCell);
+
+    /// <summary>Checks the formula of a list without its values, so that Syntax comes before all other errors (own choice of story 18).</summary>
+    /// <exception cref="Ti30xException">Syntax, or Expression is too long.</exception>
+    public static void CheckSyntax(Row formula)
+    {
+        var surroundings = new Surroundings(
+            One, _ => One, AngleUnit.Degree, new RandomSequence(0), Statistics: null, new TermCount(), _ => One, IsCheck: true);
+        if (!Evaluate(formula, surroundings, isAnswerMixed: false, isCell: true).Result.CanToggle)
+        {
+            // i, also alone, until story 5 (own choice).
+            throw new Ti30xException(Ti30xError.Syntax);
+        }
+    }
+
+    private static (Ti30xResult Result, Symbol? Store) Evaluate(Row entry, Surroundings surroundings, bool isAnswerMixed, bool isCell)
     {
         if (Nesting(entry, 0) > LargestNesting)
         {
@@ -98,7 +121,7 @@ internal sealed class Evaluator
         if (all.Any(item => item is Symbol { Text: Symbol.Imaginary }))
         {
             return store is null && items is [Symbol { Text: Symbol.Imaginary }]
-                ? (Ti30xResult.Imaginary(answer), null)
+                ? (Ti30xResult.Imaginary(surroundings.Answer), null)
                 : throw new Ti30xException(Ti30xError.Syntax);
         }
 
@@ -117,7 +140,7 @@ internal sealed class Evaluator
         }
 
         var row = new Row(items.Take(items.Count - (conversion is null ? 0 : 1)).Select(item => item.Clone()));
-        var value = EvaluateRow(row.Items, new Surroundings(answer, variables, unit, random, statistics, new TermCount()));
+        var value = EvaluateRow(row.Items, surroundings);
 
         // ′ and ″ count like ÷ (own choice): 1°30′ gives 1.5.
         var hasDivision = all.OfType<Symbol>().Any(symbol =>
@@ -128,7 +151,7 @@ internal sealed class Evaluator
         return (conversion switch
         {
             Symbol.Toggle => Ti30xResult.Toggle(result),
-            Symbol.ConvertToDms when !isCell => result.ToDms(unit),
+            Symbol.ConvertToDms when !isCell => result.ToDms(surroundings.Unit),
             Symbol.ConvertToMixed => IsShownMixed(row, isAnswerMixed) ? result : result.ToMixed(),
             Symbol.ConvertToFactors when !isCell => result.ToFactors(),
             _ => result,
@@ -433,7 +456,7 @@ internal sealed class Evaluator
             isNegative = !isNegative;
         }
 
-        return isNegative;
+        return isNegative && !_surroundings.IsCheck;
     }
 
     /// <summary>
@@ -523,7 +546,7 @@ internal sealed class Evaluator
             : null;
     }
 
-    /// <summary>Level 1: numbers, ans, π and e, rand, the variables, the values of the statistics, parentheses, functions, and the templates before their argument.</summary>
+    /// <summary>Level 1: numbers, ans, π and e, rand, the variables, the elements of the lists, the values of the statistics, parentheses, functions, and the templates before their argument.</summary>
     private Value Primary()
     {
         var item = Next ?? throw new Ti30xException(Ti30xError.Syntax);
@@ -538,6 +561,10 @@ internal sealed class Evaluator
                 // A variable stands for its value (p. 13, 14).
                 _place++;
                 return _surroundings.Variables(variable.Text[0]);
+            case Symbol { List: { } list }:
+                // Only a formula has the elements, so that a name can never work in another entry.
+                _place++;
+                return _surroundings.Elements is { } elements ? elements(list) : throw new Ti30xException(Ti30xError.Syntax);
             case Symbol { Text: Symbol.Pi }:
                 _place++;
                 return Spend(Value.OfPi(Rational.One));
@@ -618,6 +645,11 @@ internal sealed class Evaluator
         }
 
         Close();
+        if (_surroundings.IsCheck)
+        {
+            return One;
+        }
+
         if (arguments.Count != count)
         {
             throw new Ti30xException(Ti30xError.Argument);
@@ -664,7 +696,18 @@ internal sealed class Evaluator
 
         if (arguments.Count != ArgumentsOfSeries)
         {
-            throw new Ti30xException(Ti30xError.Argument);
+            if (!_surroundings.IsCheck)
+            {
+                throw new Ti30xException(Ti30xError.Argument);
+            }
+
+            // The wrong number is no matter of the syntax, but the arguments themselves are.
+            foreach (var argument in arguments)
+            {
+                EvaluateRow(argument, _surroundings);
+            }
+
+            return One;
         }
 
         return arguments[1] is [Symbol { IsVariable: true } variable]
@@ -738,10 +781,15 @@ internal sealed class Evaluator
         Spend(logarithm, WorkOfFunction + WorkOfPower(@base, logarithm.Number.Abs()));
 
     /// <summary>Counts the work of a step, if it belongs to a term of a sum or a product: a result with roots or long numbers costs their digits too.</summary>
-    /// <returns>The value of the step.</returns>
+    /// <returns>The value of the step; 1 while only the syntax is checked.</returns>
     /// <exception cref="Ti30xException">Break.</exception>
     private Value Spend(Value value, long work = WorkOfStep)
     {
+        if (_surroundings.IsCheck)
+        {
+            return One;
+        }
+
         if (_surroundings.Term is not null)
         {
             _surroundings.Terms.Spend(work + (value.IsDecimal ? WorkOfRounding : 0)
@@ -841,6 +889,11 @@ internal sealed class Evaluator
         if (Next is Symbol { IsNumberPart: true })
         {
             throw new Ti30xException(Ti30xError.Syntax);
+        }
+
+        if (_surroundings.IsCheck)
+        {
+            return One;
         }
 
         if (mantissa.IsZero)

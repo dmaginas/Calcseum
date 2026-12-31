@@ -26,7 +26,7 @@ public class DataEditorTests
     [Fact]
     public void HighlightStaysInsideTheLists()
     {
-        var data = new DataEditor();
+        var data = new DataEditor(_ => []);
         for (var i = 0; i < 6; i++)
         {
             data.Put(Whole(i));
@@ -58,7 +58,7 @@ public class DataEditorTests
     [Fact]
     public void ClearingMovesTheHighlight()
     {
-        var data = new DataEditor();
+        var data = new DataEditor(_ => []);
         data.Put(Whole(1));
         data.MoveRight();
         data.Put(Whole(2));

@@ -1224,6 +1224,18 @@ What no source shows, story 18 chose as follows. A test that relies on one names
 - **Reset:** 2nd [reset] 2 deletes the formulas too.
 - **Text form:** the lock is `🔒`, and an inverted name stands in `[ ]`: `[L2(1)=]0.25`. In the inverted column, `›` stands before each of its four cells.
 
+The build added:
+
+- **NAMES:** it opens on L1; ▲ and ▼ stop at its ends, ◀, ▶, and other keys do nothing, also after 2nd.
+- **Typing a formula:** 2nd ▲ and 2nd ▼ do nothing either. The other menus work as for a cell. enter behind 1:Add/Edit Frmla keeps the formula as it was typed, also with open parentheses.
+- **Check of the syntax:** it needs no values, so `1/0+` gives Syntax, also over empty lists. A wrong number of arguments belongs to the calculation: over empty lists, it is not noticed yet.
+- **Conversions:** ▸DMS and ▸Pfactor are ignored as in a cell. ▸n/d◂▸Un/d behind a name always gives a mixed number, also if the element is shown as one.
+- **Following lists:** each is calculated once for a change, after the lists that it needs. A change of an element also counts if its new value is the same. Only →v behind an opened value changes no element, so nothing is calculated.
+- **→ in a formula:** over empty lists it stores nothing. →rand with a last value that rand does not take gives Domain, and nothing changes.
+- **A protected cell:** the menus open, but their items type nothing; a multi-tap does not start. →v behind an opened element is the only text that is read, so any other text gives no error.
+- **FORMULA 2 to 5:** they leave an unfinished entry of a cell. If the list was protected, the entry can then be taken over.
+- **Drawing:** the lock is our own, 9 × 9 dots in the rows 61 to 69. The first dots of `L2=` stand in the column 12. In the inverted name, a parenthesis takes 6 columns in place of 8, so that `L2(1)=` has the measured 44; plain names keep their places of story 3. The inverted columns of L1 and L3 are 1 to 61 and 130 to 190.
+
 ## Keys of story 20
 
 No new key. The items of the menu OPS get their function (p. 47).

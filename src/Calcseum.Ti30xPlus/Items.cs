@@ -17,7 +17,7 @@ internal abstract class Item
 /// <summary>
 /// One character or word of the entry. <see cref="Text"/> is one of the constants: digits, the point, the operators,
 /// the parentheses, the postfix signs, nCr and nPr, the constants π, e, and i, rand, the conversions at the end, → of sto→, the eight
-/// variables, the names of the statistics, the functions with their open parenthesis, the comma, the unit signs of angles, and the symbols of Classic,
+/// variables, the names of the lists and of the statistics, the functions with their open parenthesis, the comma, the unit signs of angles, and the symbols of Classic,
 /// which stand for the templates of MathPrint.
 /// </summary>
 internal sealed class Symbol(string text) : Item
@@ -138,6 +138,10 @@ internal sealed class Symbol(string text) : Item
     /// <summary><c>randint(A,B)</c>, a random whole number from A to B (p. 42).</summary>
     public const string RandomInteger = "randint(";
 
+    /// <summary>The name of a list in a formula, <c>L1</c> to <c>L3</c>: it stands for its element in the row (p. 46, 47).</summary>
+    /// <param name="list">The list, counted from 0.</param>
+    public static string OfList(int list) => $"L{list + 1}";
+
     /// <summary>
     /// Stands before the name of a value of StatVars, so that its a and b are not the variables a and b; no screen shows it.
     /// </summary>
@@ -198,6 +202,9 @@ internal sealed class Symbol(string text) : Item
     /// <summary>x′( or y′( of the statistics.</summary>
     public bool IsEstimate => StatisticsName is Statistics.EstimateX or Statistics.EstimateY;
 
+    /// <summary>The list whose name the symbol is, counted from 0; null for any other symbol.</summary>
+    public int? List => Text is ['L', >= '1' and <= '3'] ? Text[1] - '1' : null;
+
     public bool IsDigit => Text.Length == 1 && char.IsAsciiDigit(Text[0]);
 
     /// <summary>A digit, the point, or E: a part of a number.</summary>
@@ -230,8 +237,9 @@ internal sealed class Symbol(string text) : Item
     /// <summary>One of the eight variables x, y, z, t, a, b, c, d.</summary>
     public bool IsVariable => Text.Length == 1 && Variables.Contains(Text[0], StringComparison.Ordinal);
 
-    /// <summary>π, e, or i of the multi-tap key, ans, rand, a variable, or a value of the statistics: a value of one symbol.</summary>
-    public bool IsConstant => Text is Pi or Euler or Imaginary or Answer or Random || IsVariable || (StatisticsName is not null && !IsEstimate);
+    /// <summary>π, e, or i of the multi-tap key, ans, rand, a variable, the name of a list, or a value of the statistics: a value of one symbol.</summary>
+    public bool IsConstant =>
+        Text is Pi or Euler or Imaginary or Answer or Random || IsVariable || List is not null || (StatisticsName is not null && !IsEstimate);
 
     public override Item Clone() => new Symbol(Text);
 

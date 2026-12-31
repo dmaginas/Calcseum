@@ -37,6 +37,14 @@ internal static class Screens
     private const int CellWidth = 62;
     private const int CellPointWidth = 4;
 
+    /// <summary>
+    /// The inverted column of a formula begins one column behind the edge of its list; the lock with the space behind it, and
+    /// a parenthesis in the inverted name of a cell (section Measures of the list formulas).
+    /// </summary>
+    private const int FormulaColumnWidth = 61;
+    private const int LockWidth = 11;
+    private const int NameParenthesisWidth = 6;
+
     /// <summary>The setup screen of the statistics (section Measures of the setup screen): its rows, its labels, and its items of two characters.</summary>
     private const int SetupRowStep = 13;
     private const int SetupVariableLeft = 10;
@@ -120,6 +128,7 @@ internal static class Screens
             Ti30xError.DivisionByZero => ["Division", "by 0", ""],
             Ti30xError.Domain => ["", "Domain", ""],
             Ti30xError.ExpressionTooLong => ["Expression", "is too long", ""],
+            Ti30xError.Formula => ["", "Formula", ""],
             Ti30xError.Frequency => ["Frequency:", "Enter FREQ≥0", ""],
             Ti30xError.NothingCalculated => ["Calculate", "1-Var,2-Var Stat", "or a regression."],
             Ti30xError.Overflow => ["", "Overflow", ""],
@@ -319,11 +328,14 @@ internal static class Screens
 
     /// <summary>
     /// The data editor: four rows of the three lists, the highlighted cell inverted, and below a line the edit line with the
-    /// name of this cell and its value (section Data editor and its measures).
+    /// name of this cell and its value (section Data editor and its measures). In a list with a formula, the name is inverted;
+    /// while a formula is typed, the whole column is, and the edit line begins with a lock (section List formulas).
     /// </summary>
-    /// <param name="editLine">The entry while the cell is being changed, with its cursor; null while it is highlighted.</param>
+    /// <param name="editLine">The entry while the cell or the formula is being changed, with its cursor; null while the cell is highlighted.</param>
+    /// <param name="isFormula">The edit line holds the formula of the highlighted column.</param>
+    /// <returns>For tests, <c>›</c> stands before each cell of the inverted column, and an inverted name in <c>[ ]</c>.</returns>
     public static Ti30xScreen Data(
-        Picture picture, DataEditor data, NumberFormat format, Entry? editLine, bool second, bool cursorFull, bool multiTap)
+        Picture picture, DataEditor data, NumberFormat format, Entry? editLine, bool isFormula, bool second, bool cursorFull, bool multiTap)
     {
         var font = DotFont.Editor;
         var texts = new List<string>();
@@ -339,7 +351,12 @@ internal static class Screens
                 var left = list switch { 0 => 0, 1 => SecondListLine + 1, _ => ThirdListLine + 1 };
                 var width = DrawCell(picture, cell, left, row * font.Height);
                 cells[list] = InTestForm(cell);
-                if (list == data.List && place == data.Place)
+                if (isFormula && list == data.List)
+                {
+                    picture.Invert(left + 1, row * font.Height, FormulaColumnWidth, font.Height);
+                    cells[list] = $"›{cells[list]}";
+                }
+                else if (list == data.List && place == data.Place)
                 {
                     picture.Invert(left, row * font.Height, isDashes ? width : CellWidth, font.Height);
                     cells[list] = $"›{cells[list]}";
@@ -353,12 +370,14 @@ internal static class Screens
         picture.Fill(ThirdListLine, 0, 1, ListLinesHeight);
         picture.Fill(0, ListLinesHeight, Width, 1);
 
-        var name = $"L{data.List + 1}({data.Place + 1})=";
+        var listName = Symbol.OfList(data.List);
+        var name = isFormula ? $"🔒{listName}=" : $"{listName}({data.Place + 1})=";
         Ti30xCursor? cursor = null;
         if (editLine is not null)
         {
             var layout = new Layout(editLine.Row, editLine.Place, editLine.IsInserting, isClassic: true);
-            var box = Layout.Join(Layout.Text(name, font), layout.Row(editLine.Top, font));
+            var nameBox = isFormula ? Layout.Join(LockBox(font), Layout.Text($"{listName}=", font)) : Layout.Text(name, font);
+            var box = Layout.Join(nameBox, layout.Row(editLine.Top, font));
             var line = EntryLine(layout, box, name + editLine.Top.ToText(), font);
             line.Draw(picture, EditLineTop);
             texts.Add(line.Text);
@@ -368,13 +387,37 @@ internal static class Screens
         {
             // As a result on the home screen, in one line (own choice).
             var value = data.Value is { } result ? ClassicForm.Of(result.In(format).Shown) : new Row();
-            var box = Layout.Join(Layout.Text(name, font), new Layout(isClassic: true).Row(value, font));
+            var nameBox = data.IsProtected ? InvertedName(name, font) : Layout.Text(name, font);
+            var box = Layout.Join(nameBox, new Layout(isClassic: true).Row(value, font));
             DrawCut(picture, box, 0, EditLineTop, font.Up, font.Height, font);
-            texts.Add(name + InTestForm(value.ToText()));
+            texts.Add((data.IsProtected ? $"[{name}]" : name) + InTestForm(value.ToText()));
         }
 
         return new Ti30xScreen(
             picture.Dots, texts, cursor, second, MoreAbove: false, MoreBelow: false, cursorFull, multiTap, ListMarks: true);
+    }
+
+    private static Box LockBox(DotFont font) =>
+        new(LockWidth, font.Up, font.Down, (picture, left, middle) => DotFont.DrawLock(picture, left, middle - font.Up));
+
+    /// <summary>The name of a cell of a list with a formula, inverted; its parentheses are narrower than other characters.</summary>
+    private static Box InvertedName(string name, DotFont font)
+    {
+        var width = name.Sum(WidthOf);
+        return new Box(width, font.Up, font.Down, (picture, left, middle) =>
+        {
+            var x = left;
+            foreach (var character in name)
+            {
+                // The dots of a parenthesis stand in the middle of its character, so both sides lose one column.
+                font.Draw(picture, character, x - ((font.Width - WidthOf(character)) / 2), middle - font.Up);
+                x += WidthOf(character);
+            }
+
+            picture.Invert(left, middle - font.Up, width, font.Height);
+        });
+
+        int WidthOf(char character) => character is '(' or ')' ? NameParenthesisWidth : font.Width;
     }
 
     /// <summary>Draws the characters of a cell; the point takes only four columns (p. 41).</summary>

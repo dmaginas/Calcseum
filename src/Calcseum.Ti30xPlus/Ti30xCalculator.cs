@@ -4,11 +4,11 @@ namespace Calcseum.Ti30xPlus;
 
 /// <summary>
 /// The TI-30X Plus MathPrint after its guidebook and the readings of the device (ti30x-behaviour.md), as far as the
-/// stories 1 to 3 and 9 to 16 of its epic go: the entry in MathPrint and in Classic, the order of operations, the history,
+/// stories 1 to 3 and 9 to 18 of its epic go: the entry in MathPrint and in Classic, the order of operations, the history,
 /// fractions, powers, and roots, exact roots and multiples of π, the toggle ◂▸≈, the eight variables with sto→, RECALL VAR, and CLEAR VAR,
 /// the MODE menu with the angle unit, SCI, ENG, FIX, and CLASSIC, the trigonometric and hyperbolic functions with the
 /// tabs DMS and R◂▸P of the menu math, logarithms and powers of e and 10, the tabs MATH and NUM, and factorials, combinations,
-/// permutations, random numbers, the data editor with its three lists, and the statistics of one or two of them. The keys of later stories do
+/// permutations, random numbers, the data editor with its three lists and their formulas, the statistics of one or two of them, and nine regressions. The keys of later stories do
 /// nothing. It has no clock, no random source, and no state outside itself (INV-3).
 /// </summary>
 public sealed class Ti30xCalculator
@@ -45,15 +45,15 @@ public sealed class Ti30xCalculator
     /// <summary>The results that the eight variables keep, in the order of <see cref="Symbol.Variables"/>.</summary>
     private readonly Ti30xResult[] _variables = new Ti30xResult[Symbol.Variables.Length];
 
-    private readonly DataEditor _data = new();
+    private readonly DataEditor _data;
 
     /// <summary>
     /// The data editor is open, and not the home screen: menus and errors go back to it, and keys type into its edit line.
     /// </summary>
     private bool _isEditorOpen;
 
-    /// <summary>The highlighted cell is being changed in the edit line, which may be empty.</summary>
-    private bool _isEditing;
+    /// <summary>What is being typed in the edit line, which may be empty.</summary>
+    private Typed _typed;
 
     /// <summary>The value that enter opened in the edit line, as text; null for a new one.</summary>
     private string? _openedText;
@@ -61,6 +61,9 @@ public sealed class Ti30xCalculator
     /// <summary>The open tab of the menu of the data editor, and the chosen item in it.</summary>
     private int _dataTab;
     private ListChoice _dataChoice;
+
+    /// <summary>The chosen item of the menu NAMES.</summary>
+    private ListChoice _nameChoice;
 
     /// <summary>The open tab of the menu of the statistics, and the chosen item in it.</summary>
     private int _statTab;
@@ -97,6 +100,7 @@ public sealed class Ti30xCalculator
     public Ti30xCalculator(long randomStart = 0)
     {
         _random = new RandomSequence(randomStart);
+        _data = new DataEditor(CalculateList);
         ClearVariables();
         Screen = BuildScreen();
     }
@@ -115,9 +119,22 @@ public sealed class Ti30xCalculator
         MathMenu,
         RandomMenu,
         DataMenu,
+        NamesMenu,
         StatMenu,
         StatSetup,
         StatVars,
+    }
+
+    private enum Typed
+    {
+        /// <summary>Nothing: a cell of the data editor is highlighted, or the home screen is shown.</summary>
+        Nothing,
+
+        /// <summary>The highlighted cell.</summary>
+        Cell,
+
+        /// <summary>The formula of the highlighted column.</summary>
+        Formula,
     }
 
     /// <summary>The entry that keys type into: that of the home screen, or the edit line of the data editor.</summary>
@@ -188,6 +205,9 @@ public sealed class Ti30xCalculator
                 case Mode.DataMenu:
                     PressInDataMenu(key, isSecond);
                     break;
+                case Mode.NamesMenu:
+                    PressInNamesMenu(key, isSecond);
+                    break;
                 case Mode.StatMenu:
                     PressInStatMenu(key, isSecond);
                     break;
@@ -208,9 +228,29 @@ public sealed class Ti30xCalculator
             }
         }
 
-        // Whatever typed something, also an item of a menu, started to change the highlighted cell.
-        _isEditing |= _isEditorOpen && !_editLine.IsEmpty;
+        if (_isEditorOpen && _typed == Typed.Nothing && !_editLine.IsEmpty)
+        {
+            StartCell();
+        }
+
         Screen = BuildScreen();
+    }
+
+    /// <summary>
+    /// Whatever typed something, also an item of a menu, starts to change the highlighted cell; in a list with a formula it
+    /// types nothing (p. 46; own choice).
+    /// </summary>
+    private void StartCell()
+    {
+        if (_data.IsProtected)
+        {
+            _editLine.Clear();
+            _multiTap = null;
+        }
+        else
+        {
+            _typed = Typed.Cell;
+        }
     }
 
     private void PressWithoutMenu(Ti30xKey key, bool isSecond)
@@ -219,13 +259,20 @@ public sealed class Ti30xCalculator
         {
             PressAtHome(key, isSecond);
         }
-        else if (_isEditing)
-        {
-            PressInEditLine(key, isSecond);
-        }
         else
         {
-            PressOnCell(key, isSecond);
+            switch (_typed)
+            {
+                case Typed.Formula:
+                    PressInFormula(key, isSecond);
+                    break;
+                case Typed.Cell:
+                    PressInEditLine(key, isSecond);
+                    break;
+                default:
+                    PressOnCell(key, isSecond);
+                    break;
+            }
         }
     }
 
@@ -796,8 +843,8 @@ public sealed class Ti30xCalculator
 
     /// <summary>
     /// A highlighted cell of the data editor (p. 46): the arrow keys highlight another one, 2nd ▲ and 2nd ▼ the start and
-    /// the end of the list; enter opens the value in the edit line, delete removes the element, and ◂▸≈ changes its form.
-    /// A key that types starts a new entry in the edit line.
+    /// the end of the list; enter opens the value in the edit line, delete removes the element, ◂▸≈ changes its form, and
+    /// sto→ opens the formula of the list. A key that types starts a new entry in the edit line.
     /// </summary>
     private void PressOnCell(Ti30xKey key, bool isSecond)
     {
@@ -830,8 +877,11 @@ public sealed class Ti30xCalculator
             case (Ti30xKey.Toggle, false):
                 ToggleCell();
                 break;
-            case (Ti30xKey.Store, false) or (Ti30xKey.Left or Ti30xKey.Right or Ti30xKey.Delete, true):
-                // There is no entry yet to store, to move in, or to insert into (own choice).
+            case (Ti30xKey.Store, false):
+                OpenFormula();
+                break;
+            case (Ti30xKey.Left or Ti30xKey.Right or Ti30xKey.Delete, true):
+                // There is no entry yet to move in or to insert into (own choice).
                 break;
             default:
                 PressInEditor(key, isSecond);
@@ -879,6 +929,30 @@ public sealed class Ti30xCalculator
         }
     }
 
+    /// <summary>
+    /// The edit line while a formula is typed: enter calculates the list (p. 47); clear clears the line and, on an empty one,
+    /// goes back to the cell; ▲ and ▼ do nothing (own choice). data opens the menu NAMES (p. 46, 47). The other keys work as
+    /// for a cell.
+    /// </summary>
+    private void PressInFormula(Ti30xKey key, bool isSecond)
+    {
+        switch (key, isSecond)
+        {
+            case (Ti30xKey.Enter, false):
+                TakeOverFormula();
+                break;
+            case (Ti30xKey.Up or Ti30xKey.Down, _):
+                break;
+            case (Ti30xKey.Data, false):
+                _nameChoice = default;
+                _mode = Mode.NamesMenu;
+                break;
+            default:
+                PressInEditLine(key, isSecond);
+                break;
+        }
+    }
+
     /// <summary>What a highlighted cell and the edit line have in common.</summary>
     private void PressInEditor(Ti30xKey key, bool isSecond)
     {
@@ -902,8 +976,8 @@ public sealed class Ti30xCalculator
 
     /// <summary>
     /// The menu CLR, FORMULA, OPS works as the menu math (p. 35, 37, 47). An item of CLR clears its list and drops the edit
-    /// line; those of FORMULA that clear only go back, as there is no formula; Add/Edit Frmla and OPS do nothing until
-    /// story 18 (own choice).
+    /// line; Add/Edit Frmla opens the formula of the highlighted column, and the items below it delete one formula or all of
+    /// them (p. 46). OPS does nothing until story 20 (own choice).
     /// </summary>
     private void PressInDataMenu(Ti30xKey key, bool isSecond)
     {
@@ -933,10 +1007,46 @@ public sealed class Ti30xCalculator
 
                     _mode = Mode.Home;
                     break;
-                case DataMenu.FormulaTab when item > 0:
+                case DataMenu.FormulaTab:
+                    if (item == 0)
+                    {
+                        OpenFormula();
+                    }
+                    else if (item <= DataEditor.ListCount)
+                    {
+                        _data.ClearFormula(item - 1);
+                    }
+                    else
+                    {
+                        _data.ClearFormulas();
+                    }
+
                     _mode = Mode.Home;
                     break;
             }
+        }
+    }
+
+    /// <summary>
+    /// NAMES: ▲ and ▼ choose, enter or the number of an item types the name of its list into the formula (p. 46, 47); clear
+    /// goes back to the formula. Everything else does nothing (own choice).
+    /// </summary>
+    private void PressInNamesMenu(Ti30xKey key, bool isSecond)
+    {
+        if (isSecond || key is Ti30xKey.Left or Ti30xKey.Right)
+        {
+            return;
+        }
+
+        var tab = 0;
+        if (key == Ti30xKey.Clear)
+        {
+            _mode = Mode.Home;
+        }
+        else if (ChooseInTabs(key, DataMenu.Names, ref tab, ref _nameChoice) is { } list)
+        {
+            _mode = Mode.Home;
+            Type(Symbol.OfList(list));
         }
     }
 
@@ -1116,7 +1226,77 @@ public sealed class Ti30xCalculator
         {
             _editLine.Set(ClassicForm.Of(value.Shown));
             _openedText = _editLine.Top.ToText();
+            _typed = Typed.Cell;
         }
+    }
+
+    /// <summary>
+    /// Opens the formula of the highlighted column with the cursor at its end, or an empty line (p. 47); an unfinished entry
+    /// of a cell is dropped (own choice).
+    /// </summary>
+    private void OpenFormula()
+    {
+        EndEditing();
+        if (_data.Formula is { } formula)
+        {
+            _editLine.Set(formula.Entry.Clone());
+        }
+
+        _typed = Typed.Formula;
+    }
+
+    /// <summary>
+    /// Gives the highlighted column the typed formula; an empty line deletes the one that is there. After an error, the list
+    /// and its formula stay, and so does the edit line (own choice).
+    /// </summary>
+    private void TakeOverFormula()
+    {
+        _editLine.IsInserting = false;
+        try
+        {
+            if (_editLine.IsEmpty)
+            {
+                _data.ClearFormula(_data.List);
+            }
+            else
+            {
+                _data.SetFormula(new ListFormula(_editLine.Top));
+            }
+
+            EndEditing();
+        }
+        catch (Ti30xException exception)
+        {
+            ShowError(exception.Error);
+        }
+    }
+
+    /// <summary>
+    /// The values of a formula, of which the last one goes into the variable behind → (p. 46). An error comes before anything
+    /// is stored; only the random numbers that were given are not taken back (own choice).
+    /// </summary>
+    /// <exception cref="Ti30xException">The formula cannot be calculated.</exception>
+    private IReadOnlyList<Ti30xResult> CalculateList(ListFormula formula)
+    {
+        var (values, target) = formula.Calculate(_data.Lists, (elements, terms) => EvaluateEditLine(formula.Entry, elements, terms));
+        if (values.Count > 0)
+        {
+            Store(values[^1], target);
+        }
+
+        return values;
+    }
+
+    /// <summary>Evaluates the entry of a cell, or a formula for one row.</summary>
+    /// <exception cref="Ti30xException">The entry cannot be evaluated.</exception>
+    private (Ti30xResult Result, Symbol? Store) EvaluateEditLine(Row entry, Func<int, Value>? elements = null, TermCount? terms = null)
+    {
+        var evaluated = Evaluator.Evaluate(
+            entry, _answer, ValueOf, _settings.Angle, _random, isAnswerMixed: _last is { IsMixed: true }, isCell: true,
+            elements: elements, terms: terms);
+
+        // i, also alone, gives Syntax until story 5 (own choice).
+        return evaluated.Result.CanToggle ? evaluated : throw new Ti30xException(Ti30xError.Syntax);
     }
 
     /// <summary>◂▸≈ on a cell changes its form, which it keeps (p. 8, 46).</summary>
@@ -1140,50 +1320,50 @@ public sealed class Ti30xCalculator
     /// <summary>
     /// Puts the value of the edit line into the highlighted cell, ends the editing, and highlights another cell. An empty line, or an opened value
     /// that was not changed, leaves the cell as it was (own choice). <c>ans</c>, the history, and the last result stay.
-    /// If the entry cannot be evaluated, its error is shown, and the list and the edit line stay.
+    /// If the entry cannot be evaluated, its error is shown, and the list and the edit line stay. In a list with a formula,
+    /// only →v behind an opened value has an effect (p. 49; own choice).
     /// </summary>
     private void TakeOver(Action move)
     {
         _editLine.IsInserting = false;
-        if (!_editLine.IsEmpty && _editLine.Top.ToText() != _openedText)
+        try
         {
-            try
+            if (_data.Value is { } value && StoreBehindOpenedValue() is { } target)
             {
-                var (result, store) = Evaluator.Evaluate(
-                    _editLine.Top, _answer, ValueOf, _settings.Angle, _random, isAnswerMixed: _last is { IsMixed: true }, isCell: true);
-                if (!result.CanToggle)
-                {
-                    // i, also alone, until story 5 (own choice).
-                    throw new Ti30xException(Ti30xError.Syntax);
-                }
-
-                if (_data.Value is { } value && store is not null
-                    && _editLine.Top.ToText() == $"{_openedText}{Symbol.Store}{store.Text}")
-                {
-                    // Only →v was added to an opened value: the line shows 10 of its digits, but all of them are stored.
-                    result = value;
-                }
-
+                // The line shows 10 digits of the value, but all of them are stored; the cell keeps it.
+                Store(value, target);
+            }
+            else if (!_data.IsProtected && !_editLine.IsEmpty && _editLine.Top.ToText() != _openedText)
+            {
+                var (result, store) = EvaluateEditLine(_editLine.Top);
                 Store(result, store);
                 _data.Put(result);
             }
-            catch (Ti30xException exception)
-            {
-                ShowError(exception.Error);
-                return;
-            }
+        }
+        catch (Ti30xException exception)
+        {
+            ShowError(exception.Error);
+            return;
         }
 
         EndEditing();
         move();
     }
 
+    /// <returns>The variable or rand behind →, if nothing else was added to a value that enter opened; else null.</returns>
+    private Symbol? StoreBehindOpenedValue() =>
+        _openedText is not null
+        && _editLine.Top.Items is [.., Symbol { Text: Symbol.Store }, Symbol target] && (target.IsVariable || target.Text == Symbol.Random)
+        && _editLine.Top.ToText() == $"{_openedText}{Symbol.Store}{target.Text}"
+            ? target
+            : null;
+
     /// <summary>Drops the edit line; its cell is highlighted again.</summary>
     private void EndEditing()
     {
         _editLine.Clear();
         _openedText = null;
-        _isEditing = false;
+        _typed = Typed.Nothing;
     }
 
     /// <summary>Goes to the home screen; an entry that is not finished is dropped, and the lists stay (own choice; p. 46).</summary>
@@ -1231,12 +1411,13 @@ public sealed class Ti30xCalculator
     private Value ValueOf(char variable) => _variables[Symbol.Variables.IndexOf(variable, StringComparison.Ordinal)].Answer;
 
     /// <summary>
-    /// 2nd [reset] 2 sets the default modes and clears the variables, the lists, the statistics, pending operations, the history, and <c>ans</c>
+    /// 2nd [reset] 2 sets the default modes and clears the variables, the lists with their formulas, the statistics, pending operations, the history, and <c>ans</c>
     /// (p. 11).
     /// </summary>
     private void Reset()
     {
         ClearVariables();
+        _data.ClearFormulas();
         _data.ClearAll();
         CloseEditor();
         _settings = default;
@@ -1501,12 +1682,13 @@ public sealed class Ti30xCalculator
             Mode.MathMenu => Screens.TabMenu(picture, MathMenu.Titles, _mathTab, _mathChoice, _second),
             Mode.ModeMenu => Screens.Mode(picture, _settings, _modeRow, _modeItem, _second),
             Mode.DataMenu => Screens.TabMenu(picture, DataMenu.Tabs, _dataTab, _dataChoice, _second, namesChoice: true),
+            Mode.NamesMenu => Screens.TabMenu(picture, DataMenu.Names, 0, _nameChoice, _second, namesChoice: true),
             Mode.StatMenu => Screens.TabMenu(picture, StatMenu.Tabs, _statTab, _statChoice, _second, namesChoice: true),
             Mode.StatSetup => Screens.Setup(picture, _statSetup, _second),
             Mode.StatVars when _statistics is var (title, values) =>
                 Screens.StatVars(picture, title, values, _settings.Format, _statValue, _second),
             _ when _isEditorOpen => Screens.Data(
-                picture, _data, _settings.Format, _isEditing ? _editLine : null, _second, _cursorFull, _multiTap is not null),
+                picture, _data, _settings.Format, _typed == Typed.Nothing ? null : _editLine, _typed == Typed.Formula, _second, _cursorFull, _multiTap is not null),
             _ => Screens.Home(
                 picture, _history.Skip(_shownFrom).ToList(), _shownFrom > 0, Entry,
                 _mode == Mode.History ? (_history.Count - 1 - _shownFrom - (_marked / 2), IsEntryMarked) : null,

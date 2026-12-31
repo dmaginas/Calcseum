@@ -3,7 +3,11 @@ title: 'Users fill lists by formulas on a TI-30X Plus'
 type: feature
 ticket: '18'
 created: '2026-12-31'
-status: ready-for-dev
+status: built
+review: quick
+review_source: pinned
+lenses_ran: ['quick']
+baseline_revision: 'fa59cd05f017f4ece9610de929d23faedd9de3e0'
 route: 'full'
 route_source: 'auto'
 risk: 'medium'
@@ -69,12 +73,12 @@ Paths without a folder are in `src/Calcseum.Ti30xPlus/`.
 ## Tasks & Acceptance
 
 **Execution:**
-- [ ] `Items.cs`, `Evaluator.cs`, `ListFormula.cs` (new), `DataEditor.cs`, `DataMenu.cs`, `Ti30xCalculator.cs`, `Screens.cs` -- tracer bullet: p. 49 from the menu to 46.4, 30.2, 39.2 -- REQ-16
-- [ ] `ListFormula.cs`, `DataEditor.cs`, `Ti30xError.cs` -- follow, circles, lengths, errors, → -- REQ-16
-- [ ] `Ti30xCalculator.cs` -- protection, clearing a formula, sto→, reset -- REQ-16
-- [ ] `Screens.cs`, `DotFont.cs` -- the inverted column, the lock, the inverted name, NAMES -- REQ-16
-- [ ] `tests/cases/ti-30x-plus.json`, `tests/Calcseum.Ti30xPlus.Tests/`, `tests/Calcseum.Ti30xPlus.Plugin.Tests/` -- each row of Examples and of Verification with its source; unit tests of the formulas; layout test with the measures; a click test -- proof
-- [ ] `ti30x-behaviour.md`, `CLAUDE.md`, `README.md` -- further own choices, state of the model -- documentation
+- [x] `Items.cs`, `Evaluator.cs`, `ListFormula.cs` (new), `DataEditor.cs`, `DataMenu.cs`, `Ti30xCalculator.cs`, `Screens.cs` -- tracer bullet: p. 49 from the menu to 46.4, 30.2, 39.2 -- REQ-16
+- [x] `ListFormula.cs`, `DataEditor.cs`, `Ti30xError.cs` -- follow, circles, lengths, errors, → -- REQ-16
+- [x] `Ti30xCalculator.cs` -- protection, clearing a formula, sto→, reset -- REQ-16
+- [x] `Screens.cs`, `DotFont.cs` -- the inverted column, the lock, the inverted name, NAMES -- REQ-16
+- [x] `tests/cases/ti-30x-plus.json`, `tests/Calcseum.Ti30xPlus.Tests/`, `tests/Calcseum.Ti30xPlus.Plugin.Tests/` -- each row of Examples and of Verification with its source; unit tests of the formulas; layout test with the measures; a click test -- proof
+- [x] `ti30x-behaviour.md`, `CLAUDE.md`, `README.md` -- further own choices, state of the model -- documentation
 
 **Acceptance Criteria:**
 - REQ-16: WHEN the user gives L2 the formula 9/5*L1+32 of 8, −1, 4, the TI-30X Plus shall show 46.4, 30.2, 39.2.
@@ -85,9 +89,18 @@ Paths without a folder are in `src/Calcseum.Ti30xPlus/`.
 
 ## Implementation Notes
 
+- NAMES uses `Screens.TabMenu` with one tab, not `Screens.Menu`: the example asks for `[NAMES]` and `›`, and `Screens.Menu` has room for two items only.
+- Syntax comes before Formula and Dimension mismatch, but the evaluator found it only while it calculated. `Evaluator.CheckSyntax` therefore runs the same code with 1 for every value and without functions, so that no step can fail.
+- The measured name of 44 columns fits only with parentheses of 6 columns. The inverted name has them; plain names keep the places of story 3.
+- The further own choices stand in ti30x-behaviour.md under "The build added".
+
 ## Plan Change Log
 
 ## Review Triage Log
+
+| Finding | Verdict | Route | Evidence |
+|---|---|---|---|
+| `Evaluator.SeriesOfClassic`: the syntax check skips the arguments of a `sum(` or `prod(` with a wrong number of them | low | patch, fixed | The branch returned 1 before any argument was read, so `sum(1+,x,3)*L1` over empty lists was accepted. The check now reads each argument; a test covers it. |
 
 ## Design Notes
 

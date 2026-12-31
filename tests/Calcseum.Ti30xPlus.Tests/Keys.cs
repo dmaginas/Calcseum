@@ -13,7 +13,9 @@ namespace Calcseum.Ti30xPlus.Tests;
 /// stands in <c>[ ]</c>, <c>›</c> before the chosen one, and the arrow to the other page at the end of its row; in the menu
 /// math, the open tab stands in <c>[ ]</c>. In the data editor, the four rows of the lists have <c>|</c> between the columns
 /// and <c>›</c> before the highlighted cell, and the edit line follows: <c>&lt;45|30|-------; 55|25|; -------|›-------|; ||; L2(3)=&gt;</c>;
-/// in its menu and in that of the statistics, <c>›</c> stands before the chosen item. StatVars is <c>&lt;1-Var:L1,1; ›1:n=4; 2:x̄=52.5; 3↓Sx=5&gt;</c>,
+/// the name of a cell of a list with a formula stands in <c>[ ]</c>, and while a formula is typed, <c>›</c> stands before each cell
+/// of its column: <c>&lt;8|›|-------; -1|›|; 4|›|; -------|›|; 🔒L2=9/5*L1+32&gt;</c>;
+/// in its menu, in NAMES, and in that of the statistics, <c>›</c> stands before the chosen item. StatVars is <c>&lt;1-Var:L1,1; ›1:n=4; 2:x̄=52.5; 3↓Sx=5&gt;</c>,
 /// with a blank for the number from the tenth value on; the setup screen has the set items in <c>[ ]</c>:
 /// <c>&lt;1-VAR STATS ↑; DATA: [L1] L2 L3; FREQ: [ONE] L1 L2 L3; ›CALC&gt;</c>,
 /// and that of a regression begins with <c>xDATA: [L1] L2 L3 ↑</c> and ends with its equation, <c>y=ab^x ›CALC</c>.</item>
