@@ -1,6 +1,6 @@
 # Behaviour of the TI-30X Plus MathPrint
 
-As of 2026-12-30. This document covers the stories 1 to 3 and 9 to 16; each later story adds its sections. The user owns a device. The owner takes no more readings since 2026-12-30; what no source shows is an own choice of the story that needs it.
+As of 2026-12-31. This document covers the stories 1 to 3 and 9 to 17; each later story adds its sections. The user owns a device. The owner takes no more readings since 2026-12-30; what no source shows is an own choice of the story that needs it.
 
 ## Sources, in the order of their rank
 
@@ -975,7 +975,7 @@ The build added:
 | 1:StatVars | 1:Normalpdf |
 | 2:1-VAR STATS | 2:Normalcdf |
 | 3:2-VAR STATS | 3:invNormal |
-| 4:LinReg ax+b | 4:Binomialpdf |
+| 4:LinReg  ax+b | 4:Binomialpdf |
 | 5:PropReg ax | 5:Binomialcdf |
 | 6:RecipReg a/x+b | 6:Poissonpdf |
 | 7:QuadraticReg | 7:Poissoncdf |
@@ -1075,6 +1075,81 @@ The build added:
 - **Setup screen:** ▼ on CALC does nothing, and ▲ goes from there to the last row. In a set item, a free row sets the line of the chosen place apart.
 - **StatVars:** the title is inverted, as in RECALL VAR. It opens on the first value.
 - **An argument of x′( and y′(:** more than one gives Argument, none gives Syntax, as for all functions; enter closes the parenthesis.
+
+## Keys of story 17
+
+No new key. The items 4 to 12 of the menu STAT-REG get their function (p. 30 to 32, 39, 40).
+
+## Regressions (p. 30 to 32, 39 to 41)
+
+| Item | Equation | Points | Values before those of 2-Var |
+|---|---|---|---|
+| 4:LinReg ax+b | y = ax + b | 2 | a, b, r², r |
+| 5:PropReg ax | y = ax | 1 | a |
+| 6:RecipReg a/x+b | y = a/x + b | 2 | a, b, r², r |
+| 7:QuadraticReg | y = ax² + bx + c | 3 | a, b, c, R² |
+| 8:CubicReg | y = ax³ + bx² + cx + d | 4 | a, b, c, d, R² |
+| 9:LnReg a+blnx | y = a + b ln x | | a, b, r², r |
+| :PwrReg ax^b | y = ax^b | | a, b, r², r |
+| :ExpReg ab^x | y = ab^x | | a, b, r², r |
+| :expReg ae^(bx) | y = ae^(bx) | 2 | a, b, r², r |
+
+- All of them use the method of least squares. LnReg fits y to ln x, PwrReg ln y to ln x, ExpReg and expReg ln y to x, and RecipReg y to 1/x ("linearised data", p. 31, 32). r² and r belong to these changed values: the 0.994802811 of p. 40 is that of ln y and x.
+- PropReg also takes data on a vertical line, but not only zeros (p. 31). With 3 points, the quadratic goes through all of them, and so does the cubic with 4 (p. 31).
+- A regression opens a setup screen with xDATA, yDATA, FREQ, and RegEQ→ with NO f(x) g(x). It opens with L1, L2, ONE, and NO. Below stands the equation, `y=ax+b`, beside CALC (p. 39, 40). RegEQ→ stores the equation into f(x) or g(x), which story 4 adds.
+- StatVars then has the title `ax+b:L1,L2,1` or `ab^x:L1,L2,1`, the values of the regression, and the values of 2-Var without their linear regression: n is at 5 and ȳ at 9 after ExpReg (p. 40).
+- A regression replaces the values of the calculation before. 2-VAR STATS replaces a, b, r², and r by those of a line (p. 30, 41).
+
+### Digits of the regressions (compared with an own calculation)
+
+- p. 40 shows `a=9.8752598923`, `b=1.4998307325`, and `r²=0.994802811`. Exactly, a is 9.87525989228, so a cut would give `9.8752598922`. A rounding to the 12 places of the line does not fit either, because p. 38 cuts b off there.
+- Steps with 13 digits explain it. If each logarithm, product, sum, and quotient is rounded to 13 digits, a is 9.875259892315, b 1.499830732542, and r² 0.9948028114493: cut off, they are all as printed. 12 or 14 digits, or steps that are cut off, do not give all three.
+- Steps, with u and v for the changed x and y, and f for the frequency: the sums of f, f·u, f·v, f·(u·u), f·(v·v), f·(u·v) in the order of the list; P = Σuv − Σu·Σv ÷ n; Q = Σuu − Σu·Σu ÷ n; R = Σvv − Σv·Σv ÷ n; slope = P ÷ Q; intercept = Σv ÷ n − slope · (Σu ÷ n); r² = P·P ÷ (Q·R). Other orders of the steps also give the printed digits; this one was chosen.
+
+### Measures of the regression setup screen (measured from the pictures of p. 39 and 40)
+
+Dots of the 192 × 72 of the display, the first one 0. It is the setup screen of story 16, scrolled up by one row.
+
+- xDATA, yDATA, FREQ, and RegEQ→ begin at the rows 8, 21, 34, and 47; the title of the screen is not visible. ↑ stands at the right of the first row.
+- RegEQ→ begins at the column 2, its colon stands below those of the other rows. NO is inverted at the columns 71 to 87. f(x) begins at 96, inverted over 29 dots, and g(x) at 134.
+- The equation begins at the column 2 in the row 60, beside CALC.
+- In the menu, two blanks stand between LinReg and ax+b (p. 39), but one between PwrReg and ax^b, and so for ExpReg and expReg (p. 40).
+
+## Examples of the guidebook for story 17
+
+Default settings. The lists are typed first, as in the examples of story 3.
+
+| Keys | Screen | Page |
+|---|---|---|
+| L1 = 1, 2, 3, 4, 5, L2 = 5, 8, 11, 14, 17: 2nd [quit] 2nd [stat-reg/distr] ▼ ▼ ▼ | [STAT-REG] DISTR; 2↑1-VAR STATS; 3:2-VAR STATS; ›4↓LinReg  ax+b | 39 |
+| then enter | xDATA L1, yDATA L2, FREQ ONE, RegEQ→ NO, y=ax+b | 39 |
+| then ▼ ▼ ▼ ▼ enter | ax+b:L1,L2,1; ›1:a=3; 2:b=2; 3↓r²=1 | 39 |
+| L1 = 0, 1, 2, 3, 4, L2 = 10, 14, 23, 35, 48: 2nd [stat-reg/distr] ▲ ▲ | [STAT-REG] DISTR; ↑PwrReg ax^b; › :ExpReg ab^x; :expReg ae^(bx) | 40 |
+| then enter ▼ ▼ ▼ ▶ enter | xDATA L1, yDATA L2, FREQ ONE, RegEQ→ f(x), y=ab^x, on CALC | 40 |
+| then enter | ab^x:L1,L2,1; ›1:a=9.8752598923; 2:b=1.4998307325; 3↓r²=0.994802811 | 40 |
+| then 2nd [stat-reg/distr] 1 ▼ ▼ ▼ ▼ ▼ ▼ ▼ ▼ | ab^x:L1,L2,1; 7↑Sx=1.58113883; 8:σx=1.414213562; ›9↓ȳ=26 | 40 |
+
+- The table of f(x) on p. 40 belongs to story 4.
+
+## Own choices of story 17
+
+What no source shows, story 17 chose as follows. A test that relies on one names it as `Own choice`.
+
+- **RegEQ→:** f(x) and g(x) can be set, as p. 40 shows, but nothing is stored until story 4 adds these functions.
+- **Setup screen:** it works as that of story 16, and its title is never shown: ▲ on xDATA does nothing.
+- **Titles:** `ax+b`, `ax`, `a/x+b`, `a+blnx`, `ax^b`, `ab^x`, and `ae^(bx)`. The two long equations would not leave room for the lists; their titles are `Quad:L1,L2,1` and `Cubic:L1,L2,1`.
+- **Equations below:** `y=ax`, `y=a/x+b`, `y=ax²+bx+c`, `y=ax³+bx²+cx+d`, `y=a+blnx`, `y=ax^b`, and `y=ae^(bx)`.
+- **Precision:** LinReg, PropReg, RecipReg, QuadraticReg, and CubicReg need no logarithm. They are calculated exactly, and each value is rounded to 13 digits once, as in 2-Var; LinReg gives the values of 2-Var. LnReg, PwrReg, ExpReg, and expReg calculate in the steps above. The steps have no range; only a value of StatVars does. So points that lie exactly on a curve can give a last digit that is off: 1, 2, 3, 4 with 3, 12, 27, 48 gives `a=2.9999999999` and `b=2.0000000000`. An r² above 1 becomes 1, and r is its root with the sign of P.
+- **Order:** behind the values of the regression follow n, x̄, Sx, σx, ȳ, Sy, σy, Σx, Σx², Σy, Σy², Σxy, x′(, y′(, minX, maxX, minY, maxY, as in 2-Var.
+- **R²:** 1 minus the sum of the squares of the distances from the curve, divided by that of the distances from ȳ. All sums count the frequencies.
+- **y′( and x′(:** they use the equation of the regression with the 13 digits of its values, also c and d. x′( is missing after QuadraticReg and CubicReg, because more than one x can belong to a y. Errors follow the functions of the calculator: x′( gives Division by 0 if no x or every x belongs to the y, for example with a slope of 0, and Domain where a logarithm has no value; y′( gives Division by 0 at 0 for RecipReg, and Domain at 0 for LnReg.
+- **Not enough points:** what counts are the different values of x, not the points: LinReg, RecipReg, LnReg, PwrReg, ExpReg, and expReg need 2, QuadraticReg 3, and CubicReg 4. With less, and for PropReg if all x are 0, CALC gives Statistics. 2-VAR STATS shows Error for its line instead (story 16).
+- **All y equal:** r², r, and R² are `Error`. The curve is flat, whatever the steps would give: the constant is this y, all other coefficients are 0, but b is 1 for ExpReg. The values themselves decide whether all y or all x are equal, not a rounded step.
+- **Values too close together:** if Q is not above 0 after the steps, CALC gives Statistics; if R is not, r² and r are `Error`.
+- **Values without a logarithm:** an x of 0 or less gives Domain for LnReg and PwrReg, a y of 0 or less for PwrReg, ExpReg, and expReg. An x of 0 gives Division by 0 for RecipReg. An element with the frequency 0 does not count here either.
+- **Order of the errors:** Dimension mismatch, Frequency, Statistics for empty lists, Domain or Division by 0, Statistics for too few points, Overflow.
+- **Names in an entry:** c, d, and R² are names as a and b are. A name that the last regression does not have, for example b after PropReg or r after QuadraticReg, gives the message Calculate 1-Var,2-Var Stat or a regression.
+- **Text form:** as that of story 16, without a title: `<xDATA: [L1] L2 L3 ↑; yDATA: L1 [L2] L3; FREQ: [ONE] L1 L2 L3; RegEQ→: NO [f(x)] g(x); y=ab^x ›CALC>`.
 
 ## Readings of the device
 
