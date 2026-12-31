@@ -1,3 +1,5 @@
+using static Calcseum.Ti30xPlus.Tests.PageDots;
+
 namespace Calcseum.Ti30xPlus.Tests;
 
 /// <summary>
@@ -243,14 +245,6 @@ public class ListOperationTests
         }
     }
 
-    private static Ti30xScreen AssertDots(bool[,] expected, string keys)
-    {
-        var calculator = new Ti30xCalculator();
-        Keys.Press(calculator, keys);
-        Assert.Equal(Text(expected), Text(calculator.Screen.Dots));
-        return calculator.Screen;
-    }
-
     private static void DrawFields(bool[,] dots, params string[] texts)
     {
         (string Name, int Left)[] names = [("EXPR IN x", 0), ("START x", 14), ("END x", 30), ("STEP SIZE", 0)];
@@ -271,13 +265,7 @@ public class ListOperationTests
         Narrow(dots, "↑", 184, 0);
         Narrow(dots, "SUM OF LIST=", 0, 13);
         Narrow(dots, sum, 91, 13);
-        Narrow(dots, "STORE:", 4, 26);
-        (string Name, int Left)[] items =
-            [("No", 52), ("x", 76), ("y", 92), ("z", 106), ("t", 120), ("a", 135), ("b", 149), ("c", 164), ("d", 178)];
-        foreach (var (name, left) in items)
-        {
-            Narrow(dots, name, left, 26);
-        }
+        Store(dots);
     }
 
     /// <summary>L1, L2, and L3 in steps of 24 dots, one of them inverted over 16.</summary>
@@ -290,51 +278,6 @@ public class ListOperationTests
 
         Invert(dots, left + (24 * set), 13, 16, 12);
     }
-
-    private static bool[,] Dots() => new bool[Ti30xScreen.Height, Ti30xScreen.Width];
-
-    /// <summary>Characters in places of 8 × 12; a blank takes 5 dots, a colon and a point 4.</summary>
-    private static void Narrow(bool[,] dots, string text, int left, int top)
-    {
-        foreach (var character in text)
-        {
-            var isPoint = character is '.' or ':';
-            for (var row = 0; row < DotFont.GlyphRows; row++)
-            {
-                for (var column = 0; column < DotFont.GlyphColumns; column++)
-                {
-                    if (character != ' ' && DotFont.IsSet(character, column, row))
-                    {
-                        dots[top + 2 + row, left + (isPoint ? 0 : 1) + column] = true;
-                    }
-                }
-            }
-
-            left += isPoint ? 4 : character == ' ' ? 5 : 8;
-        }
-    }
-
-    private static void Invert(bool[,] dots, int left, int top, int width, int height)
-    {
-        for (var y = top; y < top + height; y++)
-        {
-            for (var x = left; x < left + width; x++)
-            {
-                dots[y, x] ^= true;
-            }
-        }
-    }
-
-    private static void Underline(bool[,] dots, int left, int top, int width)
-    {
-        for (var x = left; x < left + width; x++)
-        {
-            dots[top, x] = true;
-        }
-    }
-
-    private static string Text(bool[,] dots) => string.Join('\n', Enumerable.Range(0, dots.GetLength(0))
-        .Select(row => string.Concat(Enumerable.Range(0, dots.GetLength(1)).Select(column => dots[row, column] ? '#' : '.'))));
 
     private static Row RowOf(string text) => new(text.Split(' ').Select(part => new Symbol(part)));
 

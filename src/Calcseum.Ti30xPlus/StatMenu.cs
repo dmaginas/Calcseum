@@ -3,8 +3,8 @@ using System.Collections.Immutable;
 namespace Calcseum.Ti30xPlus;
 
 /// <summary>
-/// The menu of 2nd [stat-reg/distr] with its two tabs (section Statistics). The distributions come
-/// with story 19; until then, the items of DISTR do nothing.
+/// The menu of 2nd [stat-reg/distr] with its two tabs (sections Statistics and Distributions). The items of DISTR are those
+/// of <see cref="DistributionKind"/>.
 /// </summary>
 internal static class StatMenu
 {
@@ -21,6 +21,6 @@ internal static class StatMenu
     public static readonly ImmutableArray<MenuTab> Tabs =
     [
         new("STAT-REG", ["StatVars", "1-VAR STATS", "2-VAR STATS", .. Regression.All.Select(regression => regression.Label)]),
-        new("DISTR", ["Normalpdf", "Normalcdf", "invNormal", "Binomialpdf", "Binomialcdf", "Poissonpdf", "Poissoncdf"]),
+        new("DISTR", DistributionSetup.Names),
     ];
 }

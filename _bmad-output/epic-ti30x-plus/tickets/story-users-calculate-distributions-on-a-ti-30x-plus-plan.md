@@ -3,7 +3,11 @@ title: 'Users calculate distributions on a TI-30X Plus'
 type: feature
 ticket: '19'
 created: '2026-12-31'
-status: ready-for-dev
+status: built
+review: quick
+review_source: pinned
+lenses_ran: ['quick']
+baseline_revision: '944ba448d1137ec4eb4404cc27448768bc2fe283'
 route: 'full'
 route_source: 'auto'
 risk: 'medium'
@@ -69,13 +73,13 @@ Paths without a folder are in `src/Calcseum.Ti30xPlus/`.
 ## Tasks & Acceptance
 
 **Execution:**
-- [ ] `Distributions.cs` (new) with `DistributionTests.cs` (new) -- the seven functions as pure mathematics, against the table Values -- REQ-17
-- [ ] `DistributionSetup.cs` (new), `ListOperation.cs`, `StatMenu.cs`, `Ti30xCalculator.cs`, `Screens.cs` -- tracer bullet: Normalpdf from the menu to DONE -- REQ-17
-- [ ] the same files -- Normalcdf, invNormal, and the pages of the Binomial and Poisson functions with SINGLE -- REQ-17
-- [ ] the same files -- LIST and ALL into SAVE TO, then the editor on L1(1) -- REQ-17
-- [ ] `Ti30xError.cs`, `Screens.cs` -- the seven messages, in the order of the own choices -- REQ-17
-- [ ] `tests/cases/ti-30x-plus.json`, `tests/Calcseum.Ti30xPlus.Tests/`, `tests/Calcseum.Ti30xPlus.Plugin.Tests/` -- each row of Examples, Values, and Verification with its source; layout tests with the measures; a click test of p. 41 -- proof
-- [ ] `ti30x-behaviour.md`, `CLAUDE.md`, `README.md` -- further own choices, state of the model -- documentation
+- [x] `Distributions.cs` (new) with `DistributionTests.cs` (new) -- the seven functions as pure mathematics, against the table Values -- REQ-17
+- [x] `DistributionSetup.cs` (new), `ListOperation.cs`, `StatMenu.cs`, `Ti30xCalculator.cs`, `Screens.cs` -- tracer bullet: Normalpdf from the menu to DONE -- REQ-17
+- [x] the same files -- Normalcdf, invNormal, and the pages of the Binomial and Poisson functions with SINGLE -- REQ-17
+- [x] the same files -- LIST and ALL into SAVE TO, then the editor on L1(1) -- REQ-17
+- [x] `Ti30xError.cs`, `Screens.cs` -- the seven messages, in the order of the own choices -- REQ-17
+- [x] `tests/cases/ti-30x-plus.json`, `tests/Calcseum.Ti30xPlus.Tests/`, `tests/Calcseum.Ti30xPlus.Plugin.Tests/` -- each row of Examples, Values, and Verification with its source; layout tests with the measures; a click test of p. 41 -- proof
+- [x] `ti30x-behaviour.md`, `CLAUDE.md`, `README.md` -- further own choices, state of the model -- documentation
 
 **Acceptance Criteria:**
 - REQ-17: WHEN the user follows the example of p. 41 to its end, the TI-30X Plus shall keep 0.07589153353142 in t.
@@ -86,9 +90,22 @@ Paths without a folder are in `src/Calcseum.Ti30xPlus/`.
 
 ## Implementation Notes
 
+- `SetupPages.cs` (new) is the base of `ListOperation` and `DistributionSetup`: a page is a list of rows (items, a field, the row that goes on, or the action), and the base moves over them and shows a single result with STORE. `_operation` is now `_pages`; `UsesEditLine` asks whether the editor or a page is open.
+- **Binomial and Poisson:** other than the Design Notes, there is no logarithm of the largest term. The terms start at x = 0 as numbers of 200 bits with their own power of two, which has no lower limit, so 0.5^10000 is no problem and one pass gives every x of a list. All terms are positive; no side is subtracted from 1.
+- **Normal distribution:** for bounds very near each other, the difference of the tails would lose digits, with sigma = 1E50 all of them. There, a series of the density around their middle is used.
+- `Keys` reads the > of `Enter sigma>0` as part of a check, and `ClassicTests` skips all pages, as they have no MathPrint.
+- The layout tests of OPS and DISTR share `PageDots.cs`.
+
 ## Plan Change Log
 
 ## Review Triage Log
+
+| Finding | Verdict | Route | Evidence |
+|---|---|---|---|
+| `ti-30x-plus.json`: no case for invNormal with its default values | low | patch, fixed | The case for 1E99 types mu 100 and sigma 15. The code gives 1E99 also for the default values; only the proof was missing. |
+| `DistributionTests.cs`: values without a source in the behaviour document | low | patch, fixed | The class comment only said "calculated in the same way". The reviewer calculated them again with mpmath, and all agree. |
+| `Distributions.cs`: the comment of `TailSteps` promises more than 50 digits | low | patch, fixed | At 3 deviations, 300 steps give about 42 digits, still far more than the 13 of a result. |
+| `SharedCaseTests.cs`: the count does not guard the table Values | low | patch, fixed | The group had 41 cases, 11 of them own choices, and the test asked for 25. |
 
 ## Design Notes
 

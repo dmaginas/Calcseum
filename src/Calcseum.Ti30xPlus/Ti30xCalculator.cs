@@ -4,11 +4,11 @@ namespace Calcseum.Ti30xPlus;
 
 /// <summary>
 /// The TI-30X Plus MathPrint after its guidebook and the readings of the device (ti30x-behaviour.md), as far as the
-/// stories 1 to 3, 9 to 18, and 20 of its epic go: the entry in MathPrint and in Classic, the order of operations, the history,
+/// stories 1 to 3 and 9 to 20 of its epic go: the entry in MathPrint and in Classic, the order of operations, the history,
 /// fractions, powers, and roots, exact roots and multiples of π, the toggle ◂▸≈, the eight variables with sto→, RECALL VAR, and CLEAR VAR,
 /// the MODE menu with the angle unit, SCI, ENG, FIX, and CLASSIC, the trigonometric and hyperbolic functions with the
 /// tabs DMS and R◂▸P of the menu math, logarithms and powers of e and 10, the tabs MATH and NUM, and factorials, combinations,
-/// permutations, random numbers, the data editor with its three lists, their formulas, and their sorts, sequences, and sums, the statistics of one or two of them, and nine regressions. The keys of later stories do
+/// permutations, random numbers, the data editor with its three lists, their formulas, and their sorts, sequences, and sums, the statistics of one or two of them, nine regressions, and the distributions. The keys of later stories do
 /// nothing. It has no clock, no random source, and no state outside itself (INV-3).
 /// </summary>
 public sealed class Ti30xCalculator
@@ -62,8 +62,11 @@ public sealed class Ti30xCalculator
     private int _dataTab;
     private ListChoice _dataChoice;
 
-    /// <summary>The page of OPS that is open over the data editor; null without one. What closes the editor closes it too.</summary>
-    private ListOperation? _operation;
+    /// <summary>
+    /// The open pages: those of OPS over the data editor, or those of DISTR over the home screen; null without any. What closes
+    /// the editor closes them too.
+    /// </summary>
+    private SetupPages? _pages;
 
     /// <summary>The chosen item of the menu NAMES.</summary>
     private ListChoice _nameChoice;
@@ -131,7 +134,7 @@ public sealed class Ti30xCalculator
     private enum Typed
     {
         /// <summary>
-        /// Nothing: a cell of the data editor is highlighted, the page of OPS has no opened field, or the home screen is shown.
+        /// Nothing: a cell of the data editor is highlighted, the open page has no opened field, or the home screen is shown.
         /// </summary>
         Nothing,
 
@@ -141,15 +144,18 @@ public sealed class Ti30xCalculator
         /// <summary>The formula of the highlighted column.</summary>
         Formula,
 
-        /// <summary>The chosen field of a sequence; until then, the page keeps its text.</summary>
+        /// <summary>The chosen field of a page; until then, the page keeps its text.</summary>
         Field,
     }
 
-    /// <summary>The entry that keys type into: that of the home screen, or the edit line of the data editor.</summary>
-    private Entry Entry => _isEditorOpen ? _editLine : _homeEntry;
+    /// <summary>The edit line is in use: the data editor or a page is open. The entry of the home screen waits then.</summary>
+    private bool UsesEditLine => _isEditorOpen || _pages is not null;
+
+    /// <summary>The entry that keys type into: that of the home screen, or the edit line of the data editor and of the pages.</summary>
+    private Entry Entry => UsesEditLine ? _editLine : _homeEntry;
 
     /// <summary>Keys type the symbols of Classic: CLASSIC is set, or they type into the edit line (own choice).</summary>
-    private bool TypesClassic => _isEditorOpen || _settings.IsClassic;
+    private bool TypesClassic => UsesEditLine || _settings.IsClassic;
 
     public Ti30xScreen Screen { get; private set; }
 
@@ -167,9 +173,9 @@ public sealed class Ti30xCalculator
             // 2nd pressed again takes 2nd back (p. 2).
             _second = !isSecond;
         }
-        else if (_isEditorOpen && isSecond && key == Ti30xKey.Mode)
+        else if (UsesEditLine && isSecond && key == Ti30xKey.Mode)
         {
-            // 2nd [quit] goes to the home screen, also from a menu or an error of the data editor (p. 6, 11, 46).
+            // 2nd [quit] goes to the home screen, also from a menu or an error of the data editor or a page (p. 6, 11, 46).
             CloseEditor();
             _mode = Mode.Home;
         }
@@ -236,9 +242,9 @@ public sealed class Ti30xCalculator
             }
         }
 
-        if (_isEditorOpen && _typed == Typed.Nothing && !_editLine.IsEmpty)
+        if (UsesEditLine && _typed == Typed.Nothing && !_editLine.IsEmpty)
         {
-            if (_operation is null)
+            if (_pages is null)
             {
                 StartCell();
             }
@@ -271,13 +277,13 @@ public sealed class Ti30xCalculator
 
     private void PressWithoutMenu(Ti30xKey key, bool isSecond)
     {
-        if (!_isEditorOpen)
+        if (_pages is { } pages)
+        {
+            PressInPages(pages, key, isSecond);
+        }
+        else if (!_isEditorOpen)
         {
             PressAtHome(key, isSecond);
-        }
-        else if (_operation is { } operation)
-        {
-            PressInOperation(operation, key, isSecond);
         }
         else
         {
@@ -1045,7 +1051,7 @@ public sealed class Ti30xCalculator
                     break;
                 case DataMenu.OperationsTab:
                     EndEditing();
-                    _operation = new ListOperation((ListOperationKind)item);
+                    _pages = new ListOperation((ListOperationKind)item);
                     _mode = Mode.Home;
                     break;
             }
@@ -1053,58 +1059,58 @@ public sealed class Ti30xCalculator
     }
 
     /// <summary>
-    /// A page of OPS: ◀ and ▶ choose an item, ▲ and ▼ a row; enter sets the item, and on the last line it sorts, fills, sums,
-    /// or stores (p. 41, 47, 48). clear goes back to the highlighted cell, after it has emptied a field. Everything else does
-    /// nothing outside of a field (own choice).
+    /// A page of OPS or of DISTR: ◀ and ▶ choose an item, ▲ and ▼ a row; enter sets the item, and on the last line it
+    /// calculates or stores (p. 41, 47, 48). clear goes back to the highlighted cell or to the home screen, after it has emptied
+    /// a field. Everything else does nothing outside of a field (own choice).
     /// </summary>
-    private void PressInOperation(ListOperation operation, Ti30xKey key, bool isSecond)
+    private void PressInPages(SetupPages pages, Ti30xKey key, bool isSecond)
     {
         switch (key, isSecond)
         {
-            case (Ti30xKey.Clear, false) when operation.Field is { } field && (_typed == Typed.Field ? _editLine.Top : operation.Fields[field]).Count > 0:
+            case (Ti30xKey.Clear, false) when pages.Field is { } field && (_typed == Typed.Field ? _editLine.Top : field.Text).Count > 0:
                 _editLine.Clear();
                 _typed = Typed.Field;
                 break;
             case (Ti30xKey.Clear, false):
-                CloseOperation();
+                ClosePages();
                 break;
             case (Ti30xKey.Up, false):
-                KeepField(operation);
-                operation.MoveUp();
+                KeepField(pages);
+                pages.MoveUp();
                 break;
             case (Ti30xKey.Down, false):
-                KeepField(operation);
-                operation.MoveDown();
+                KeepField(pages);
+                pages.MoveDown();
                 break;
-            case (Ti30xKey.Enter, false) when operation.IsOnAction:
-                Perform(operation);
+            case (Ti30xKey.Enter, false) when pages.IsOnAction:
+                Perform(pages);
                 break;
-            case (Ti30xKey.Enter, false) when operation.IsOnItems:
-                operation.Set();
+            case (Ti30xKey.Enter, false) when pages.IsOnItems:
+                pages.Set();
                 break;
             case (Ti30xKey.Enter, false):
-                KeepField(operation);
-                operation.MoveDown();
+                KeepField(pages);
+                pages.MoveDown();
                 break;
-            case (Ti30xKey.Left, false) when operation.Field is null:
-                operation.MoveLeft();
+            case (Ti30xKey.Left, false) when pages.Field is null:
+                pages.MoveLeft();
                 break;
-            case (Ti30xKey.Right, false) when operation.Field is null:
-                operation.MoveRight();
+            case (Ti30xKey.Right, false) when pages.Field is null:
+                pages.MoveRight();
                 break;
             default:
-                if (operation.Field is not null)
+                if (pages.Field is not null)
                 {
-                    PressInField(operation, key, isSecond);
+                    PressInField(pages, key, isSecond);
                 }
-                else if (operation.IsBeforeFields && TypesIntoField(key, isSecond))
+                else if (pages.IsBeforeFields && TypesIntoField(key, isSecond))
                 {
                     // A key that types, or a menu to type from, goes on to EXPR; one without a function stays (own choice).
-                    operation.MoveDown();
-                    PressInField(operation, key, isSecond);
+                    pages.MoveDown();
+                    PressInField(pages, key, isSecond);
                     if (_mode == Mode.Home && _editLine.IsEmpty)
                     {
-                        operation.MoveUp();
+                        pages.MoveUp();
                     }
                 }
 
@@ -1119,17 +1125,17 @@ public sealed class Ti30xCalculator
         && !(isSecond && key is Ti30xKey.Digit0 or Ti30xKey.Variable);
 
     /// <summary>
-    /// A field of a sequence, which works as the edit line of a cell. Until it is opened, its text stays: ◀ puts the cursor at
+    /// A field of a page, which works as the edit line of a cell. Until it is opened, its text stays: ◀ puts the cursor at
     /// its end, ▶ before it, and what is typed first takes its place. mode, data, and the menu of the statistics do nothing
     /// (own choice).
     /// </summary>
-    private void PressInField(ListOperation operation, Ti30xKey key, bool isSecond)
+    private void PressInField(SetupPages pages, Ti30xKey key, bool isSecond)
     {
         if (_typed == Typed.Nothing && key is Ti30xKey.Left or Ti30xKey.Right or Ti30xKey.Delete)
         {
             if (!isSecond && key != Ti30xKey.Delete)
             {
-                _editLine.Set(operation.Fields[operation.Field!.Value].Clone());
+                _editLine.Set(pages.Field!.Text.Clone());
                 _typed = Typed.Field;
                 if (key == Ti30xKey.Right)
                 {
@@ -1157,41 +1163,36 @@ public sealed class Ti30xCalculator
     }
 
     /// <summary>Puts the text of an opened field back into the page, before another row is chosen.</summary>
-    private void KeepField(ListOperation operation)
+    private void KeepField(SetupPages pages)
     {
         if (_typed == Typed.Field)
         {
-            operation.SetField(operation.Field!.Value, _editLine.Top);
+            pages.Field!.Text = _editLine.Top;
             EndEditing();
         }
     }
 
     /// <summary>
-    /// enter on the last line of a page of OPS. After an error, clear goes back to the page, and the list stays as it was (own
-    /// choice).
+    /// enter on the last line of a page. After an error, clear goes back to the page, and all lists stay as they were (own
+    /// choice). DONE stores the shown result, if a variable is set.
     /// </summary>
-    private void Perform(ListOperation operation)
+    private void Perform(SetupPages pages)
     {
         try
         {
-            switch (operation.Kind)
+            switch (pages)
             {
-                case ListOperationKind.SortUp or ListOperationKind.SortDown:
-                    _data.Replace(operation.List, list => ListOperation.Sort(list, operation.Kind == ListOperationKind.SortDown));
+                case { Result: { } result }:
+                    Store(result, pages.Target);
+                    ClosePages();
                     break;
-                case ListOperationKind.Sequence:
-                    _data.Replace(operation.List, _ => ListOperation.Sequence(
-                        operation.Fields, (field, x, terms) => EvaluateEditLine(field, terms: terms, x: x).Result));
+                case ListOperation operation:
+                    PerformOperation(operation);
                     break;
-                case ListOperationKind.Sum when operation.Total is null:
-                    operation.ShowTotal(ListOperation.Sum(_data.Lists[operation.List]));
-                    return;
-                default:
-                    Store(operation.Total!, operation.Target);
+                case DistributionSetup distribution:
+                    CalculateDistribution(distribution);
                     break;
             }
-
-            CloseOperation();
         }
         catch (Ti30xException exception)
         {
@@ -1199,10 +1200,49 @@ public sealed class Ti30xCalculator
         }
     }
 
-    private void CloseOperation()
+    /// <summary>A sort and a sequence go back to the data editor; a sum is shown first.</summary>
+    /// <exception cref="Ti30xException">The list cannot be sorted, filled, or summed.</exception>
+    private void PerformOperation(ListOperation operation)
+    {
+        switch (operation.Kind)
+        {
+            case ListOperationKind.Sum:
+                operation.ShowResult(ListOperation.Sum(_data.Lists[operation.List]));
+                return;
+            case ListOperationKind.Sequence:
+                _data.Replace(operation.List, _ => ListOperation.Sequence(
+                    operation.Fields, (field, x, terms) => EvaluateEditLine(field, terms: terms, x: x).Result));
+                break;
+            default:
+                _data.Replace(operation.List, list => ListOperation.Sort(list, operation.Kind == ListOperationKind.SortDown));
+                break;
+        }
+
+        ClosePages();
+    }
+
+    /// <summary>A single value is shown; LIST and ALL fill their list and open the data editor on L1(1) (p. 41).</summary>
+    /// <exception cref="Ti30xException">The distribution cannot be calculated.</exception>
+    private void CalculateDistribution(DistributionSetup distribution)
+    {
+        if (distribution.TargetList is { } list)
+        {
+            _data.Replace(list, _ => Calculate());
+            ClosePages();
+            OpenEditor();
+        }
+        else
+        {
+            distribution.ShowResult(Calculate()[0]);
+        }
+
+        IReadOnlyList<Ti30xResult> Calculate() => distribution.Calculate(_data.Lists, field => EvaluateEditLine(field).Result);
+    }
+
+    private void ClosePages()
     {
         EndEditing();
-        _operation = null;
+        _pages = null;
     }
 
     /// <summary>
@@ -1230,14 +1270,20 @@ public sealed class Ti30xCalculator
 
     /// <summary>
     /// The menu STAT-REG, DISTR works as the menu math, but goes round at its ends (p. 40; own choice). StatVars shows the
-    /// last values, every other item of STAT-REG its setup screen; the items of DISTR do nothing until story 19.
+    /// last values, every other item of STAT-REG its setup screen, and an item of DISTR its pages.
     /// </summary>
     private void PressInStatMenu(Ti30xKey key, bool isSecond)
     {
         if (LeavesStatistics(key, isSecond) || isSecond
-            || ChooseInTabs(key, StatMenu.Tabs, ref _statTab, ref _statChoice, goesRound: true) is not { } item
-            || _statTab != StatMenu.StatisticsTab)
+            || ChooseInTabs(key, StatMenu.Tabs, ref _statTab, ref _statChoice, goesRound: true) is not { } item)
         {
+            return;
+        }
+
+        if (_statTab != StatMenu.StatisticsTab)
+        {
+            _pages = new DistributionSetup((DistributionKind)item);
+            _mode = Mode.Home;
             return;
         }
 
@@ -1465,7 +1511,7 @@ public sealed class Ti30xCalculator
         return values;
     }
 
-    /// <summary>Evaluates the entry of a cell, a formula for one row, or a field of a sequence.</summary>
+    /// <summary>Evaluates the entry of a cell, a formula for one row, or a field of a page.</summary>
     /// <param name="x">The value of x for an element of a sequence, which hides the stored one; nothing is stored.</param>
     /// <exception cref="Ti30xException">The entry cannot be evaluated.</exception>
     private (Ti30xResult Result, Symbol? Store) EvaluateEditLine(Row entry, Func<int, Value>? elements = null, TermCount? terms = null, Value? x = null)
@@ -1548,7 +1594,7 @@ public sealed class Ti30xCalculator
     /// <summary>Goes to the home screen; an entry that is not finished is dropped, and the lists stay (own choice; p. 46).</summary>
     private void CloseEditor()
     {
-        CloseOperation();
+        ClosePages();
         _isEditorOpen = false;
     }
 
@@ -1866,8 +1912,8 @@ public sealed class Ti30xCalculator
             Mode.StatSetup => Screens.Setup(picture, _statSetup, _second),
             Mode.StatVars when _statistics is var (title, values) =>
                 Screens.StatVars(picture, title, values, _settings.Format, _statValue, _second),
-            _ when _isEditorOpen && _operation is { } operation => Screens.Operation(
-                picture, operation, _settings.Format, _typed == Typed.Field ? _editLine : null, _second, _cursorFull, _multiTap is not null),
+            _ when _pages is { } pages => Screens.Page(
+                picture, pages, _settings.Format, _typed == Typed.Field ? _editLine : null, _second, _cursorFull, _multiTap is not null),
             _ when _isEditorOpen => Screens.Data(
                 picture, _data, _settings.Format, _typed == Typed.Nothing ? null : _editLine, _typed == Typed.Formula, _second, _cursorFull, _multiTap is not null),
             _ => Screens.Home(

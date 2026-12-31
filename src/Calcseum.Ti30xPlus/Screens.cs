@@ -4,7 +4,7 @@ namespace Calcseum.Ti30xPlus;
 
 /// <summary>
 /// Draws the screens: the home screen with the history, the data editor, an error, the menus RESET, RECALL VAR, CLEAR VAR,
-/// RANDOM, MODE, math, those of the data editor and of the statistics, the setup screen, StatVars, the pages of OPS, and MEMORY CLEARED. The calculator adds the signs of the modes.
+/// RANDOM, MODE, math, those of the data editor and of the statistics, the setup screen, StatVars, the pages of OPS and of DISTR, and MEMORY CLEARED. The calculator adds the signs of the modes.
 /// </summary>
 internal static class Screens
 {
@@ -39,7 +39,7 @@ internal static class Screens
     private const int CellWidth = 62;
     private const int NarrowPointWidth = 4;
 
-    /// <summary>The columns of a blank in a page of OPS (sections Measures of the list formulas and of OPS).</summary>
+    /// <summary>The columns of a blank in a page of OPS or of DISTR (sections Measures of the list formulas and of OPS).</summary>
     private const int NarrowBlankWidth = 5;
 
     /// <summary>
@@ -73,15 +73,23 @@ internal static class Screens
     private const int ListsLeft = 77;
     private const int FieldColonLeft = 67;
     private const int FieldLeft = 72;
-    private const int FieldWidth = 112;
+    private const int FieldEnd = 184;
     private const int TotalLeft = 91;
     private const int EllipsisLeft = 183;
 
     /// <summary>Where No and the eight variables of STORE begin.</summary>
     private static readonly ImmutableArray<int> StoreLefts = [52, 76, 92, 106, 120, 135, 149, 164, 178];
 
-    /// <summary>The length that a list can have, on the first page of SEQUENCE FILL and in the message List Dimension (p. 47, 64).</summary>
-    private const string ListLengths = "1≤dim(list)≤50";
+    /// <summary>
+    /// The pages of DISTR (section Measures of the distributions): the narrow characters of a title, which make its measured
+    /// width, the labels of the lists with the first list, and where SINGLE, LIST, and ALL begin.
+    /// </summary>
+    private const int TitleIWidth = 7;
+    private const int TitleLWidth = 6;
+    private const int SourceLabelLeft = 17;
+    private const int TargetLabelLeft = 1;
+    private const int DistributionListsLeft = 70;
+    private static readonly ImmutableArray<int> RangeLefts = [23, 79, 119];
 
     /// <summary>
     /// The history and the entry, from the top; the oldest content moves out at the top, also by a part of a line
@@ -143,22 +151,29 @@ internal static class Screens
     /// <summary>The message fills the screen, centred; line 1 is Error, inverted (D9).</summary>
     public static Ti30xScreen Error(Picture picture, Ti30xError error, bool second)
     {
-        // One word stands in line 3, a longer message begins in line 2.
+        // A message of one line stands in line 3, a longer one begins in line 2.
         string[] message = error switch
         {
+            Ti30xError.Area => ["", "Enter 0≤area≤1", ""],
             Ti30xError.Argument => ["", "Argument", ""],
+            Ti30xError.Bounds => ["Bounds:", "Enter", "LOWER≤UPPER"],
             Ti30xError.Break => ["", "Break", ""],
+            Ti30xError.Deviation => ["", "Enter sigma>0", ""],
             Ti30xError.DimensionMismatch => ["Dimension", "mismatch", ""],
             Ti30xError.DivisionByZero => ["Division", "by 0", ""],
             Ti30xError.Domain => ["", "Domain", ""],
             Ti30xError.ExpressionTooLong => ["Expression", "is too long", ""],
             Ti30xError.Formula => ["", "Formula", ""],
             Ti30xError.Frequency => ["Frequency:", "Enter FREQ≥0", ""],
-            Ti30xError.ListDimension => ["List Dimension", ListLengths, ""],
+            Ti30xError.ListDimension => ["List Dimension", ListOperation.ListLengths, ""],
+            Ti30xError.Mean => ["Mean:", "Enter mu>0", ""],
             Ti30xError.NothingCalculated => ["Calculate", "1-Var,2-Var Stat", "or a regression."],
             Ti30xError.Overflow => ["", "Overflow", ""],
+            Ti30xError.Probability => ["Probability:", "Enter 0≤p≤1", ""],
             Ti30xError.Statistics => ["", "Statistics", ""],
             Ti30xError.StepSize => ["Step size must", "not be 0.", ""],
+            Ti30xError.Trials => ["TRIALS:", "Enter 0≤n≤49", ""],
+            Ti30xError.WholeNumber => ["Input must be", "non-negative", "Integer"],
             _ => ["", "Syntax", ""],
         };
         string[] lines = ["Error", .. message];
@@ -316,7 +331,7 @@ internal static class Screens
         };
     }
 
-    /// <summary>An item of a setup screen or of a page of OPS, inverted if it is set, with a line under it if it is chosen.</summary>
+    /// <summary>An item of a setup screen or of a page of OPS or of DISTR, inverted if it is set, with a line under it if it is chosen.</summary>
     /// <param name="left">Where the text begins.</param>
     /// <param name="start">The first column of the highlight and of the line, whose width is given.</param>
     /// <returns>The item for tests, with <c>[ ]</c> and <c>›</c>.</returns>
@@ -348,126 +363,181 @@ internal static class Screens
     }
 
     /// <summary>
-    /// A page of OPS in the characters of the data editor (section OPS and its measures). A page with items has its title
-    /// inverted, the row of the items, and a last line; the second page of a sequence has its four fields. The line that
-    /// calculates or stores is inverted if it is chosen.
+    /// A page of OPS or of DISTR in the characters of the data editor (sections OPS and Distributions with their measures): the
+    /// title inverted, if there is one, then rows of items or fields, and a last line. The line that calculates or stores is
+    /// inverted if it is chosen. ↓ shows that a page follows.
     /// </summary>
     /// <param name="editLine">The opened field with its cursor; null while no field is opened.</param>
     /// <returns>For tests, a set item stands in <c>[ ]</c>, and <c>›</c> before the chosen item, field, or line.</returns>
-    public static Ti30xScreen Operation(
-        Picture picture, ListOperation operation, NumberFormat format, Entry? editLine, bool second, bool cursorFull, bool multiTap)
+    public static Ti30xScreen Page(
+        Picture picture, SetupPages pages, NumberFormat format, Entry? editLine, bool second, bool cursorFull, bool multiTap)
     {
         var font = DotFont.Editor;
         var texts = new List<string>();
-        Ti30xCursor? cursor = null;
-        if (operation.HasFields)
+        var top = 0;
+        if (pages.Title is { } title)
         {
-            for (var field = 0; field < operation.Fields.Count; field++)
-            {
-                var (text, place) = DrawField(picture, operation, field, editLine);
-                texts.Add(text);
-                cursor ??= place;
-            }
+            picture.Invert(0, 0, DrawTitle(picture, title, isMeasuredAsDistribution: pages is DistributionSetup), font.Height);
+            texts.Add(title);
+            top += SetupRowStep;
         }
-        else
-        {
-            var width = DrawNarrow(picture, operation.Title, 0, 0);
-            picture.Invert(0, 0, width, font.Height);
-            texts.Add(operation.Title);
-            var top = SetupRowStep;
-            if (operation.Total is { } total)
-            {
-                const string name = "SUM OF LIST=";
-                DrawNarrow(picture, name, 0, top);
-                texts.Add(name + DrawTotal(picture, total, format, top));
-                top += SetupRowStep;
-            }
 
-            texts.Add(DrawChoice(picture, operation, top));
+        if (pages.Result is { } result)
+        {
+            var width = DrawNarrow(picture, pages.ResultName, 0, top);
+            texts.Add(pages.ResultName + (pages is ListOperation
+                ? DrawTotal(picture, result, format, top)
+                : DrawValue(picture, result, format, width, top)));
+            top += SetupRowStep;
+        }
+
+        Ti30xCursor? cursor = null;
+        for (var row = 0; row < pages.Rows.Length; row++, top += SetupRowStep)
+        {
+            var isChosen = pages.Row == row;
+            switch (pages.Rows[row])
+            {
+                case ChoiceRow choice:
+                    texts.Add(DrawChoice(picture, choice, isChosen ? pages.Item : null, top));
+                    break;
+                case FieldRow field:
+                    var (text, place) = DrawField(picture, field, isChosen, editLine, top);
+                    texts.Add(text);
+                    cursor ??= place;
+                    break;
+                case NextPageRow next:
+                    texts.Add(DrawNextPageRow(picture, next, isChosen));
+                    break;
+                case ActionRow action:
+                    texts.Add(DrawAction(picture, action, isChosen));
+                    break;
+            }
         }
 
         font.Draw(picture, '↑', Width - font.Width, 0);
         texts[0] += " ↑";
-        texts.Add(DrawLastLine(picture, operation));
+        if (pages.HasNextPage)
+        {
+            font.Draw(picture, '↓', Width - font.Width, Ti30xScreen.Height - font.Height);
+            texts[^1] += " ↓";
+        }
+
         return new Ti30xScreen(picture.Dots, texts, cursor, second, MoreAbove: false, MoreBelow: false, cursorFull, multiTap);
     }
 
-    /// <summary>The row of the three lists, or STORE with No and the variables.</summary>
-    private static string DrawChoice(Picture picture, ListOperation operation, int top)
+    /// <summary>
+    /// The title of a page. In that of a distribution, i and l are narrower and a blank is as wide as a character: Binomialpdf
+    /// has 84 dots and Binomialpdf LIST 124 (section Measures of the distributions).
+    /// </summary>
+    /// <returns>The width.</returns>
+    private static int DrawTitle(Picture picture, string title, bool isMeasuredAsDistribution)
     {
-        var choice = operation.Choice;
-        var isTotal = operation.Total is not null;
-        var first = isTotal ? StoreLefts[0] : operation.Kind == ListOperationKind.Sequence ? FillListsLeft : ListsLeft;
-        DrawNarrow(picture, choice.Label, first - ChoiceLabelGap - NarrowWidth(choice.Label), top);
+        if (!isMeasuredAsDistribution)
+        {
+            return DrawNarrow(picture, title, 0, 0);
+        }
+
+        var left = 0;
+        foreach (var character in title)
+        {
+            DotFont.Editor.Draw(picture, character, left, 0);
+            left += character switch { 'i' => TitleIWidth, 'l' => TitleLWidth, _ => DotFont.Editor.Width };
+        }
+
+        return left;
+    }
+
+    /// <summary>A row of items: three lists, STORE with No and the variables, or SINGLE, LIST, and ALL.</summary>
+    /// <param name="chosen">The chosen item; null in a row that is not chosen.</param>
+    private static string DrawChoice(Picture picture, ChoiceRow choice, int? chosen, int top)
+    {
+        // A label without a measured place ends before the first item.
+        var (lefts, labelLeft) = choice.Label switch
+        {
+            "STORE:" => (StoreLefts, null),
+            "x:" => (RangeLefts, 0),
+            "xLIST:" => (ListsFrom(DistributionListsLeft), SourceLabelLeft),
+            "SAVE TO:" => (ListsFrom(DistributionListsLeft), TargetLabelLeft),
+            "FILL LIST:" => (ListsFrom(FillListsLeft), null),
+            _ => (ListsFrom(ListsLeft), (int?)null),
+        };
+        DrawNarrow(picture, choice.Label, labelLeft ?? lefts[0] - ChoiceLabelGap - NarrowWidth(choice.Label), top);
         var labels = new List<string> { choice.Label };
         for (var item = 0; item < choice.Items.Length; item++)
         {
-            var left = isTotal ? StoreLefts[item] : first + (item * SetupItemStep);
             var label = choice.Items[item];
-            labels.Add(DrawSetupItem(
-                picture, label, left, left, label.Length * DotFont.Editor.Width, top, isSet: item == choice.SetItem,
-                isChosen: operation.IsOnItems && operation.Item == item));
+
+            // Where the arrow keys set the item at once, the highlight shows it alone, as on p. 41.
+            var isLined = chosen == item && !choice.SetsAtOnce;
+            var text = DrawSetupItem(
+                picture, label, lefts[item], lefts[item], label.Length * DotFont.Editor.Width, top, isSet: item == choice.SetItem, isLined);
+            labels.Add(chosen == item && !isLined ? $"›{text}" : text);
         }
 
         return string.Join(' ', labels);
+
+        static ImmutableArray<int> ListsFrom(int left) => [left, left + SetupItemStep, left + (2 * SetupItemStep)];
     }
 
     /// <summary>
-    /// The line at the bottom of a page of OPS: SORT, CALC, SEQUENCE FILL, or DONE at the right; on the first page of a
-    /// sequence, the length of a list at the left, with a line under it if it is chosen (own choice), and ↓.
+    /// The last row of the first page of a sequence, at the left of the last line, with a line under it if it is chosen (own
+    /// choice).
     /// </summary>
-    private static string DrawLastLine(Picture picture, ListOperation operation)
+    private static string DrawNextPageRow(Picture picture, NextPageRow row, bool isChosen)
     {
-        var font = DotFont.Editor;
-        var top = Ti30xScreen.Height - font.Height;
-        if (operation is { Kind: ListOperationKind.Sequence, HasFields: false })
+        var top = Ti30xScreen.Height - DotFont.Editor.Height;
+        var width = DrawNarrow(picture, row.Text, 0, top);
+        if (isChosen)
         {
-            var length = DrawNarrow(picture, ListLengths, 0, top);
-            if (operation.IsBeforeFields)
-            {
-                picture.Fill(0, top + font.Height - 1, length, 1);
-            }
-
-            font.Draw(picture, '↓', Width - font.Width, top);
-            return $"{(operation.IsBeforeFields ? "›" : "")}{ListLengths} ↓";
+            picture.Fill(0, top + DotFont.Editor.Height - 1, width, 1);
         }
 
-        var action = operation.Kind switch
+        return isChosen ? $"›{row.Text}" : row.Text;
+    }
+
+    /// <summary>SORT, CALC, SEQUENCE FILL, or DONE at the right of the last line, inverted if it is chosen.</summary>
+    private static string DrawAction(Picture picture, ActionRow action, bool isChosen)
+    {
+        var height = DotFont.Editor.Height;
+        var top = Ti30xScreen.Height - height;
+        var width = NarrowWidth(action.Label);
+        DrawNarrow(picture, action.Label, Width - width, top);
+        if (isChosen)
         {
-            ListOperationKind.Sequence => "SEQUENCE FILL",
-            ListOperationKind.Sum => operation.Total is null ? "CALC" : "DONE",
-            _ => "SORT",
-        };
-        var width = NarrowWidth(action);
-        DrawNarrow(picture, action, Width - width, top);
-        if (operation.IsOnAction)
-        {
-            // The highlights of the second pages begin a column before the text, as that of ONE does.
-            var margin = operation.IsSecondPage ? 1 : 0;
-            picture.Invert(Width - width - margin, top, width + margin, font.Height);
+            // The highlights of DONE and SEQUENCE FILL begin a column before the text, as that of ONE does.
+            var margin = action.Label is "DONE" or "SEQUENCE FILL" ? 1 : 0;
+            picture.Invert(Width - width - margin, top, width + margin, height);
         }
 
-        return operation.IsOnAction ? $"›{action}" : action;
+        return isChosen ? $"›{action.Label}" : action.Label;
     }
 
     /// <summary>
-    /// A field of a sequence with its name, which ends at the colon; those of EXPR and STEP SIZE begin at the first column. The
-    /// chosen one shows its cursor, at the start of its text until it is opened, and scrolls; every other one is cut off with ▸
-    /// (own choice).
+    /// A field with its name. In a sequence, the colons stand below each other, and EXPR and STEP SIZE begin at the first
+    /// column; in a distribution, each name does, and the text follows its equals sign. The chosen field shows its cursor, at
+    /// the start of its text until it is opened, and scrolls; every other one is cut off with ▸ (own choice).
     /// </summary>
-    private static (string Text, Ti30xCursor? Cursor) DrawField(Picture picture, ListOperation operation, int field, Entry? editLine)
+    private static (string Text, Ti30xCursor? Cursor) DrawField(
+        Picture picture, FieldRow field, bool isChosen, Entry? editLine, int top)
     {
         var font = DotFont.Editor;
-        var top = field * SetupRowStep;
-        var name = ListOperation.FieldNames[field];
-        var isWide = field is ListOperation.Expression or ListOperation.StepSize;
-        DrawNarrow(picture, name, isWide ? 0 : FieldColonLeft - NarrowWidth(name), top);
-        DrawNarrow(picture, ":", FieldColonLeft, top);
+        int left;
+        if (field.Name[^1] == ':')
+        {
+            var name = field.Name[..^1];
+            var isWide = name is "EXPR IN x" or "STEP SIZE";
+            DrawNarrow(picture, name, isWide ? 0 : FieldColonLeft - NarrowWidth(name), top);
+            DrawNarrow(picture, ":", FieldColonLeft, top);
+            left = FieldLeft;
+        }
+        else
+        {
+            left = DrawNarrow(picture, field.Name, 0, top);
+        }
 
         // Its own picture cuts the text off at both ends.
-        var isChosen = operation.Field == field;
-        var text = isChosen && editLine is not null ? editLine.Top : operation.Fields[field];
-        var part = new Picture(FieldWidth, font.Height);
+        var text = isChosen && editLine is not null ? editLine.Top : field.Text;
+        var part = new Picture(FieldEnd - left, font.Height);
         Ti30xCursor? cursor = null;
         if (isChosen)
         {
@@ -476,7 +546,7 @@ internal static class Screens
                 : new Layout(editLine.Row, editLine.Place, editLine.IsInserting, isClassic: true);
             EntryLine(layout, layout.Row(text, font), "", font).Draw(part, 0);
             cursor = layout.CursorArea is { } area
-                ? CreateCursor(area with { Left = FieldLeft + area.Left, Top = top + area.Top }, layout.CursorForm)
+                ? CreateCursor(area with { Left = left + area.Left, Top = top + area.Top }, layout.CursorForm)
                 : null;
         }
         else
@@ -484,8 +554,28 @@ internal static class Screens
             DrawCut(part, new Layout(isClassic: true).Row(text, font), 0, 0, font.Up, font.Height, font);
         }
 
-        picture.Draw(part, FieldLeft, top);
-        return ($"{(isChosen ? "›" : "")}{name}:{text.ToText()}", cursor);
+        picture.Draw(part, left, top);
+        return ($"{(isChosen ? "›" : "")}{field.Name}{text.ToText()}", cursor);
+    }
+
+    /// <summary>
+    /// The value of a distribution with all of its 13 digits in NORMAL and FLOAT: a small one, whose zeros behind the point
+    /// leave no room, with an exponent (own choice).
+    /// </summary>
+    /// <param name="left">Where the value begins, right behind the equals sign.</param>
+    /// <returns>What is shown, for tests.</returns>
+    private static string DrawValue(Picture picture, Ti30xResult result, NumberFormat format, int left, int top)
+    {
+        var number = result.Answer.Number;
+        var text = InDotFont(format == default ? StatFormat.AllDigits(number) : format.Format(number));
+        if (format == default && NarrowWidth(text) > Width - left)
+        {
+            text = InDotFont(StatFormat.WithExponent(number));
+        }
+
+        // 13 digits with two signs are 4 dots too wide: the free side of the short first sign moves under the equals sign.
+        DrawNarrow(picture, text, Math.Min(left, Width - NarrowWidth(text)), top);
+        return InTestForm(text);
     }
 
     /// <summary>
@@ -497,12 +587,12 @@ internal static class Screens
     {
         var isWhole = !total.IsExact && format == default;
         var text = isWhole
-            ? InFont(StatFormat.AllDigits(total.Answer.Number))
+            ? InDotFont(StatFormat.AllDigits(total.Answer.Number))
             : OneLine(ClassicForm.Of(total.In(format).Shown));
         if (isWhole && !Fits(text) && Cut(text).Digits.AsSpan().IndexOfAnyInRange('1', '9') < 0)
         {
             // As in StatVars, a value is not shown as 0 if it is none.
-            text = InFont(StatFormat.WithExponent(total.Answer.Number));
+            text = InDotFont(StatFormat.WithExponent(total.Answer.Number));
         }
 
         if (Fits(text))
@@ -516,8 +606,6 @@ internal static class Screens
         DotFont.Editor.Draw(picture, '…', ellipsisLeft, top);
         DrawNarrow(picture, exponent, ellipsisLeft + DotFont.Editor.Width, top);
         return InTestForm($"{cut}…{exponent}");
-
-        static string InFont(string number) => number.Replace('-', '⁻').Replace('E', 'ᴇ');
 
         static bool Fits(string text) => NarrowWidth(text) <= Width - TotalLeft;
 
@@ -674,6 +762,9 @@ internal static class Screens
         ' ' => NarrowBlankWidth,
         _ => DotFont.Editor.Width,
     };
+
+    /// <summary>A number with the signs of the dot font.</summary>
+    private static string InDotFont(string number) => number.Replace('-', '⁻').Replace('E', 'ᴇ');
 
     /// <summary>The signs of a number as tests write them.</summary>
     private static string InTestForm(string text) => text.Replace('⁻', '-').Replace('ᴇ', 'E');

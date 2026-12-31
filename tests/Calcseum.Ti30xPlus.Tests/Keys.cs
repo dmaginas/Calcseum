@@ -19,7 +19,8 @@ namespace Calcseum.Ti30xPlus.Tests;
 /// with a blank for the number from the tenth value on; the setup screen has the set items in <c>[ ]</c>:
 /// <c>&lt;1-VAR STATS ↑; DATA: [L1] L2 L3; FREQ: [ONE] L1 L2 L3; ›CALC&gt;</c>,
 /// and that of a regression begins with <c>xDATA: [L1] L2 L3 ↑</c> and ends with its equation, <c>y=ab^x ›CALC</c>. A page of OPS is written in the same way, <c>&lt;SORT SM-LG ↑; SORT LIST: [L1] L2 L3; ›SORT&gt;</c>;
-/// that with the fields of a sequence has <c>›</c> before the name of the chosen one: <c>&lt;EXPR IN x:πx ↑; ›START x:1; END x:4; STEP SIZE:1; SEQUENCE FILL&gt;</c>.</item>
+/// that with the fields of a sequence has <c>›</c> before the name of the chosen one: <c>&lt;EXPR IN x:πx ↑; ›START x:1; END x:4; STEP SIZE:1; SEQUENCE FILL&gt;</c>.
+/// So are those of a distribution: <c>&lt;Binomialpdf LIST ↑; TRIALS=n=20; ›p(SUCCESS)=0.6 ↓&gt;</c>.</item>
 /// <item><c>{2ND FIX SCI DEG ▲ ▼ ▸ FULL}</c>: the signs of the status line, with ENG for SCI and RAD or GRAD for DEG,
 /// ▸ of the multi-tap, FULL for the chequered cursor, and L1 L2 L3 for the marks of the data editor.</item>
 /// </list>
@@ -95,9 +96,15 @@ internal static class Keys
         ["9"] = Ti30xKey.Digit9,
     };
 
-    /// <summary>A check in brackets, angle brackets, or braces, or a key; the longest name counts.</summary>
+    /// <summary>
+    /// A check in brackets, angle brackets, or braces. The &gt; of the messages <c>Enter sigma&gt;0</c> and
+    /// <c>Enter mu&gt;0</c> does not end it.
+    /// </summary>
+    public const string CheckPattern = @"\[[^\]]*\]|<(?:[^>]|>(?=0))*>|\{[^}]*\}";
+
+    /// <summary>A check or a key; the longest name counts.</summary>
     private static readonly Regex Step = new(
-        @"\[[^\]]*\]|<[^>]*>|\{[^}]*\}|"
+        $"{CheckPattern}|"
         + string.Join('|', Names.Keys.OrderByDescending(name => name.Length).Select(Regex.Escape)));
 
     /// <summary>Presses the keys on a new calculator, checks the screens, and returns the calculator.</summary>

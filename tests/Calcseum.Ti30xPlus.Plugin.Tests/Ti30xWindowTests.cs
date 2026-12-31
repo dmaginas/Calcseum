@@ -440,6 +440,34 @@ public class Ti30xWindowTests
         Assert.Contains("z=5/2", Screen(window).Lines[^1]);
     }
 
+    /// <summary>REQ-17 (G p. 41): clicks fill L2 with Binomialpdf of L1 and store the sum of L2 into t.</summary>
+    [AvaloniaFact]
+    public void ClicksCalculateADistribution()
+    {
+        var window = Open();
+        Click(
+            window, Ti30xKey.Data, Ti30xKey.Digit3, Ti30xKey.Down, Ti30xKey.Digit6, Ti30xKey.Down, Ti30xKey.Digit9, Ti30xKey.Enter,
+            Ti30xKey.Second, Ti30xKey.Mode);
+        Click(window, Ti30xKey.Second, Ti30xKey.Data, Ti30xKey.Right, Ti30xKey.Down, Ti30xKey.Down, Ti30xKey.Down);
+        Assert.Equal(["STAT-REG [DISTR]", "2↑Normalcdf", "3:invNormal", "›4↓Binomialpdf"], Screen(window).Lines);
+
+        Click(window, Ti30xKey.Enter, Ti30xKey.Right);
+        Assert.Equal(["Binomialpdf ↑", "x: SINGLE ›[LIST] ALL ↓"], Screen(window).Lines);
+        Click(
+            window, Ti30xKey.Enter, Ti30xKey.Digit2, Ti30xKey.Digit0, Ti30xKey.Down, Ti30xKey.Digit0, Ti30xKey.DecimalPoint, Ti30xKey.Digit6);
+        Assert.Equal(["Binomialpdf LIST ↑", "TRIALS=n=20", "›p(SUCCESS)=0.6 ↓"], Screen(window).Lines);
+        Click(window, Ti30xKey.Enter, Ti30xKey.Down, Ti30xKey.Down);
+        Assert.Equal(["Binomialpdf LIST ↑", "xLIST: [L1] L2 L3", "SAVE TO: L1 [L2] L3", "›CALC"], Screen(window).Lines);
+        Click(window, Ti30xKey.Enter);
+        Assert.Equal(["›3|4.230E-5|-------", "6|0.004854|", "9|0.070995|", "-------|-------|", "L1(1)=3"], Screen(window).Lines);
+
+        Click(window, Ti30xKey.Data, Ti30xKey.Left, Ti30xKey.Digit4, Ti30xKey.Right, Ti30xKey.Enter, Ti30xKey.Enter);
+        Click(window, Ti30xKey.Right, Ti30xKey.Right, Ti30xKey.Right, Ti30xKey.Right, Ti30xKey.Enter);
+        Assert.Equal(["SUM LIST ↑", "SUM OF LIST=0.0758915335…", "STORE: No x y z [t] a b c d", "›DONE"], Screen(window).Lines);
+        Click(window, Ti30xKey.Enter, Ti30xKey.Second, Ti30xKey.Store, Ti30xKey.Down, Ti30xKey.Down, Ti30xKey.Down);
+        Assert.Contains("t=0.075891534", Screen(window).Lines[^1]);
+    }
+
     /// <summary>Each kind of screen is drawn; a character without a drawing would end the app.</summary>
     [AvaloniaFact]
     public void EachScreenCanBeDrawn()
@@ -450,6 +478,7 @@ public class Ti30xWindowTests
             Ti30xKey.Data, Ti30xKey.Digit1, Ti30xKey.Down, Ti30xKey.Digit2, Ti30xKey.Down, Ti30xKey.Right, Ti30xKey.Digit3, Ti30xKey.Down,
             Ti30xKey.Digit5, Ti30xKey.Enter, Ti30xKey.Second, Ti30xKey.Data, Ti30xKey.Digit3, .. Enumerable.Repeat(Ti30xKey.Down, 3), Ti30xKey.Enter,
         ];
+        Ti30xKey[] binomial = [Ti30xKey.Second, Ti30xKey.Data, Ti30xKey.Right, Ti30xKey.Digit4];
         Ti30xKey[][] sequences =
         [
             [],
@@ -513,6 +542,20 @@ public class Ti30xWindowTests
             [Ti30xKey.Second, Ti30xKey.Data, Ti30xKey.Up],
             [Ti30xKey.Second, Ti30xKey.Data, Ti30xKey.Right],
             [Ti30xKey.Second, Ti30xKey.Data, Ti30xKey.Right, Ti30xKey.Up],
+            .. new[] { Ti30xKey.Digit1, Ti30xKey.Digit2, Ti30xKey.Digit3, Ti30xKey.Digit4, Ti30xKey.Digit5, Ti30xKey.Digit6, Ti30xKey.Digit7 }
+                .Select(item => (Ti30xKey[])[Ti30xKey.Second, Ti30xKey.Data, Ti30xKey.Right, item]),
+            [.. binomial, Ti30xKey.Down],
+            [.. binomial, Ti30xKey.Down, Ti30xKey.Down, Ti30xKey.Down],
+            [.. binomial, Ti30xKey.Right, Ti30xKey.Down, Ti30xKey.Down, Ti30xKey.Down],
+            [.. binomial, Ti30xKey.Right, Ti30xKey.Right, Ti30xKey.Down, Ti30xKey.Digit5, Ti30xKey.Digit0, Ti30xKey.Down, Ti30xKey.Digit1,
+                .. Enumerable.Repeat(Ti30xKey.Down, 2), Ti30xKey.Enter],
+            [.. binomial, Ti30xKey.Down, Ti30xKey.Digit4, Ti30xKey.Down, Ti30xKey.Digit2, Ti30xKey.Down, Ti30xKey.Digit1, Ti30xKey.Down, Ti30xKey.Enter],
+            [.. binomial, Ti30xKey.Down, Ti30xKey.Negative, Ti30xKey.Digit4, Ti30xKey.Down, Ti30xKey.Digit1, Ti30xKey.Down, Ti30xKey.Digit1, Ti30xKey.Down, Ti30xKey.Enter],
+            [Ti30xKey.Second, Ti30xKey.Data, Ti30xKey.Right, Ti30xKey.Digit1, Ti30xKey.Digit1, .. Enumerable.Repeat(Ti30xKey.Down, 3), Ti30xKey.Enter],
+            [Ti30xKey.Second, Ti30xKey.Data, Ti30xKey.Right, Ti30xKey.Digit1, Ti30xKey.Digit1, Ti30xKey.Down, Ti30xKey.Down, Ti30xKey.Digit0, Ti30xKey.Down, Ti30xKey.Enter],
+            [Ti30xKey.Second, Ti30xKey.Data, Ti30xKey.Right, Ti30xKey.Digit2, Ti30xKey.Down, Ti30xKey.Down, Ti30xKey.Digit2, Ti30xKey.Down, Ti30xKey.Digit1, Ti30xKey.Down, Ti30xKey.Enter],
+            [Ti30xKey.Second, Ti30xKey.Data, Ti30xKey.Right, Ti30xKey.Digit3, Ti30xKey.Digit2, .. Enumerable.Repeat(Ti30xKey.Down, 3), Ti30xKey.Enter],
+            [Ti30xKey.Second, Ti30xKey.Data, Ti30xKey.Right, Ti30xKey.Digit6, Ti30xKey.Down, Ti30xKey.Digit0, Ti30xKey.Down, Ti30xKey.Digit1, Ti30xKey.Down, Ti30xKey.Enter],
             [Ti30xKey.Second, Ti30xKey.Data, Ti30xKey.Digit1],
             [Ti30xKey.Second, Ti30xKey.Data, Ti30xKey.Digit2],
             [Ti30xKey.Second, Ti30xKey.Data, Ti30xKey.Digit3],

@@ -1053,7 +1053,7 @@ Default settings. The lists are typed first, as in the examples of story 3.
 What no source shows, story 16 chose as follows. A test that relies on one names it as `Own choice`.
 
 - **Order in 1-Var:** n, x̄, Sx, σx, Σx, Σx², minX, Q1, Med, Q3, maxX. The first three are shown on p. 35.
-- **Menu:** ▼ on the last item goes to the first one; so it does in StatVars. The items of DISTR are shown and do nothing until story 19; story 17 built the items 4 to 12 of STAT-REG. clear and 2nd [quit] go to the home screen.
+- **Menu:** ▼ on the last item goes to the first one; so it does in StatVars. Story 19 built the items of DISTR; story 17 built the items 4 to 12 of STAT-REG. clear and 2nd [quit] go to the home screen.
 - **From the data editor:** 2nd [stat-reg/distr] leaves the editor, as mode does; an unfinished entry of a cell is dropped. The menu, the setup screen, the values, and their errors lead to the home screen, whose own unfinished entry waited. From the history, the menu opens too.
 - **Setup screen:** a line under an item shows the chosen place, as in the MODE menu. ◀ and ▶ stop at the ends of a row, ▲ on the first row does nothing, and a row is entered on its set item. ↑ is always drawn, as in the pictures. Digits and other keys do nothing.
 - **Keys in StatVars:** clear and 2nd [quit] go to the home screen; data opens the editor on L1(1) (p. 37); 2nd [stat-reg/distr] opens the menu. Other keys do nothing.
@@ -1402,6 +1402,46 @@ What no source shows, story 19 chose as follows. A test that relies on one names
 - **Order of the errors:** Formula, if the list of SAVE TO has a formula; Syntax in any field; other errors of the fields; the conditions of the table of messages for the fields, in the order of the pages; List Dimension for an empty xLIST; a wrong x in the list. The bounds are compared after sigma. If anything fails, all lists stay. clear then goes back to the page with all of its texts.
 - **Large numbers:** with SINGLE and LIST, TRIALS can be more than 49. If TRIALS of a Binomial function or x of a Poisson function is more than 10,000, Break is shown.
 - **Text form:** `<Binomialpdf ↑; x: SINGLE ›[LIST] ALL ↓>`, `<Binomialpdf LIST ↑; TRIALS=n=20; ›p(SUCCESS)=0.6 ↓>`, `<Binomialpdf LIST ↑; xLIST: [L1] L2 L3; SAVE TO: L1 [L2] L3; ›CALC>`, `<Normalpdf ↑; VALUE=0.2419707245191; STORE: ›[No] x y z t a b c d; DONE>`.
+
+The build added:
+
+- **Fields:** an exact root or multiple of π in a field counts with far more than 13 digits, a decimal number with its 13. Only the fields of the pages that belong to the chosen SINGLE, LIST, or ALL are evaluated and checked. What a page holds stays when another one is shown, also after another choice in the row x:.
+- **Bounds:** LOWER≤UPPER compares the values as they were typed. Two bounds that are both infinite on the same side give 0.
+- **Order of the errors:** within a Binomial function, TRIALS (a whole number, then with ALL at most 49), p, and x of SINGLE; within a Poisson function, mu and x of SINGLE. Break for TRIALS comes before List Dimension; Break for an x of a Poisson function in a list comes after a wrong x anywhere in it.
+- **Messages:** one of a single line, such as Enter sigma>0, stands in line 3 as a single word does. > is drawn in our own font.
+- **VALUE=:** the value begins right behind the equals sign. If its zeros behind the point leave no room for all 13 digits, it takes an exponent: `4.230370987868E-5`. With FIX, SCI, and ENG it is shown as a result. `-1.281551565545E-20` begins 4 dots further left.
+- **Drawing:** in a title, i takes 7 dots, l 6, and a blank 8, which gives the measured widths. The row x: has no line under its item, as it is always the set one. ▸ cuts off a text that is not chosen before the column 184.
+
+Further values, an own calculation with mpmath 1.3.0: with 400 digits, those of invNormal with 80, and rounded to 13. The areas of the normal distribution come from its tails by the function erfc, invNormal from a search of the zero on the logarithm of the tail, and the cdf of the discrete distributions from the sum of all their terms. mu 0 and sigma 1 apply unless a row names others. A 0 with a star stands for a value below 1E-99; values at the ends follow the own choices above.
+
+| Function | Input | Value |
+|---|---|---|
+| Normalpdf | x 21 ; x 1E50, sigma 1E51 | 6.902029420127E-97 ; 3.96952547477E-52 |
+| Normalpdf | x 25E-99, sigma 1E-99 ; x 1E-98, sigma 2E-99 | 7.653929736419E-38 ; 7.433597573671E92 |
+| Normalpdf | x 4E-98, sigma 1E-99 ; x −9E99, mu 9E99, sigma 1E-99 | 0* ; 0* |
+| Normalcdf | −1E99 to −10 ; −10 to −9 | 7.619853024161E-24 ; 1.128512207424E-19 |
+| Normalcdf | 0 to 1 ; −4 to 0.5 ; 2.9 to 8 | 0.3413447460685 ; 0.6914307900322 ; 0.001865813300383 |
+| Normalcdf | 2.999 to 3.001 ; 0.001 to 0.004 ; −0.0005 to 0.0005 | 8.863708642141E-6 ; 0.001196822652321 ; 3.989422637788E-4 |
+| Normalcdf | 3 to 3.0000000001 ; 7 to 7.0001 | 4.431848411273E-13 ; 9.131523986877E-16 |
+| Normalcdf | sigma 1E50: 1 to 2 ; −1 to 2 ; 1 to 2 with mu 5E50 | 3.989422804014E-51 ; 1.196826841204E-50 ; 1.486719514734E-56 |
+| Normalcdf | 20 to 1E99 ; −1E99 to −21 | 2.753624118606E-89 ; 3.279278018979E-98 |
+| Normalcdf | 1 to 1 ; 50 to 60 ; 0 to 9E98 | 0 ; 0* ; 0.5 |
+| Normalcdf | mu 5E98, sigma 9E99: −1E99 to 1E99 ; −9E99 to 9E99 ; 1E99 to 9E99 ; −9E99 to −1E99 ; −1E99 to 5E98 | 1 ; 1 ; 0 ; 0 ; 0.5 |
+| invNormal | area 1E-99 ; 0.001 ; 0.9999999999999 | −21.16517934394 ; −3.090232306168 ; 7.348796102801 |
+| invNormal | area 0.4999999999999 ; 0.5000000000001 | −2.506628274631E-13 ; 2.506628274631E-13 |
+| invNormal | area 0.025, mu 1.95996398454 ; area 0.1, sigma 1E-20 | −5.423552459443E-14 ; −1.281551565545E-20 |
+| invNormal | area 0.5, mu 7, sigma 3 ; area 0 and 1, mu 100, sigma 15 | 7 ; −1E99 and 1E99 |
+| Binomialpdf | n 1000, p 0.5, x 200 ; n 50, p 0.5, x 25 | 6.17555054274E-86 ; 0.1122751726592 |
+| Binomialpdf | n 10000, p 0.5, x 5000, 4000, 3500, 10000 | 0.007978646139382, 2.906489316175E-90, 0*, 0* |
+| Binomialpdf | n 10000, p 0.0001, x 0, 1, 20 | 0.3678610464329, 0.3678978362166, 1.48652033145E-19 |
+| Binomialpdf | n 4, p 0.5, x 5, 9E99 ; n 4, p 0, x 0, 1, 4, 5 ; n 4, p 1, x 0, 3, 4, 5 ; n 0, p 0 and 1, x 0, 1 | 0, 0 ; 1, 0, 0, 0 ; 0, 0, 1, 0 ; 1, 0 |
+| Binomialcdf | n 1000, p 0.5, x 200 ; n 10000, p 0.9999, x 9970 | 8.224993677887E-86 ; 1.375940778208E-33 |
+| Binomialcdf | n 10000, p 0.5, x 5000, 4000, 3500, 10000 | 0.5039893230697, 8.702158206134E-90, 0*, 1 |
+| Binomialcdf | n 4, p 0.5, x 5, 9E99 ; n 4, p 0, x 0, 1, 4, 5 ; n 4, p 1, x 0, 3, 4, 5 ; n 0, p 0.5, x 0, 1 | 1, 1 ; 1, 1, 1, 1 ; 0, 0, 1, 1 ; 1, 1 |
+| Poissonpdf | mu 300, x 100 ; mu 10000, x 10000, 8000 | 2.843002530679E-41 ; 0.003989389558963, 2.190285894855E-96 |
+| Poissonpdf | mu 1E-99, x 0, 1, 2 ; mu 225, x 0 ; mu 231, x 0 | 1, 1E-99, 0* ; 1.921947727824E-98 ; 0* |
+| Poissoncdf | mu 300, x 100, 300 ; mu 10000, x 10000, 8000 | 4.254024040891E-41, 0.5153487572629 ; 0.502659581219, 1.092967817875E-95 |
+| Poissoncdf | mu 5000, x 4000 ; mu 1000000 and 9E99, x 10000 | 6.96136428511E-49 ; 0* |
 
 ## Readings of the device
 

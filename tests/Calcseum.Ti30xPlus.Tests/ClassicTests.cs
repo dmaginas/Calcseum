@@ -32,13 +32,13 @@ public class ClassicTests
         {
             foreach (Match enter in Regex.Matches(row.Steps, @"(?<=^|\s)enter(?=\s|$)"))
             {
-                var keys = Regex.Replace(row.Steps[..enter.Index], @"\[[^\]]*\]|<[^>]*>|\{[^}]*\}", " ");
+                var keys = Regex.Replace(row.Steps[..enter.Index], Keys.CheckPattern, " ");
                 var inClassic = new Ti30xCalculator();
                 Keys.Press(inClassic, keys);
                 if (inClassic.Screen.Cursor is null || inClassic.Screen.Second || inClassic.Screen.ListMarks
-                    || inClassic.Screen.Lines[0].Contains("EXPR IN x:", StringComparison.Ordinal))
+                    || inClassic.Screen.Lines[0].EndsWith(" ↑", StringComparison.Ordinal))
                 {
-                    continue; // enter works in a menu, in the history, after 2nd, or in the data editor and a field of OPS, which have no MathPrint.
+                    continue; // enter works in a menu, in the history, after 2nd, or in the data editor and a field of OPS or DISTR, which have no MathPrint.
                 }
 
                 Keys.Press(inClassic, SetClassic);

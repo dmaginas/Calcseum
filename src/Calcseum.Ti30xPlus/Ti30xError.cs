@@ -3,16 +3,25 @@ namespace Calcseum.Ti30xPlus;
 /// <summary>The messages of the section Errors of ti30x-behaviour.md that the stories built so far need.</summary>
 public enum Ti30xError
 {
+    /// <summary>The area of invNormal is outside 0 to 1 (p. 62 to 65).</summary>
+    Area,
+
     /// <summary>
     /// A function has the wrong number of arguments, or the lower bound of a sum or a product is above the upper one (p. 62).
     /// </summary>
     Argument,
 
+    /// <summary>The lower bound of Normalcdf is above the upper one (p. 62).</summary>
+    Bounds,
+
     /// <summary>
     /// The sums and products of the entry have more terms than the calculator evaluates, or their terms take too much work
-    /// (own choices of story 14).
+    /// (own choices of story 14); a distribution has more than 10000 trials or events (own choice of story 19).
     /// </summary>
     Break,
+
+    /// <summary>sigma of a normal distribution is not above 0 (p. 63).</summary>
+    Deviation,
 
     /// <summary>Lists of different lengths (p. 62 to 65).</summary>
     DimensionMismatch,
@@ -26,12 +35,21 @@ public enum Ti30xError
     /// <summary>A frequency is negative (p. 62 to 65).</summary>
     Frequency,
 
-    /// <summary>The sum of an empty list, or a sequence with no element or more than 50 (p. 62 to 65).</summary>
+    /// <summary>
+    /// The sum of an empty list, a sequence with no element or more than 50 (p. 62 to 65), or a distribution for an empty list
+    /// (own choice).
+    /// </summary>
     ListDimension,
+
+    /// <summary>mu of a Poisson distribution is not above 0 (p. 64).</summary>
+    Mean,
 
     /// <summary>StatVars, or a name of it that the last statistics do not have, without a calculation for it (p. 62).</summary>
     NothingCalculated,
     Overflow,
+
+    /// <summary>p of a binomial distribution is outside 0 to 1 (p. 65).</summary>
+    Probability,
 
     /// <summary>No data points, or a value that is Error (p. 62 to 65; own choice).</summary>
     Statistics,
@@ -39,6 +57,12 @@ public enum Ti30xError
     /// <summary>The step of a sequence is 0 (p. 62 to 65).</summary>
     StepSize,
     Syntax,
+
+    /// <summary>A binomial distribution for all values has more than 49 trials (p. 65).</summary>
+    Trials,
+
+    /// <summary>The trials or x of a distribution are no whole number of 0 or more (p. 64).</summary>
+    WholeNumber,
 }
 
 /// <summary>An entry that cannot be evaluated.</summary>

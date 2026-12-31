@@ -12,10 +12,10 @@ internal enum ListOperationKind
 }
 
 /// <summary>
-/// The page that an item of OPS opens over the data editor (section OPS): what is set, what is chosen, and the texts of the
-/// fields of a sequence. It knows no keys and no dots. A sort has one page; a sequence and a sum have two.
+/// The pages that an item of OPS opens over the data editor (section OPS), and what they do with a list. A sort has one page;
+/// a sequence has two, and a sum one before its result.
 /// </summary>
-internal sealed class ListOperation(ListOperationKind kind)
+internal sealed class ListOperation : SetupPages
 {
     /// <summary>The fields of the second page of SEQUENCE FILL (p. 48).</summary>
     public const int Expression = 0;
@@ -23,126 +23,48 @@ internal sealed class ListOperation(ListOperationKind kind)
     public const int End = 2;
     public const int StepSize = 3;
 
-    public static readonly ImmutableArray<string> FieldNames = ["EXPR IN x", "START x", "END x", "STEP SIZE"];
+    /// <summary>The length that a list can have, on the first page of SEQUENCE FILL and in the message List Dimension (p. 47, 64).</summary>
+    public const string ListLengths = "1≤dim(list)≤50";
+
+    private readonly ChoiceRow _list;
 
     /// <summary>EXPR opens empty, the others with 1 (own choice).</summary>
-    private readonly Row[] _fields = [new(), .. Enumerable.Range(0, FieldNames.Length - 1).Select(_ => new Row(new Symbol("1")))];
+    private readonly ImmutableArray<FieldRow> _fields =
+        [new("EXPR IN x:"), new("START x:", "1"), new("END x:", "1"), new("STEP SIZE:", "1")];
 
-    public ListOperationKind Kind { get; } = kind;
+    public ListOperation(ListOperationKind kind)
+    {
+        Kind = kind;
+        _list = ChoiceRow.OfLists(
+            kind switch { ListOperationKind.Sequence => "FILL LIST:", ListOperationKind.Sum => "SUM LIST:", _ => "SORT LIST:" });
+        Pages = kind switch
+        {
+            ListOperationKind.Sequence =>
+                [[_list, new NextPageRow(ListLengths)], [.. _fields, new ActionRow("SEQUENCE FILL")]],
+            ListOperationKind.Sum => [[_list, new ActionRow("CALC")]],
+            _ => [[_list, new ActionRow("SORT")]],
+        };
+    }
 
-    public string Title => Kind switch
+    public ListOperationKind Kind { get; }
+
+    public override string? Title => Kind switch
     {
         ListOperationKind.SortUp => "SORT SM-LG",
         ListOperationKind.SortDown => "SORT LG-SM",
-        ListOperationKind.Sequence => "SEQUENCE FILL",
+        ListOperationKind.Sequence => IsOnFirstPage ? "SEQUENCE FILL" : null,
         _ => "SUM LIST",
     };
 
-    /// <summary>The second page: the fields of a sequence, or the sum with STORE.</summary>
-    public bool IsSecondPage { get; private set; }
-
-    /// <summary>The row with items: the three lists, or STORE below a sum. Each page opens with L1 and No (own choice).</summary>
-    public SetupRow Choice { get; private set; } = new(
-        "",
-        kind switch { ListOperationKind.Sequence => "FILL LIST:", ListOperationKind.Sum => "SUM LIST:", _ => "SORT LIST:" },
-        [.. Enumerable.Range(0, DataEditor.ListCount).Select(Symbol.OfList)],
-        0);
+    public override string ResultName => "SUM OF LIST=";
 
     /// <summary>The list that is sorted, filled, or summed, counted from 0.</summary>
-    public int List { get; private set; }
+    public int List => _list.SetItem;
 
-    /// <summary>The sum, on its second page.</summary>
-    public Ti30xResult? Total { get; private set; }
+    /// <summary>The texts of the fields of a sequence.</summary>
+    public IReadOnlyList<Row> Fields => [.. _fields.Select(row => row.Text)];
 
-    /// <summary>
-    /// The chosen row, counted from 0: on a page with items, 0 is their row and 1 the line below, which calculates or goes on
-    /// to the next page; on the second page of a sequence, the fields and then SEQUENCE FILL.
-    /// </summary>
-    public int Row { get; private set; }
-
-    /// <summary>The chosen item in the row of the items.</summary>
-    public int Item { get; private set; }
-
-    public IReadOnlyList<Row> Fields => _fields;
-
-    /// <summary>The second page of a sequence, which has fields and no items.</summary>
-    public bool HasFields => IsSecondPage && Kind == ListOperationKind.Sequence;
-
-    /// <summary>The chosen field of a sequence; null if none is chosen.</summary>
-    public int? Field => HasFields && Row < _fields.Length ? Row : null;
-
-    /// <summary>The row of the items is chosen.</summary>
-    public bool IsOnItems => !HasFields && Row == 0;
-
-    /// <summary>The last row of the first page of a sequence is chosen: the next step goes to the fields (p. 47).</summary>
-    public bool IsBeforeFields => Kind == ListOperationKind.Sequence && !IsSecondPage && Row == 1;
-
-    /// <summary>The line that calculates or stores is chosen: SORT, CALC, SEQUENCE FILL, or DONE.</summary>
-    public bool IsOnAction => !IsOnItems && !IsBeforeFields && Field is null;
-
-    public void MoveLeft() => Item = IsOnItems ? Math.Max(Item - 1, 0) : 0;
-
-    public void MoveRight() => Item = IsOnItems ? Math.Min(Item + 1, Choice.Items.Length - 1) : 0;
-
-    /// <summary>▲ on the first row stays, but from EXPR it goes back to the first page (own choice).</summary>
-    public void MoveUp()
-    {
-        if (Row > 0)
-        {
-            MoveTo(Row - 1);
-        }
-        else if (HasFields)
-        {
-            IsSecondPage = false;
-            MoveTo(1);
-        }
-    }
-
-    /// <summary>▼ goes on without setting, from the first page of a sequence to EXPR (own choice).</summary>
-    public void MoveDown()
-    {
-        if (IsBeforeFields)
-        {
-            IsSecondPage = true;
-            MoveTo(Expression);
-        }
-        else if (!IsOnAction)
-        {
-            MoveTo(Row + 1);
-        }
-    }
-
-    /// <summary>enter on an item sets it and goes on.</summary>
-    public void Set()
-    {
-        Choice = Choice with { SetItem = Item };
-        if (!IsSecondPage)
-        {
-            List = Item;
-        }
-
-        MoveDown();
-    }
-
-    public void SetField(int field, Row text) => _fields[field] = text;
-
-    /// <summary>The second page of SUM LIST: the sum, and STORE with No and the eight variables (p. 41, 48).</summary>
-    public void ShowTotal(Ti30xResult total)
-    {
-        Total = total;
-        Choice = new SetupRow("", "STORE:", ["No", .. Symbol.Variables.Select(name => $"{name}")], 0);
-        IsSecondPage = true;
-        MoveTo(0);
-    }
-
-    /// <summary>The variable that STORE is set to; null for No.</summary>
-    public Symbol? Target => Total is not null && Choice.SetItem > 0 ? new Symbol(Choice.Items[Choice.SetItem]) : null;
-
-    private void MoveTo(int row)
-    {
-        Row = row;
-        Item = IsOnItems ? Choice.SetItem : 0;
-    }
+    protected override ImmutableArray<ImmutableArray<PageRow>> Pages { get; }
 
     /// <summary>
     /// The elements by their size, each in its exact form. Elements with the same 13 digits keep their order, also from large
@@ -183,16 +105,7 @@ internal sealed class ListOperation(ListOperationKind kind)
     /// </exception>
     public static IReadOnlyList<Ti30xResult> Sequence(IReadOnlyList<Row> fields, Func<Row, Value?, TermCount?, Ti30xResult> evaluate)
     {
-        foreach (var field in fields)
-        {
-            if (field.Descendants().Any(item => item is Symbol { Text: Symbol.Store }))
-            {
-                throw new Ti30xException(Ti30xError.Syntax);
-            }
-
-            Evaluator.CheckSyntax(field);
-        }
-
+        CheckFields(fields);
         var start = evaluate(fields[Start], null, null).Answer;
         var end = evaluate(fields[End], null, null).Answer;
         var step = evaluate(fields[StepSize], null, null).Answer;

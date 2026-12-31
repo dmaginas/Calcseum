@@ -50,6 +50,15 @@ public class SharedCaseTests
     /// <summary>The 7 rows of the table Examples of the guidebook for story 20, the chains of "then" together.</summary>
     private const int ExampleCasesOfStory20 = 2;
 
+    /// <summary>The 5 rows of the table Examples of the guidebook for story 19 are one chain of "then".</summary>
+    private const int ExampleCasesOfStory19 = 1;
+
+    /// <summary>
+    /// The cases for the table Values of story 19, one for each input, and further ones that fill a list; the group holds no
+    /// own choices.
+    /// </summary>
+    private const int ValueCasesOfStory19 = 30;
+
     [Theory]
     [MemberData(nameof(ReadCases))]
     public void ShowsTheScreensOfTheCases(string group, string source, string steps) =>
@@ -59,7 +68,7 @@ public class SharedCaseTests
         SharedCase.ReadAll(Cases).Select(row => new TheoryDataRow<string, string, string>(row.Group, row.Source, row.Steps));
 
     /// <summary>
-    /// INV-2: each case names its group and its source; the examples of the guidebook for the stories 1 to 3, 9 to 18, and 20 are
+    /// INV-2: each case names its group and its source; the examples of the guidebook for the stories 1 to 3 and 9 to 20 are
     /// all there.
     /// </summary>
     [Fact]
@@ -83,6 +92,8 @@ public class SharedCaseTests
         Assert.True(cases.Count(row => row.Group == "REQ-15 Examples of story 17") >= ExampleCasesOfStory17);
         Assert.True(cases.Count(row => row.Group == "REQ-16 Examples of story 18") >= ExampleCasesOfStory18);
         Assert.True(cases.Count(row => row.Group == "REQ-16 Examples of story 20") >= ExampleCasesOfStory20);
+        Assert.True(cases.Count(row => row.Group == "REQ-17 Examples") >= ExampleCasesOfStory19);
+        Assert.True(cases.Count(row => row.Group == "REQ-17 Values") >= ValueCasesOfStory19);
     }
 
     /// <summary>INV-2: a case without a source, or with another field missing or added, fails while the file is read.</summary>
