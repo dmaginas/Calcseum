@@ -201,16 +201,58 @@ refine = true
 [[entry]]
 id = 4
 type = "story"
-title = "Users make tables and use constants on a TI-30X Plus"
-description = "The function table, the stored operation, the constants, and the conversions work as the guidebook describes."
-verify = "The examples of the guidebook in the sections Table, Stored operation, Constants, and Conversions show their printed results."
-covers = ["REQ-18", "REQ-19", "REQ-22"]
+title = "Users make function tables on a TI-30X Plus"
+description = "The user defines f(x) and g(x), reads their values in a table and in an entry, and stores a regression into them."
+verify = "The examples of the guidebook on pages 40 and 50 to 52 show their printed tables."
+covers = ["REQ-15", "REQ-18"]
 invariants = ["INV-1", "INV-2", "INV-3"]
-after = [10, 17]
+after = [17, 20]
 hitl = false
 risk = "medium"
 refine = true
 notes = ["Regressions can be stored into f(x) or g(x) (pages 30 and 40); story 17 leaves this to this story."]
+
+[[entry]]
+id = 21
+type = "story"
+title = "Users repeat a stored operation on a TI-30X Plus"
+description = "2nd [set op] stores an operation, and 2nd [op] applies it and counts the iterations."
+verify = "The examples of the guidebook on pages 44 and 45 show their printed results."
+covers = ["REQ-19"]
+invariants = ["INV-1", "INV-2", "INV-3"]
+after = [10]
+hitl = false
+risk = "low"
+refine = true
+notes = ["Split off from story 4 on 2026-12-31."]
+
+[[entry]]
+id = 22
+type = "story"
+title = "Users take constants and convert units on a TI-30X Plus"
+description = "The menus put 20 physical constants and 40 conversions of units into an entry."
+verify = "The examples of the guidebook on pages 58 and 59 show their printed results, and each constant has its value of pages 55 and 56."
+covers = ["REQ-22"]
+invariants = ["INV-1", "INV-2", "INV-3"]
+after = [10]
+hitl = false
+risk = "low"
+refine = true
+notes = ["Split off from story 4 on 2026-12-31."]
+
+[[entry]]
+id = 23
+type = "story"
+title = "Users evaluate expressions for asked values on a TI-30X Plus"
+description = "2nd [expr-eval] takes an expression, asks for the values of its variables, stores them, and shows the result."
+verify = "The example of the guidebook on pages 54 and 55 shows its printed results."
+covers = ["REQ-33"]
+invariants = ["INV-1", "INV-2", "INV-3"]
+after = [10]
+hitl = false
+risk = "low"
+refine = true
+notes = ["Added on 2026-12-31: the guidebook describes it on page 54, and no story had it."]
 
 [[entry]]
 id = 5
@@ -233,7 +275,7 @@ description = "The calculator switches itself off after the time of the guideboo
 verify = "A variable and a list are there after a restart of the app; a damaged state gives a reset calculator; idle for the time of the guidebook, it is off and ON shows the old screen."
 covers = ["REQ-23", "REQ-24", "REQ-25"]
 invariants = ["INV-1", "INV-2", "INV-3", "INV-4"]
-after = [10, 11, 12, 16, 20]
+after = [4, 10, 11, 12, 16, 20, 21]
 hitl = false
 risk = "medium"
 refine = true
@@ -260,7 +302,7 @@ description = "The engine and the drawing are ported to calcseum-models, with th
 verify = "The shared cases pass in TypeScript; a person calculates a fraction and a regression on a computer and a phone, and finds a variable again after a reload."
 covers = ["REQ-31", "REQ-32"]
 invariants = ["INV-1", "INV-2", "INV-3", "INV-4"]
-after = [4, 5, 6, 7, 9, 13, 14, 15, 17, 18, 19, 20]
+after = [4, 5, 6, 7, 9, 13, 14, 15, 17, 18, 19, 20, 21, 22, 23]
 hitl = true
 risk = "medium"
 refine = true

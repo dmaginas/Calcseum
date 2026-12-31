@@ -63,6 +63,7 @@ The user calculates on the TI-30X Plus, in MathPrint and in Classic, with all fu
 - **REQ-30 — Package:** The package shall contain the plugin of the TI-30X Plus.
 - **REQ-31 — Web model:** WHEN the user chooses the TI-30X Plus in the web app, it shall run from `calcseum-models` with the behaviour of the desktop.
 - **REQ-32 — Same cases:** The C# and the TypeScript engine shall pass the same shared cases, and a check shall fail if the copies differ.
+- **REQ-33 — Expression evaluation:** WHEN the user evaluates an expression with 2nd [expr-eval], the TI-30X Plus shall ask for its variables and store the typed values.
 
 ## Story Coverage Matrix
 
@@ -83,11 +84,14 @@ The user calculates on the TI-30X Plus, in MathPrint and in Classic, with all fu
 | **S18** | Desktop: list formulas | REQ-16 (formulas) | INV-1, INV-2, INV-3 | none |
 | **S20** | Desktop: the menu OPS | REQ-16 (OPS) | INV-1, INV-2, INV-3 | none |
 | **S19** | Desktop: distributions | REQ-17 | INV-1, INV-2, INV-3 | none |
-| **S4** | Desktop: table, stored operation, constants, and conversions | REQ-18, REQ-19, REQ-22 | INV-1, INV-2, INV-3 | none |
+| **S4** | Desktop: the function table, and regressions stored into f(x) and g(x) | REQ-15 (RegEQ→), REQ-18 | INV-1, INV-2, INV-3 | none |
+| **S21** | Desktop: the stored operation | REQ-19 | INV-1, INV-2, INV-3 | none |
+| **S22** | Desktop: constants and conversions | REQ-22 | INV-1, INV-2, INV-3 | none |
+| **S23** | Desktop: expressions evaluated for asked values | REQ-33 | INV-1, INV-2, INV-3 | none |
 | **S5** | Desktop: number bases and complex numbers | REQ-20, REQ-21 | INV-1, INV-2, INV-3 | none |
 | **S6** | Desktop: power-off and the kept state | REQ-23, REQ-24, REQ-25 | INV-1, INV-2, INV-3, INV-4 | none |
 | **S7** | Desktop: look, computer keyboard, documents, and package | REQ-26, REQ-27, REQ-28, REQ-29, REQ-30 | INV-1, INV-4 | none |
-| **S8** | Web: the TI-30X Plus in `calcseum-models` with the kept state | REQ-31, REQ-32, and in the browser REQ-02 to REQ-27 | INV-1, INV-2, INV-3, INV-4 | none |
+| **S8** | Web: the TI-30X Plus in `calcseum-models` with the kept state | REQ-31, REQ-32, and in the browser REQ-02 to REQ-27 and REQ-33 | INV-1, INV-2, INV-3, INV-4 | none |
 
 ## Done when
 
@@ -125,6 +129,9 @@ The user calculates on the TI-30X Plus, in MathPrint and in Classic, with all fu
 - Decision: 2026-12-30, Story 9 is split in four, because the parts work on their own: angles (9), logarithms (13), the menus MATH and NUM (14), and probability (15). Story 9 comes first, because the angle unit is set but has no effect yet.
 - Decision: 2026-12-30, Story 3 is split in five, because the parts work on their own: the data editor (3), statistics (16), regressions (17), list formulas and OPS (18), and distributions (19). Storing a regression into f(x) moves to story 4, which adds f(x).
 - Decision: 2026-12-31, Story 18 is split in two, because the parts work on their own: list formulas (18) and the menu OPS (20), which follows directly.
+- Decision: 2026-12-31, Story 4 is split in three, because the parts work on their own: the function table (4), the stored operation (21), and constants and conversions (22).
+- Decision: 2026-12-31, The evaluation of expressions with 2nd [expr-eval] (p. 54) had no requirement and no story; it becomes REQ-33 and story 23.
+- Decision: 2026-12-31, The web version (story 8) stays the last story; the engine is ported once, when it is complete.
 - The user owns a TI-30X Plus MathPrint (stated on 2026-12-29). Its readings are the second source after the guidebook.
 - The guidebook shows the screen after most examples. Its pictures give a display of 192 × 72 dots. The keys come from a photo of the device, which stays out of the repository.
 - Assumption: Digits that neither the guidebook nor the device shows are calculated, and the behaviour document names each such case as an own calculation.

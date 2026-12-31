@@ -1,6 +1,6 @@
 # Behaviour of the TI-30X Plus MathPrint
 
-As of 2026-12-31. This document covers the stories 1 to 3 and 9 to 20; each later story adds its sections. The user owns a device. The owner takes no more readings since 2026-12-30; what no source shows is an own choice of the story that needs it.
+As of 2026-12-31. This document covers the stories 1 to 4 and 9 to 20; each later story adds its sections. The user owns a device. The owner takes no more readings since 2026-12-30; what no source shows is an own choice of the story that needs it.
 
 ## Sources, in the order of their rank
 
@@ -1442,6 +1442,85 @@ Further values, an own calculation with mpmath 1.3.0: with 400 digits, those of 
 | Poissonpdf | mu 1E-99, x 0, 1, 2 ; mu 225, x 0 ; mu 231, x 0 | 1, 1E-99, 0* ; 1.921947727824E-98 ; 0* |
 | Poissoncdf | mu 300, x 100, 300 ; mu 10000, x 10000, 8000 | 4.254024040891E-41, 0.5153487572629 ; 0.502659581219, 1.092967817875E-95 |
 | Poissoncdf | mu 5000, x 4000 ; mu 1000000 and 9E99, x 10000 | 6.96136428511E-49 ; 0* |
+
+## Keys of story 4
+
+| Key | Function |
+|---|---|
+| table | the menu FUNCTION TABLE (p. 49) |
+
+## Function table (p. 11, 30, 40, 49 to 52, 64)
+
+- table shows the menu FUNCTION TABLE with `1:Add/Edit Func`, `2:f(`, and `3:g(` (p. 49, 51).
+- 1 opens the page `f(x)=` with the text that is there; enter goes on to the page `g(x)=`, and enter there to TABLE SETUP (p. 50, 51). ▼ goes on too (p. 40). Each page has ↑ and ↓ at the right.
+- clear empties the text of a page and stays on it, also if it was empty before (p. 50: enter clear enter with an empty g(x)).
+- The functions stand in the large characters of an entry, in MathPrint if it is set. A long one is cut off with ▸ (p. 40).
+- TABLE SETUP has Start=, Step=, a row with Auto and `x = ?`, and CALC. At first it has 0, 1, and Auto (p. 50). It keeps what was set until the next change (p. 51: Auto must be chosen again after `x = ?`). A typed number replaces the text of a field (p. 51). ◀ ▶ choose in the third row, and enter sets and goes on (p. 51, 52).
+- Start is the first x of the table, Step the distance to the next one; it can be negative (p. 50). Auto calculates the rows from them. With `x = ?` (Ask-x) the user types each x; the table then has at most three rows, whose x can be typed over (p. 50).
+- enter on CALC shows the table: x, f(x), and g(x) as the heads of three columns, three rows, and below a line for the highlighted cell, `x=15`. A function without a text has no column (p. 50 to 52).
+- With `x = ?`, enter behind a typed x calculates its row and goes to the next one; behind the third x it stays there (p. 51).
+- ◂▸≈ on a value of the table changes its form (p. 49). clear goes back to TABLE SETUP (p. 50), 2nd [quit] to the home screen (p. 11, 51).
+- 2 and 3 of the menu type `f(` and `g(` into an entry, for example `f(8)` (p. 49, 51).
+- The table shows real numbers and works only in DEC; complex functions are evaluated only on the home screen (p. 50). This is the matter of story 5.
+- RegEQ→ stores the equation of a regression into f(x) or g(x) (p. 30, 40).
+
+| Message | Condition (p. 64) |
+|---|---|
+| Invalid / function | A function is evaluated that has no text |
+| Memory limit / reached | Two functions refer to each other, or a calculation is very long |
+
+### Measures of the function table (measured from the pictures of p. 40 and 50 to 52)
+
+Dots of the 192 × 72 of the display, the first one 0.
+
+- The pages of the functions use the grid of an entry: `f(x)=` takes the first five of the 16 places. ↑ and ↓ stand at the columns 185 to 190, ↑ from row 9 on, ↓ down to row 70. A long text has 13 places and then ▸ at the column 168; the place under ↑ stays empty.
+- TABLE SETUP uses the characters of the data editor. The title is inverted at the columns 0 to 88 in the rows 8 to 19. The rows of Start=, Step=, and Auto begin at 21, 34, and 47. Auto is inverted at the columns 0 to 34, `x = ?` at 65 to 98, both in the rows 47 to 58. CALC is inverted at the columns 160 to 191 in the rows 60 to 71. ↑ stands at the right of the title; there is no ↓.
+- The table has the lines of the data editor: upright ones at the columns 63 and 128, the one across in row 58. The heads begin at row 8, x at the column 25, f(x) at 80, and g(x) at 141. The three rows begin at 20, 32, and 44. A highlighted x is inverted at the columns 0 to 59. The status line has no marks L1 to L3.
+
+## Examples of the guidebook for story 4
+
+Default settings, no functions. "Setup" stands for TABLE SETUP.
+
+| Keys | Screen | Page |
+|---|---|---|
+| table 1 clear x ( 36 − x ) | f(x)=x(36-x), the cursor behind it | 50 |
+| then enter clear enter | Setup; Start=0; Step=1; [Auto] x = ?; CALC | 50 |
+| then 15 ▼ 3 ▼ ▼ | Setup; Start=15; Step=3; [Auto] x = ?; on CALC | 50 |
+| then enter | x, f(x): ›15, 315; 18, 324; 21, 315; x=15 | 50 |
+| table 1 clear 3600 − 450 x | f(x)=3600-450x | 51 |
+| then enter clear enter 0 ▼ 1 ▼ ▶ enter | Setup; Start=0; Step=1; Auto [x = ?]; on CALC | 51 |
+| then enter 2 enter 7 enter 8 enter | x, f(x): 2, 2700; 7, 450; ›8, 0; x=8 | 51 |
+| then 2nd [quit] table | FUNCTION TABLE; 1:Add/Edit Func; 2:f(; 3:g( | 51 |
+| then 2 8 ) enter | f(8), result 0 | 51 |
+| then table 1 clear (−) 2 x + 5 | f(x)=-2x+5 | 51 |
+| then enter clear x − 4 | g(x)=x-4 | 51 |
+| then enter 2 enter 1 enter ◀ enter | Setup; Start=2; Step=1; [Auto] x = ?; on CALC | 52 |
+| then enter ▼ | x, f(x), g(x): 2, 1, -2; ›3, -1, -1; 4, -3, 0; x=3 | 52 |
+| ExpReg of p. 40 with RegEQ→ f(x), enter on CALC; table 1 | f(x)=9.8752598▸ | 40 |
+| then enter ▼ 0 enter 1 enter | Setup; Start=0; Step=1; [Auto] x = ?, not on CALC | 40 |
+| then enter enter | x, f(x): ›0, 9.87526; 1, 14.81122; 2, 22.21432; x=0 | 40 |
+
+- p. 51 prints one enter more behind `x = ?` than its picture shows: it presses CALC. The picture of the menu there shows 2 chosen, although no ▼ is printed; the menu opens on 1, as all others.
+- The values 2 and 7 on p. 51 are read from the picture; the text only says that estimates are typed.
+
+## Own choices of story 4
+
+What no source shows, story 4 chose as follows. A test that relies on one names it as `Own choice`.
+
+- **Menu:** it works as RECALL VAR: ▲ and ▼ stop at its ends, a number takes its item at once, clear goes back, 2nd [quit] goes to the home screen. It opens on 1 from the home screen and from the history.
+- **Where f( and g( can be typed:** also in a cell and a formula of the data editor, in a field of OPS and DISTR, in the functions, in Start and Step, and in an x of the table. 1:Add/Edit Func leaves the data editor as mode does, but does nothing on a page of OPS or DISTR. The unfinished entry of the home screen waits.
+- **Pages of the functions:** a page opens with the cursor at the start of its text, which can be changed as an entry; a function keeps its text as typed when the page is left with enter, ▲, ▼, 2nd [quit], or the menu. ▲ and ▼ first move inside a template; ▲ on f(x) does nothing. clear never leaves the page. In CLASSIC the keys type the symbols of Classic; a text keeps the form in which it was typed. An operator at the start puts `ans` before it, as in an entry. mode, data, and 2nd [stat-reg/distr] do nothing on these pages, in TABLE SETUP, and in the table.
+- **TABLE SETUP:** it opens on Start. The fields work as those of SEQUENCE FILL, in the symbols of Classic. A line under Auto or `x = ?` shows the chosen place, as in the statistics. ▲ on Start goes back to g(x). clear empties a field; on an empty field, in the third row, and on CALC it goes to the home screen. The page keeps its texts and its choice until a reset.
+- **x of a function:** x is the number in the parentheses or in the table; the variable x keeps its value. The other variables, `ans`, rand, and the angle unit count as they are at that moment.
+- **Value of f( and g(:** as if the text stood there in parentheses, with x in it: exact values stay exact, and a decimal number in the text makes the result decimal. f( takes one argument, otherwise Argument is shown. f(f(2)) and f(g(2)) can be typed, and f(x) can use g(. → and a conversion in a function give Syntax.
+- **Order of the errors at CALC:** Invalid function, if both functions are empty; Syntax in f(x), in g(x), and, with Auto, in Start and Step; Invalid function, if one uses an empty function; Memory limit, if they use themselves or each other in a circle; with Auto, the other errors of Start and Step, and `Step size must not be 0.` clear goes back to TABLE SETUP. In an entry, the same messages apply when f( is evaluated. A calculation that is too long gives Break, as in story 14.
+- **A value that cannot be calculated:** its cell and its line show `Error`; the others stay, for example 1÷x at 0.
+- **Table with Auto:** x is Start + k × Step by the rules of + and ×. ▲ and ▼ highlight a row and move on beyond the three rows without an end, also above Start; where x leaves the range of the calculator, they do nothing. Digits and other keys do nothing.
+- **Table with `x = ?`:** it always opens with three empty rows, on the first one. The line below works as that of a cell of the data editor: ▼, ▲, and enter take an x over, enter opens it, delete removes the row's x and values. An x that cannot be calculated shows its error, and clear goes back to the line. clear empties the line first; on an empty line or a highlighted cell it goes back to TABLE SETUP.
+- **Columns:** ◀ and ▶ go to the values of the row; the line below then shows `f(x)=315` with up to 10 digits. Nothing can be typed there. If only g(x) has a text, it stands in the second column. A cell shows its value as one of the data editor. ◂▸≈ changes one value or x; a row keeps its values and forms while the table is open.
+- **RegEQ→:** the equation is stored when StatVars appears, and replaces the text of the function; if the regression fails, the function stays. It is typed with its coefficients of 13 digits, in the form of the set mode: `a*b^x`, `a*x^b`, `a*e^(b*x)`, `a+b*ln(x)`, `a/x+b`, `a*x+b`, `a*x`, and the polynomials with x² and x³. A negative coefficient behind + gives −; 0 and 1 are written too.
+- **History:** the table changes neither `ans` nor the history. 2nd [reset] 2 clears both functions and sets TABLE SETUP to 0, 1, and Auto.
+- **Text form:** `<f(x)=x(36-x) ↑↓>`, `<TABLE SETUP ↑; ›Start=15; Step=3; [Auto] x = ?; CALC>`, and for the table its heads, its three rows with `|` between the columns, and the line below: `<x|f(x)|; ›15|315|; 18|324|; 21|315|; x=15>`.
 
 ## Readings of the device
 
