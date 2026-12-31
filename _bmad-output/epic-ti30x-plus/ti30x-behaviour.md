@@ -1,6 +1,6 @@
 # Behaviour of the TI-30X Plus MathPrint
 
-As of 2026-12-31. This document covers the stories 1 to 3, 9 to 18, and 20; each later story adds its sections. The user owns a device. The owner takes no more readings since 2026-12-30; what no source shows is an own choice of the story that needs it.
+As of 2026-12-31. This document covers the stories 1 to 3 and 9 to 20; each later story adds its sections. The user owns a device. The owner takes no more readings since 2026-12-30; what no source shows is an own choice of the story that needs it.
 
 ## Sources, in the order of their rank
 
@@ -1301,6 +1301,107 @@ The build added:
 - **A long sum:** if it has an exponent, … stands before the exponent, which stays visible: `3.333333…E-21`. If only zeros of another number would stay, it takes an exponent, as in StatVars: `-6.5E-10`.
 - **Drawing:** a row of items has its label 4 dots before the first item. The names START x and END x end at the colons, whose places begin at the column 67. A field has the columns 72 to 183. The last row of page 1 has a line under it when it is chosen. SORT and CALC are inverted at the columns 160 to 191. ≤ and … are drawn in our own font.
 - **Text form:** `›` before the name of a field shows that it is chosen: `›START x:1`.
+
+## Keys of story 19
+
+No new key. The items of the tab DISTR of 2nd [stat-reg/distr] get their function (p. 32).
+
+## Distributions (p. 11, 32, 33, 41, 62 to 65)
+
+- 2nd [stat-reg/distr] ▶ opens DISTR with seven functions (p. 32).
+
+| Item | Gives | Default values (p. 32, 33) |
+|---|---|---|
+| Normalpdf | density of the normal distribution at x: e^(−(x−μ)²/(2σ²)) / (√(2π)·σ) | mu 0, sigma 1 |
+| Normalcdf | probability between LOWERbnd and UPPERbnd | mu 0, sigma 1, LOWERbnd −1E99, UPPERbnd 1E99 |
+| invNormal | x whose area at its left is given | area 1, mu 0, sigma 1 |
+| Binomialpdf | probability of exactly x successes in n trials: C(n, x)·p^x·(1−p)^(n−x) | none named |
+| Binomialcdf | probability of at most x successes | none named |
+| Poissonpdf | probability of x events: e^(−μ)·μ^x / x! | mu 1 |
+| Poissoncdf | probability of at most x events | mu 1 |
+
+- −1E99 to 1E99 stands for minus infinity to infinity (p. 32).
+- x of a Binomial function is one value (SINGLE), a list (LIST), or all values from 0 to n (ALL); a Poisson function has SINGLE and LIST (p. 33).
+- p. 33 describes the cdf with "for exactly x successes"; its name, cumulated probability, and its list of all cumulated probabilities show that it adds the values from 0 to x.
+- Binomialpdf shows its name and `x: SINGLE LIST ALL`, with ↑ and ↓ at the right. ▶ sets the next item at once, before enter. enter goes to the next page with the title Binomialpdf LIST and the fields TRIALS=n= and p(SUCCESS)=, and enter behind the second field to the last page with xLIST, SAVE TO, and CALC. xLIST opens with L1 and SAVE TO with L2. enter on CALC fills the list and shows the data editor on L1(1) (p. 41).
+- Results of distributions can be stored in variables (p. 11).
+
+| Message | Condition (p. 62 to 65) |
+|---|---|
+| Bounds: / Enter / LOWER≤UPPER | LOWERbnd is larger than UPPERbnd |
+| Enter 0≤area≤1 | The area of invNormal is outside |
+| Enter sigma>0 | sigma is 0 or negative |
+| Input must be / non-negative / Integer | TRIALS or x is not a whole number of 0 or more |
+| Mean: / Enter mu>0 | mu of a Poisson function is 0 or negative |
+| Probability: / Enter 0≤p≤1 | p is outside |
+| TRIALS: / Enter 0≤n≤49 | n is more than 49 with ALL |
+
+### Measures of the distributions (measured from the pictures of p. 41)
+
+As those of OPS.
+
+- The title is inverted from the column 0 in the rows 8 to 19; `Binomialpdf` covers 84 dots and `Binomialpdf LIST` 124. i and l are narrower than the other characters there.
+- `x:` stands at the column 0 in the row 21. SINGLE begins at 23, LIST is inverted at the columns 79 to 110, and ALL begins at 119. A blank takes 8 dots there.
+- The fields begin at the column 0 in the rows 21 and 34, and the typed value follows the equals sign without a space.
+- xLIST begins at the column 17 in the row 21, SAVE TO at 1 in the row 34. Their lists are inverted at the columns 70, 94, and 118 over 16 dots.
+- CALC is inverted at the columns 160 to 191 in the rows 60 to 71.
+
+## Examples of the guidebook for story 19
+
+Default settings, empty lists. Then the example goes on with the sum of L2 in story 20: 0.0758915335… in t.
+
+| Keys | Screen | Page |
+|---|---|---|
+| L1 = 3, 6, 9: 2nd [stat-reg/distr] ▶ ▼ ▼ ▼ | STAT-REG [DISTR]; 2↑Normalcdf; 3:invNormal; ›4↓Binomialpdf | 41 |
+| then enter ▶ | Binomialpdf; x: SINGLE [LIST] ALL | 41 |
+| then enter 20 ▼ 0.6 | Binomialpdf LIST; TRIALS=n=20; p(SUCCESS)=0.6 with the cursor behind it | 41 |
+| then enter ▼ ▼ | xLIST: [L1] L2 L3; SAVE TO: L1 [L2] L3; on CALC | 41 |
+| then enter | L1: ›3, 6, 9; L2: 4.230E-5, 0.004854, 0.070995; L1(1)=3 | 41 |
+
+### Values of an own calculation
+
+Calculated with 60 digits and rounded to 13.
+
+| Function | Input | Value |
+|---|---|---|
+| Normalpdf | x 1 ; x 0 ; x 105, mu 100, sigma 15 | 0.2419707245191 ; 0.3989422804014 ; 0.0251588818462 |
+| Normalcdf | −1 to 1 ; 90 to 120, mu 100, sigma 15 ; the default values | 0.6826894921371 ; 0.6562962427272 ; 1 |
+| Normalcdf | 10 to 1E99 ; 9 to 10 | 7.619853024161E-24 ; 1.128512207424E-19 |
+| invNormal | area 0.975 ; 0.5 ; 0.9, mu 100, sigma 15 ; 1E-20 | 1.95996398454 ; 0 ; 119.2232734832 ; −9.262340089798 |
+| Binomialpdf | n 20, p 0.6, x 3, 6, 9 | 4.230370987868E-5, 0.004854350708579, 0.07099487911296 |
+| Binomialcdf | n 20, p 0.6, x 3, 6, 9 | 4.734497069203E-5, 0.006465875352035, 0.1275212461472 |
+| Binomialpdf | n 4, p 0.5, ALL | 0.0625, 0.25, 0.375, 0.25, 0.0625 |
+| Binomialcdf | n 4, p 0.5, ALL | 0.0625, 0.3125, 0.6875, 0.9375, 1 |
+| Binomialpdf | n 1000, p 0.5, x 500 | 0.02522501817836 |
+| Poissonpdf | mu 1, x 0 ; mu 2.5, x 3 ; mu 300, x 300 | 0.3678794411714 ; 0.2137630172497 ; 0.02302654614919 |
+| Poissoncdf | mu 2.5, x 3 ; mu 3, x 0, 1, 2 | 0.7575761331331 ; 0.04978706836786, 0.1991482734715, 0.4231900811268 |
+
+## Own choices of story 19
+
+What no source shows, story 19 chose as follows. A test that relies on one names it as `Own choice`.
+
+- **Pages:** the fields stand in the order of the guidebook, and each page but the last has ↓. The title of a Binomial or Poisson function has the chosen SINGLE, LIST, or ALL behind it from the second page on.
+
+| Function | Pages |
+|---|---|
+| Normalpdf | x=, mu=, sigma=, CALC |
+| Normalcdf | mu=, sigma= ; LOWERbnd=, UPPERbnd=, CALC |
+| invNormal | area=, mu=, sigma=, CALC |
+| Binomialpdf, Binomialcdf | x: SINGLE LIST ALL ; TRIALS=n=, p(SUCCESS)= ; then x= with SINGLE, xLIST and SAVE TO with LIST, SAVE TO with ALL, and CALC |
+| Poissonpdf, Poissoncdf | x: SINGLE LIST ; mu= ; then x= with SINGLE, xLIST and SAVE TO with LIST, and CALC |
+
+- **Moving:** enter and ▼ go down, and from the last row of a page to the next page; ▲ goes up, and from the first row to the last row of the page before. On the first row of the first page, ▲ does nothing. In the row x:, ◀ and ▶ set the item at once (p. 41); in xLIST and SAVE TO, a line shows the chosen place and enter sets it, as in the statistics.
+- **Opening:** each item of DISTR always opens with its default values, SINGLE, L1 for xLIST, and L2 for SAVE TO, also with ALL. A field without a default value in the guidebook opens empty.
+- **Fields:** they work as those of SEQUENCE FILL (story 20), also with the menus, the multi-tap keys, and clear. A variable has its stored value. An empty field and `→` give Syntax at CALC.
+- **Leaving:** clear, after it has emptied a field, and 2nd [quit] go to the home screen, whose unfinished entry waited, as in the statistics. mode, data, and 2nd [stat-reg/distr] do nothing on the pages.
+- **One value:** CALC with SINGLE and of a normal function shows a page as that of SUM LIST: the title, VALUE= with all of its 13 digits, STORE with No and the eight variables, and DONE. DONE stores the value, if No is not set, and goes to the home screen.
+- **A list:** LIST and ALL replace the list of SAVE TO as one change, which the dependent lists follow (story 18), and show the editor on L1(1), whichever list was filled (p. 41). SAVE TO can be the list of xLIST. ALL puts the value for x = 0 into the first element.
+- **Values:** always decimal numbers, calculated without loss and rounded once to 13 digits, also far out in a tail. One below 1E-99 is 0. `ans`, the history, and StatVars do not change.
+- **Ends of the normal distribution:** a bound of −1E99 or less is minus infinity and one of 1E99 or more infinity. invNormal gives −1E99 for the area 0 and 1E99 for the area 1, whatever mu and sigma are.
+- **Ends of the discrete distributions:** x larger than n gives 0 for the pdf and 1 for the cdf. With p = 0 or p = 1, all of the probability lies on 0 or n; 0⁰ counts as 1 there.
+- **Order of the errors:** Formula, if the list of SAVE TO has a formula; Syntax in any field; other errors of the fields; the conditions of the table of messages for the fields, in the order of the pages; List Dimension for an empty xLIST; a wrong x in the list. The bounds are compared after sigma. If anything fails, all lists stay. clear then goes back to the page with all of its texts.
+- **Large numbers:** with SINGLE and LIST, TRIALS can be more than 49. If TRIALS of a Binomial function or x of a Poisson function is more than 10,000, Break is shown.
+- **Text form:** `<Binomialpdf ↑; x: SINGLE ›[LIST] ALL ↓>`, `<Binomialpdf LIST ↑; TRIALS=n=20; ›p(SUCCESS)=0.6 ↓>`, `<Binomialpdf LIST ↑; xLIST: [L1] L2 L3; SAVE TO: L1 [L2] L3; ›CALC>`, `<Normalpdf ↑; VALUE=0.2419707245191; STORE: ›[No] x y z t a b c d; DONE>`.
 
 ## Readings of the device
 
