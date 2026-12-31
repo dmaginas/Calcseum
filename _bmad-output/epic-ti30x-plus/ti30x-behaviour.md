@@ -1522,6 +1522,76 @@ What no source shows, story 4 chose as follows. A test that relies on one names 
 - **History:** the table changes neither `ans` nor the history. 2nd [reset] 2 clears both functions and sets TABLE SETUP to 0, 1, and Auto.
 - **Text form:** `<f(x)=x(36-x) ↑↓>`, `<TABLE SETUP ↑; ›Start=15; Step=3; [Auto] x = ?; CALC>`, and for the table its heads, its three rows with `|` between the columns, and the line below: `<x|f(x)|; ›15|315|; 18|324|; 21|315|; x=15>`.
 
+## Keys of story 21
+
+| Key | Function |
+|---|---|
+| 2nd [set op] | the page `op=` for the stored operation (p. 44) |
+| 2nd [op] | applies the stored operation (p. 44) |
+
+## Stored operation (p. 11, 44, 45, 64, 65)
+
+- 2nd [set op] opens the page `op=`. The user types any combination of numbers, operators, and values, and enter stores it (p. 44).
+- While the page is empty, two lines at its bottom say `Enter operation.` and `Set op:[enter]`. ↓ stands at the right of the last line, also behind a text; there is no ↑ (p. 44, 45).
+- An operator at the start of the page gets no `ans` before it: `op=*2+3`, `op=²`, `op=+35` (p. 44, 45).
+- A stored operation is there again when the page opens; clear removes it (p. 44, 45).
+- enter shows `Operation set!`, `[2nd][op] pastes`, and `to Home Screen.` Any key goes on (p. 65), and the key works at once: the 4 of `4 2nd [op]` directly after enter is in the entry (p. 44).
+- 2nd [op] applies the operation to the entry, or on an empty line to the last result, and evaluates it without enter (p. 44). The last result stands in the line as its number, not as `ans`: `11*2+3` (p. 44).
+- The counter `n=1` stands before the result. It goes up by one if 2nd [op] follows directly on a result of 2nd [op], and starts again at 1 with a typed entry: `20²` has `n=1` after `5²` (p. 44, 45).
+- Four such lines fill the screen; no empty line for the entry stands below them (p. 45).
+- 2nd [reset] 2 clears the stored operation (p. 11).
+
+| Message | Condition |
+|---|---|
+| [2nd][set op]: / Operation / is not defined. | 2nd [op] is pressed and no operation is stored (p. 64, 65) |
+
+### Measures of the stored operation (measured from the pictures of p. 44 and 45)
+
+Dots of the 192 × 72 of the display, the first one 0.
+
+- The page uses the grid of an entry: `op=` takes the first three of the 16 places of the first line. `Enter operation.` stands in the third line and `Set op:[enter]` in the fourth, both from the first place on. ↓ stands at the columns 185 to 190 down to row 70, as on the pages of the functions.
+- `Operation set!` is centred in the first line. The two other lines are centred too and begin at the rows 32 and 48, so half a line stays free above them. They use the characters of an entry.
+- The counter uses the characters of the data editor, 8 dots wide. One place of 12 dots stays free between it and the result: with a result of two digits, `n=1` takes the columns 132 to 155. Its characters end in the same row as those of the result.
+
+## Examples of the guidebook for story 21
+
+Default settings, no stored operation, an empty history. `n=1 11` stands for the counter and the result.
+
+| Keys | Screen | Page |
+|---|---|---|
+| 2nd [set op] | op=; Enter operation.; Set op:[enter] ↓ | 44 |
+| then × 2 + 3 | op=*2+3 ↓ | 44 |
+| then enter | Operation set!; [2nd][op] pastes; to Home Screen. | 44 |
+| then 4 2nd [op] | 4*2+3, n=1 11 | 44 |
+| then 2nd [op] | below it 11*2+3, n=2 25 | 44 |
+| then 2nd [op] | below it 25*2+3, n=3 53 | 45 |
+| then clear 2nd [set op] clear x² | op=² ↓ | 45 |
+| then enter 5 2nd [op] 20 2nd [op] | 5², n=1 25; 20², n=1 400 | 45 |
+| then 2nd [set op] clear + 35 | op=+35, the cursor behind it ↓ | 45 |
+| then enter 0 2nd [op] 2nd [op] 2nd [op] 2nd [op] | 0+35, n=1 35; 35+35, n=2 70; 70+35, n=3 105; 105+35, n=4 140 | 45 |
+| then 2nd [op] 2nd [op] 2nd [op] 2nd [op] | 140+35, n=5 175; 175+35, n=6 210; 210+35, n=7 245; 245+35, n=8 280 | 45 |
+
+- On p. 45, enter is printed behind x² and behind + 35, although the pictures beside them show the page before enter.
+
+## Own choices of story 21
+
+What no source shows, story 21 chose as follows. A test that relies on one names it as `Own choice`.
+
+- **Where the keys work:** on the home screen and in the history, which they leave. In the data editor, on the pages, in the table, and in menus, both do nothing. The unfinished entry of the home screen waits while the page `op=` is open.
+- **Page:** it opens with the cursor at the start of the text, as the pages of the functions, and edits as an entry. No key puts `ans` first there, also not x□, 1/x, !, and sto→. In CLASSIC the keys type the symbols of Classic; the text keeps the form in which it was typed. ▼ works as enter, but first moves inside a template. clear empties the page and never leaves it. The menus math, RANDOM, FUNCTION TABLE with `f(` and `g(`, and RECALL VAR type into it; 1:Add/Edit Func, mode, data, and 2nd [stat-reg/distr] do nothing. A text that is wider than the line is shown as on the pages of the functions.
+- **Storing:** only enter and ▼ store. 2nd [quit] goes to the home screen and keeps the operation of before. enter on the empty page removes the operation and goes to the home screen without a message.
+- **No check:** the page takes every text. A wrong one gives its error when it is applied, for example Syntax for `*2+`.
+- **Operation set!:** enter, clear, and 2nd [quit] only close it; every other key works as on the home screen, also 2nd and ▲.
+- **Applying to an entry:** the text comes behind the end of the whole entry, wherever the cursor stands, and without parentheses: 4 + 5 2nd [op] with `*2+3` gives 4+5*2+3 = 17. Two numbers beside each other become one: 4 2nd [op] with `2` evaluates 42.
+- **Applying to the last result:** the line shows the result as it was shown, but the calculation uses the full value of `ans`: after 2÷3 with 0.666666667, `*3` gives 2. Before the first result, it is 0. A negative result gets the sign of an entry. The result gets parentheses only where the text behind it would change its value: (-5)², (1+√2)*2, and (11)2 for a text that starts with a digit or the point.
+- **Same as enter:** the line goes into the history and sets `ans` as an evaluated entry does. The text can hold `ans`, rand, variables, `→` and a conversion at its end, and `f(`; → stores each time. Templates come in one line if CLASSIC is set.
+- **Counter:** it goes up only if the line is empty and the newest line of the history came from 2nd [op]. So enter, ◂▸≈, and a newly stored operation start it again at 1; clear, the cursor keys, menus, and a change of the mode do not. A line in the history keeps its counter. It has no upper end.
+- **Room:** counter, free place, and result count together as the result for the section Room for a result; without two free places behind the entry, they stand in the next line. If they are wider than a line, the counter is not shown, but counts on.
+- **Empty line:** directly after 2nd [op], no empty line and no cursor are shown, whatever the number of lines; the next key that changes the entry shows them again. After clear has cleared the screen, the empty line is there.
+- **History:** the mark covers the entry or the result, not the counter. A pasted entry has no counter and holds the shown digits of the last result; so does enter on the empty line, which evaluates the line again.
+- **Errors:** after an error, clear shows the whole entry with the text of the operation, and with `ans` in the place of the last result. If this entry is then evaluated with enter, it gets no counter. A line that gets too long shows Expression is too long; after it and after `is not defined.`, clear shows the entry as it was.
+- **Text form:** `<op=*2+3 ↓>`, `<op=; ; Enter operation.; Set op:[enter] ↓>`, `<Operation set!; [2nd][op] pastes; to Home Screen.>`, and for a line with its counter `[4*2+3|n=1 11]`.
+
 ## Readings of the device
 
 Each reading starts with clear and the default settings. Until a reading is entered here, no test may state its result. All readings for story 1 were entered on 2026-12-29; those for story 2 also on 2026-12-29. D27 to D32 for story 10 were entered on 2026-12-29; the owner ended the readings there, and what they leave open is an own choice of story 10. On 2026-12-30, the owner decided to take no more readings at all: later stories rest on the guidebook and on own choices.
