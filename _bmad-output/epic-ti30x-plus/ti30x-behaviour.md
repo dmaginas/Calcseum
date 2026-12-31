@@ -7,6 +7,7 @@ As of 2026-12-31. This document covers the stories 1 to 4 and 9 to 21; each late
 1. **Guidebook:** Texas Instruments, *Wissenschaftlicher Schulrechner TI-30X Plus MathPrint™ Handbuch*, software 1.0, May 2018 (German, 72 PDF pages; a copy of the user, not in the repository). Page numbers here are the printed ones; the PDF page is 4 higher. The guidebook shows the screen after most examples.
 2. **Device:** the TI-30X Plus MathPrint of the user. A reading names its number, for example D3, and its date.
 3. **Own calculation:** only for digits that no other source shows, calculated with far more than 13 digits and rounded as the section Digits states.
+4. **Standard:** NIST Special Publication 811, Appendix B.8, for the factors of the conversions of units, which the guidebook does not name: <https://www.nist.gov/pml/special-publication-811/nist-guide-si-appendix-b-conversion-factors/nist-guide-si-appendix-b8> (read on 2026-12-31).
 
 The guidebook warns that the real screen can differ slightly from its pictures (p. 7). If the device differs, the reading applies and is noted here.
 
@@ -1603,6 +1604,135 @@ The build added:
 - **Empty line:** if ▲ marks a result, the empty line is there again, and the screen moves up by it. A removed operation or a visit to a menu does not bring it back.
 - **Error message:** `is not defined.` ends insert and puts the cursor at the end of the entry, as every error does.
 - **Characters:** [ and ] are drawn in our own font.
+
+## Keys of story 22
+
+| Key | Function |
+|---|---|
+| 2nd [constants] | menu with the tabs NAMES and UNITS (p. 55) |
+| 2nd [convert] | menu CONVERSIONS (p. 56) |
+
+## Constants (p. 55, 56, 63)
+
+- 2nd [constants] shows a menu with the tabs NAMES and UNITS, NAMES open. ◀ and ▶ change the tab, ▲ and ▼ go through the list. Both tabs hold the same 20 constants in the same order: NAMES shows the sign and a short name, UNITS the sign and the unit (p. 55).
+- The first three items are `1:c Speed Light`, `2:g GravityAccel`, `3↓h Planck Const`, with the units `m/s`, `m/s²`, `J s` (p. 55).
+- A constant is shown rounded, but calculated with the value of the table (p. 55).
+- If an entry gets too long by a constant, Expression is too long is shown (p. 63).
+
+The columns Sign and Value come from p. 55 and 56. The names and units of the first three are those of the picture; all others are an own choice. Result is what enter shows for the constant alone.
+
+| Item | Sign | NAMES | UNITS | Value | Result |
+|---|---|---|---|---|---|
+| 1 | c | Speed Light | m/s | 299792458 | 299792458 |
+| 2 | g | GravityAccel | m/s² | 9.80665 | 9.80665 |
+| 3 | h | Planck Const | J s | 6.626070040E-34 | 6.62607004E-34 |
+| 4 | NA | Avogadro Num | 1/mol | 6.022140857E23 | 6.022140857E23 |
+| 5 | R | Gas Constant | J/(mol K) | 8.3144598 | 8.3144598 |
+| 6 | me | ElectronMass | kg | 9.10938356E-31 | 9.10938356E-31 |
+| 7 | mp | Proton Mass | kg | 1.672621898E-27 | 1.672621898E-27 |
+| 8 | mn | Neutron Mass | kg | 1.674927471E-27 | 1.674927471E-27 |
+| 9 | mµ | Muon Mass | kg | 1.883531594E-28 | 1.883531594E-28 |
+| | G | Gravitation | m³/(kg s²) | 6.67408E-11 | 6.67408E-11 |
+| | F | Faraday | C/mol | 96485.33289 | 96485.33289 |
+| | a0 | Bohr Radius | m | 5.2917721067E-11 | 5.291772107E-11 |
+| | re | Electron Rad | m | 2.8179403227E-15 | 2.817940323E-15 |
+| | k | Boltzmann | J/K | 1.38064852E-23 | 1.38064852E-23 |
+| | e | Elem Charge | C | 1.6021766208E-19 | 1.602176621E-19 |
+| | u | Atomic Mass | kg | 1.66053904E-27 | 1.66053904E-27 |
+| | atm | Atmosphere | Pa | 101325 | 101325 |
+| | ε0 | Permittivity | F/m | 8.85418781762E-12 | 8.854187818E-12 |
+| | µ0 | Permeability | N/A² | 1.256637061436E-6 | 0.000001257 |
+| | Cc | Coulomb | m/F | 8.987551787368E9 | 8987551787 |
+
+## Conversions of units (p. 10, 56 to 59)
+
+- 2nd [convert] shows the menu CONVERSIONS. The numbers 1 to 5, or ▲ and ▼ with enter, open one of five pages (p. 56): 2 opens Temperature, ▼ ▼ enter Speed, Length, and ▼ ▼ ▼ ▼ enter Power, Energy (p. 58, 59). So Pressure is 4, although p. 58 lists it last.
+- A page has its title inverted and its conversions in two columns, on each row a pair of both directions. ◀, ▶, ▲, and ▼ choose, and enter puts the conversion behind the entry; a second enter evaluates it (p. 58, 59). ↑ stands at the right of the title.
+- A conversion stands at the end of the entry and converts the value of the whole entry. It can be stored into a variable (p. 10, 56): →v follows it.
+- A free place stands before the units: `(⁻22) °F▸°C` (p. 58, 59). The guidebook asks for parentheses around negative numbers and expressions (p. 58).
+- The result is a decimal number: 60 km/h gives `16.66666667`, not 50 over 3 (p. 59).
+- The screen writes `km/h` (p. 58, 59), where the table of p. 57 has km/hr.
+
+| Page | Pairs, each in both directions |
+|---|---|
+| 1:English-Metric | in cm; ft m; yd m; mile km; acre m²; gal US L; gal UK L; oz gm; lb kg |
+| 2:Temperature | °F °C; °C K |
+| 3:Speed, Length | km/h m/s; LitYr m; pc m; Ang m |
+| 4:Pressure | atm Pa; mmHg Pa |
+| 5:Power, Energy | J kWh; J cal; hp kW |
+
+### Values of the conversions
+
+The guidebook names no factor. They come from NIST SP 811, Appendix B, with all digits of the definitions behind its rounded values. Four are an own choice among several: cal is that of the International Table and not the thermochemical one of 4.184 J; hp is the mechanical one of 550 ft·lbf/s; mmHg is the conventional one; and acre is 4840 square yards of the yard above, 4046.8564224 m², where NIST names that of the older survey foot, 4046.873 m². The results are an own calculation, rounded to 13 digits.
+
+| Unit | Value | 1 forward | 1 back |
+|---|---|---|---|
+| in ▸ cm | 2.54 | 2.54 | 0.393700787 |
+| ft ▸ m | 0.3048 | 0.3048 | 3.280839895 |
+| yd ▸ m | 0.9144 | 0.9144 | 1.093613298 |
+| mile ▸ km | 1.609344 | 1.609344 | 0.621371192 |
+| acre ▸ m² | 4046.8564224 | 4046.856422 | 0.000247105 |
+| gal US ▸ L | 3.785411784 | 3.785411784 | 0.264172052 |
+| gal UK ▸ L | 4.54609 | 4.54609 | 0.219969248 |
+| oz ▸ gm | 28.349523125 | 28.34952313 | 0.035273962 |
+| lb ▸ kg | 0.45359237 | 0.45359237 | 2.204622622 |
+| km/h ▸ m/s | 1/3.6 | 0.277777778 | 3.6 |
+| LitYr ▸ m | 9460730472580800 | 9.460730473E15 | 1.057000834E-16 |
+| pc ▸ m | 648000/π × 149597870700 | 3.085677581E16 | 3.240779289E-17 |
+| Ang ▸ m | 1E-10 | 1E-10 | 1E10 |
+| atm ▸ Pa | 101325 | 101325 | 0.000009869 |
+| mmHg ▸ Pa | 133.322387415 | 133.3223874 | 0.007500616 |
+| J ▸ kWh | 1/3600000 | 0.000000278 | 3600000 |
+| J ▸ cal | 1/4.1868 | 0.238845897 | 4.1868 |
+| hp ▸ kW | 0.45359237 × 9.80665 × 0.3048 × 0.55 | 0.745699872 | 1.34102209 |
+
+| Temperature | Formula | 100 gives |
+|---|---|---|
+| °F ▸ °C | (x − 32) × 5/9 | 37.77777778 |
+| °C ▸ °F | x × 9/5 + 32 | 212 |
+| °C ▸ K | x + 273.15 | 373.15 |
+| K ▸ °C | x − 273.15 | -173.15 |
+
+### Measures of the constants and conversions (measured from the pictures of p. 55, 58, and 59)
+
+Dots of the 192 × 72 of the display, the first one 0.
+
+- The menu of the constants uses the grid of the menu math. The sign of a constant stands behind the number in the characters of the data editor, 8 dots wide, from the column 24 on; its characters end in the row of the others. Three of them fill the two places up to the column 48, where the name or the unit begins in the characters of an entry. So a name has at most 12 characters.
+- A page of the conversions uses the characters of the data editor. Its title is inverted from the column 0, in the rows 8 to 19. The rows of the conversions begin at 20, 32, 44, and 56, 12 dots each.
+- The left column begins at the dot 9, the right one at 119; the highlight begins one place before the text and ends one behind it. `K▸°C` stands one place further right, at 128. ↑ stands at the right of the title, at the columns 185 to 190.
+- In an entry, the units and ▸ use the characters of the entry, one place each.
+
+## Examples of the guidebook for story 22
+
+Default settings, an empty history.
+
+| Keys | Screen | Page |
+|---|---|---|
+| 2nd [constants] | [NAMES] UNITS; 1:c Speed Light; 2:g GravityAccel; 3↓h Planck Const | 55 |
+| then ▶ | NAMES [UNITS]; 1:c m/s; 2:g m/s²; 3↓h J s | 55 |
+| ( (−) 22 ) 2nd [convert] 2 | Temperature ↑; ›°F▸°C, °C▸°F; °C▸K, K▸°C | 58 |
+| then enter enter | (⁻22) °F▸°C with -30, in one line | 58 |
+| clear ( 60 ) 2nd [convert] ▼ ▼ enter | Speed, Length ↑; ›km/h▸m/s, m/s▸km/h; LitYr▸m, m▸LitYr; pc▸m, m▸pc; Ang▸m, m▸Ang | 58 |
+| then enter enter | (60) km/h▸m/s, 16.66666667 in the next line | 59 |
+| clear ( 200 ) 2nd [convert] ▼ ▼ ▼ ▼ enter ▶ | Power, Energy ↑; J▸kWh, ›kWh▸J; J▸cal, cal▸J; hp▸kW, kW▸hp | 59 |
+| then enter enter | (200) kWh▸J, 720000000 in the next line | 59 |
+
+## Own choices of story 22
+
+What no source shows, story 22 chose as follows. A test that relies on one names it as `Own choice`.
+
+- **Constant in an entry:** the menu puts the sign of the constant into the entry, not its number. It stands there in the small characters of the menu, so that c, e, and a0 differ from the variables c and a and from e of the key π e i. It is a value of one symbol, as a variable is: 2c is 2·c, n/d and 2nd [ⁿ√] take it, delete removes it whole, and `ans` is not put before it.
+- **Value of a constant:** it counts as a decimal number with all its digits, also c and atm. So a result with a constant is never a fraction or a root.
+- **Menu of the constants:** it works as the menu math: a number from 1 to 9 types its constant at once, the items from the tenth on have no number, ▲ on the first and ▼ on the last item do nothing, a change of the tab goes to the first item, clear and 2nd [quit] go back to the entry as it was. Choosing in UNITS types the same constant.
+- **Where the menus open:** wherever the menu math opens, and what they type goes to the same place, also on the pages of f(x), g(x), and `op=`.
+- **Menu CONVERSIONS:** it works as RECALL VAR; a number opens its page at once. It opens on 1.
+- **Pages of the conversions:** a page opens on its first conversion. The cursor stops at the edges, but ▲ in the first row goes back to CONVERSIONS on the item of the page. English-Metric has nine rows and shows four; ↓ at the right of the last row says that more follow, and the rows move by one. ▲ and ▼ keep the column. clear and 2nd [quit] go back to the entry as it was; digits and all other keys do nothing.
+- **Conversion in an entry:** it is one symbol with its free place and types at the cursor. On an empty line, `ans` is put before it, but not on the page `op=`.
+- **Value:** the whole entry is converted, with or without parentheses, as p. 10 and 56 say: ⁻22 °F▸°C gives -30 too, and 1+1 in▸cm gives 5.08. The factor works on all digits of the value, and the result is rounded once to 13. It is always a decimal number, also for a fraction or a root. No value is refused: a temperature can lie below the absolute zero.
+- **`ans` and →v:** both get the converted value.
+- **Place:** only one conversion may stand at the end, just before →v if there is one; this counts ▸f◂▸d, ◂▸, ▸DMS, ▸n/d◂▸Un/d, and ▸Pfactor too. Elsewhere it gives Syntax, as in the texts of f(x) and g(x).
+- **Lists:** in a cell, a formula, and a field, a conversion works where ▸f◂▸d works, and converts there each value: L1 °C▸°F as a formula converts the list.
+- **Text form:** a constant as its sign, `2c`; a conversion with its free place, `5 in▸cm`. The menus as those of the data editor, the pages with a comma between the columns and `›` before the chosen one: `<Temperature ↑; ›°F▸°C, °C▸°F; °C▸K, K▸°C>`.
 
 ## Readings of the device
 
