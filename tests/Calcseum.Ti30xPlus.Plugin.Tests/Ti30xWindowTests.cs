@@ -468,6 +468,29 @@ public class Ti30xWindowTests
         Assert.Contains("t=0.075891534", Screen(window).Lines[^1]);
     }
 
+    /// <summary>REQ-18 (G p. 50): clicks type x(36−x) as f(x), set Start 15 and Step 3, and show the table.</summary>
+    [AvaloniaFact]
+    public void ClicksMakeAFunctionTable()
+    {
+        var window = Open();
+        Click(window, Ti30xKey.Table);
+        Assert.Equal(["FUNCTION TABLE", "1:Add/Edit Func", "2:f(", "3:g("], Screen(window).Lines);
+
+        Click(
+            window, Ti30xKey.Digit1, Ti30xKey.Clear, Ti30xKey.Variable, Ti30xKey.OpenParenthesis, Ti30xKey.Digit3, Ti30xKey.Digit6,
+            Ti30xKey.Subtract, Ti30xKey.Variable, Ti30xKey.CloseParenthesis);
+        Assert.Equal(["f(x)=x(36-x) ↑↓"], Screen(window).Lines);
+        Click(window, Ti30xKey.Enter, Ti30xKey.Clear, Ti30xKey.Enter);
+        Assert.Equal(["TABLE SETUP ↑", "›Start=0", "Step=1", "[Auto] x = ?", "CALC"], Screen(window).Lines);
+        Click(window, Ti30xKey.Digit1, Ti30xKey.Digit5, Ti30xKey.Down, Ti30xKey.Digit3, Ti30xKey.Down, Ti30xKey.Down);
+        Assert.Equal(["TABLE SETUP ↑", "Start=15", "Step=3", "[Auto] x = ?", "›CALC"], Screen(window).Lines);
+        Click(window, Ti30xKey.Enter);
+        Assert.Equal(["x|f(x)|", "›15|315|", "18|324|", "21|315|", "x=15"], Screen(window).Lines);
+
+        Click(window, Ti30xKey.Second, Ti30xKey.Mode, Ti30xKey.Table, Ti30xKey.Digit2, Ti30xKey.Digit2, Ti30xKey.CloseParenthesis, Ti30xKey.Enter);
+        Assert.Contains("f(2)|68", Screen(window).Lines);
+    }
+
     /// <summary>Each kind of screen is drawn; a character without a drawing would end the app.</summary>
     [AvaloniaFact]
     public void EachScreenCanBeDrawn()
@@ -479,6 +502,12 @@ public class Ti30xWindowTests
             Ti30xKey.Digit5, Ti30xKey.Enter, Ti30xKey.Second, Ti30xKey.Data, Ti30xKey.Digit3, .. Enumerable.Repeat(Ti30xKey.Down, 3), Ti30xKey.Enter,
         ];
         Ti30xKey[] binomial = [Ti30xKey.Second, Ti30xKey.Data, Ti30xKey.Right, Ti30xKey.Digit4];
+
+        // f(x) = 1÷x, which is Error at 0, up to CALC.
+        Ti30xKey[] table =
+        [
+            Ti30xKey.Table, Ti30xKey.Digit1, Ti30xKey.Digit1, Ti30xKey.Divide, Ti30xKey.Variable, .. Enumerable.Repeat(Ti30xKey.Down, 5),
+        ];
         Ti30xKey[][] sequences =
         [
             [],
@@ -538,6 +567,14 @@ public class Ti30xWindowTests
                 Ti30xKey.Data, Ti30xKey.Digit1, Ti30xKey.Divide, Ti30xKey.Digit3, Ti30xKey.Enter,
                 Ti30xKey.Data, Ti30xKey.Left, Ti30xKey.Digit4, Ti30xKey.Enter, Ti30xKey.Enter,
             ],
+            [Ti30xKey.Table],
+            [Ti30xKey.Table, Ti30xKey.Digit1],
+            [Ti30xKey.Table, Ti30xKey.Digit1, Ti30xKey.Digit1, Ti30xKey.Fraction, Ti30xKey.Variable, Ti30xKey.Enter, Ti30xKey.Enter],
+            [.. table, Ti30xKey.Enter],
+            [.. table, Ti30xKey.Enter, Ti30xKey.Right],
+            [.. table, Ti30xKey.Up, Ti30xKey.Right, Ti30xKey.Enter, Ti30xKey.Enter],
+            [.. table, Ti30xKey.Up, Ti30xKey.Right, Ti30xKey.Enter, Ti30xKey.Enter, Ti30xKey.Digit5],
+            [Ti30xKey.Table, Ti30xKey.Digit2, Ti30xKey.Digit1, Ti30xKey.Enter],
             [Ti30xKey.Second, Ti30xKey.Data],
             [Ti30xKey.Second, Ti30xKey.Data, Ti30xKey.Up],
             [Ti30xKey.Second, Ti30xKey.Data, Ti30xKey.Right],

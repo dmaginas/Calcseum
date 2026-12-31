@@ -35,6 +35,9 @@ public enum Ti30xError
     /// <summary>A frequency is negative (p. 62 to 65).</summary>
     Frequency,
 
+    /// <summary>A function f or g is evaluated that has no text, or a table is made without one (p. 64).</summary>
+    InvalidFunction,
+
     /// <summary>
     /// The sum of an empty list, a sequence with no element or more than 50 (p. 62 to 65), or a distribution for an empty list
     /// (own choice).
@@ -43,6 +46,9 @@ public enum Ti30xError
 
     /// <summary>mu of a Poisson distribution is not above 0 (p. 64).</summary>
     Mean,
+
+    /// <summary>f or g uses itself, or they use each other (p. 64).</summary>
+    MemoryLimit,
 
     /// <summary>StatVars, or a name of it that the last statistics do not have, without a calculation for it (p. 62).</summary>
     NothingCalculated,

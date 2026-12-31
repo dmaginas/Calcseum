@@ -3,7 +3,11 @@ title: 'Users make function tables on a TI-30X Plus'
 type: feature
 ticket: '4'
 created: '2026-12-31'
-status: ready-for-dev
+status: built
+review: quick
+review_source: pinned
+lenses_ran: ['quick']
+baseline_revision: 'f7f77e78fb42f9181ecf444baa83b4522c129830'
 route: 'full'
 route_source: 'auto'
 risk: 'medium'
@@ -71,13 +75,13 @@ Paths without a folder are in `src/Calcseum.Ti30xPlus/`.
 ## Tasks & Acceptance
 
 **Execution:**
-- [ ] `Functions.cs` (new), `Items.cs`, `Evaluator.cs`, `Ti30xError.cs` with `FunctionTests.cs` (new) -- the two texts, their checks, and f( and g( in every entry -- REQ-18
-- [ ] `Ti30xCalculator.cs`, `Screens.cs` -- tracer bullet: the menu, the page f(x)=, and f(8) on the home screen -- REQ-18
-- [ ] `TableSetup.cs` (new), `FunctionTable.cs` (new), the same files -- g(x)=, TABLE SETUP, and the table with Auto, then with `x = ?` -- REQ-18
-- [ ] the same files -- the menu from the data editor, the pages of OPS and DISTR, and the table itself -- REQ-18
-- [ ] `Regression.cs`, `StatSetup.cs`, `Ti30xCalculator.cs` -- RegEQ→ stores the equation -- REQ-15
-- [ ] `tests/cases/ti-30x-plus.json`, `tests/Calcseum.Ti30xPlus.Tests/`, `tests/Calcseum.Ti30xPlus.Plugin.Tests/` -- each row of Examples, Verification, and the matrix with its source; layout tests with the measures; a click test of p. 50 -- proof
-- [ ] `ti30x-behaviour.md`, `CLAUDE.md`, `README.md` -- further own choices, state of the model -- documentation
+- [x] `Functions.cs` (new), `Items.cs`, `Evaluator.cs`, `Ti30xError.cs` with `FunctionTests.cs` (new) -- the two texts, their checks, and f( and g( in every entry -- REQ-18
+- [x] `Ti30xCalculator.cs`, `Screens.cs` -- tracer bullet: the menu, the page f(x)=, and f(8) on the home screen -- REQ-18
+- [x] `TableSetup.cs` (new), `FunctionTable.cs` (new), the same files -- g(x)=, TABLE SETUP, and the table with Auto, then with `x = ?` -- REQ-18
+- [x] the same files -- the menu from the data editor, the pages of OPS and DISTR, and the table itself -- REQ-18
+- [x] `Regression.cs`, `StatSetup.cs`, `Ti30xCalculator.cs` -- RegEQ→ stores the equation -- REQ-15
+- [x] `tests/cases/ti-30x-plus.json`, `tests/Calcseum.Ti30xPlus.Tests/`, `tests/Calcseum.Ti30xPlus.Plugin.Tests/` -- each row of Examples, Verification, and the matrix with its source; layout tests with the measures; a click test of p. 50 -- proof
+- [x] `ti30x-behaviour.md`, `CLAUDE.md`, `README.md` -- further own choices, state of the model -- documentation
 
 **Acceptance Criteria:**
 - REQ-18: WHEN the user follows the example of p. 51 and 52 to its end, the TI-30X Plus shall show −1 in both columns at x = 3.
@@ -87,9 +91,20 @@ Paths without a folder are in `src/Calcseum.Ti30xPlus/`.
 
 ## Implementation Notes
 
+- The new screens are in `ScreensOfTable.cs`, a second file of the partial class `Screens`. `Ti30xCalculator` has `_opened` (home, data editor, function, table) in place of `_isEditorOpen`.
+- Nesting: without a further limit, 50 open functions in the entry and in each text ended the process with a stack overflow. `Evaluator.CheckNesting` counts the limit of 50 across the entry and the functions, which then gives Expression is too long.
+- A stack overflow ends the test process, and `dotnet test` then reports only the tests before it, without a hint. Compare the total with `--list-tests`.
+- → in a typed x of the table gives Syntax: the plan forbids that a table changes a variable, and a cell of the data editor would store.
+
 ## Plan Change Log
 
 ## Review Triage Log
+
+| Finding | Verdict | Route | Evidence |
+|---|---|---|---|
+| `TableSetup.cs`: CALC accepts functions that open more than 50 parentheses together | low | patch, fixed | CALC checked each text alone, and `ValueOf` turned the error into Error in every cell. CALC now shows Expression is too long. |
+| `FunctionTable.cs`: each cell has its own limit of work, and Break becomes Error | medium | patch, fixed | Six costly cells could take about 12 seconds, and the own choices ask for Break. All cells of one key press now share one count, and after Break the table is as before. |
+| `ti30x-behaviour.md`: nothing says that a changed function calculates no list | low | patch, fixed | The behaviour follows the rule for variables of story 18; it is now written down and tested. |
 
 ## Design Notes
 

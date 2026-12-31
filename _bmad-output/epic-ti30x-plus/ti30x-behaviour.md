@@ -946,7 +946,7 @@ What no source shows, story 3 chose as follows. A test that relies on one names 
 - **◂▸≈ on a cell:** toggles it as a result; the new form stays, and a later calculation takes it: √2 becomes its 13 digits. A line without another form stays.
 - **Menu of the editor:** the item chosen and the tab work as in the menu math; data does nothing in it. Clear ALL goes to L1(1); Clear L1 to L3 stay in their column, at most on its dashes. The items 2 to 5 of FORMULA go back to the editor, also if there is no formula to clear; story 18 built FORMULA. Story 20 built OPS.
 - **mode in the editor:** opens the MODE menu; clear goes to the home screen (p. 4). The other menus go back to the editor.
-- **Other keys:** table, 2nd [set op], and the other keys of later stories do nothing. A multi-tap key starts an entry and works as on the home screen.
+- **Other keys:** 2nd [set op], 2nd [table], and the other keys of later stories do nothing; table opens its menu since story 4. A multi-tap key starts an entry and works as on the home screen.
 - **Status line:** the marks L1 to L3 stand beside the other signs. GRAD, whose place is an own choice of story 11, moves to the right of the mark L3.
 - **Text form:** for tests, the four rows with `|` between the columns and `›` before the highlighted cell, then the edit line: `<45|30|-------; 55|25|; -------|›-------|; ||; L2(3)=>`. A cell is written as it is shown.
 
@@ -1136,7 +1136,7 @@ Default settings. The lists are typed first, as in the examples of story 3.
 
 What no source shows, story 17 chose as follows. A test that relies on one names it as `Own choice`.
 
-- **RegEQ→:** f(x) and g(x) can be set, as p. 40 shows, but nothing is stored until story 4 adds these functions.
+- **RegEQ→:** f(x) and g(x) can be set, as p. 40 shows, but story 17 stored nothing; since story 4, these functions get the equation (Own choices of story 4).
 - **Setup screen:** it works as that of story 16, and its title is never shown: ▲ on xDATA does nothing.
 - **Titles:** `ax+b`, `ax`, `a/x+b`, `a+blnx`, `ax^b`, `ab^x`, and `ae^(bx)`. The two long equations would not leave room for the lists; their titles are `Quad:L1,L2,1` and `Cubic:L1,L2,1`.
 - **Equations below:** `y=ax`, `y=a/x+b`, `y=ax²+bx+c`, `y=ax³+bx²+cx+d`, `y=a+blnx`, `y=ax^b`, and `y=ae^(bx)`.
@@ -1571,3 +1571,17 @@ Each reading starts with clear and the default settings. Until a reading is ente
 | D30b | n/d 2 sto→ x ▼ 3 enter | 2026-12-29: sto→ in the numerator types nothing; the entry is 2x over 3, the result `0`, and x stays 0 |
 | D31 | 5 sto→ x enter, 7 +, 2nd [clear var] 1 ; then 2nd [recall] ; then clear, 2nd [answer] enter. Also 2nd [clear var] 2 | 2026-12-29: the menu is `CLEAR VAR`, `1:Yes`, `2:No` ; after 1 the home screen is back with `7+` still in the entry ; `1:x=0` ; `ans` is still 5 ; 2 goes back to the home screen as it was |
 | D32 | 2 sto→ x enter, then 2nd [recall] 2nd [quit] ; then 2nd [recall] ◀ ▶ clear ; then 2 x enter ; then x x² enter ; then x enter ◂▸≈ | 2026-12-29: quit goes back to the home screen with `2→x` and `2` and an empty entry ; ◀ and ▶ do nothing in the menu ; 2x not read (the owner stopped the readings; the build chooses) ; `4` ; `2◂▸` with `2` |
+
+The build added:
+
+- **Checks in an entry:** the functions that the entry uses, also through each other, are checked before anything in it is evaluated: 1÷0+f(1) with f(x) = f(x) gives Memory limit. A wrong function that the entry does not use has no effect. The steps of a function count for Break also outside of a sum. Parentheses and functions that are open in a text count together with those around its call: more than 50 give Expression is too long. In a table, this comes at CALC, behind Memory limit, and not in the cells.
+- **Long calculations in the table:** the limits of story 14 hold for all cells together that one key press calculates: at CALC, at ▲ and ▼ with Auto, and for a typed x. Break is then shown as a message and not as Error in a cell; clear goes back to TABLE SETUP, or to the table and its line as they were.
+- **Lists:** a changed function calculates no list whose formula uses f( or g(, as a changed variable does not. The list follows at the next change of the lists in its formula.
+- **Menu:** it ends insert, as RECALL VAR. In TABLE SETUP and in the table it opens everywhere, on a page of OPS or DISTR only in a field; there, 1 leaves the menu open. Where nothing can be typed, 2 and 3 only close the menu.
+- **Pages of the functions:** 2nd ▲ and 2nd ▼ do nothing. ▸ stands in the last place as long as the text goes on at the right; the cursor stays before it, and the line moves with `f(x)=`. A text that is higher than the screen moves up to the cursor.
+- **TABLE SETUP:** clear in the table opens it on Start again; after an error it stays on CALC. An emptied field stays empty when the page is left.
+- **Table with Auto:** with a decimal Step, each x is decimal, also the first one, by the rules of + and ×: π with the step 0.5 is 3.141593. A row whose x leaves the range is empty.
+- **Table with `x = ?`:** → in an x gives Syntax, because a table stores nothing. An x that was opened and not changed, and an empty line, leave the row as it was. ◀ and ▶ also go to the empty values of an empty row.
+- **Highlight of a value:** it covers the columns of a value in the data editor, 64 to 125 or 129 to 190. The text of Auto begins one column behind its highlight. ? is drawn in our own font.
+- **RegEQ→:** ÷ stands in `a/x+b`; x² is typed with its key, and x³ and the other powers with xⁿ, so `x^{3}` in MATHPRINT and `x^3` in CLASSIC. A very large or small coefficient has its exponent, `1.5E-12`.
+- **Text form:** with one function, the empty third column still has its `|`, also in the heads.

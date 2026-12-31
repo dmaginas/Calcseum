@@ -4,9 +4,9 @@ namespace Calcseum.Ti30xPlus;
 
 /// <summary>
 /// Draws the screens: the home screen with the history, the data editor, an error, the menus RESET, RECALL VAR, CLEAR VAR,
-/// RANDOM, MODE, math, those of the data editor and of the statistics, the setup screen, StatVars, the pages of OPS and of DISTR, and MEMORY CLEARED. The calculator adds the signs of the modes.
+/// RANDOM, MODE, math, those of the data editor and of the statistics, the setup screen, StatVars, the pages of OPS and of DISTR, and MEMORY CLEARED. The function table has a file of its own. The calculator adds the signs of the modes.
 /// </summary>
-internal static class Screens
+internal static partial class Screens
 {
     /// <summary>A menu shows its title and three items (D2, p. 12).</summary>
     public const int MenuItems = 3;
@@ -165,8 +165,10 @@ internal static class Screens
             Ti30xError.ExpressionTooLong => ["Expression", "is too long", ""],
             Ti30xError.Formula => ["", "Formula", ""],
             Ti30xError.Frequency => ["Frequency:", "Enter FREQ≥0", ""],
+            Ti30xError.InvalidFunction => ["Invalid", "function", ""],
             Ti30xError.ListDimension => ["List Dimension", ListOperation.ListLengths, ""],
             Ti30xError.Mean => ["Mean:", "Enter mu>0", ""],
+            Ti30xError.MemoryLimit => ["Memory limit", "reached", ""],
             Ti30xError.NothingCalculated => ["Calculate", "1-Var,2-Var Stat", "or a regression."],
             Ti30xError.Overflow => ["", "Overflow", ""],
             Ti30xError.Probability => ["Probability:", "Enter 0≤p≤1", ""],
@@ -217,10 +219,15 @@ internal static class Screens
     /// <param name="variables">The results of the eight variables.</param>
     public static Ti30xScreen RecallMenu(Picture picture, IReadOnlyList<Ti30xResult> variables, ListChoice choice, bool second)
     {
-        const string title = "RECALL VAR";
+        var items = variables.Select((result, item) => $"{Symbol.Variables[item]}={OneLine(result.Shown)}").ToList();
+        return TitledMenu(picture, "RECALL VAR", items, choice, second);
+    }
+
+    /// <summary>A menu with one inverted title and three of its items, as RECALL VAR and FUNCTION TABLE.</summary>
+    private static Ti30xScreen TitledMenu(Picture picture, string title, IReadOnlyList<string> items, ListChoice choice, bool second)
+    {
         DotFont.Large.DrawText(picture, title, 0, 0);
         picture.Invert(0, 0, title.Length * DotFont.Large.Width, LineHeight);
-        var items = variables.Select((result, item) => $"{Symbol.Variables[item]}={OneLine(result.Shown)}").ToList();
         return Fixed(picture, [title, .. Items(picture, items, choice)], second);
     }
 
@@ -331,7 +338,7 @@ internal static class Screens
         };
     }
 
-    /// <summary>An item of a setup screen or of a page of OPS or of DISTR, inverted if it is set, with a line under it if it is chosen.</summary>
+    /// <summary>An item of a setup screen, of a page of OPS or of DISTR, or of TABLE SETUP, inverted if it is set, with a line under it if it is chosen.</summary>
     /// <param name="left">Where the text begins.</param>
     /// <param name="start">The first column of the highlight and of the line, whose width is given.</param>
     /// <returns>The item for tests, with <c>[ ]</c> and <c>›</c>.</returns>
@@ -339,7 +346,7 @@ internal static class Screens
         Picture picture, string label, int left, int start, int width, int top, bool isSet, bool isChosen)
     {
         var font = DotFont.Editor;
-        font.DrawText(picture, label, left, top);
+        DrawNarrow(picture, label, left, top);
         var text = label;
         if (isSet)
         {
@@ -363,7 +370,7 @@ internal static class Screens
     }
 
     /// <summary>
-    /// A page of OPS or of DISTR in the characters of the data editor (sections OPS and Distributions with their measures): the
+    /// A page of OPS or of DISTR, or TABLE SETUP, in the characters of the data editor (sections OPS, Distributions, and Function table with their measures): the
     /// title inverted, if there is one, then rows of items or fields, and a last line. The line that calculates or stores is
     /// inverted if it is chosen. ↓ shows that a page follows.
     /// </summary>
@@ -377,7 +384,7 @@ internal static class Screens
         var top = 0;
         if (pages.Title is { } title)
         {
-            picture.Invert(0, 0, DrawTitle(picture, title, isMeasuredAsDistribution: pages is DistributionSetup), font.Height);
+            picture.Invert(0, 0, DrawTitle(picture, title, pages), font.Height);
             texts.Add(title);
             top += SetupRowStep;
         }
@@ -427,12 +434,18 @@ internal static class Screens
 
     /// <summary>
     /// The title of a page. In that of a distribution, i and l are narrower and a blank is as wide as a character: Binomialpdf
-    /// has 84 dots and Binomialpdf LIST 124 (section Measures of the distributions).
+    /// has 84 dots and Binomialpdf LIST 124 (section Measures of the distributions). That of TABLE SETUP has such a blank too, and one more
+    /// column (section Measures of the function table).
     /// </summary>
-    /// <returns>The width.</returns>
-    private static int DrawTitle(Picture picture, string title, bool isMeasuredAsDistribution)
+    /// <returns>The width of the highlight.</returns>
+    private static int DrawTitle(Picture picture, string title, SetupPages pages)
     {
-        if (!isMeasuredAsDistribution)
+        if (pages is TableSetup)
+        {
+            return DotFont.Editor.DrawText(picture, title, 0, 0) + 1;
+        }
+
+        if (pages is not DistributionSetup)
         {
             return DrawNarrow(picture, title, 0, 0);
         }
@@ -451,6 +464,11 @@ internal static class Screens
     /// <param name="chosen">The chosen item; null in a row that is not chosen.</param>
     private static string DrawChoice(Picture picture, ChoiceRow choice, int? chosen, int top)
     {
+        if (choice.Label.Length == 0)
+        {
+            return DrawTableModes(picture, choice, chosen, top);
+        }
+
         // A label without a measured place ends before the first item.
         var (lefts, labelLeft) = choice.Label switch
         {
@@ -681,9 +699,7 @@ internal static class Screens
             texts.Add(string.Join('|', cells));
         }
 
-        picture.Fill(SecondListLine, 0, 1, ListLinesHeight);
-        picture.Fill(ThirdListLine, 0, 1, ListLinesHeight);
-        picture.Fill(0, ListLinesHeight, Width, 1);
+        DrawColumnLines(picture);
 
         var listName = Symbol.OfList(data.List);
         var name = isFormula ? $"🔒{listName}=" : $"{listName}({data.Place + 1})=";
@@ -710,6 +726,14 @@ internal static class Screens
 
         return new Ti30xScreen(
             picture.Dots, texts, cursor, second, MoreAbove: false, MoreBelow: false, cursorFull, multiTap, ListMarks: true);
+    }
+
+    /// <summary>The two upright lines and the one above the edit line, which the function table has too.</summary>
+    private static void DrawColumnLines(Picture picture)
+    {
+        picture.Fill(SecondListLine, 0, 1, ListLinesHeight);
+        picture.Fill(ThirdListLine, 0, 1, ListLinesHeight);
+        picture.Fill(0, ListLinesHeight, Width, 1);
     }
 
     private static Box LockBox(DotFont font) =>

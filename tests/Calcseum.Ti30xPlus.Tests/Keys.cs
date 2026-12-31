@@ -20,7 +20,9 @@ namespace Calcseum.Ti30xPlus.Tests;
 /// <c>&lt;1-VAR STATS ↑; DATA: [L1] L2 L3; FREQ: [ONE] L1 L2 L3; ›CALC&gt;</c>,
 /// and that of a regression begins with <c>xDATA: [L1] L2 L3 ↑</c> and ends with its equation, <c>y=ab^x ›CALC</c>. A page of OPS is written in the same way, <c>&lt;SORT SM-LG ↑; SORT LIST: [L1] L2 L3; ›SORT&gt;</c>;
 /// that with the fields of a sequence has <c>›</c> before the name of the chosen one: <c>&lt;EXPR IN x:πx ↑; ›START x:1; END x:4; STEP SIZE:1; SEQUENCE FILL&gt;</c>.
-/// So are those of a distribution: <c>&lt;Binomialpdf LIST ↑; TRIALS=n=20; ›p(SUCCESS)=0.6 ↓&gt;</c>.</item>
+/// So are those of a distribution: <c>&lt;Binomialpdf LIST ↑; TRIALS=n=20; ›p(SUCCESS)=0.6 ↓&gt;</c>.
+/// The page of a function is <c>&lt;f(x)=x(36-x) ↑↓&gt;</c>, TABLE SETUP <c>&lt;TABLE SETUP ↑; ›Start=15; Step=3; [Auto] x = ?; CALC&gt;</c>,
+/// and the table has its heads, three rows, and the line below: <c>&lt;x|f(x)|; ›15|315|; 18|324|; 21|315|; x=15&gt;</c>.</item>
 /// <item><c>{2ND FIX SCI DEG ▲ ▼ ▸ FULL}</c>: the signs of the status line, with ENG for SCI and RAD or GRAD for DEG,
 /// ▸ of the multi-tap, FULL for the chequered cursor, and L1 L2 L3 for the marks of the data editor.</item>
 /// </list>

@@ -22,21 +22,25 @@ internal sealed class Regression
     private readonly Func<IReadOnlyList<Point>, IEnumerable<StatValue>> _fit;
     private readonly Func<IReadOnlyList<Rational>, Rational, Rational> _estimateY;
     private readonly Func<IReadOnlyList<Rational>, Rational, Rational>? _estimateX;
+    private readonly Func<IReadOnlyList<Rational>, IEnumerable<Item>> _write;
 
     /// <param name="estimateY">y for the coefficients and an x.</param>
+    /// <param name="write">The right side of the equation for f(x) or g(x), in the templates of MathPrint.</param>
     /// <param name="estimateX">x for the coefficients and a y; null if more than one x can belong to a y.</param>
     private Regression(
         string label, string title, string equation, int coefficients, Func<IReadOnlyList<Point>, IEnumerable<StatValue>> fit,
-        Func<IReadOnlyList<Rational>, Rational, Rational> estimateY, Func<IReadOnlyList<Rational>, Rational, Rational>? estimateX)
+        Func<IReadOnlyList<Rational>, Rational, Rational> estimateY, Func<IReadOnlyList<Rational>, IEnumerable<Item>> write,
+        Func<IReadOnlyList<Rational>, Rational, Rational>? estimateX)
     {
         (Label, Title, Equation) = (label, title, equation);
-        (_coefficients, _fit, _estimateY, _estimateX) = (coefficients, fit, estimateY, estimateX);
+        (_coefficients, _fit, _estimateY, _write, _estimateX) = (coefficients, fit, estimateY, write, estimateX);
     }
 
     /// <summary>y = ax + b, also the line of 2-VAR STATS.</summary>
     public static Regression Linear { get; } = new(
         "LinReg  ax+b", "ax+b", "y=ax+b", 2, points => FitLine(points),
         (c, x) => (c[0] * x) + c[1],
+        c => [.. Number(c[0]), .. TimesX, .. Addend(c[1])],
         (c, y) => (y - c[1]) / c[0]);
 
     /// <summary>The nine equations in the order of the menu.</summary>
@@ -45,30 +49,36 @@ internal sealed class Regression
         Linear,
         new("PropReg ax", "ax", "y=ax", 1, FitProportion,
             (c, x) => c[0] * x,
+            c => [.. Number(c[0]), .. TimesX],
             (c, y) => y / c[0]),
         new("RecipReg a/x+b", "a/x+b", "y=a/x+b", 2,
             points => FitLine([.. points.Select(point => point with { X = Rational.One / point.X })]),
             (c, x) => (c[0] / x) + c[1],
+            c => [.. Number(c[0]), new Symbol(Symbol.Divide), X, .. Addend(c[1])],
             // Division by 0 also for a = 0, where no x or every x belongs to y.
             (c, y) => Rational.One / ((y - c[1]) / c[0])),
-        new("QuadraticReg", "Quad", "y=ax²+bx+c", 3, points => FitCurve(points, 2), Polynomial, null),
-        new("CubicReg", "Cubic", "y=ax³+bx²+cx+d", 4, points => FitCurve(points, 3), Polynomial, null),
+        new("QuadraticReg", "Quad", "y=ax²+bx+c", 3, points => FitCurve(points, 2), Polynomial, WritePolynomial, null),
+        new("CubicReg", "Cubic", "y=ax³+bx²+cx+d", 4, points => FitCurve(points, 3), Polynomial, WritePolynomial, null),
         new("LnReg a+blnx", "a+blnx", "y=a+blnx", 2,
             points => FitInSteps(points, Ln, y => y, (intercept, slope) => (intercept, slope), flatSlope: Rational.Zero),
             (c, x) => c[0] + (c[1] * Ln(x)),
+            c => [.. Number(c[0]), .. Addend(c[1]), Times, new Symbol(Symbol.NaturalLogarithm), X, new Symbol(Symbol.Close)],
             (c, y) => Powers.Exp((y - c[0]) / c[1])),
         new("PwrReg ax^b", "ax^b", "y=ax^b", 2,
             points => FitInSteps(points, Ln, Ln, (intercept, slope) => (Powers.Exp(intercept), slope), flatSlope: Rational.Zero),
             (c, x) => c[0] * Power(x, c[1]),
+            c => [.. Number(c[0]), .. TimesX, new PowerTemplate(new Row(Number(c[1])))],
             BaseOfPower),
         new("ExpReg ab^x", "ab^x", "y=ab^x", 2,
             points => FitInSteps(
                 points, x => x, Ln, (intercept, slope) => (Powers.Exp(intercept), Powers.Exp(slope)), flatSlope: Rational.One),
             (c, x) => c[0] * Power(c[1], x),
+            c => [.. Number(c[0]), Times, .. Number(c[1]), new PowerTemplate(new Row(X))],
             (c, y) => c[1] == Rational.One ? throw new Ti30xException(Ti30xError.DivisionByZero) : Ln(y / c[0]) / Ln(c[1])),
         new("expReg ae^(bx)", "ae^(bx)", "y=ae^(bx)", 2,
             points => FitInSteps(points, x => x, Ln, (intercept, slope) => (Powers.Exp(intercept), slope), flatSlope: Rational.Zero),
             (c, x) => c[0] * Powers.Exp(c[1] * x),
+            c => [.. Number(c[0]), Times, new ExponentialTemplate(isTen: false, new Row([.. Number(c[1]), .. TimesX]))],
             (c, y) => c[1].IsZero ? throw new Ti30xException(Ti30xError.DivisionByZero) : Ln(y / c[0]) / c[1]),
     ];
 
@@ -96,11 +106,41 @@ internal sealed class Regression
     public static IEnumerable<StatValue> NoLine =>
         [.. Linear.Coefficients.Concat([SquareOfLine, Correlation]).Select(name => new StatValue(name, null))];
 
+    /// <summary>The equation that RegEQ→ stores into f(x) or g(x), as a user would type it in MATHPRINT (own choice).</summary>
+    /// <param name="coefficients">From a on; each is written with its 13 digits.</param>
+    public Row Write(IReadOnlyList<Rational> coefficients) => new(_write(coefficients));
+
     /// <exception cref="Ti30xException">What the functions of the equation throw.</exception>
     public Rational EstimateY(IReadOnlyList<Rational> coefficients, Rational x) => _estimateY(coefficients, x);
 
     /// <exception cref="Ti30xException">Division by 0 if no x or every x belongs to y; Domain where a logarithm has no value; or Overflow.</exception>
     public Rational EstimateX(IReadOnlyList<Rational> coefficients, Rational y) => _estimateX!(coefficients, y);
+
+    private static Item X => new Symbol(Symbol.RunningVariable);
+
+    private static Item Times => new Symbol(Symbol.Multiply);
+
+    private static IEnumerable<Item> TimesX => [Times, X];
+
+    private static IEnumerable<Item> Number(Rational number) => Ti30xResult.DigitRow(StatFormat.AllDigits(number)).Items;
+
+    /// <summary>A further term; a negative one stands behind −.</summary>
+    private static IEnumerable<Item> Addend(Rational number) =>
+        [new Symbol(number.Sign < 0 ? Symbol.Subtract : Symbol.Add), .. Number(number.Abs())];
+
+    /// <summary>x², typed with its key, and x³ with xⁿ; 0 and 1 are written too.</summary>
+    private static IEnumerable<Item> WritePolynomial(IReadOnlyList<Rational> coefficients) =>
+        coefficients.SelectMany((coefficient, place) => (IEnumerable<Item>)
+        [
+            .. place == 0 ? Number(coefficient) : Addend(coefficient),
+            .. (coefficients.Count - 1 - place) switch
+            {
+                0 => (Item[])[],
+                1 => [Times, X],
+                2 => [Times, X, new Symbol(Symbol.Square)],
+                var power => [Times, X, new PowerTemplate(new Row(new Symbol($"{power}")))],
+            },
+        ]);
 
     private static IEnumerable<StatValue> FitProportion(IReadOnlyList<Point> points)
     {

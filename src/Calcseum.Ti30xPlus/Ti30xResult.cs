@@ -213,7 +213,8 @@ internal sealed record Ti30xResult(Value Value, Value Answer, Row Shown, bool Is
         return new(value, answer, DigitRow(FormatDecimal(answer.Number)), IsExact: false);
     }
 
-    private static Row DigitRow(string text) =>
+    /// <summary>The characters of a number as symbols, with ⁻ for its signs.</summary>
+    internal static Row DigitRow(string text) =>
         new(text.Select(character => new Symbol(character == '-' ? Symbol.Negative : $"{character}")));
 
     private static bool Fits(Rational number) =>

@@ -4,11 +4,11 @@ namespace Calcseum.Ti30xPlus;
 
 /// <summary>
 /// The TI-30X Plus MathPrint after its guidebook and the readings of the device (ti30x-behaviour.md), as far as the
-/// stories 1 to 3 and 9 to 20 of its epic go: the entry in MathPrint and in Classic, the order of operations, the history,
+/// stories 1 to 4 and 9 to 20 of its epic go: the entry in MathPrint and in Classic, the order of operations, the history,
 /// fractions, powers, and roots, exact roots and multiples of π, the toggle ◂▸≈, the eight variables with sto→, RECALL VAR, and CLEAR VAR,
 /// the MODE menu with the angle unit, SCI, ENG, FIX, and CLASSIC, the trigonometric and hyperbolic functions with the
 /// tabs DMS and R◂▸P of the menu math, logarithms and powers of e and 10, the tabs MATH and NUM, and factorials, combinations,
-/// permutations, random numbers, the data editor with its three lists, their formulas, and their sorts, sequences, and sums, the statistics of one or two of them, nine regressions, and the distributions. The keys of later stories do
+/// permutations, random numbers, the data editor with its three lists, their formulas, and their sorts, sequences, and sums, the statistics of one or two of them, nine regressions, the distributions, and the functions f(x) and g(x) with their table. The keys of later stories do
 /// nothing. It has no clock, no random source, and no state outside itself (INV-3).
 /// </summary>
 public sealed class Ti30xCalculator
@@ -47,10 +47,8 @@ public sealed class Ti30xCalculator
 
     private readonly DataEditor _data;
 
-    /// <summary>
-    /// The data editor is open, and not the home screen: menus and errors go back to it, and keys type into its edit line.
-    /// </summary>
-    private bool _isEditorOpen;
+    /// <summary>What is open in place of the home screen: menus and errors go back to it, and keys type into the edit line.</summary>
+    private Opened _opened;
 
     /// <summary>What is being typed in the edit line, which may be empty.</summary>
     private Typed _typed;
@@ -63,10 +61,23 @@ public sealed class Ti30xCalculator
     private ListChoice _dataChoice;
 
     /// <summary>
-    /// The open pages: those of OPS over the data editor, or those of DISTR over the home screen; null without any. What closes
-    /// the editor closes them too.
+    /// The open pages: those of OPS over the data editor, or those of DISTR and TABLE SETUP over the home screen; null without
+    /// any. What closes the editor closes them too.
     /// </summary>
     private SetupPages? _pages;
+
+    /// <summary>The chosen item of the menu FUNCTION TABLE.</summary>
+    private ListChoice _tableChoice;
+
+    /// <summary>The texts of f(x) and g(x), and the one whose page is open, counted from 0.</summary>
+    private readonly Functions _functions = new();
+    private int _function;
+
+    /// <summary>TABLE SETUP, which keeps what was set (p. 51).</summary>
+    private TableSetup _tableSetup = new();
+
+    /// <summary>The table while it is open.</summary>
+    private FunctionTable? _table;
 
     /// <summary>The chosen item of the menu NAMES.</summary>
     private ListChoice _nameChoice;
@@ -113,7 +124,7 @@ public sealed class Ti30xCalculator
 
     private enum Mode
     {
-        /// <summary>No menu and no error: the home screen, or the data editor if it is open.</summary>
+        /// <summary>No menu and no error: the home screen, or what is open in its place.</summary>
         Home,
         History,
         Error,
@@ -129,16 +140,28 @@ public sealed class Ti30xCalculator
         StatMenu,
         StatSetup,
         StatVars,
+        TableMenu,
+    }
+
+    private enum Opened
+    {
+        /// <summary>The home screen, also below the pages of DISTR and TABLE SETUP.</summary>
+        Home,
+        Editor,
+
+        /// <summary>The page of f(x) or g(x).</summary>
+        Function,
+        Table,
     }
 
     private enum Typed
     {
         /// <summary>
-        /// Nothing: a cell of the data editor is highlighted, the open page has no opened field, or the home screen is shown.
+        /// Nothing: a cell of the data editor or of the table is highlighted, the open page has no opened field, or the home screen is shown.
         /// </summary>
         Nothing,
 
-        /// <summary>The highlighted cell.</summary>
+        /// <summary>The highlighted cell of the data editor, or an x of the table.</summary>
         Cell,
 
         /// <summary>The formula of the highlighted column.</summary>
@@ -146,16 +169,19 @@ public sealed class Ti30xCalculator
 
         /// <summary>The chosen field of a page; until then, the page keeps its text.</summary>
         Field,
+
+        /// <summary>The text of f(x) or g(x), as long as its page is open.</summary>
+        Function,
     }
 
-    /// <summary>The edit line is in use: the data editor or a page is open. The entry of the home screen waits then.</summary>
-    private bool UsesEditLine => _isEditorOpen || _pages is not null;
+    /// <summary>The edit line is in use: the data editor, a page, or the table is open. The entry of the home screen waits then.</summary>
+    private bool UsesEditLine => _opened != Opened.Home || _pages is not null;
 
     /// <summary>The entry that keys type into: that of the home screen, or the edit line of the data editor and of the pages.</summary>
     private Entry Entry => UsesEditLine ? _editLine : _homeEntry;
 
-    /// <summary>Keys type the symbols of Classic: CLASSIC is set, or they type into the edit line (own choice).</summary>
-    private bool TypesClassic => UsesEditLine || _settings.IsClassic;
+    /// <summary>Keys type the symbols of Classic: CLASSIC is set, or they type into the edit line (own choice), but not on the page of a function (p. 50).</summary>
+    private bool TypesClassic => _settings.IsClassic || (UsesEditLine && _opened != Opened.Function);
 
     public Ti30xScreen Screen { get; private set; }
 
@@ -231,6 +257,9 @@ public sealed class Ti30xCalculator
                 case Mode.StatVars:
                     PressInStatVars(key, isSecond);
                     break;
+                case Mode.TableMenu:
+                    PressInTableMenu(key, isSecond);
+                    break;
                 case Mode.MemoryCleared:
                     // The screen stays until clear (D2).
                     if (key == Ti30xKey.Clear)
@@ -244,14 +273,18 @@ public sealed class Ti30xCalculator
 
         if (UsesEditLine && _typed == Typed.Nothing && !_editLine.IsEmpty)
         {
-            if (_pages is null)
-            {
-                StartCell();
-            }
-            else
+            if (_pages is not null)
             {
                 // What was typed takes the place of the text of the field (own choice).
                 _typed = Typed.Field;
+            }
+            else if (_opened == Opened.Table)
+            {
+                _typed = Typed.Cell;
+            }
+            else
+            {
+                StartCell();
             }
         }
 
@@ -281,18 +314,23 @@ public sealed class Ti30xCalculator
         {
             PressInPages(pages, key, isSecond);
         }
-        else if (!_isEditorOpen)
-        {
-            PressAtHome(key, isSecond);
-        }
         else
         {
-            switch (_typed)
+            switch (_opened, _typed)
             {
-                case Typed.Formula:
+                case (Opened.Home, _):
+                    PressAtHome(key, isSecond);
+                    break;
+                case (Opened.Function, _):
+                    PressInFunction(key, isSecond);
+                    break;
+                case (Opened.Table, _) when _table is { } table:
+                    PressInTable(table, key, isSecond);
+                    break;
+                case (_, Typed.Formula):
                     PressInFormula(key, isSecond);
                     break;
-                case Typed.Cell:
+                case (_, Typed.Cell):
                     PressInEditLine(key, isSecond);
                     break;
                 default:
@@ -454,6 +492,9 @@ public sealed class Ti30xCalculator
                 // The menu opens on MATH (p. 23); insert stays on (own choice).
                 (_mathTab, _mathChoice) = (0, default);
                 _mode = Mode.MathMenu;
+                break;
+            case Ti30xKey.Table:
+                OpenTableMenu();
                 break;
             case Ti30xKey.Store:
                 // In a field of a template, sto→ types nothing (D30b); on an empty line it puts ans first (p. 13).
@@ -1061,7 +1102,8 @@ public sealed class Ti30xCalculator
     /// <summary>
     /// A page of OPS or of DISTR: ◀ and ▶ choose an item, ▲ and ▼ a row; enter sets the item, and on the last line it
     /// calculates or stores (p. 41, 47, 48). clear goes back to the highlighted cell or to the home screen, after it has emptied
-    /// a field. Everything else does nothing outside of a field (own choice).
+    /// a field. Everything else does nothing outside of a field (own choice). In TABLE SETUP, table opens its menu everywhere, and
+    /// ▲ on the first row goes back to g(x).
     /// </summary>
     private void PressInPages(SetupPages pages, Ti30xKey key, bool isSecond)
     {
@@ -1073,6 +1115,12 @@ public sealed class Ti30xCalculator
                 break;
             case (Ti30xKey.Clear, false):
                 ClosePages();
+                break;
+            case (Ti30xKey.Table, false) when pages is TableSetup:
+                OpenTableMenu();
+                break;
+            case (Ti30xKey.Up, false) when pages is TableSetup && pages.Row == 0:
+                OpenFunction(Functions.Count - 1);
                 break;
             case (Ti30xKey.Up, false):
                 KeepField(pages);
@@ -1192,6 +1240,9 @@ public sealed class Ti30xCalculator
                 case DistributionSetup distribution:
                     CalculateDistribution(distribution);
                     break;
+                case TableSetup setup:
+                    OpenTable(setup);
+                    break;
             }
         }
         catch (Ti30xException exception)
@@ -1241,8 +1292,293 @@ public sealed class Ti30xCalculator
 
     private void ClosePages()
     {
+        if (_pages is TableSetup setup)
+        {
+            // It keeps its texts, also an emptied one (own choice).
+            KeepField(setup);
+        }
+
         EndEditing();
         _pages = null;
+    }
+
+    /// <summary>The menu opens on its first item, as RECALL VAR (own choice).</summary>
+    private void OpenTableMenu()
+    {
+        Entry.IsInserting = false;
+        _tableChoice = default;
+        _mode = Mode.TableMenu;
+    }
+
+    /// <summary>
+    /// FUNCTION TABLE works as RECALL VAR: 1 opens the page of f(x), 2 and 3 type f( and g( (p. 49, 51). On a page of OPS or
+    /// DISTR, 1 does nothing (own choice).
+    /// </summary>
+    private void PressInTableMenu(Ti30xKey key, bool isSecond)
+    {
+        if (isSecond)
+        {
+            if (key == Ti30xKey.Mode)
+            {
+                _mode = Mode.Home;
+            }
+
+            return;
+        }
+
+        const int items = 1 + Functions.Count;
+        switch (key)
+        {
+            case Ti30xKey.Up:
+                _tableChoice = _tableChoice.Up();
+                break;
+            case Ti30xKey.Down:
+                _tableChoice = _tableChoice.Down(items);
+                break;
+            case Ti30xKey.Enter:
+                Take(_tableChoice.Item);
+                break;
+            case Ti30xKey.Clear:
+                _mode = Mode.Home;
+                break;
+            case var _ when ItemNumber(key) is { } number && number <= items:
+                Take(number - 1);
+                break;
+        }
+
+        void Take(int item)
+        {
+            if (item == 0)
+            {
+                if (_pages is null or TableSetup)
+                {
+                    _mode = Mode.Home;
+                    OpenFunction(0);
+                }
+
+                return;
+            }
+
+            _mode = Mode.Home;
+
+            // Where nothing can be typed, the menu only closes (own choice).
+            if (_pages is { } pages ? pages.Field is not null : _table is null or { CanType: true })
+            {
+                Type(Symbol.OfFunction(item - 1));
+            }
+        }
+    }
+
+    /// <summary>Opens the page of f(x) or g(x) with the cursor at the start of its text (p. 40, 50), and leaves what was open.</summary>
+    private void OpenFunction(int function)
+    {
+        CloseEditor();
+        _homeEntry.IsInserting = false;
+        (_opened, _function, _typed) = (Opened.Function, function, Typed.Function);
+        _editLine.Set(_functions[function].Clone());
+        _editLine.MoveToStart();
+    }
+
+    /// <summary>
+    /// The page of f(x) or g(x), an entry in the set mode: enter and ▼ go on (p. 40, 50, 51), ▲ goes back, both first inside a
+    /// template; clear empties the text and stays (p. 50). mode, data, and the menu of the statistics do nothing (own choice).
+    /// </summary>
+    private void PressInFunction(Ti30xKey key, bool isSecond)
+    {
+        switch (key, isSecond)
+        {
+            case (Ti30xKey.Down, false) when _editLine.MoveDown():
+            case (Ti30xKey.Up, false) when _editLine.MoveUp():
+                _editLine.IsInserting = false;
+                break;
+            case (Ti30xKey.Enter or Ti30xKey.Down, false):
+                if (_function < Functions.Count - 1)
+                {
+                    OpenFunction(_function + 1);
+                }
+                else
+                {
+                    OpenTableSetup();
+                }
+
+                break;
+            case (Ti30xKey.Up, false):
+                if (_function > 0)
+                {
+                    OpenFunction(_function - 1);
+                }
+
+                break;
+            case (Ti30xKey.Clear, false):
+                _editLine.Clear();
+                break;
+            case (Ti30xKey.Toggle, false):
+                Type(Symbol.Toggle);
+                break;
+            case (Ti30xKey.Up or Ti30xKey.Down or Ti30xKey.Data, _):
+            case (Ti30xKey.Mode, false):
+                break;
+            default:
+                PressForEntry(key, isSecond);
+                break;
+        }
+    }
+
+    /// <summary>TABLE SETUP opens on Start, with what was set before (p. 50, 51).</summary>
+    private void OpenTableSetup()
+    {
+        CloseEditor();
+        _tableSetup.MoveToStart();
+        _pages = _tableSetup;
+    }
+
+    /// <summary>enter on CALC (p. 50); after an error, clear goes back to TABLE SETUP.</summary>
+    /// <exception cref="Ti30xException">The functions, Start, or Step cannot be evaluated.</exception>
+    private void OpenTable(TableSetup setup)
+    {
+        var table = setup.CreateTable(_functions, field => EvaluateEditLine(field).Result, ValueOf);
+        CloseEditor();
+        (_opened, _table) = (Opened.Table, table);
+    }
+
+    /// <summary>The value of f or g at an x of the table, as f(x) in an entry; null if it has none there (own choice).</summary>
+    /// <exception cref="Ti30xException">Break or Expression is too long, which are no matter of a single cell (own choice).</exception>
+    private Ti30xResult? ValueOf(int function, Value x, TermCount terms)
+    {
+        try
+        {
+            return EvaluateEditLine(Functions.CallOf(function), terms: terms, x: x).Result;
+        }
+        catch (Ti30xException exception) when (exception.Error is not (Ti30xError.Break or Ti30xError.ExpressionTooLong))
+        {
+            return null;
+        }
+    }
+
+    /// <summary>
+    /// The table: the arrow keys highlight another cell, ◂▸≈ changes the form of its value (p. 49), and clear goes back to
+    /// TABLE SETUP (p. 50). Only an x of <c>x = ?</c> can be typed, opened with enter, or deleted; everything else does
+    /// nothing (own choice).
+    /// </summary>
+    private void PressInTable(FunctionTable table, Ti30xKey key, bool isSecond)
+    {
+        if (_typed == Typed.Cell)
+        {
+            PressInTypedX(table, key, isSecond);
+            return;
+        }
+
+        switch (key, isSecond)
+        {
+            case (Ti30xKey.Up, false):
+                ShowErrorOf(table.MoveUp);
+                break;
+            case (Ti30xKey.Down, false):
+                ShowErrorOf(table.MoveDown);
+                break;
+            case (Ti30xKey.Left, false):
+                table.MoveLeft();
+                break;
+            case (Ti30xKey.Right, false):
+                table.MoveRight();
+                break;
+            case (Ti30xKey.Clear, false):
+                OpenTableSetup();
+                break;
+            case (Ti30xKey.Toggle, false):
+                ShowErrorOf(table.Toggle);
+                break;
+            case (Ti30xKey.Table, false):
+                OpenTableMenu();
+                break;
+            case (Ti30xKey.Enter, false) when table.CanType:
+                OpenValue(table.Value);
+                break;
+            case (Ti30xKey.Delete, false) when table.CanType:
+                table.Delete();
+                break;
+            case (Ti30xKey.Up or Ti30xKey.Down or Ti30xKey.Left or Ti30xKey.Right or Ti30xKey.Delete, true):
+            case (Ti30xKey.Data, _):
+            case (Ti30xKey.Mode, false):
+                break;
+            default:
+                if (table.CanType)
+                {
+                    PressForEntry(key, isSecond);
+                }
+
+                break;
+        }
+    }
+
+    /// <summary>Shows the error of an action in the table, which has then changed nothing.</summary>
+    private void ShowErrorOf(Action action)
+    {
+        try
+        {
+            action();
+        }
+        catch (Ti30xException exception)
+        {
+            ShowError(exception.Error);
+        }
+    }
+
+    /// <summary>
+    /// An x while it is typed: ▼, ▲, and enter take it over, and behind the third one the highlight stays (p. 51). clear
+    /// empties the line and, on an empty one, goes back to TABLE SETUP (own choice).
+    /// </summary>
+    private void PressInTypedX(FunctionTable table, Ti30xKey key, bool isSecond)
+    {
+        switch (key, isSecond)
+        {
+            case (Ti30xKey.Enter or Ti30xKey.Down, false):
+                TakeOverX(table, table.MoveDown);
+                break;
+            case (Ti30xKey.Up, false):
+                TakeOverX(table, table.MoveUp);
+                break;
+            case (Ti30xKey.Clear, false) when _editLine.IsEmpty:
+                OpenTableSetup();
+                break;
+            case (Ti30xKey.Clear, false):
+                _editLine.Clear();
+                break;
+            case (Ti30xKey.Toggle, false):
+                Type(Symbol.Toggle);
+                break;
+            case (Ti30xKey.Up or Ti30xKey.Down or Ti30xKey.Data, _):
+            case (Ti30xKey.Mode, false):
+                break;
+            default:
+                PressForEntry(key, isSecond);
+                break;
+        }
+    }
+
+    /// <summary>
+    /// Calculates the row of the typed x. An empty line, or an opened x that was not changed, leaves the row as it was. A
+    /// table stores nothing, so → gives Syntax; after an error, the line and the row stay (own choice).
+    /// </summary>
+    private void TakeOverX(FunctionTable table, Action move)
+    {
+        _editLine.IsInserting = false;
+        try
+        {
+            if (!_editLine.IsEmpty && _editLine.Top.ToText() != _openedText)
+            {
+                var (x, store) = EvaluateEditLine(_editLine.Top);
+                table.Put(store is null ? x : throw new Ti30xException(Ti30xError.Syntax));
+            }
+        }
+        catch (Ti30xException exception)
+        {
+            ShowError(exception.Error);
+            return;
+        }
+
+        EndEditing();
+        move();
     }
 
     /// <summary>
@@ -1340,12 +1676,21 @@ public sealed class Ti30xCalculator
         }
     }
 
-    /// <summary>If the lists cannot be calculated, the values of the calculation before stay.</summary>
+    /// <summary>
+    /// The values, and the equation for the function of RegEQ→, in the form of the set mode (own choice). If the lists cannot
+    /// be calculated, the values and the function of before stay.
+    /// </summary>
     private void CalculateStatistics()
     {
         try
         {
-            _statistics = (_statSetup.ResultTitle, _statSetup.Calculate(_data.Lists));
+            var values = _statSetup.Calculate(_data.Lists);
+            _statistics = (_statSetup.ResultTitle, values);
+            if (_statSetup.Target is { } function)
+            {
+                _functions[function] = InSetFormat(_statSetup.Write(values));
+            }
+
             OpenStatVars();
         }
         catch (Ti30xException exception)
@@ -1437,16 +1782,19 @@ public sealed class Ti30xCalculator
     {
         _homeEntry.IsInserting = false;
         _data.MoveToFirstCell();
-        _isEditorOpen = true;
+        _opened = Opened.Editor;
     }
 
     /// <summary>
     /// enter on an element opens its value at the end of the edit line: an exact one in one line, a decimal one as NORMAL
     /// and FLOAT show it, as RECALL VAR pastes it (own choice). On the dashes it does nothing.
     /// </summary>
-    private void OpenCell()
+    private void OpenCell() => OpenValue(_data.Value);
+
+    /// <summary>The same for an x of the table; an empty cell stays closed.</summary>
+    private void OpenValue(Ti30xResult? value)
     {
-        if (_data.Value is { } value)
+        if (value is not null)
         {
             _editLine.Set(ClassicForm.Of(value.Shown));
             _openedText = _editLine.Top.ToText();
@@ -1518,7 +1866,7 @@ public sealed class Ti30xCalculator
     {
         var evaluated = Evaluator.Evaluate(
             entry, _answer, name => name == Symbol.RunningVariable[0] && x is { } running ? running : ValueOf(name), _settings.Angle, _random, isAnswerMixed: _last is { IsMixed: true }, isCell: true,
-            elements: elements, terms: terms);
+            elements: elements, terms: terms, functions: _functions);
 
         // i, also alone, gives Syntax until story 5 (own choice).
         return evaluated.Result.CanToggle ? evaluated : throw new Ti30xException(Ti30xError.Syntax);
@@ -1591,11 +1939,19 @@ public sealed class Ti30xCalculator
         _typed = Typed.Nothing;
     }
 
-    /// <summary>Goes to the home screen; an entry that is not finished is dropped, and the lists stay (own choice; p. 46).</summary>
+    /// <summary>
+    /// Goes to the home screen from the data editor, a page, or the table. An entry of a cell that is not finished is dropped,
+    /// and the lists stay (own choice; p. 46); a function and TABLE SETUP keep their texts.
+    /// </summary>
     private void CloseEditor()
     {
+        if (_opened == Opened.Function)
+        {
+            _functions[_function] = _editLine.Top;
+        }
+
         ClosePages();
-        _isEditorOpen = false;
+        (_opened, _table) = (Opened.Home, null);
     }
 
     /// <summary>The menu opens on DEGREE (p. 28).</summary>
@@ -1636,7 +1992,7 @@ public sealed class Ti30xCalculator
     private Value ValueOf(char variable) => _variables[Symbol.Variables.IndexOf(variable, StringComparison.Ordinal)].Answer;
 
     /// <summary>
-    /// 2nd [reset] 2 sets the default modes and clears the variables, the lists with their formulas, the statistics, pending operations, the history, and <c>ans</c>
+    /// 2nd [reset] 2 sets the default modes and clears the variables, the lists with their formulas, the statistics, the functions with TABLE SETUP, pending operations, the history, and <c>ans</c>
     /// (p. 11).
     /// </summary>
     private void Reset()
@@ -1652,6 +2008,8 @@ public sealed class Ti30xCalculator
         _answer = Value.Exact(Rational.Zero);
         _last = null;
         _statistics = null;
+        _functions.Clear();
+        _tableSetup = new TableSetup();
         _mode = Mode.MemoryCleared;
     }
 
@@ -1820,7 +2178,7 @@ public sealed class Ti30xCalculator
         {
             var (result, store) = Evaluator.Evaluate(
                 Entry.Top, _answer, ValueOf, _settings.Angle, _random, isAnswerMixed: _last is { IsMixed: true },
-                statistics: _statistics?.Values);
+                statistics: _statistics?.Values, functions: _functions);
 
             Store(result, store);
             AddToHistory(WithParentheses(Entry.Top.Clone()), result);
@@ -1906,6 +2264,7 @@ public sealed class Ti30xCalculator
                 picture, "RANDOM", [$"1:{Symbol.Random}", $"2:{Symbol.RandomInteger}"], _randomChoice, _second),
             Mode.MathMenu => Screens.TabMenu(picture, MathMenu.Titles, _mathTab, _mathChoice, _second),
             Mode.ModeMenu => Screens.Mode(picture, _settings, _modeRow, _modeItem, _second),
+            Mode.TableMenu => Screens.TableMenu(picture, _tableChoice, _second),
             Mode.DataMenu => Screens.TabMenu(picture, DataMenu.Tabs, _dataTab, _dataChoice, _second, namesChoice: true),
             Mode.NamesMenu => Screens.TabMenu(picture, DataMenu.Names, 0, _nameChoice, _second, namesChoice: true),
             Mode.StatMenu => Screens.TabMenu(picture, StatMenu.Tabs, _statTab, _statChoice, _second, namesChoice: true),
@@ -1914,7 +2273,11 @@ public sealed class Ti30xCalculator
                 Screens.StatVars(picture, title, values, _settings.Format, _statValue, _second),
             _ when _pages is { } pages => Screens.Page(
                 picture, pages, _settings.Format, _typed == Typed.Field ? _editLine : null, _second, _cursorFull, _multiTap is not null),
-            _ when _isEditorOpen => Screens.Data(
+            _ when _opened == Opened.Function => Screens.Function(
+                picture, _function, _editLine, _second, _cursorFull, _multiTap is not null, _settings.IsClassic),
+            _ when _table is { } table => Screens.Table(
+                picture, table, _settings.Format, _typed == Typed.Nothing ? null : _editLine, _second, _cursorFull, _multiTap is not null),
+            _ when _opened == Opened.Editor => Screens.Data(
                 picture, _data, _settings.Format, _typed == Typed.Nothing ? null : _editLine, _typed == Typed.Formula, _second, _cursorFull, _multiTap is not null),
             _ => Screens.Home(
                 picture, _history.Skip(_shownFrom).ToList(), _shownFrom > 0, Entry,

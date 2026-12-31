@@ -2,7 +2,7 @@ using System.Collections.Immutable;
 
 namespace Calcseum.Ti30xPlus;
 
-/// <summary>A row of a page of OPS or of DISTR.</summary>
+/// <summary>A row of a page of OPS or of DISTR, or of TABLE SETUP.</summary>
 internal abstract class PageRow;
 
 /// <summary>A row in which one of the items is set, for example that of the three lists.</summary>
@@ -46,7 +46,7 @@ internal sealed class ActionRow(string label) : PageRow
 }
 
 /// <summary>
-/// What the pages of OPS and of DISTR have in common (sections OPS and Distributions): their rows, the chosen place, and the
+/// What the pages of OPS and of DISTR and TABLE SETUP have in common (sections OPS, Distributions, and Function table): their rows, the chosen place, and the
 /// page that shows a single result with STORE. It knows no keys and no dots. What the pages hold stays when another page is
 /// shown.
 /// </summary>
@@ -102,6 +102,9 @@ internal abstract class SetupPages
 
     /// <summary>The variable that STORE is set to; null for No.</summary>
     public Symbol? Target => _store.SetItem > 0 ? new Symbol(_store.Items[_store.SetItem]) : null;
+
+    /// <summary>Chooses the first row, as when the page was opened first.</summary>
+    public void MoveToStart() => MoveTo(0);
 
     public void MoveLeft() => MoveToItem(Item - 1);
 

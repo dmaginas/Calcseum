@@ -1,6 +1,6 @@
 namespace Calcseum.Ti30xPlus.Tests;
 
-/// <summary>Draws the dots that a page of OPS or of DISTR must have, from the measures of ti30x-behaviour.md.</summary>
+/// <summary>Draws the dots that a page of OPS or of DISTR, or a screen of the function table, must have, from the measures of ti30x-behaviour.md.</summary>
 internal static class PageDots
 {
     /// <summary>Presses the keys on a new calculator and compares all dots.</summary>
@@ -23,6 +23,21 @@ internal static class PageDots
         foreach (var (name, left) in items)
         {
             Narrow(dots, name, left, 26);
+        }
+    }
+
+    /// <summary>Characters of the normal font, each dot as 2 × 2 in a place of 12 × 16.</summary>
+    public static void Large(bool[,] dots, string text, int left, int top)
+    {
+        for (var i = 0; i < text.Length; i++)
+        {
+            for (var row = 0; row < 2 * DotFont.GlyphRows; row++)
+            {
+                for (var column = 0; column < 2 * DotFont.GlyphColumns; column++)
+                {
+                    dots[top + 1 + row, left + (i * 12) + 1 + column] = DotFont.IsSet(text[i], column / 2, row / 2);
+                }
+            }
         }
     }
 

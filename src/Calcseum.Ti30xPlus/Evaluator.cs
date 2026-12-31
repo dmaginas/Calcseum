@@ -69,10 +69,11 @@ internal sealed class Evaluator
     /// <param name="Terms">The terms of all sums and products of the evaluation.</param>
     /// <param name="Elements">The element of each list in the row of a formula; null outside of a formula.</param>
     /// <param name="IsCheck">Only the syntax is checked: every value is 1, and no function is calculated, so that no step fails.</param>
+    /// <param name="Functions">The texts of f(x) and g(x), already checked for all that the entry uses; null while only the syntax is checked.</param>
     /// <param name="Term">The term of the innermost sum or product around the field, if there is one.</param>
     private sealed record Surroundings(
         Value Answer, Func<char, Value> Variables, AngleUnit Unit, RandomSequence Random, Statistics? Statistics, TermCount Terms,
-        Func<int, Value>? Elements = null, bool IsCheck = false, TermCount.Term? Term = null);
+        Func<int, Value>? Elements = null, bool IsCheck = false, Functions? Functions = null, TermCount.Term? Term = null);
 
     private static readonly Value One = Value.Exact(Rational.One);
 
@@ -85,12 +86,14 @@ internal sealed class Evaluator
     /// <param name="statistics">The values of the last statistics, which their names in the entry stand for; null if there are none.</param>
     /// <param name="elements">For the formula of a list, the element of each list in the row; without it, a name of a list gives Syntax.</param>
     /// <param name="terms">Counts the terms of several evaluations together, as those of the rows of a formula.</param>
+    /// <param name="functions">The texts of f(x) and g(x); without them, f( and g( give Invalid function.</param>
     /// <returns>The result, and the variable or rand behind → at the end of the entry, which stores it, if there is one.</returns>
     /// <exception cref="Ti30xException">The entry cannot be evaluated.</exception>
     public static (Ti30xResult Result, Symbol? Store) Evaluate(
         Row entry, Value answer, Func<char, Value> variables, AngleUnit unit, RandomSequence random, bool isAnswerMixed = false,
-        bool isCell = false, Statistics? statistics = null, Func<int, Value>? elements = null, TermCount? terms = null) => Evaluate(
-        entry, new Surroundings(answer, variables, unit, random, statistics, terms ?? new TermCount(), elements), isAnswerMixed, isCell);
+        bool isCell = false, Statistics? statistics = null, Func<int, Value>? elements = null, TermCount? terms = null,
+        Functions? functions = null) => Evaluate(
+        entry, new Surroundings(answer, variables, unit, random, statistics, terms ?? new TermCount(), elements, Functions: functions ?? new Functions()), isAnswerMixed, isCell);
 
     /// <summary>Checks the formula of a list or a field of a sequence without its values, so that Syntax comes before all other errors (own choices of the stories 18 and 20).</summary>
     /// <exception cref="Ti30xException">Syntax, or Expression is too long.</exception>
@@ -107,7 +110,7 @@ internal sealed class Evaluator
 
     private static (Ti30xResult Result, Symbol? Store) Evaluate(Row entry, Surroundings surroundings, bool isAnswerMixed, bool isCell)
     {
-        if (Nesting(entry, 0) > LargestNesting)
+        if (Nesting(entry, 0, _ => 0) > LargestNesting)
         {
             throw new Ti30xException(Ti30xError.ExpressionTooLong);
         }
@@ -139,13 +142,24 @@ internal sealed class Evaluator
             conversion = symbol.Text;
         }
 
+        // The functions are checked before anything is evaluated, so that a circle needs no limit of its own.
+        var counted = all;
+        if (surroundings.Functions is { } functions && functions.UsedBy(all) is { Length: > 0 } used)
+        {
+            functions.Check(used);
+            CheckNesting(entry, functions);
+
+            // The form is chosen as if the texts stood in the entry: f(2) of x÷4 is no fraction.
+            counted = [.. all, .. used.SelectMany(function => functions[function].Descendants())];
+        }
+
         var row = new Row(items.Take(items.Count - (conversion is null ? 0 : 1)).Select(item => item.Clone()));
         var value = EvaluateRow(row.Items, surroundings);
 
         // ′ and ″ count like ÷ (own choice): 1°30′ gives 1.5.
-        var hasDivision = all.OfType<Symbol>().Any(symbol =>
+        var hasDivision = counted.OfType<Symbol>().Any(symbol =>
             symbol.Text is Symbol.Divide or Symbol.Percent or Symbol.Minute or Symbol.Second);
-        var hasFraction = all.Any(item => item is FractionTemplate or MixedTemplate or ReciprocalTemplate
+        var hasFraction = counted.Any(item => item is FractionTemplate or MixedTemplate or ReciprocalTemplate
             or Symbol { Text: Symbol.FractionSlash or Symbol.MixedSpace or Symbol.Reciprocal });
         var result = Ti30xResult.Choose(value, mayBeFraction: !hasDivision || hasFraction, converts: conversion == Symbol.Convert);
         return (conversion switch
@@ -242,17 +256,44 @@ internal sealed class Evaluator
         }
     }
 
+    /// <summary>
+    /// What is open in the text of f or g comes on top of what is open around its call, so that both together exhaust no
+    /// stack either (own choice). There is no circle, so each function needs at most the other one.
+    /// </summary>
+    /// <exception cref="Ti30xException">Expression is too long.</exception>
+    internal static void CheckNesting(Row entry, Functions functions)
+    {
+        var known = new Dictionary<int, int>();
+        if (Nesting(entry, 0, OfText) > LargestNesting)
+        {
+            throw new Ti30xException(Ti30xError.ExpressionTooLong);
+        }
+
+        // A long entry can call a function many times, but its text is searched only once.
+        int OfText(int function)
+        {
+            if (!known.TryGetValue(function, out var nesting))
+            {
+                nesting = Nesting(functions[function], 0, OfText);
+                known[function] = nesting;
+            }
+
+            return nesting;
+        }
+    }
+
     /// <summary>The most parentheses and functions that are open at one place, those around a template counted in it.</summary>
-    private static int Nesting(Row row, int open)
+    /// <param name="ofText">How many are open in the text of f or g, which stands for its call.</param>
+    private static int Nesting(Row row, int open, Func<int, int> ofText)
     {
         var deepest = open;
         foreach (var item in row.Items)
         {
             open += item is Symbol { IsOpen: true } ? 1 : item is Symbol { Text: Symbol.Close } ? -1 : 0;
-            deepest = Math.Max(deepest, open);
+            deepest = Math.Max(deepest, open + (item is Symbol { TableFunction: { } function } ? ofText(function) : 0));
             if (item is Template template)
             {
-                deepest = Math.Max(deepest, template.Fields.Max(field => Nesting(field, open)));
+                deepest = Math.Max(deepest, template.Fields.Max(field => Nesting(field, open, ofText)));
             }
         }
 
@@ -593,6 +634,9 @@ internal sealed class Evaluator
             case Symbol { Text: Symbol.RandomInteger } symbol:
                 _place++;
                 return Function(symbol, (arguments, _) => Probability.RandomInteger(arguments[0], arguments[1], _surroundings.Random), 2);
+            case Symbol { TableFunction: { } function } symbol:
+                _place++;
+                return Function(symbol, (arguments, _) => ValueOf(function, arguments[0]), 1);
             case Symbol { IsSeries: true } series:
                 _place++;
                 return SeriesOfClassic(isProduct: series.Text == Symbol.Product);
@@ -660,6 +704,17 @@ internal sealed class Evaluator
             ? SpendOnLogarithm(value, arguments[1])
             : Spend(value, WorkOfFunction + (arguments.Count(argument => argument.Form is Surd) * WorkOfRootArgument));
     }
+
+    /// <summary>
+    /// The value of f or g as if its text stood here in parentheses, with the argument for x; all other variables are the
+    /// same as outside. Its steps count as those of a term, so that a long calculation ends, but a call outside of a sum is
+    /// no term itself: a sum in the text does not take its place.
+    /// </summary>
+    private Value ValueOf(int function, Value x) => EvaluateRow(_surroundings.Functions![function].Items, _surroundings with
+    {
+        Variables = name => name == Symbol.RunningVariable[0] ? x : _surroundings.Variables(name),
+        Term = _surroundings.Term ?? new TermCount.Term { HoldsLoop = true },
+    });
 
     /// <summary>
     /// <c>sum(</c> or <c>prod(</c> of Classic with its arguments up to its <c>)</c>. The expression stands first, but the

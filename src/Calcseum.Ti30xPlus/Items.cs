@@ -17,7 +17,7 @@ internal abstract class Item
 /// <summary>
 /// One character or word of the entry. <see cref="Text"/> is one of the constants: digits, the point, the operators,
 /// the parentheses, the postfix signs, nCr and nPr, the constants π, e, and i, rand, the conversions at the end, → of sto→, the eight
-/// variables, the names of the lists and of the statistics, the functions with their open parenthesis, the comma, the unit signs of angles, and the symbols of Classic,
+/// variables, the names of the lists and of the statistics, the functions, <c>f(</c> and <c>g(</c> among them, with their open parenthesis, the comma, the unit signs of angles, and the symbols of Classic,
 /// which stand for the templates of MathPrint.
 /// </summary>
 internal sealed class Symbol(string text) : Item
@@ -138,6 +138,13 @@ internal sealed class Symbol(string text) : Item
     /// <summary><c>randint(A,B)</c>, a random whole number from A to B (p. 42).</summary>
     public const string RandomInteger = "randint(";
 
+    /// <summary><c>f(</c> and <c>g(</c>: the text of the function stands for them, with the argument for x (p. 49, 51).</summary>
+    private const string FunctionF = "f(";
+    private const string FunctionG = "g(";
+
+    /// <param name="function">f or g, counted from 0.</param>
+    public static string OfFunction(int function) => function == 0 ? FunctionF : FunctionG;
+
     /// <summary>The name of a list in a formula, <c>L1</c> to <c>L3</c>: it stands for its element in the row (p. 46, 47).</summary>
     /// <param name="list">The list, counted from 0.</param>
     public static string OfList(int list) => $"L{list + 1}";
@@ -205,6 +212,9 @@ internal sealed class Symbol(string text) : Item
     /// <summary>The list whose name the symbol is, counted from 0; null for any other symbol.</summary>
     public int? List => Text is ['L', >= '1' and <= '3'] ? Text[1] - '1' : null;
 
+    /// <summary>The function of the table that <c>f(</c> or <c>g(</c> evaluates, counted from 0; null for any other symbol.</summary>
+    public int? TableFunction => Text switch { FunctionF => 0, FunctionG => 1, _ => null };
+
     public bool IsDigit => Text.Length == 1 && char.IsAsciiDigit(Text[0]);
 
     /// <summary>A digit, the point, or E: a part of a number.</summary>
@@ -213,15 +223,15 @@ internal sealed class Symbol(string text) : Item
     /// <summary>A symbol that opens a parenthesis: <c>(</c>, <c>√(</c>, or a function.</summary>
     public bool IsOpen => Text is Open or SquareRoot || IsFunction;
 
-    /// <summary>A function such as <c>sin(</c>, <c>sum(</c>, <c>prod(</c>, <c>randint(</c>, <c>x′(</c>, and <c>y′(</c> among them.</summary>
-    public bool IsFunction => IsSeries || Text == RandomInteger || IsEstimate || Functions.ContainsKey(Text);
+    /// <summary>A function such as <c>sin(</c>, <c>sum(</c>, <c>prod(</c>, <c>randint(</c>, <c>x′(</c>, <c>y′(</c>, <c>f(</c>, and <c>g(</c> among them.</summary>
+    public bool IsFunction => IsSeries || Text == RandomInteger || IsEstimate || TableFunction is not null || Functions.ContainsKey(Text);
 
     /// <summary><c>sum(</c> or <c>prod(</c>, whose expression is evaluated once for each term.</summary>
     public bool IsSeries => Text is Sum or Product;
 
     /// <summary>
     /// The calculation of the function and the number of its arguments, if the symbol is one that is calculated from the
-    /// values of its arguments alone; null for <c>sum(</c>, <c>prod(</c>, <c>randint(</c>, <c>x′(</c>, and <c>y′(</c>.
+    /// values of its arguments alone; null for <c>sum(</c>, <c>prod(</c>, <c>randint(</c>, <c>x′(</c>, <c>y′(</c>, <c>f(</c>, and <c>g(</c>.
     /// </summary>
     public (Calculation Calculate, int Arguments)? Function => Functions.TryGetValue(Text, out var function) ? function : null;
 

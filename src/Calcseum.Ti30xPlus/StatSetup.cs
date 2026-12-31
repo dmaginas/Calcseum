@@ -15,7 +15,7 @@ internal sealed class StatSetup
     private static readonly ImmutableArray<string> Lists = ["L1", "L2", "L3"];
     private static readonly ImmutableArray<string> Frequencies = ["ONE", .. Lists];
 
-    /// <summary>Where the equation of a regression goes; nothing is stored until story 4 adds f(x) and g(x).</summary>
+    /// <summary>Where the equation of a regression goes (p. 30, 40).</summary>
     private static readonly ImmutableArray<string> Functions = ["NO", "f(x)", "g(x)"];
 
     private readonly bool _hasTwoVariables;
@@ -60,6 +60,9 @@ internal sealed class StatSetup
 
     public bool IsOnCalc => Row == _rows.Length;
 
+    /// <summary>The function that RegEQ→ names, counted from 0; null for NO and without a regression.</summary>
+    public int? Target => _regression is not null && _rows[^1].SetItem is > 0 and var item ? item - 1 : null;
+
     /// <summary>The title of StatVars after the calculation: <c>1-Var:L1,1</c> or <c>ab^x:L1,L2,1</c>, with 1 for ONE (p. 35, 38, 40).</summary>
     public string ResultTitle =>
         $"{_regression?.Title ?? (_hasTwoVariables ? "2-Var" : "1-Var")}:{string.Join(',', _rows.Take(_listRows).Select(row => row.Items[row.SetItem] is var item && item == "ONE" ? "1" : item))}";
@@ -96,6 +99,10 @@ internal sealed class StatSetup
         // A root or a multiple of π counts with its 13 digits.
         List<Rational> NumbersOf(int list) => [.. lists[list].Select(element => element.Answer.Number)];
     }
+
+    /// <summary>The equation of the regression with the coefficients of its values, for the function of RegEQ→.</summary>
+    public Row Write(Statistics statistics) =>
+        _regression!.Write([.. _regression.Coefficients.Select(name => Statistics.ValueOf(statistics, name).Number)]);
 
     /// <summary>A row is entered on its set item; a step out of the rows stays where it is (own choice).</summary>
     private void MoveTo(int row)
