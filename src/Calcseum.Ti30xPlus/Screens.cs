@@ -4,7 +4,7 @@ namespace Calcseum.Ti30xPlus;
 
 /// <summary>
 /// Draws the screens: the home screen with the history, the data editor, an error, the menus RESET, RECALL VAR, CLEAR VAR,
-/// RANDOM, MODE, math, those of the data editor and of the statistics, the setup screen, StatVars, the pages of OPS and of DISTR, and MEMORY CLEARED. The function table has a file of its own, with the page of the stored operation. The calculator adds the signs of the modes.
+/// RANDOM, MODE, math, those of the data editor and of the statistics, the setup screen, StatVars, the pages of OPS and of DISTR, and MEMORY CLEARED. The function table has a file of its own, with the page of the stored operation, and so do the constants and conversions. The calculator adds the signs of the modes.
 /// </summary>
 internal static partial class Screens
 {
@@ -230,23 +230,27 @@ internal static partial class Screens
         return TitledMenu(picture, "RECALL VAR", items, choice, second);
     }
 
-    /// <summary>A menu with one inverted title and three of its items, as RECALL VAR and FUNCTION TABLE.</summary>
-    private static Ti30xScreen TitledMenu(Picture picture, string title, IReadOnlyList<string> items, ListChoice choice, bool second)
+    /// <summary>A menu with one inverted title and three of its items, as RECALL VAR, FUNCTION TABLE, and CONVERSIONS.</summary>
+    /// <param name="namesChoice">For tests, <c>›</c> stands before the chosen item.</param>
+    private static Ti30xScreen TitledMenu(
+        Picture picture, string title, IReadOnlyList<string> items, ListChoice choice, bool second, bool namesChoice = false)
     {
         DotFont.Large.DrawText(picture, title, 0, 0);
         picture.Invert(0, 0, title.Length * DotFont.Large.Width, LineHeight);
-        return Fixed(picture, [title, .. Items(picture, items, choice)], second);
+        return Fixed(picture, [title, .. Items(picture, items, choice, namesChoice)], second);
     }
 
     /// <summary>
-    /// The menu math, that of the data editor, or that of the statistics: the tabs in the first line, the open one inverted, then three items as in
+    /// The menu math, that of the data editor, that of the statistics, or that of the constants: the tabs in the first line, the open one inverted, then three items as in
     /// RECALL VAR (p. 23, 35).
     /// </summary>
     /// <param name="tab">The open tab, counted from 0.</param>
     /// <param name="namesChoice">For tests, <c>›</c> stands before the chosen item, as in the menus of the data editor and of the statistics.</param>
+    /// <param name="signs">The signs before the items of the constants, the same in each tab.</param>
     /// <returns>For tests, the open tab stands in <c>[ ]</c>.</returns>
     public static Ti30xScreen TabMenu(
-        Picture picture, IReadOnlyList<MenuTab> tabs, int tab, ListChoice choice, bool second, bool namesChoice = false)
+        Picture picture, IReadOnlyList<MenuTab> tabs, int tab, ListChoice choice, bool second, bool namesChoice = false,
+        IReadOnlyList<string>? signs = null)
     {
         var titles = new List<string>();
         var left = 0;
@@ -263,7 +267,7 @@ internal static partial class Screens
             left += width + DotFont.Large.Width;
         }
 
-        return Fixed(picture, [string.Join(' ', titles), .. Items(picture, tabs[tab].Labels, choice, namesChoice)], second);
+        return Fixed(picture, [string.Join(' ', titles), .. Items(picture, tabs[tab].Labels, choice, namesChoice, signs)], second);
     }
 
     /// <summary>
@@ -806,8 +810,10 @@ internal static partial class Screens
     /// above (own choice). From the tenth item on, a blank stands in place of the number (p. 40).
     /// </summary>
     /// <param name="namesChoice">For tests, <c>›</c> stands before the chosen item.</param>
+    /// <param name="signs">The small signs that stand before the items of the constants.</param>
     /// <returns>The lines for tests, an item written whole.</returns>
-    private static List<string> Items(Picture picture, IReadOnlyList<string> items, ListChoice choice, bool namesChoice = false)
+    private static List<string> Items(
+        Picture picture, IReadOnlyList<string> items, ListChoice choice, bool namesChoice = false, IReadOnlyList<string>? signs = null)
     {
         var font = DotFont.Large;
         var texts = new List<string>();
@@ -815,10 +821,17 @@ internal static partial class Screens
         {
             var item = choice.Top + line - 1;
             var mark = line == 1 && choice.Top > 0 ? '↑' : line == MenuItems && item < items.Count - 1 ? '↓' : ':';
-            var shown = $"{(item < LargestItemNumber ? $"{item + 1}" : " ")}{mark}{items[item]}";
+            var number = $"{(item < LargestItemNumber ? $"{item + 1}" : " ")}{mark}";
+            var shown = $"{number}{(signs is null ? "" : $"{signs[item]} ")}{items[item]}";
             var places = DotFont.InPlaces(shown);
             var lineTop = line * LineHeight;
-            if (places.Length > Width / font.Width)
+            if (signs is not null)
+            {
+                font.DrawText(picture, number, 0, lineTop);
+                Layout.SmallText(signs[item]).DrawAt(picture, ConstantSignLeft, lineTop + font.Up);
+                font.DrawText(picture, items[item], ConstantLabelLeft, lineTop);
+            }
+            else if (places.Length > Width / font.Width)
             {
                 // The exponent stays visible: without it, 6.666666667ᴇ⁻1 would look like 6.67 (own choice of story 11).
                 var exponent = places.IndexOf('ᴇ', StringComparison.Ordinal) is >= 0 and var start ? places[start..] : "";
@@ -999,10 +1012,8 @@ internal static partial class Screens
     /// <summary>The counter with the free place behind it; its characters end in the same row as those of the result.</summary>
     private static Box Counter(string text)
     {
-        var (font, line) = (DotFont.Editor, DotFont.Large);
-        var top = line.GlyphTop + (DotFont.GlyphRows * line.Scale) - font.GlyphTop - (DotFont.GlyphRows * font.Scale);
-        return new Box((text.Length * font.Width) + CounterSpace, line.Up, line.Down, (picture, left, middle) =>
-            font.DrawText(picture, text, left, middle - line.Up + top));
+        var counter = Layout.SmallText(text);
+        return counter with { Width = counter.Width + CounterSpace };
     }
 
     /// <summary>Draws a line; one that is wider than the picture is cut off with ▸ in the last place.</summary>

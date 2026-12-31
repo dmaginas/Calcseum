@@ -59,6 +59,9 @@ public class SharedCaseTests
     /// <summary>The 11 rows of the table Examples of the guidebook for story 21 are one chain of "then".</summary>
     private const int ExampleCasesOfStory21 = 1;
 
+    /// <summary>The 8 rows of the table Examples of the guidebook for story 22, the chains of "then" and of clear together.</summary>
+    private const int ExampleCasesOfStory22 = 2;
+
     /// <summary>
     /// The cases for the table Values of story 19, one for each input, and further ones that fill a list; the group holds no
     /// own choices.
@@ -74,7 +77,7 @@ public class SharedCaseTests
         SharedCase.ReadAll(Cases).Select(row => new TheoryDataRow<string, string, string>(row.Group, row.Source, row.Steps));
 
     /// <summary>
-    /// INV-2: each case names its group and its source; the examples of the guidebook for the stories 1 to 4 and 9 to 21 are
+    /// INV-2: each case names its group and its source; the examples of the guidebook for the stories 1 to 4 and 9 to 22 are
     /// all there.
     /// </summary>
     [Fact]
@@ -83,7 +86,7 @@ public class SharedCaseTests
         var cases = SharedCase.ReadAll(Cases);
 
         Assert.All(cases, row => Assert.False(string.IsNullOrWhiteSpace(row.Group), $"{row} has no group"));
-        Assert.All(cases, row => Assert.Matches(@"^(G p\. \d|G [A-Z]|D\d|Own choice: )", row.Source));
+        Assert.All(cases, row => Assert.Matches(@"^(G p\. \d|G [A-Z]|D\d|NIST SP 811|Own choice: )", row.Source));
         Assert.True(cases.Count(row => row.Group == "REQ-02, 03, 05, 09, 12 Examples") >= ExampleCases);
         Assert.True(cases.Count(row => row.Group == "REQ-12, 13 Examples") >= ExampleCasesOfStory2);
         Assert.True(cases.Count(row => row.Group == "REQ-14 Examples") >= ExampleCasesOfStory10);
@@ -101,6 +104,11 @@ public class SharedCaseTests
         Assert.True(cases.Count(row => row.Group == "REQ-17 Examples") >= ExampleCasesOfStory19);
         Assert.True(cases.Count(row => row.Group == "REQ-18 Examples") >= ExampleCasesOfStory4);
         Assert.True(cases.Count(row => row.Group == "REQ-19 Examples") >= ExampleCasesOfStory21);
+        Assert.True(cases.Count(row => row.Group == "REQ-22 Examples") >= ExampleCasesOfStory22);
+        Assert.Equal(Constants.All.Length, cases.Count(row => row.Group == "REQ-22 Values of the constants"));
+
+        // One for each pair of units, and one for the temperatures.
+        Assert.Equal(19, cases.Count(row => row.Group == "REQ-22 Values of the conversions"));
         Assert.True(cases.Count(row => row.Group == "REQ-17 Values") >= ValueCasesOfStory19);
     }
 

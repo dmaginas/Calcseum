@@ -1,6 +1,6 @@
 # Behaviour of the TI-30X Plus MathPrint
 
-As of 2026-12-31. This document covers the stories 1 to 4 and 9 to 21; each later story adds its sections. The user owns a device. The owner takes no more readings since 2026-12-30; what no source shows is an own choice of the story that needs it.
+As of 2026-12-31. This document covers the stories 1 to 4 and 9 to 22; each later story adds its sections. The user owns a device. The owner takes no more readings since 2026-12-30; what no source shows is an own choice of the story that needs it.
 
 ## Sources, in the order of their rank
 
@@ -1733,6 +1733,17 @@ What no source shows, story 22 chose as follows. A test that relies on one names
 - **Place:** only one conversion may stand at the end, just before →v if there is one; this counts ▸f◂▸d, ◂▸, ▸DMS, ▸n/d◂▸Un/d, and ▸Pfactor too. Elsewhere it gives Syntax, as in the texts of f(x) and g(x).
 - **Lists:** in a cell, a formula, and a field, a conversion works where ▸f◂▸d works, and converts there each value: L1 °C▸°F as a formula converts the list.
 - **Text form:** a constant as its sign, `2c`; a conversion with its free place, `5 in▸cm`. The menus as those of the data editor, the pages with a comma between the columns and `›` before the chosen one: `<Temperature ↑; ›°F▸°C, °C▸°F; °C▸K, K▸°C>`.
+
+The build added:
+
+- **Insert:** it stays on in both menus, as in the menu math. Without it, a constant and a conversion take the place of the character under the cursor, as every symbol does.
+- **Full entry:** only a constant shows Expression is too long. A conversion that has no room is refused with the chequered cursor, as every other key. A constant that takes the place of a character needs no room.
+- **Small fields:** in a numerator, a denominator, an exponent, and in the edit line of the lists and pages, which have small characters anyway, a constant has the characters of its line and looks like the variable. Its value stays its own.
+- **Highlight:** in the column at the right, it ends before the place of ↑ and ↓, so that `L▸gal US` and `L▸gal UK` do not cover ↓.
+- **▲ back to CONVERSIONS:** the shown items move only if the item of the page is not one of them. The page then opens on its first conversion again.
+- **Unit signs of angles:** the conversion takes the angle in the set unit with its 13 digits.
+- **Earlier cases:** two cases of the stories 1 and 3 took 2nd 8 as a key that does nothing yet; they press 2nd 9 now.
+- **Characters:** µ and ε are drawn in our own font.
 
 ## Readings of the device
 

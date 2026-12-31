@@ -13,6 +13,9 @@ internal readonly record struct ListChoice(int Item, int Top)
     public ListChoice Down(int count) =>
         Item == count - 1 ? this : new(Item + 1, Math.Max(Top, Item + 1 - (Screens.MenuItems - 1)));
 
+    /// <summary>Another item, taken by its number; the shown items move only if it is not one of them.</summary>
+    public ListChoice MoveTo(int item) => new(item, Math.Clamp(Top, Math.Max(0, item - (Screens.MenuItems - 1)), item));
+
     /// <summary>▲ in the menu of the statistics and in StatVars: the first item goes to the last one (p. 36, 40).</summary>
     public ListChoice UpRound(int count) => Item == 0 ? new(count - 1, Math.Max(0, count - Screens.MenuItems)) : Up();
 

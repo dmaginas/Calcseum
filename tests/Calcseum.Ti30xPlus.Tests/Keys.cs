@@ -24,7 +24,9 @@ namespace Calcseum.Ti30xPlus.Tests;
 /// So are those of a distribution: <c>&lt;Binomialpdf LIST ↑; TRIALS=n=20; ›p(SUCCESS)=0.6 ↓&gt;</c>.
 /// The page of a function is <c>&lt;f(x)=x(36-x) ↑↓&gt;</c>, TABLE SETUP <c>&lt;TABLE SETUP ↑; ›Start=15; Step=3; [Auto] x = ?; CALC&gt;</c>,
 /// and the table has its heads, three rows, and the line below: <c>&lt;x|f(x)|; ›15|315|; 18|324|; 21|315|; x=15&gt;</c>.
-/// The page of the stored operation is <c>&lt;op=*2+3 ↓&gt;</c>, and empty <c>&lt;op=; ; Enter operation.; Set op:[enter] ↓&gt;</c>.</item>
+/// The page of the stored operation is <c>&lt;op=*2+3 ↓&gt;</c>, and empty <c>&lt;op=; ; Enter operation.; Set op:[enter] ↓&gt;</c>.
+/// The menus of the constants and CONVERSIONS have <c>›</c> before the chosen item, and a page of conversions before the chosen one:
+/// <c>&lt;Temperature ↑; ›°F▸°C, °C▸°F; °C▸K, K▸°C&gt;</c>.</item>
 /// <item><c>{2ND FIX SCI DEG ▲ ▼ ▸ FULL}</c>: the signs of the status line, with ENG for SCI and RAD or GRAD for DEG,
 /// ▸ of the multi-tap, FULL for the chequered cursor, and L1 L2 L3 for the marks of the data editor.</item>
 /// </list>
@@ -34,6 +36,7 @@ namespace Calcseum.Ti30xPlus.Tests;
 /// the value between the bars of abs is <c>|x|</c>, which only <c>&lt; &gt;</c> can check in the entry line, a sum or a product
 /// <c>Σ_{1}^{4}(x*2)</c> or <c>Π_{1}^{5}(x)</c>, and in Classic <c>abs(x)</c>, <c>sum(x*2,x,1,4)</c>, <c>prod(x,x,1,5)</c>;
 /// a logarithm or a power of e or 10 is <c>log_{2}(8)</c>, <c>e^{x}</c>, <c>⏨^{x}</c>, and in Classic <c>logBASE(8,2)</c>, <c>e^(x)</c>, <c>⏨^(x)</c>; nCr and nPr have their blanks, <c>52 nCr 5</c>; × is <c>*</c>, ÷ <c>/</c>, − <c>-</c>, and the negative sign <c>⁻</c>.
+/// A physical constant is its sign, <c>2c</c>, and a conversion of units has its free place, <c>5 in▸cm</c>.
 /// </summary>
 internal static class Keys
 {
@@ -71,6 +74,8 @@ internal static class Keys
         [")"] = Ti30xKey.CloseParenthesis,
         ["op"] = Ti30xKey.CloseParenthesis,
         ["×"] = Ti30xKey.Multiply,
+        ["constants"] = Ti30xKey.OpenParenthesis,
+        ["convert"] = Ti30xKey.Digit8,
         ["set op"] = Ti30xKey.Multiply,
         ["x²"] = Ti30xKey.Square,
         ["√"] = Ti30xKey.Square,

@@ -109,7 +109,9 @@ internal sealed class Layout(Row? cursorRow = null, int cursorPlace = 0, bool is
             }
             else
             {
-                SetCursor(new Area(x, middle + font.Down - font.Scale, font.Width, font.Scale), CursorForm.Insert);
+                // The sign of a constant can be narrower than a place of the line.
+                var width = item is Symbol { PhysicalConstant: not null } ? Math.Min(font.Width, box.Width) : font.Width;
+                SetCursor(new Area(x, middle + font.Down - font.Scale, width, font.Scale), CursorForm.Insert);
             }
         }
 
@@ -126,6 +128,18 @@ internal sealed class Layout(Row? cursorRow = null, int cursorPlace = 0, bool is
     public static Box Text(string text, DotFont font) => new(
         text.Length * font.Width, font.Up, font.Down,
         (picture, left, middle) => font.DrawText(picture, text, left, middle - font.Up));
+
+    /// <summary>
+    /// A text in the characters of the data editor in a line of the normal font, whose characters end in the same row: the counter of 2nd [op], and the sign of a
+    /// constant.
+    /// </summary>
+    public static Box SmallText(string text)
+    {
+        var (font, line) = (DotFont.Editor, DotFont.Large);
+        var top = line.GlyphTop + (DotFont.GlyphRows * line.Scale) - font.GlyphTop - (DotFont.GlyphRows * font.Scale);
+        return new Box(text.Length * font.Width, line.Up, line.Down, (picture, left, middle) =>
+            font.DrawText(picture, text, left, middle - line.Up + top));
+    }
 
     /// <summary>A result, laid out as a row of the entry: a decimal number, or a fraction, a root, or π in textbook form.</summary>
     public static Box Result(Ti30xResult result) => new Layout().Row(result.Shown, DotFont.Large);
@@ -213,7 +227,7 @@ internal sealed class Layout(Row? cursorRow = null, int cursorPlace = 0, bool is
                 return;
             }
 
-            var name = Shown(((Symbol)row[start]).Text)[..^1];
+            var name = Shown((Symbol)row[start])[..^1];
             boxes[start] = Join(Text(name, font), Parenthesis(isOpen: true, up, down, font));
             if (end < row.Count)
             {
@@ -245,7 +259,8 @@ internal sealed class Layout(Row? cursorRow = null, int cursorPlace = 0, bool is
     private Box Item(Item item, DotFont font) => item switch
     {
         Symbol { Text: Symbol.Square } when !isClassic => Raised(Text("2", DotFont.Small), font),
-        Symbol symbol => Text(Shown(symbol.Text), font),
+        Symbol { PhysicalConstant: { } constant } when font == DotFont.Large => SmallText(constant.Sign),
+        Symbol symbol => Text(Shown(symbol), font),
         FractionTemplate fraction => Fraction(Row(fraction.Numerator, DotFont.Small), Row(fraction.Denominator, DotFont.Small)),
         MixedTemplate mixed => Join(
             Row(mixed.Whole, font), Space(MixedSpace),
@@ -312,16 +327,16 @@ internal sealed class Layout(Row? cursorRow = null, int cursorPlace = 0, bool is
 
     /// <summary>
     /// The characters of a symbol: ◂▸ takes one place (p. 20), and so do ⁻¹ in the name of a function (p. 27) and x with a bar
-    /// (p. 35). A name of the statistics is shown without its mark.
+    /// (p. 35). A name of the statistics and a constant are shown without their mark, and a conversion of units with a free place before it (p. 58).
     /// </summary>
-    private static string Shown(string symbol) => symbol switch
+    private static string Shown(Symbol symbol) => symbol.Text switch
     {
         Ti30xPlus.Symbol.Multiply => "*",
         Ti30xPlus.Symbol.Divide => "/",
         Ti30xPlus.Symbol.Subtract => "-",
         Ti30xPlus.Symbol.Exponent => "ᴇ",
-        Ti30xPlus.Symbol.Reciprocal => symbol,
-        _ => DotFont.InPlaces(symbol.TrimStart(Ti30xPlus.Symbol.StatisticsMark))
+        Ti30xPlus.Symbol.Reciprocal => symbol.Text,
+        _ => DotFont.InPlaces(symbol.ToText())
             .Replace(Ti30xPlus.Symbol.Reciprocal, $"{DotFont.InverseInOnePlace}", StringComparison.Ordinal),
     };
 

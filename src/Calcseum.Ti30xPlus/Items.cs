@@ -17,7 +17,7 @@ internal abstract class Item
 /// <summary>
 /// One character or word of the entry. <see cref="Text"/> is one of the constants: digits, the point, the operators,
 /// the parentheses, the postfix signs, nCr and nPr, the constants π, e, and i, rand, the conversions at the end, → of sto→, the eight
-/// variables, the names of the lists and of the statistics, the functions, <c>f(</c> and <c>g(</c> among them, with their open parenthesis, the comma, the unit signs of angles, and the symbols of Classic,
+/// variables, the names of the lists and of the statistics, the physical constants, the conversions of units, the functions, <c>f(</c> and <c>g(</c> among them, with their open parenthesis, the comma, the unit signs of angles, and the symbols of Classic,
 /// which stand for the templates of MathPrint.
 /// </summary>
 internal sealed class Symbol(string text) : Item
@@ -155,6 +155,11 @@ internal sealed class Symbol(string text) : Item
     public const char StatisticsMark = '\uE010';
 
     /// <summary>
+    /// Stands before the sign of a physical constant, so that c, a0, and e are not the variables c and a and not e of the key π e i; no screen shows it.
+    /// </summary>
+    public const char ConstantMark = '\uE011';
+
+    /// <summary>
     /// The functions with their calculation and the number of their arguments; each is one symbol with its open parenthesis
     /// (own choice).
     /// </summary>
@@ -206,6 +211,15 @@ internal sealed class Symbol(string text) : Item
     /// <summary>The name of a value of StatVars, or of x′( or y′(; null for any other symbol.</summary>
     public string? StatisticsName => Text[0] == StatisticsMark ? Text[1..] : null;
 
+    /// <summary>The text of the symbol for a physical constant.</summary>
+    public static string OfConstant(Constant constant) => $"{ConstantMark}{constant.Sign}";
+
+    /// <summary>The physical constant of 2nd [constants] that the symbol stands for; null for any other symbol.</summary>
+    public Constant? PhysicalConstant => Text[0] == ConstantMark ? Constants.Of(Text[1..]) : null;
+
+    /// <summary>The conversion of 2nd [convert]; null for any other symbol.</summary>
+    public UnitConversion? UnitConversion => UnitConversions.Find(Text);
+
     /// <summary>x′( or y′( of the statistics.</summary>
     public bool IsEstimate => StatisticsName is Statistics.EstimateX or Statistics.EstimateY;
 
@@ -241,25 +255,27 @@ internal sealed class Symbol(string text) : Item
     /// <summary>°, ′, ″, ʳ, or ᵍ behind an angle.</summary>
     public bool IsUnit => Text is Degree or Minute or Second or Radian or Gradian;
 
-    /// <summary>▸f◂▸d, ◂▸, ▸DMS, ▸n/d◂▸Un/d, or ▸Pfactor, which stands only at the end of an entry.</summary>
-    public bool IsConversion => Text is Convert or Toggle or ConvertToDms or ConvertToMixed or ConvertToFactors;
+    /// <summary>▸f◂▸d, ◂▸, ▸DMS, ▸n/d◂▸Un/d, ▸Pfactor, or a conversion of units, which stands only at the end of an entry.</summary>
+    public bool IsConversion => Text is Convert or Toggle or ConvertToDms or ConvertToMixed or ConvertToFactors || UnitConversion is not null;
 
     /// <summary>One of the eight variables x, y, z, t, a, b, c, d.</summary>
     public bool IsVariable => Text.Length == 1 && Variables.Contains(Text[0], StringComparison.Ordinal);
 
-    /// <summary>π, e, or i of the multi-tap key, ans, rand, a variable, the name of a list, or a value of the statistics: a value of one symbol.</summary>
+    /// <summary>π, e, or i of the multi-tap key, ans, rand, a variable, the name of a list, a value of the statistics, or a physical constant: a value of one symbol.</summary>
     public bool IsConstant =>
-        Text is Pi or Euler or Imaginary or Answer or Random || IsVariable || List is not null || (StatisticsName is not null && !IsEstimate);
+        Text is Pi or Euler or Imaginary or Answer or Random || IsVariable || List is not null || (StatisticsName is not null && !IsEstimate)
+            || Text[0] == ConstantMark;
 
     public override Item Clone() => new Symbol(Text);
 
-    /// <summary>× is shown as <c>*</c>, ÷ as <c>/</c>, and − as <c>-</c> (section Display); a name of the statistics has no mark.</summary>
+    /// <summary>× is shown as <c>*</c>, ÷ as <c>/</c>, and − as <c>-</c> (section Display); a name of the statistics and a physical constant have no mark, and a conversion of units has its free place.</summary>
     public override string ToText() => Text switch
     {
         Multiply => "*",
         Divide => "/",
         Subtract => "-",
-        _ => StatisticsName ?? Text,
+        _ when UnitConversion is not null => $" {Text}",
+        _ => StatisticsName ?? PhysicalConstant?.Sign ?? Text,
     };
 
     private static Calculation Of(AngleFunction function) => (arguments, unit) => Trigonometry.Evaluate(function, arguments, unit);

@@ -4,11 +4,11 @@ namespace Calcseum.Ti30xPlus;
 
 /// <summary>
 /// The TI-30X Plus MathPrint after its guidebook and the readings of the device (ti30x-behaviour.md), as far as the
-/// stories 1 to 4 and 9 to 21 of its epic go: the entry in MathPrint and in Classic, the order of operations, the history,
+/// stories 1 to 4 and 9 to 22 of its epic go: the entry in MathPrint and in Classic, the order of operations, the history,
 /// fractions, powers, and roots, exact roots and multiples of π, the toggle ◂▸≈, the eight variables with sto→, RECALL VAR, and CLEAR VAR,
 /// the MODE menu with the angle unit, SCI, ENG, FIX, and CLASSIC, the trigonometric and hyperbolic functions with the
 /// tabs DMS and R◂▸P of the menu math, logarithms and powers of e and 10, the tabs MATH and NUM, and factorials, combinations,
-/// permutations, random numbers, the data editor with its three lists, their formulas, and their sorts, sequences, and sums, the statistics of one or two of them, nine regressions, the distributions, the functions f(x) and g(x) with their table, and the stored operation. The keys of later stories do
+/// permutations, random numbers, the data editor with its three lists, their formulas, and their sorts, sequences, and sums, the statistics of one or two of them, nine regressions, the distributions, the functions f(x) and g(x) with their table, the stored operation, 20 physical constants, and the conversions of units. The keys of later stories do
 /// nothing. It has no clock, no random source, and no state outside itself (INV-3).
 /// </summary>
 public sealed class Ti30xCalculator
@@ -41,6 +41,14 @@ public sealed class Ti30xCalculator
     /// <summary>The open tab of the menu math, and the chosen item in it.</summary>
     private int _mathTab;
     private ListChoice _mathChoice;
+
+    /// <summary>The open tab of the menu of the constants, and the chosen item in it.</summary>
+    private int _constantTab;
+    private ListChoice _constantChoice;
+
+    /// <summary>The chosen item of CONVERSIONS, whose page is open in <see cref="Mode.Conversions"/>, and the chosen conversion of this page.</summary>
+    private ListChoice _pageChoice;
+    private ConversionChoice _conversionChoice;
 
     /// <summary>The results that the eight variables keep, in the order of <see cref="Symbol.Variables"/>.</summary>
     private readonly Ti30xResult[] _variables = new Ti30xResult[Symbol.Variables.Length];
@@ -150,6 +158,11 @@ public sealed class Ti30xCalculator
         StatSetup,
         StatVars,
         TableMenu,
+        ConstantsMenu,
+        ConversionsMenu,
+
+        /// <summary>A page of CONVERSIONS.</summary>
+        Conversions,
 
         /// <summary>Operation set! until the next key (p. 65).</summary>
         OperationSet,
@@ -285,6 +298,15 @@ public sealed class Ti30xCalculator
                     break;
                 case Mode.TableMenu:
                     PressInTableMenu(key, isSecond);
+                    break;
+                case Mode.ConstantsMenu:
+                    PressInConstantsMenu(key, isSecond);
+                    break;
+                case Mode.ConversionsMenu:
+                    PressInConversionsMenu(key, isSecond);
+                    break;
+                case Mode.Conversions:
+                    PressInConversions(key, isSecond);
                     break;
                 case Mode.MemoryCleared:
                     // The screen stays until clear (D2).
@@ -624,6 +646,15 @@ public sealed class Ti30xCalculator
             case Ti30xKey.Data:
                 OpenStatMenu();
                 break;
+            case Ti30xKey.OpenParenthesis:
+                // The menu opens on NAMES (p. 55); insert stays on, as for the menu math (own choice).
+                (_constantTab, _constantChoice) = (0, default);
+                _mode = Mode.ConstantsMenu;
+                break;
+            case Ti30xKey.Digit8:
+                _pageChoice = default;
+                _mode = Mode.ConversionsMenu;
+                break;
         }
     }
 
@@ -909,6 +940,96 @@ public sealed class Ti30xCalculator
         else if (ChooseInTabs(key, MathMenu.Titles, ref _mathTab, ref _mathChoice) is { } item)
         {
             TypeItem(MathMenu.Tabs[_mathTab].Items[item]);
+        }
+    }
+
+    /// <summary>
+    /// The menu of the constants works as the menu math; both tabs type the sign of the chosen constant (p. 55; own choice).
+    /// Where there is no room for it, Expression is too long is shown (p. 63).
+    /// </summary>
+    private void PressInConstantsMenu(Ti30xKey key, bool isSecond)
+    {
+        if (LeavesMenu(key, isSecond) || isSecond
+            || ChooseInTabs(key, Constants.Tabs, ref _constantTab, ref _constantChoice) is not { } item)
+        {
+            return;
+        }
+
+        _mode = Mode.Home;
+        if (!Entry.Type(Symbol.OfConstant(Constants.All[item])))
+        {
+            ShowError(Ti30xError.ExpressionTooLong);
+        }
+    }
+
+    /// <summary>
+    /// CONVERSIONS works as RECALL VAR: enter, or the number of an item at once, opens its page (p. 56, 58, 59). Everything
+    /// else, also after 2nd, does nothing (own choice).
+    /// </summary>
+    private void PressInConversionsMenu(Ti30xKey key, bool isSecond)
+    {
+        if (LeavesMenu(key, isSecond) || isSecond)
+        {
+            return;
+        }
+
+        switch (key)
+        {
+            case Ti30xKey.Up:
+                _pageChoice = _pageChoice.Up();
+                break;
+            case Ti30xKey.Down:
+                _pageChoice = _pageChoice.Down(UnitConversions.Pages.Length);
+                break;
+            case Ti30xKey.Enter:
+                Open(_pageChoice.Item);
+                break;
+            case var _ when ItemNumber(key) is { } number && number <= UnitConversions.Pages.Length:
+                Open(number - 1);
+                break;
+        }
+
+        void Open(int page)
+        {
+            _pageChoice = _pageChoice.MoveTo(page);
+            _conversionChoice = default;
+            _mode = Mode.Conversions;
+        }
+    }
+
+    /// <summary>
+    /// A page of CONVERSIONS: the arrow keys choose, and enter types the conversion at the cursor (p. 58, 59), on an empty
+    /// line behind <c>ans</c>. ▲ in the first row goes back to CONVERSIONS; everything else does nothing (own choice).
+    /// </summary>
+    private void PressInConversions(Ti30xKey key, bool isSecond)
+    {
+        if (LeavesMenu(key, isSecond) || isSecond)
+        {
+            return;
+        }
+
+        var page = UnitConversions.Pages[_pageChoice.Item];
+        switch (key)
+        {
+            case Ti30xKey.Up when _conversionChoice.Row == 0:
+                _mode = Mode.ConversionsMenu;
+                break;
+            case Ti30xKey.Up:
+                _conversionChoice = _conversionChoice.Up();
+                break;
+            case Ti30xKey.Down:
+                _conversionChoice = _conversionChoice.Down(page.Pairs.Length);
+                break;
+            case Ti30xKey.Left:
+                _conversionChoice = _conversionChoice.Left();
+                break;
+            case Ti30xKey.Right:
+                _conversionChoice = _conversionChoice.Right();
+                break;
+            case Ti30xKey.Enter:
+                _mode = Mode.Home;
+                TypeAfterAnswer(page[_conversionChoice.Row, _conversionChoice.Column].Text);
+                break;
         }
     }
 
@@ -1698,7 +1819,7 @@ public sealed class Ti30xCalculator
     /// </summary>
     private void PressInStatMenu(Ti30xKey key, bool isSecond)
     {
-        if (LeavesStatistics(key, isSecond) || isSecond
+        if (LeavesMenu(key, isSecond) || isSecond
             || ChooseInTabs(key, StatMenu.Tabs, ref _statTab, ref _statChoice, goesRound: true) is not { } item)
         {
             return;
@@ -1736,7 +1857,7 @@ public sealed class Ti30xCalculator
     /// </summary>
     private void PressInStatSetup(Ti30xKey key, bool isSecond)
     {
-        if (LeavesStatistics(key, isSecond) || isSecond)
+        if (LeavesMenu(key, isSecond) || isSecond)
         {
             return;
         }
@@ -1794,7 +1915,7 @@ public sealed class Ti30xCalculator
     /// </summary>
     private void PressInStatVars(Ti30xKey key, bool isSecond)
     {
-        if (LeavesStatistics(key, isSecond))
+        if (LeavesMenu(key, isSecond))
         {
             return;
         }
@@ -1830,8 +1951,11 @@ public sealed class Ti30xCalculator
         }
     }
 
-    /// <summary>clear and 2nd [quit] go from the screens of the statistics to the home screen with its entry (own choice).</summary>
-    private bool LeavesStatistics(Ti30xKey key, bool isSecond)
+    /// <summary>
+    /// clear and 2nd [quit] go from the screens of the statistics, the menu of the constants, and the conversions back to the entry as it was (own
+    /// choice).
+    /// </summary>
+    private bool LeavesMenu(Ti30xKey key, bool isSecond)
     {
         if (isSecond ? key != Ti30xKey.Mode : key != Ti30xKey.Clear)
         {
@@ -2380,6 +2504,9 @@ public sealed class Ti30xCalculator
             Mode.MathMenu => Screens.TabMenu(picture, MathMenu.Titles, _mathTab, _mathChoice, _second),
             Mode.ModeMenu => Screens.Mode(picture, _settings, _modeRow, _modeItem, _second),
             Mode.TableMenu => Screens.TableMenu(picture, _tableChoice, _second),
+            Mode.ConstantsMenu => Screens.ConstantsMenu(picture, _constantTab, _constantChoice, _second),
+            Mode.ConversionsMenu => Screens.ConversionsMenu(picture, _pageChoice, _second),
+            Mode.Conversions => Screens.Conversions(picture, UnitConversions.Pages[_pageChoice.Item], _conversionChoice, _second),
             Mode.DataMenu => Screens.TabMenu(picture, DataMenu.Tabs, _dataTab, _dataChoice, _second, namesChoice: true),
             Mode.NamesMenu => Screens.TabMenu(picture, DataMenu.Names, 0, _nameChoice, _second, namesChoice: true),
             Mode.StatMenu => Screens.TabMenu(picture, StatMenu.Tabs, _statTab, _statChoice, _second, namesChoice: true),

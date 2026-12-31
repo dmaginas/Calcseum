@@ -128,7 +128,7 @@ internal sealed class Evaluator
                 : throw new Ti30xException(Ti30xError.Syntax);
         }
 
-        string? conversion = null;
+        Symbol? conversion = null;
         foreach (var symbol in all.OfType<Symbol>().Where(symbol => symbol.IsConversion))
         {
             // A conversion stands only at the end of the entry (section Order of operations, level 12), before →v if
@@ -139,7 +139,7 @@ internal sealed class Evaluator
                 throw new Ti30xException(Ti30xError.Syntax);
             }
 
-            conversion = symbol.Text;
+            conversion = symbol;
         }
 
         // The functions are checked before anything is evaluated, so that a circle needs no limit of its own.
@@ -156,13 +156,19 @@ internal sealed class Evaluator
         var row = new Row(items.Take(items.Count - (conversion is null ? 0 : 1)).Select(item => item.Clone()));
         var value = EvaluateRow(row.Items, surroundings);
 
+        if (conversion?.UnitConversion is { } units)
+        {
+            // The value of the whole entry (p. 10, 56), which is decimal from here on.
+            value = units.Convert(value);
+        }
+
         // ′ and ″ count like ÷ (own choice): 1°30′ gives 1.5.
         var hasDivision = counted.OfType<Symbol>().Any(symbol =>
             symbol.Text is Symbol.Divide or Symbol.Percent or Symbol.Minute or Symbol.Second);
         var hasFraction = counted.Any(item => item is FractionTemplate or MixedTemplate or ReciprocalTemplate
             or Symbol { Text: Symbol.FractionSlash or Symbol.MixedSpace or Symbol.Reciprocal });
-        var result = Ti30xResult.Choose(value, mayBeFraction: !hasDivision || hasFraction, converts: conversion == Symbol.Convert);
-        return (conversion switch
+        var result = Ti30xResult.Choose(value, mayBeFraction: !hasDivision || hasFraction, converts: conversion?.Text == Symbol.Convert);
+        return (conversion?.Text switch
         {
             Symbol.Toggle => Ti30xResult.Toggle(result),
             Symbol.ConvertToDms when !isCell => result.ToDms(surroundings.Unit),
@@ -587,7 +593,7 @@ internal sealed class Evaluator
             : null;
     }
 
-    /// <summary>Level 1: numbers, ans, π and e, rand, the variables, the elements of the lists, the values of the statistics, parentheses, functions, and the templates before their argument.</summary>
+    /// <summary>Level 1: numbers, ans, π and e, rand, the variables, the elements of the lists, the values of the statistics, the physical constants, parentheses, functions, and the templates before their argument.</summary>
     private Value Primary()
     {
         var item = Next ?? throw new Ti30xException(Ti30xError.Syntax);
@@ -622,6 +628,9 @@ internal sealed class Evaluator
             case Symbol { StatisticsName: { } name }:
                 _place++;
                 return Spend(Statistics.ValueOf(_surroundings.Statistics, name));
+            case Symbol { PhysicalConstant: { } constant }:
+                _place++;
+                return Spend(constant.Value);
             case Symbol { Text: Symbol.Open }:
                 _place++;
                 return InParentheses();

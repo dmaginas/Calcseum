@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Numerics;
 
 namespace Calcseum.Ti30xPlus;
@@ -38,6 +39,17 @@ internal readonly record struct Rational
 
         var divisor = BigInteger.GreatestCommonDivisor(numerator, denominator) * denominator.Sign;
         return new(numerator / divisor, denominator / divisor);
+    }
+
+    /// <summary>A decimal number as the tables of the constants and conversions write it, for example <c>6.626070040E-34</c>.</summary>
+    public static Rational Parse(string text)
+    {
+        var parts = text.Split('E');
+        var point = parts[0].IndexOf('.', StringComparison.Ordinal);
+        var places = point < 0 ? 0 : parts[0].Length - 1 - point;
+        var exponent = parts.Length > 1 ? int.Parse(parts[1], CultureInfo.InvariantCulture) : 0;
+        var digits = BigInteger.Parse(parts[0].Replace(".", "", StringComparison.Ordinal), CultureInfo.InvariantCulture);
+        return FromInteger(digits) * PowerOfTen(exponent - places);
     }
 
     public static Rational FromInteger(BigInteger value) => Create(value, BigInteger.One);

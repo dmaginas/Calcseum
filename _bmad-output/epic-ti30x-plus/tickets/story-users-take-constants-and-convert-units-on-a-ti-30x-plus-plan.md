@@ -3,7 +3,11 @@ title: 'Users take constants and convert units on a TI-30X Plus'
 type: feature
 ticket: '22'
 created: '2026-12-31'
-status: ready-for-dev
+status: built
+review: quick
+review_source: pinned
+lenses_ran: ['quick']
+baseline_revision: 'ebbfcb1ed56b7c97d2969512c2e94ddc2825b0b8'
 route: 'full'
 route_source: 'auto'
 risk: 'low'
@@ -68,11 +72,11 @@ Paths without a folder are in `src/Calcseum.Ti30xPlus/`.
 ## Tasks & Acceptance
 
 **Execution:**
-- [ ] `Constants.cs` (new), `Items.cs`, `Evaluator.cs`, `Ti30xCalculator.cs`, `Screens.cs`, `Layout.cs`, `DotFont.cs` -- tracer bullet: the menu with both tabs, and `2c` with its result -- REQ-22
-- [ ] `UnitConversions.cs` (new), the same files -- CONVERSIONS, its pages, and `(⁻22) °F▸°C` with -30 -- REQ-22
-- [ ] the same files -- the menus from the data editor, the fields, f(x), and `op=`; CLASSIC; errors -- REQ-22
-- [ ] `tests/cases/ti-30x-plus.json`, `tests/Calcseum.Ti30xPlus.Tests/`, `tests/Calcseum.Ti30xPlus.Plugin.Tests/` -- each row of Examples, Constants, Values, Verification, and the matrix with its source; layout tests with the measures; a click test of the last example of p. 59 -- proof
-- [ ] `ti30x-behaviour.md`, `CLAUDE.md`, `README.md` -- further own choices, state of the model -- documentation
+- [x] `Constants.cs` (new), `Items.cs`, `Evaluator.cs`, `Ti30xCalculator.cs`, `Screens.cs`, `Layout.cs`, `DotFont.cs` -- tracer bullet: the menu with both tabs, and `2c` with its result -- REQ-22
+- [x] `UnitConversions.cs` (new), the same files -- CONVERSIONS, its pages, and `(⁻22) °F▸°C` with -30 -- REQ-22
+- [x] the same files -- the menus from the data editor, the fields, f(x), and `op=`; CLASSIC; errors -- REQ-22
+- [x] `tests/cases/ti-30x-plus.json`, `tests/Calcseum.Ti30xPlus.Tests/`, `tests/Calcseum.Ti30xPlus.Plugin.Tests/` -- each row of Examples, Constants, Values, Verification, and the matrix with its source; layout tests with the measures; a click test of the last example of p. 59 -- proof
+- [x] `ti30x-behaviour.md`, `CLAUDE.md`, `README.md` -- further own choices, state of the model -- documentation
 
 **Acceptance Criteria:**
 - REQ-22: WHEN the user follows the last example of p. 59, the TI-30X Plus shall show 720000000 below (200) kWh▸J.
@@ -82,9 +86,20 @@ Paths without a folder are in `src/Calcseum.Ti30xPlus/`.
 
 ## Implementation Notes
 
+- `ScreensOfConversions.cs` is new and holds the menu of the constants, CONVERSIONS, and its pages, as `ScreensOfTable.cs` does for the table. The row, the column, and the first row shown are `ConversionChoice` in `UnitConversions.cs`.
+- `Layout.SmallText` draws the small characters of a constant in a line of the entry; the counter of 2nd [op] uses it too.
+- The conversion happens before the form of the result is chosen, so that the choice sees a decimal value.
+- Two cases of the stories 1 and 3 pressed 2nd 8 as a key of a later story; they press 2nd 9 now. All other earlier cases are unchanged.
+- The cases for Constants and Values were written from the tables of `ti30x-behaviour.md`, not from the engine.
+
 ## Plan Change Log
 
 ## Review Triage Log
+
+| Finding | Verdict | Route | Evidence |
+|---|---|---|---|
+| `tests/cases/ti-30x-plus.json`: two earlier cases press 2nd 9 instead of 2nd 8 | low | rejected, told to the owner | They need a key without a function, and 2nd 8 is [convert] now. What they check is unchanged. |
+| `Layout.cs`: in small fields, a constant looks like the variable of the same letter | low | patch, fixed in `README.md` | The font of these fields is the small one already, so there is no smaller one to tell them apart; the values stay right. The behaviour document names it, and now the README does too. |
 
 ## Design Notes
 

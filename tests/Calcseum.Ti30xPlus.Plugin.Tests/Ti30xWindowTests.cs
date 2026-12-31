@@ -513,6 +513,24 @@ public class Ti30xWindowTests
         Assert.Null(Screen(window).Cursor);
     }
 
+    /// <summary>REQ-22: the last example of p. 59 by mouse, and a constant (p. 55).</summary>
+    [AvaloniaFact]
+    public void ClicksConvertAUnitAndTakeAConstant()
+    {
+        var window = Open();
+        Click(window, Ti30xKey.OpenParenthesis, Ti30xKey.Digit2, Ti30xKey.Digit0, Ti30xKey.Digit0, Ti30xKey.CloseParenthesis, Ti30xKey.Second, Ti30xKey.Digit8);
+        Assert.Equal(["CONVERSIONS", "›1:English-Metric", "2:Temperature", "3↓Speed, Length"], Screen(window).Lines);
+        Click(window, [.. Enumerable.Repeat(Ti30xKey.Down, 4), Ti30xKey.Enter, Ti30xKey.Right]);
+        Assert.Equal(["Power, Energy ↑", "J▸kWh, ›kWh▸J", "J▸cal, cal▸J", "hp▸kW, kW▸hp"], Screen(window).Lines);
+        Click(window, Ti30xKey.Enter, Ti30xKey.Enter);
+        Assert.Equal(["(200) kWh▸J", "|720000000", ""], Screen(window).Lines);
+
+        Click(window, Ti30xKey.Digit2, Ti30xKey.Second, Ti30xKey.OpenParenthesis);
+        Assert.Equal(["[NAMES] UNITS", "›1:c Speed Light", "2:g GravityAccel", "3↓h Planck Const"], Screen(window).Lines);
+        Click(window, Ti30xKey.Digit1, Ti30xKey.Enter);
+        Assert.Equal("2c|599584916", Screen(window).Lines[^2]);
+    }
+
     /// <summary>Each kind of screen is drawn; a character without a drawing would end the app.</summary>
     [AvaloniaFact]
     public void EachScreenCanBeDrawn()
@@ -536,6 +554,17 @@ public class Ti30xWindowTests
             [Ti30xKey.Digit1, Ti30xKey.Divide, Ti30xKey.Digit0, Ti30xKey.Enter],
             [Ti30xKey.Second, Ti30xKey.Digit0],
             [Ti30xKey.Second, Ti30xKey.Digit0, Ti30xKey.Digit2],
+
+            // All constants with their names and units, and the pages of the conversions.
+            .. Enumerable.Range(0, 7).Select(i => (Ti30xKey[])[Ti30xKey.Second, Ti30xKey.OpenParenthesis, .. Enumerable.Repeat(Ti30xKey.Down, 2 + (3 * i))]),
+            .. Enumerable.Range(0, 7).Select(i => (Ti30xKey[])[Ti30xKey.Second, Ti30xKey.OpenParenthesis, Ti30xKey.Right, .. Enumerable.Repeat(Ti30xKey.Down, 2 + (3 * i))]),
+            [Ti30xKey.Second, Ti30xKey.Digit8],
+            [Ti30xKey.Second, Ti30xKey.Digit8, Ti30xKey.Digit1],
+            [Ti30xKey.Second, Ti30xKey.Digit8, Ti30xKey.Digit1, .. Enumerable.Repeat(Ti30xKey.Down, 8)],
+            [Ti30xKey.Second, Ti30xKey.Digit8, Ti30xKey.Digit2],
+            [Ti30xKey.Second, Ti30xKey.Digit8, Ti30xKey.Digit3],
+            [Ti30xKey.Second, Ti30xKey.Digit8, Ti30xKey.Digit4],
+            [Ti30xKey.Second, Ti30xKey.Digit8, Ti30xKey.Digit5],
             [Ti30xKey.Digit1, Ti30xKey.Enter, Ti30xKey.Up],
             [Ti30xKey.Second],
             [Ti30xKey.Fraction, Ti30xKey.Second, Ti30xKey.Square, Ti30xKey.Second, Ti30xKey.Power],
