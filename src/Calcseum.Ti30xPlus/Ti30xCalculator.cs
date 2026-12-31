@@ -4,11 +4,11 @@ namespace Calcseum.Ti30xPlus;
 
 /// <summary>
 /// The TI-30X Plus MathPrint after its guidebook and the readings of the device (ti30x-behaviour.md), as far as the
-/// stories 1 to 4 and 9 to 22 of its epic go: the entry in MathPrint and in Classic, the order of operations, the history,
+/// stories 1 to 4 and 9 to 23 of its epic go: the entry in MathPrint and in Classic, the order of operations, the history,
 /// fractions, powers, and roots, exact roots and multiples of π, the toggle ◂▸≈, the eight variables with sto→, RECALL VAR, and CLEAR VAR,
 /// the MODE menu with the angle unit, SCI, ENG, FIX, and CLASSIC, the trigonometric and hyperbolic functions with the
 /// tabs DMS and R◂▸P of the menu math, logarithms and powers of e and 10, the tabs MATH and NUM, and factorials, combinations,
-/// permutations, random numbers, the data editor with its three lists, their formulas, and their sorts, sequences, and sums, the statistics of one or two of them, nine regressions, the distributions, the functions f(x) and g(x) with their table, the stored operation, 20 physical constants, and the conversions of units. The keys of later stories do
+/// permutations, random numbers, the data editor with its three lists, their formulas, and their sorts, sequences, and sums, the statistics of one or two of them, nine regressions, the distributions, the functions f(x) and g(x) with their table, the stored operation, 20 physical constants, the conversions of units, and the evaluation of an expression for asked values. The keys of later stories do
 /// nothing. It has no clock, no random source, and no state outside itself (INV-3).
 /// </summary>
 public sealed class Ti30xCalculator
@@ -92,6 +92,21 @@ public sealed class Ti30xCalculator
 
     /// <summary>The operation was stored after 2nd [op] gave its last result, so that the counter starts again (own choice).</summary>
     private bool _isOperationNew;
+
+    /// <summary>The text of 2nd [expr-eval] that enter confirmed last; empty without one (own choice of story 23).</summary>
+    private Row _expression = new();
+
+    /// <summary>The variables that <see cref="_expression"/> asks for, in the order of <see cref="Symbol.Variables"/>.</summary>
+    private string _askedNames = "";
+
+    /// <summary>The variable of <see cref="_askedNames"/> that is asked for, counted from 0; null while the page <c>Expr=</c> is shown.</summary>
+    private int? _asked;
+
+    /// <summary>The value as the question offered it, which enter keeps unchanged.</summary>
+    private string? _offeredText;
+
+    /// <summary>The entry of the home screen that 2nd [expr-eval] took; 2nd [quit] gives it back (own choice of story 23).</summary>
+    private Row? _takenEntry;
 
     /// <summary>The chosen item of the menu NAMES.</summary>
     private ListChoice _nameChoice;
@@ -180,6 +195,9 @@ public sealed class Ti30xCalculator
 
         /// <summary>The page of the stored operation.</summary>
         Operation,
+
+        /// <summary>The page <c>Expr=</c> and its questions (p. 54).</summary>
+        Expression,
     }
 
     private enum Typed
@@ -208,8 +226,11 @@ public sealed class Ti30xCalculator
     /// <summary>The entry that keys type into: that of the home screen, or the edit line of the data editor and of the pages.</summary>
     private Entry Entry => UsesEditLine ? _editLine : _homeEntry;
 
-    /// <summary>Keys type the symbols of Classic: CLASSIC is set, or they type into the edit line (own choice), but not on the page of a function (p. 50) or of the stored operation.</summary>
-    private bool TypesClassic => _settings.IsClassic || (UsesEditLine && _opened is not (Opened.Function or Opened.Operation));
+    /// <summary>
+    /// Keys type the symbols of Classic: CLASSIC is set, or they type into the edit line (own choice), but not on the page of a
+    /// function (p. 50), of the stored operation, or of the expression evaluation.
+    /// </summary>
+    private bool TypesClassic => _settings.IsClassic || (UsesEditLine && _opened is not (Opened.Function or Opened.Operation or Opened.Expression));
 
     public Ti30xScreen Screen { get; private set; }
 
@@ -369,7 +390,7 @@ public sealed class Ti30xCalculator
                 case (Opened.Home, _):
                     PressAtHome(key, isSecond);
                     break;
-                case (Opened.Function or Opened.Operation, _):
+                case (Opened.Function or Opened.Operation or Opened.Expression, _):
                     PressOnTextPage(key, isSecond);
                     break;
                 case (Opened.Table, _) when _table is { } table:
@@ -448,6 +469,9 @@ public sealed class Ti30xCalculator
                 break;
             case (Ti30xKey.CloseParenthesis, true):
                 ApplyOperation();
+                break;
+            case (Ti30xKey.Table, true):
+                OpenExpression(marked: null);
                 break;
             case (Ti30xKey.Up, true):
                 // 2nd ▲ goes to the history also from a denominator.
@@ -678,6 +702,12 @@ public sealed class Ti30xCalculator
                 return;
             case Ti30xKey.Mode when isSecond:
                 _mode = Mode.Home;
+                return;
+            case Ti30xKey.Table when isSecond:
+                // The marked entry or result goes into Expr= (p. 54), as enter pastes it (own choice of story 23).
+                var content = IsEntryMarked ? MarkedPair.Entry : MarkedPair.Result.Shown;
+                _mode = Mode.Home;
+                OpenExpression(content);
                 return;
         }
 
@@ -1503,7 +1533,7 @@ public sealed class Ti30xCalculator
         {
             if (item == 0)
             {
-                if (_pages is null or TableSetup && _opened != Opened.Operation)
+                if (_pages is null or TableSetup && _opened is not (Opened.Operation or Opened.Expression))
                 {
                     _mode = Mode.Home;
                     OpenFunction(0);
@@ -1545,7 +1575,11 @@ public sealed class Ti30xCalculator
                 _editLine.IsInserting = false;
                 break;
             case (Ti30xKey.Enter or Ti30xKey.Down, false):
-                if (_opened == Opened.Operation)
+                if (_opened == Opened.Expression)
+                {
+                    ConfirmOnExpression();
+                }
+                else if (_opened == Opened.Operation)
                 {
                     StoreOperation();
                 }
@@ -1564,10 +1598,28 @@ public sealed class Ti30xCalculator
                 {
                     OpenFunction(_function - 1);
                 }
+                else if (_opened == Opened.Expression && _asked is { } asked)
+                {
+                    // ▲ goes back to the question before, and from the first one to the page (own choice of story 23).
+                    if (asked == 0)
+                    {
+                        ShowExpressionPage();
+                    }
+                    else
+                    {
+                        Ask(asked - 1);
+                    }
+                }
 
                 break;
             case (Ti30xKey.Clear, false):
+                // A question that clear or delete changed no longer keeps its value (own choice of story 23).
                 _editLine.Clear();
+                _offeredText = null;
+                break;
+            case (Ti30xKey.Delete, false):
+                _editLine.Delete();
+                _offeredText = null;
                 break;
             case (Ti30xKey.Toggle, false):
                 Type(Symbol.Toggle);
@@ -1631,6 +1683,159 @@ public sealed class Ti30xCalculator
 
         var count = followsResult && !_isOperationNew && _history is [.., { Count: { } last }] ? last + 1 : 1;
         Evaluate(entry, WithParentheses(line, start: followsResult ? shown.Count : 0), count);
+    }
+
+    /// <summary>
+    /// 2nd [expr-eval] opens the page <c>Expr=</c> with the marked entry or result of the history, else with the entry of the
+    /// home screen, else with the expression of the last time (p. 54, 55). The entry moves there and waits for 2nd [quit];
+    /// the cursor stands at the end (own choice of story 23).
+    /// </summary>
+    /// <param name="marked">The marked entry or result of the history; null if the history is not open.</param>
+    private void OpenExpression(Row? marked)
+    {
+        _homeEntry.IsInserting = false;
+        _takenEntry = _homeEntry.IsEmpty ? null : _homeEntry.Top.Clone();
+        var text = InSetFormat(_takenEntry ?? _expression);
+        _homeEntry.Clear();
+        (_opened, _typed, _asked) = (Opened.Expression, Typed.Text, null);
+        _editLine.Clear();
+        if (marked is null)
+        {
+            _editLine.Set(text);
+        }
+        else
+        {
+            try
+            {
+                Refuse(_editLine.Paste(ForPaste(marked)));
+            }
+            catch (Ti30xException exception)
+            {
+                ShowError(exception.Error);
+            }
+        }
+
+        _editLine.MoveToEnd();
+    }
+
+    /// <summary>The page <c>Expr=</c> with the confirmed expression, the cursor at its end.</summary>
+    private void ShowExpressionPage()
+    {
+        _asked = null;
+        _editLine.Set(InSetFormat(_expression));
+        _editLine.MoveToEnd();
+    }
+
+    /// <summary>
+    /// enter or ▼ on the page <c>Expr=</c> asks for the variables of the expression (p. 54); on a question, it stores the
+    /// value and asks for the next variable, or evaluates the expression after the last one (p. 55). An error keeps the
+    /// question (own choice of story 23).
+    /// </summary>
+    private void ConfirmOnExpression()
+    {
+        _editLine.IsInserting = false;
+        if (_asked is not { } asked)
+        {
+            // An empty page does nothing; → gives Syntax before any question (own choice of story 23).
+            if (_editLine.IsEmpty)
+            {
+                return;
+            }
+
+            _expression = _editLine.Top.Clone();
+            if (_expression.Descendants().Any(item => item is Symbol { Text: Symbol.Store }))
+            {
+                ShowError(Ti30xError.Syntax);
+                return;
+            }
+
+            // Each variable once, in the order of RECALL VAR, also those in the fields of templates.
+            var used = _expression.Descendants().OfType<Symbol>().Where(symbol => symbol.IsVariable).Select(symbol => symbol.Text[0]).ToHashSet();
+            _askedNames = string.Concat(Symbol.Variables.Where(used.Contains));
+            if (_askedNames.Length == 0)
+            {
+                EvaluateExpression();
+            }
+            else
+            {
+                Ask(0);
+            }
+
+            return;
+        }
+
+        try
+        {
+            StoreAsked(_askedNames[asked]);
+        }
+        catch (Ti30xException exception)
+        {
+            ShowError(exception.Error);
+            return;
+        }
+
+        if (asked + 1 < _askedNames.Length)
+        {
+            Ask(asked + 1);
+        }
+        else
+        {
+            EvaluateExpression();
+        }
+    }
+
+    /// <summary>The question of a variable, with its stored value in its exact form and the cursor at its end (p. 54; own choice of story 23).</summary>
+    private void Ask(int index)
+    {
+        _asked = index;
+        var value = _variables[Symbol.Variables.IndexOf(_askedNames[index], StringComparison.Ordinal)];
+        _editLine.Set(InSetFormat(value.Shown));
+        _editLine.MoveToEnd();
+        _editLine.IsInserting = false;
+        _offeredText = _editLine.Top.ToText();
+    }
+
+    /// <summary>
+    /// Evaluates the value of the question with the values stored now, and stores it as sto→ does. An offered value that was
+    /// not changed, and that neither clear nor delete touched, stays as it is, with all of its digits (own choice of story 23).
+    /// </summary>
+    /// <exception cref="Ti30xException">Syntax for an empty value, →, a conversion, or i; or the error of the value.</exception>
+    private void StoreAsked(char variable)
+    {
+        var value = _editLine.Top;
+        if (value.Count > 0 && value.ToText() == _offeredText)
+        {
+            return;
+        }
+
+        if (value.Count == 0 || value.Descendants().Any(item => item is Symbol { Text: Symbol.Store } or Symbol { IsConversion: true }))
+        {
+            throw new Ti30xException(Ti30xError.Syntax);
+        }
+
+        var (result, _) = Evaluator.Evaluate(
+            value, _answer, ValueOf, _settings.Angle, _random, isAnswerMixed: _last is { IsMixed: true },
+            statistics: _statistics?.Values, functions: _functions);
+
+        // i, also alone, gives Syntax until story 5.
+        if (!result.CanToggle)
+        {
+            throw new Ti30xException(Ti30xError.Syntax);
+        }
+
+        Store(result, new Symbol($"{variable}"));
+    }
+
+    /// <summary>
+    /// Closes the page and evaluates the expression on the home screen as enter does (p. 55): the line goes into the history
+    /// and sets <c>ans</c>, and after an error the expression stands in the entry line. The taken entry is gone then.
+    /// </summary>
+    private void EvaluateExpression()
+    {
+        var entry = InSetFormat(_expression);
+        _takenEntry = null;
+        CloseEditor();
+        Evaluate(entry, WithParentheses(entry.Clone()));
     }
 
     /// <summary>TABLE SETUP opens on Start, with what was set before (p. 50, 51).</summary>
@@ -2161,7 +2366,13 @@ public sealed class Ti30xCalculator
         {
             _functions[_function] = _editLine.Top;
         }
+        else if (_opened == Opened.Expression && _takenEntry is { } taken)
+        {
+            // The page gives the entry back (own choice of story 23).
+            _homeEntry.Set(taken);
+        }
 
+        (_takenEntry, _asked, _offeredText) = (null, null, null);
         ClosePages();
         (_opened, _table) = (Opened.Home, null);
     }
@@ -2224,6 +2435,7 @@ public sealed class Ti30xCalculator
         _functions.Clear();
         _tableSetup = new TableSetup();
         _operation = new Row();
+        _expression = new Row();
         _mode = Mode.MemoryCleared;
     }
 
@@ -2236,10 +2448,10 @@ public sealed class Ti30xCalculator
         Type(text);
     }
 
-    /// <summary>Not on the page of the stored operation, whose text comes behind something (p. 44, 45).</summary>
+    /// <summary>Not on the page of the stored operation, whose text comes behind something (p. 44, 45), nor on that of the expression evaluation (own choice of story 23).</summary>
     private void PutAnswerFirst()
     {
-        if (Entry.IsEmpty && _opened != Opened.Operation)
+        if (Entry.IsEmpty && _opened is not (Opened.Operation or Opened.Expression))
         {
             Entry.Type(Symbol.Answer);
         }
@@ -2520,6 +2732,8 @@ public sealed class Ti30xCalculator
             Mode.OperationSet => Screens.OperationSet(picture, _second),
             _ when _opened == Opened.Operation => Screens.Operation(
                 picture, _editLine, _second, _cursorFull, _multiTap is not null, _settings.IsClassic),
+            _ when _opened == Opened.Expression => Screens.Expression(
+                picture, _asked is { } asked ? _askedNames[asked] : null, _editLine, _second, _cursorFull, _multiTap is not null, _settings.IsClassic),
             _ when _table is { } table => Screens.Table(
                 picture, table, _settings.Format, _typed == Typed.Nothing ? null : _editLine, _second, _cursorFull, _multiTap is not null),
             _ when _opened == Opened.Editor => Screens.Data(

@@ -1,12 +1,12 @@
 namespace Calcseum.Ti30xPlus;
 
 /// <summary>
-/// The screens of the function table (sections Function table and Measures of the function table), and those of the stored
+/// The screens of the function table (sections Function table and Measures of the function table), those of the expression evaluation, and those of the stored
 /// operation, whose page works as the pages of the functions (section Stored operation).
 /// </summary>
 internal static partial class Screens
 {
-    /// <summary>The places of the pages f(x)=, g(x)=, and op=: ↑ and ↓ stand at the right of the 15 that a line can use.</summary>
+    /// <summary>The places of the pages f(x)=, g(x)=, op=, and Expr=: ↑ and ↓ stand at the right of the 15 that a line can use.</summary>
     private const int FunctionLineWidth = 180;
     private const int PageArrowLeft = 184;
     private const int PageUpTop = -1;
@@ -55,6 +55,34 @@ internal static partial class Screens
             }
 
             lines = [name, "", hint[0], $"{hint[1]} ↓"];
+        }
+
+        return TextPage(picture, name, text, lines, second, cursorFull, multiTap, isClassic);
+    }
+
+    /// <summary>
+    /// The page <c>Expr=</c> with ↓ alone, and while it is empty, the hint in its third line; or the question of a variable with ↑
+    /// and ↓ (p. 54, 55).
+    /// </summary>
+    /// <param name="variable">The variable that is asked for; null for the page.</param>
+    /// <param name="isClassic">CLASSIC is set.</param>
+    public static Ti30xScreen Expression(
+        Picture picture, char? variable, Entry text, bool second, bool cursorFull, bool multiTap, bool isClassic)
+    {
+        if (variable is { } asked)
+        {
+            var question = $"{asked}=";
+            DotFont.Editor.Draw(picture, '↑', PageArrowLeft, PageUpTop);
+            return TextPage(picture, question, text, [$"{question}{text.Top.ToText()} ↑ ↓"], second, cursorFull, multiTap, isClassic);
+        }
+
+        const string name = "Expr=";
+        string[] lines = [$"{name}{text.Top.ToText()} ↓"];
+        if (text.IsEmpty)
+        {
+            const string hint = "Enter Expression";
+            DotFont.Large.DrawText(picture, hint, 0, 2 * LineHeight);
+            lines = [name, "", $"{hint} ↓"];
         }
 
         return TextPage(picture, name, text, lines, second, cursorFull, multiTap, isClassic);

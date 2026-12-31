@@ -36,9 +36,9 @@ public class ClassicTests
                 var inClassic = new Ti30xCalculator();
                 Keys.Press(inClassic, keys);
                 if (inClassic.Screen.Cursor is null || inClassic.Screen.Second || inClassic.Screen.ListMarks
-                    || Regex.IsMatch(inClassic.Screen.Lines[0], @" ↑↓?$|^x\||^op="))
+                    || Regex.IsMatch(inClassic.Screen.Lines[0], @" ↑ ?↓?$|^x\||^op=|^Expr="))
                 {
-                    continue; // enter works in a menu, in the history, after 2nd, or in the data editor, a field of OPS or DISTR, the screens of the function table, and the page of the stored operation, which evaluate no entry.
+                    continue; // enter works in a menu, in the history, after 2nd, or in the data editor, a field of OPS or DISTR, the screens of the function table, and the page of the stored operation, which evaluate no entry, and the page and the questions of the expression evaluation, whose CLASSIC is a case of the shared file.
                 }
 
                 Keys.Press(inClassic, SetClassic);

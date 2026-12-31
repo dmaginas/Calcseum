@@ -25,6 +25,7 @@ namespace Calcseum.Ti30xPlus.Tests;
 /// The page of a function is <c>&lt;f(x)=x(36-x) ↑↓&gt;</c>, TABLE SETUP <c>&lt;TABLE SETUP ↑; ›Start=15; Step=3; [Auto] x = ?; CALC&gt;</c>,
 /// and the table has its heads, three rows, and the line below: <c>&lt;x|f(x)|; ›15|315|; 18|324|; 21|315|; x=15&gt;</c>.
 /// The page of the stored operation is <c>&lt;op=*2+3 ↓&gt;</c>, and empty <c>&lt;op=; ; Enter operation.; Set op:[enter] ↓&gt;</c>.
+/// The page of the expression evaluation is <c>&lt;Expr=2x+z ↓&gt;</c>, empty <c>&lt;Expr=; ; Enter Expression ↓&gt;</c>, and a question <c>&lt;x={1/4} ↑ ↓&gt;</c>.
 /// The menus of the constants and CONVERSIONS have <c>›</c> before the chosen item, and a page of conversions before the chosen one:
 /// <c>&lt;Temperature ↑; ›°F▸°C, °C▸°F; °C▸K, K▸°C&gt;</c>.</item>
 /// <item><c>{2ND FIX SCI DEG ▲ ▼ ▸ FULL}</c>: the signs of the status line, with ENG for SCI and RAD or GRAD for DEG,
@@ -77,6 +78,7 @@ internal static class Keys
         ["constants"] = Ti30xKey.OpenParenthesis,
         ["convert"] = Ti30xKey.Digit8,
         ["set op"] = Ti30xKey.Multiply,
+        ["expr-eval"] = Ti30xKey.Table,
         ["x²"] = Ti30xKey.Square,
         ["√"] = Ti30xKey.Square,
         ["U"] = Ti30xKey.Digit7,

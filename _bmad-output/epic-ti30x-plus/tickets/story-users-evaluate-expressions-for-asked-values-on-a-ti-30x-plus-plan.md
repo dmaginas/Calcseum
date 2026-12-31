@@ -3,14 +3,14 @@ title: 'Users evaluate expressions for asked values on a TI-30X Plus'
 type: feature
 ticket: '23'
 created: '2026-12-31'
-status: ready-for-dev
-baseline_revision: ''
+status: built
+baseline_revision: '00d779b1f5fa6c719838af6f139473b54f9881f4'
 route: 'full'
 route_source: 'auto'
 risk: 'low'
-review: ''
-review_source: ''
-lenses_ran: []
+review: quick
+review_source: pinned
+lenses_ran: ['quick']
 review_loop_iteration: 0
 context: ['_bmad-output/epic-ti30x-plus/ti30x-behaviour.md', '_bmad-output/epic-ti30x-plus/tickets/story-users-evaluate-expressions-for-asked-values-on-a-ti-30x-plus.md']
 ---
@@ -67,11 +67,11 @@ Paths without a folder are in `src/Calcseum.Ti30xPlus/`.
 ## Tasks & Acceptance
 
 **Execution:**
-- [ ] `Ti30xCalculator.cs`, `ScreensOfTable.cs` -- tracer bullet: the page `Expr=` with its hint, 2 x + z, the questions of x and z, and the result of p. 55 -- REQ-33
-- [ ] the same files -- entry and marked history taken, the kept expression, ▲ back, 2nd [quit], errors in a value and in the expression, → and conversions, i until story 5 -- REQ-33
-- [ ] the same files -- CLASSIC, the menus on the page and in a question, the keys that do nothing elsewhere, reset -- REQ-33
-- [ ] `tests/cases/ti-30x-plus.json`, `tests/Calcseum.Ti30xPlus.Tests/`, `tests/Calcseum.Ti30xPlus.Plugin.Tests/` -- each row of Examples, Verification, and the matrix with its source; layout tests with the measures; a click test of the example of p. 54 -- proof
-- [ ] `ti30x-behaviour.md`, `CLAUDE.md`, `README.md` -- further own choices, state of the model -- documentation
+- [x] `Ti30xCalculator.cs`, `ScreensOfTable.cs` -- tracer bullet: the page `Expr=` with its hint, 2 x + z, the questions of x and z, and the result of p. 55 -- REQ-33
+- [x] the same files -- entry and marked history taken, the kept expression, ▲ back, 2nd [quit], errors in a value and in the expression, → and conversions, i until story 5 -- REQ-33
+- [x] the same files -- CLASSIC, the menus on the page and in a question, the keys that do nothing elsewhere, reset -- REQ-33
+- [x] `tests/cases/ti-30x-plus.json`, `tests/Calcseum.Ti30xPlus.Tests/`, `tests/Calcseum.Ti30xPlus.Plugin.Tests/` -- each row of Examples, Verification, and the matrix with its source; layout tests with the measures; a click test of the example of p. 54 -- proof
+- [x] `ti30x-behaviour.md`, `CLAUDE.md`, `README.md` -- further own choices, state of the model -- documentation
 
 **Acceptance Criteria:**
 - REQ-33: WHEN the user follows the first half of the example of p. 54 and 55, the TI-30X Plus shall show `2x+z` with 1+6√3 over 2.
@@ -80,9 +80,26 @@ Paths without a folder are in `src/Calcseum.Ti30xPlus/`.
 
 ## Implementation Notes
 
+- A value is evaluated as an entry of the home screen (with the names of StatVars), not with `EvaluateEditLine`, so that a question takes what an entry takes; → and every conversion are refused before, and i after the evaluation.
+- An offered value that enter confirms unchanged keeps the stored value with all of its digits; else a decimal value would be cut to its shown 10 digits. Recorded under "The build added".
+- `CloseEditor` gives the taken entry back, so 2nd [quit] on the page, on a question, and at their errors restores the home line; `EvaluateExpression` drops the copy first.
+- The case `1 2nd table on 2nd 9` of an earlier story pressed 2nd [expr-eval] as a key without a function; it presses 2nd [complex] now. `ClassicTests` skips the page and the questions, as it skips `op=`.
+
 ## Plan Change Log
 
 ## Review Triage Log
+
+Quick lens: 0 high, 1 medium, 4 low, 2 false.
+
+| Finding | Verdict | Route | Evidence |
+|---|---|---|---|
+| `Ti30xCalculator.cs` `StoreAsked`: a value typed again with the same shown digits keeps the full old value | medium | patch | The text comparison cannot tell a cleared and retyped question from an untouched one; clear and delete now forget the offered text. |
+| `README.md`: Reset and the list of what is not kept leave out the kept expression | low | patch | `Reset()` clears `_expression`; the bullet does not name it. |
+| `ti30x-behaviour.md`: two text forms of a question | low | patch | The tests use the form of an entry; the build-added bullet now says it replaces the approved one. |
+| `tests/cases/ti-30x-plus.json`: own choices without a case (no `ans` first, the x of a sum, 2nd [quit] at an error, `ans` and ▸f◂▸d in a value) | low | patch | No case presses these keys on `Expr=` or a question; cases added. |
+| `tests/cases/ti-30x-plus.json` "REQ-33 Result": the marked result is not checked | low | patch | The case checks only the paste; the marked screen added. |
+| `tests/cases/ti-30x-plus.json`: a case of story 1 changed | false | reject | The case tested a key that did nothing; 2nd [expr-eval] does something now, so it presses 2nd [complex], as story 22 did with 2nd 8. Its screens stay the same. |
+| Plan: Design Notes name `EvaluateEditLine`, the code evaluates as a home entry | false | reject | No defect in the code; the Implementation Notes record the choice. |
 
 ## Design Notes
 

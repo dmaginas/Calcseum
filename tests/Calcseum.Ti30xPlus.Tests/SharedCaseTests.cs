@@ -62,6 +62,9 @@ public class SharedCaseTests
     /// <summary>The 8 rows of the table Examples of the guidebook for story 22, the chains of "then" and of clear together.</summary>
     private const int ExampleCasesOfStory22 = 2;
 
+    /// <summary>The 7 rows of the table Examples of the guidebook for story 23 are one chain of "then".</summary>
+    private const int ExampleCasesOfStory23 = 1;
+
     /// <summary>
     /// The cases for the table Values of story 19, one for each input, and further ones that fill a list; the group holds no
     /// own choices.
@@ -77,7 +80,7 @@ public class SharedCaseTests
         SharedCase.ReadAll(Cases).Select(row => new TheoryDataRow<string, string, string>(row.Group, row.Source, row.Steps));
 
     /// <summary>
-    /// INV-2: each case names its group and its source; the examples of the guidebook for the stories 1 to 4 and 9 to 22 are
+    /// INV-2: each case names its group and its source; the examples of the guidebook for the stories 1 to 4 and 9 to 23 are
     /// all there.
     /// </summary>
     [Fact]
@@ -105,6 +108,7 @@ public class SharedCaseTests
         Assert.True(cases.Count(row => row.Group == "REQ-18 Examples") >= ExampleCasesOfStory4);
         Assert.True(cases.Count(row => row.Group == "REQ-19 Examples") >= ExampleCasesOfStory21);
         Assert.True(cases.Count(row => row.Group == "REQ-22 Examples") >= ExampleCasesOfStory22);
+        Assert.True(cases.Count(row => row.Group == "REQ-33 Examples") >= ExampleCasesOfStory23);
         Assert.Equal(Constants.All.Length, cases.Count(row => row.Group == "REQ-22 Values of the constants"));
 
         // One for each pair of units, and one for the temperatures.

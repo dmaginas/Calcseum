@@ -531,6 +531,23 @@ public class Ti30xWindowTests
         Assert.Equal("2c|599584916", Screen(window).Lines[^2]);
     }
 
+    /// <summary>REQ-33 (G p. 54, 55): the first half of the example by mouse; the result is 1+6√3 over 2.</summary>
+    [AvaloniaFact]
+    public void ClicksEvaluateAnExpression()
+    {
+        var window = Open();
+        Click(window, Ti30xKey.Second, Ti30xKey.Table, Ti30xKey.Clear);
+        Assert.Equal(["Expr=", "", "Enter Expression ↓"], Screen(window).Lines);
+        Click(window, Ti30xKey.Digit2, Ti30xKey.Variable, Ti30xKey.Add, Ti30xKey.Variable, Ti30xKey.Variable, Ti30xKey.Variable);
+        Assert.Equal(["Expr=2x+z ↓"], Screen(window).Lines);
+        Click(window, Ti30xKey.Enter, Ti30xKey.Clear, Ti30xKey.Fraction, Ti30xKey.Digit1, Ti30xKey.Down, Ti30xKey.Digit4);
+        Assert.Equal(["x={1/4} ↑ ↓"], Screen(window).Lines);
+        Click(window, Ti30xKey.Enter, Ti30xKey.Clear, Ti30xKey.Second, Ti30xKey.Square, Ti30xKey.Digit2, Ti30xKey.Digit7);
+        Assert.Equal(["z=√{27} ↑ ↓"], Screen(window).Lines);
+        Click(window, Ti30xKey.Enter);
+        Assert.Equal("2x+z|{1+6√{3}/2}", Screen(window).Lines[0]);
+    }
+
     /// <summary>Each kind of screen is drawn; a character without a drawing would end the app.</summary>
     [AvaloniaFact]
     public void EachScreenCanBeDrawn()
@@ -623,6 +640,9 @@ public class Ti30xWindowTests
             [Ti30xKey.Second, Ti30xKey.Multiply, Ti30xKey.Add, Ti30xKey.Digit3, Ti30xKey.Enter],
             [Ti30xKey.Second, Ti30xKey.Multiply, Ti30xKey.Add, Ti30xKey.Digit3, Ti30xKey.Enter, Ti30xKey.Second, Ti30xKey.CloseParenthesis],
             [Ti30xKey.Second, Ti30xKey.CloseParenthesis],
+            [Ti30xKey.Second, Ti30xKey.Table],
+            [Ti30xKey.Second, Ti30xKey.Table, Ti30xKey.Digit2, Ti30xKey.Variable],
+            [Ti30xKey.Second, Ti30xKey.Table, Ti30xKey.Digit2, Ti30xKey.Variable, Ti30xKey.Enter],
             [Ti30xKey.Table],
             [Ti30xKey.Table, Ti30xKey.Digit1],
             [Ti30xKey.Table, Ti30xKey.Digit1, Ti30xKey.Digit1, Ti30xKey.Fraction, Ti30xKey.Variable, Ti30xKey.Enter, Ti30xKey.Enter],

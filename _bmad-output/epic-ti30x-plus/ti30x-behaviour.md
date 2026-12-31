@@ -1802,6 +1802,17 @@ What no source shows, story 23 chose as follows. A test that relies on one names
 - **CLASSIC:** the page and the questions type the symbols of Classic; the result follows the rules of Classic.
 - **Text form:** `<Expr=2x+z ↓>`, `<Expr=; ; Enter Expression ↓>`, `<x=1/4 ↑ ↓>`.
 
+The build added:
+
+- **Unchanged value:** enter on a value that the question offered and that was not changed keeps the stored value with all of its digits; 2/3 does not become the shown 0.666666667. After clear or delete on the question, the typed value is stored, also if it has the same digits.
+- **Value as an entry:** a value is evaluated as an entry of the home screen, so it can hold `ans`, rand, the names of StatVars, `f(`, and `g(`. → or a conversion anywhere in it gives Syntax before it is evaluated; ▸f◂▸d, ◂▸, ▸DMS, ▸n/d◂▸Un/d, and ▸Pfactor count as conversions.
+- **Kept expression:** only enter on a page that is not empty keeps its text. 2nd [quit] on the page keeps the expression of before, as on the page `op=`. ▲ on the first question shows the kept expression.
+- **History and entry:** if the history is marked, its line goes into `Expr=`, and an unfinished entry of the home screen waits for 2nd [quit] all the same.
+- **Errors:** 2nd [quit] at the error of a value or of → on the page gives the entry back too; clear after → goes back to the page with its text.
+- **Sums and products:** an x in a sum or a product counts as a variable of the expression, also where it is the running x, and is asked for.
+- **Text form:** a question shows its value in the text form of an entry, so `<x={1/4} ↑ ↓>` replaces the form `<x=1/4 ↑ ↓>` of the Text form above.
+- **Earlier cases:** a case of an earlier story took 2nd [expr-eval] as a key that does nothing yet; it presses 2nd [complex] now.
+
 ## Readings of the device
 
 Each reading starts with clear and the default settings. Until a reading is entered here, no test may state its result. All readings for story 1 were entered on 2026-12-29; those for story 2 also on 2026-12-29. D27 to D32 for story 10 were entered on 2026-12-29; the owner ended the readings there, and what they leave open is an own choice of story 10. On 2026-12-30, the owner decided to take no more readings at all: later stories rest on the guidebook and on own choices.
