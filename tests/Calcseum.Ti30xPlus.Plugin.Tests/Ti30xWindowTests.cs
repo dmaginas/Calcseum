@@ -292,6 +292,29 @@ public class Ti30xWindowTests
         Assert.Equal(["y′(55)", "|18.58651222", ""], Screen(window).Lines);
     }
 
+    /// <summary>REQ-15, p. 40: the lists, ExpReg with f(x) for RegEQ→, and y′(5) from its values, by clicks.</summary>
+    [AvaloniaFact]
+    public void ClicksCalculateARegression()
+    {
+        var window = Open();
+        Click(window, Ti30xKey.Data, Ti30xKey.Digit0, Ti30xKey.Down, Ti30xKey.Digit1, Ti30xKey.Down, Ti30xKey.Digit2, Ti30xKey.Down);
+        Click(window, Ti30xKey.Digit3, Ti30xKey.Down, Ti30xKey.Digit4, Ti30xKey.Down, Ti30xKey.Right);
+        Click(window, Ti30xKey.Digit1, Ti30xKey.Digit0, Ti30xKey.Down, Ti30xKey.Digit1, Ti30xKey.Digit4, Ti30xKey.Down);
+        Click(window, Ti30xKey.Digit2, Ti30xKey.Digit3, Ti30xKey.Down, Ti30xKey.Digit3, Ti30xKey.Digit5, Ti30xKey.Down);
+        Click(window, Ti30xKey.Digit4, Ti30xKey.Digit8, Ti30xKey.Enter);
+
+        Click(window, Ti30xKey.Second, Ti30xKey.Data, Ti30xKey.Up, Ti30xKey.Up, Ti30xKey.Enter);
+        Click(window, Ti30xKey.Down, Ti30xKey.Down, Ti30xKey.Down, Ti30xKey.Right, Ti30xKey.Enter);
+        Assert.Equal(
+            ["xDATA: [L1] L2 L3 ↑", "yDATA: L1 [L2] L3", "FREQ: [ONE] L1 L2 L3", "RegEQ→: NO [f(x)] g(x)", "y=ab^x ›CALC"],
+            Screen(window).Lines);
+        Click(window, Ti30xKey.Enter);
+        Assert.Equal(["ab^x:L1,L2,1", "›1:a=9.8752598923", "2:b=1.4998307325", "3↓r²=0.994802811"], Screen(window).Lines);
+
+        Click(window, [.. Enumerable.Repeat(Ti30xKey.Up, 5), Ti30xKey.Enter, Ti30xKey.Digit5, Ti30xKey.CloseParenthesis, Ti30xKey.Enter]);
+        Assert.Contains("74.94795299", string.Concat(Screen(window).Lines));
+    }
+
     /// <summary>
     /// REQ-16, Measures of the data editor: the marks stand at the columns 0, 63, and 128, and no sign of the status line
     /// covers another one, whatever is set; without the marks, 2ND keeps its place.

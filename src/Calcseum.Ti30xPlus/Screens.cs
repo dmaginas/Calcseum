@@ -45,6 +45,12 @@ internal static class Screens
     private const int SetupItemStep = 24;
     private const int SetupItemLength = 2;
 
+    /// <summary>The setup screen of a regression (section Measures of the regression setup screen).</summary>
+    private const int SetupLongLabelLeft = 2;
+    private const int SetupColonLeft = 52;
+    private const int SetupEquationLeft = 2;
+    private const int SetupSecondFunctionLeft = 134;
+
     /// <summary>
     /// The history and the entry, from the top; the oldest content moves out at the top, also by a part of a line
     /// (p. 8, 13). In the history, the marked entry or result is shown inverted and kept in view (own choice).
@@ -198,32 +204,38 @@ internal static class Screens
 
     /// <summary>
     /// The setup screen of the statistics in the characters of the data editor: the title inverted, a row for each choice
-    /// with its set item inverted, and CALC, inverted if it is chosen (section Measures of the setup screen). A line under
-    /// an item shows the chosen place (own choice).
+    /// with its set item inverted, and CALC, inverted if it is chosen (section Measures of the setup screen). That of a
+    /// regression has no title, so its rows begin at the top, and its equation stands beside CALC (section Measures of the
+    /// regression setup screen). A line under an item shows the chosen place (own choice).
     /// </summary>
     /// <returns>For tests, a set item stands in <c>[ ]</c>, and <c>›</c> before the chosen place.</returns>
     public static Ti30xScreen Setup(Picture picture, StatSetup setup, bool second)
     {
         var font = DotFont.Editor;
-        font.DrawText(picture, setup.Title, 0, 0);
-        picture.Invert(0, 0, setup.Title.Length * font.Width, font.Height);
+        var texts = new List<string>();
+        if (setup.Title is { } title)
+        {
+            font.DrawText(picture, title, 0, 0);
+            picture.Invert(0, 0, title.Length * font.Width, font.Height);
+            texts.Add(title);
+        }
+
         font.Draw(picture, '↑', Width - font.Width, 0);
-        var texts = new List<string> { $"{setup.Title} ↑" };
+        var firstTop = texts.Count * SetupRowStep;
         for (var i = 0; i < setup.Rows.Count; i++)
         {
             var row = setup.Rows[i];
-            var top = (i + 1) * SetupRowStep;
+            var top = firstTop + (i * SetupRowStep);
             font.DrawText(picture, row.Variable, SetupVariableLeft, top);
-            font.DrawText(picture, row.Label, SetupLabelLeft, top);
+            var name = row.Label.TrimEnd(':');
+            font.DrawText(picture, name, SetupLabelLeft + (name.Length * font.Width) > SetupColonLeft ? SetupLongLabelLeft : SetupLabelLeft, top);
+            font.Draw(picture, ':', SetupColonLeft, top);
             var labels = new List<string> { row.Variable + row.Label };
             for (var item = 0; item < row.Items.Length; item++)
             {
-                // The items end below each other, so ONE begins further left; its highlight begins a column before it.
                 var label = row.Items[item];
-                var isLong = label.Length > SetupItemLength;
-                var left = SetupItemsLeft + (item * SetupItemStep) - ((label.Length - SetupItemLength) * font.Width);
+                var (left, start, width) = SetupItemPlace(label, item);
                 font.DrawText(picture, label, left, top);
-                var (start, width) = (isLong ? left - 1 : left, (label.Length * font.Width) + (isLong ? 1 : 0));
                 if (item == row.SetItem)
                 {
                     picture.Invert(start, top, width, font.Height);
@@ -257,8 +269,34 @@ internal static class Screens
             picture.Invert(Width - calculateWidth, calculateTop, calculateWidth, font.Height);
         }
 
-        texts.Add(setup.IsOnCalc ? $"›{calculate}" : calculate);
+        var calculateText = setup.IsOnCalc ? $"›{calculate}" : calculate;
+        if (setup.Equation is { } equation)
+        {
+            font.DrawText(picture, equation, SetupEquationLeft, calculateTop);
+            calculateText = $"{equation} {calculateText}";
+        }
+
+        texts.Add(calculateText);
+        texts[0] += " ↑";
         return Fixed(picture, [.. texts], second);
+    }
+
+    /// <summary>
+    /// Where an item of the setup screen begins, and the columns of its highlight. The lists end below each other, so ONE
+    /// begins further left; its highlight and that of NO begin a column before the text. f(x) and g(x) are inverted up to the
+    /// last dot of their parenthesis.
+    /// </summary>
+    private static (int Left, int Start, int Width) SetupItemPlace(string label, int item)
+    {
+        var width = label.Length * DotFont.Editor.Width;
+        var left = SetupItemsLeft + (item * SetupItemStep) - (width - (SetupItemLength * DotFont.Editor.Width));
+        return label switch
+        {
+            "NO" or "ONE" => (left, left - 1, width + 1),
+            "f(x)" => (SetupItemsLeft + SetupItemStep, SetupItemsLeft + SetupItemStep, width - 3),
+            "g(x)" => (SetupSecondFunctionLeft, SetupSecondFunctionLeft, width - 3),
+            _ => (left, left, width),
+        };
     }
 
     /// <summary>

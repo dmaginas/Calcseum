@@ -3,7 +3,11 @@ title: 'Users calculate regressions on a TI-30X Plus'
 type: feature
 ticket: '17'
 created: '2026-12-31'
-status: ready-for-dev
+status: built
+review: quick
+review_source: pinned
+lenses_ran: ['quick']
+baseline_revision: '822c33a33462b72be070d674127c1ea88d50e9c3'
 route: 'full'
 route_source: 'auto'
 risk: 'medium'
@@ -69,12 +73,12 @@ Paths without a folder are in `src/Calcseum.Ti30xPlus/`.
 ## Tasks & Acceptance
 
 **Execution:**
-- [ ] `StatMenu.cs`, `StatSetup.cs`, `Regression.cs` (new), `Statistics.cs`, `Ti30xCalculator.cs`, `Screens.cs` -- tracer bullet: p. 39 from the menu to `a=3` in StatVars -- REQ-15
-- [ ] `Regression.cs` -- the nine equations, frequencies, the steps of 13 digits, errors -- REQ-15
-- [ ] `Regression.cs`, `Statistics.cs` -- y′( and x′( of each equation -- REQ-15
-- [ ] `StatSetup.cs`, `Screens.cs`, `DotFont.cs` -- RegEQ→, the equations, the titles, ³ -- REQ-15
-- [ ] `tests/cases/ti-30x-plus.json`, `tests/Calcseum.Ti30xPlus.Tests/`, `tests/Calcseum.Ti30xPlus.Plugin.Tests/` -- each row of Examples and of Verification with its source; unit tests of `Regression`; layout test with the measures; a click test -- proof
-- [ ] `ti30x-behaviour.md`, `CLAUDE.md`, `README.md` -- further own choices, state of the model -- documentation
+- [x] `StatMenu.cs`, `StatSetup.cs`, `Regression.cs` (new), `Statistics.cs`, `Ti30xCalculator.cs`, `Screens.cs` -- tracer bullet: p. 39 from the menu to `a=3` in StatVars -- REQ-15
+- [x] `Regression.cs` -- the nine equations, frequencies, the steps of 13 digits, errors -- REQ-15
+- [x] `Regression.cs`, `Statistics.cs` -- y′( and x′( of each equation -- REQ-15
+- [x] `StatSetup.cs`, `Screens.cs`, `DotFont.cs` -- RegEQ→, the equations, the titles, ³ -- REQ-15
+- [x] `tests/cases/ti-30x-plus.json`, `tests/Calcseum.Ti30xPlus.Tests/`, `tests/Calcseum.Ti30xPlus.Plugin.Tests/` -- each row of Examples and of Verification with its source; unit tests of `Regression`; layout test with the measures; a click test -- proof
+- [x] `ti30x-behaviour.md`, `CLAUDE.md`, `README.md` -- further own choices, state of the model -- documentation
 
 **Acceptance Criteria:**
 - REQ-15: WHEN the user calculates ExpReg of the lists of p. 40, the TI-30X Plus shall show `a=9.8752598923`, `b=1.4998307325`, and `r²=0.994802811`.
@@ -85,9 +89,21 @@ Paths without a folder are in `src/Calcseum.Ti30xPlus/`.
 
 ## Implementation Notes
 
+- 2-VAR STATS takes its line from the same fit as LinReg, so that both always give the same values.
+- R² and r² of the exact fits come from the sums (Σy² − Σ c·Σxⁿy), not from the single distances; without rounding, both are the same.
+- The further own choices (x′( after PwrReg and after a flat curve, the highlights of RegEQ→) stand in ti30x-behaviour.md under "The build added".
+
 ## Plan Change Log
 
 ## Review Triage Log
+
+| Lens | Finding | Verdict | Route | Evidence |
+|---|---|---|---|---|
+| quick | README still lists regressions as a later story | low | patch | The last sentence of the section contradicted the new bullet; corrected. |
+| quick | Estimates: a power out of the range gives Overflow or 0 before the product with a; a itself can be 0 | low | patch | It follows from the rule Range of ti30x-behaviour.md (from 1E100 on an overflow, also in the middle of an entry; below 1E-99 it is 0), but was not written down for the estimates; own choice and two tests added. |
+| quick | Source of the case about ans and the history lacks the own choice | low | patch | The case of story 16 names both; corrected. |
+| quick | Two cases lack the marker (own calculation) | low | patch | The behaviour document lists none of these digits as printed; marker added. |
+| quick | d is not taken into an entry in CLASSIC | low | patch | The story asks for c, d, and R² in both; case added. |
 
 ## Design Notes
 

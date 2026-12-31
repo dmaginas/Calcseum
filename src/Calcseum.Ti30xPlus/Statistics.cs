@@ -13,14 +13,13 @@ internal sealed record StatValue(string Name, Rational? Number, bool IsDeviation
 }
 
 /// <summary>
-/// The statistics of one or two lists, also with frequencies (section Statistics and Own choices of story 16). It knows no
-/// keys and no screen. All sums are exact fractions; only S, σ, and r take a root, and each value is rounded once.
+/// The statistics of one or two lists, also with frequencies, and the values of a regression (sections Statistics and
+/// Regressions, Own choices of story 16). It knows no keys and no screen. All sums are exact fractions; only S, σ, and r
+/// take a root, and each value is rounded once. The equations are in <see cref="Regression"/>.
 /// </summary>
 internal sealed class Statistics
 {
     public const string Count = "n";
-    public const string Slope = "a";
-    public const string Intercept = "b";
 
     /// <summary>The mean of x, x with a combining bar: two characters that take one place on the screen.</summary>
     public const string MeanX = "x\u0304";
@@ -28,13 +27,16 @@ internal sealed class Statistics
     /// <summary>The mean of y, one character.</summary>
     public const string MeanY = "\u0233";
 
-    /// <summary><c>x′(</c>: x for a y on the line of the regression.</summary>
+    /// <summary><c>x′(</c>: x for a y of the equation of the regression.</summary>
     public const string EstimateX = "x′(";
 
-    /// <summary><c>y′(</c>: y for an x on this line.</summary>
+    /// <summary><c>y′(</c>: y for an x of this equation.</summary>
     public const string EstimateY = "y′(";
 
-    private Statistics(ImmutableArray<StatValue> values) => Values = values;
+    /// <summary>The equation of x′( and y′(; null after 1-VAR STATS.</summary>
+    private readonly Regression? _regression;
+
+    private Statistics(ImmutableArray<StatValue> values, Regression? regression = null) => (Values, _regression) = (values, regression);
 
     /// <summary>The values in the order of StatVars.</summary>
     public ImmutableArray<StatValue> Values { get; }
@@ -54,32 +56,44 @@ internal sealed class Statistics
         ]);
     }
 
-    /// <summary>2-VAR STATS, with the linear regression y = ax + b.</summary>
+    /// <summary>2-VAR STATS, with the linear regression y = ax + b behind Σxy; without a line, its values are Error.</summary>
     /// <param name="frequencies">How often each point counts; null for ONE.</param>
     /// <exception cref="Ti30xException">Dimension mismatch, Frequency, Statistics, or Overflow.</exception>
     public static Statistics OfTwo(IReadOnlyList<Rational> x, IReadOnlyList<Rational> y, IReadOnlyList<Rational>? frequencies = null)
     {
         var points = Points(x, y, frequencies);
+        var hasLine = points.Exists(point => point.X != points[0].X);
+        return OfPoints(points, [], hasLine ? Regression.Linear.Fit(points) : Regression.NoLine, Regression.Linear);
+    }
+
+    /// <summary>A regression: its values, then those of 2-VAR STATS without their line (section Regressions).</summary>
+    /// <param name="frequencies">How often each point counts; null for ONE.</param>
+    /// <exception cref="Ti30xException">Dimension mismatch, Frequency, Statistics, Domain, Division by 0, or Overflow.</exception>
+    public static Statistics OfRegression(
+        Regression regression, IReadOnlyList<Rational> x, IReadOnlyList<Rational> y, IReadOnlyList<Rational>? frequencies = null)
+    {
+        var points = Points(x, y, frequencies);
+        return OfPoints(points, regression.Fit(points), [], regression);
+    }
+
+    /// <summary>The values of two lists, with those of the regression before n or behind Σxy.</summary>
+    private static Statistics OfPoints(
+        List<Point> points, IEnumerable<StatValue> first, IEnumerable<StatValue> behindProducts, Regression regression)
+    {
         var sumsX = new Sums(points, point => point.X);
         var sumsY = new Sums(points, point => point.Y);
-        var products = Sum(points.Select(point => point.Frequency * point.X * point.Y));
-
-        // The sums of the squares and of the products of the distances from the means.
-        var common = products - (sumsX.Sum * sumsY.Mean);
-        Rational? slope = sumsX.Spread.IsZero ? null : common / sumsX.Spread;
-        var intercept = slope is { } a ? sumsY.Mean - (a * sumsX.Mean) : (Rational?)null;
-        Rational? square = sumsX.Spread.IsZero || sumsY.Spread.IsZero ? null : common * common / (sumsX.Spread * sumsY.Spread);
-        Rational? correlation = square is { } r2 ? (common.Sign < 0 ? -Root(r2) : Root(r2)) : null;
+        StatValue[] estimates = regression.HasEstimateX ? [new(EstimateX, null), new(EstimateY, null)] : [new(EstimateY, null)];
         return new(
         [
+            .. first,
             Exact(Count, sumsX.Count),
             Exact(MeanX, sumsX.Mean), .. Deviations("x", sumsX, points),
             Exact(MeanY, sumsY.Mean), .. Deviations("y", sumsY, points),
-            .. SumsOf("x", sumsX), .. SumsOf("y", sumsY), Exact("Σxy", products),
-            Exact(Slope, slope), Exact(Intercept, intercept), Exact("r²", square), Exact("r", correlation),
-            new(EstimateX, null), new(EstimateY, null),
+            .. SumsOf("x", sumsX), .. SumsOf("y", sumsY), Exact("Σxy", Sum(points.Select(point => point.Frequency * point.X * point.Y))),
+            .. behindProducts,
+            .. estimates,
             Exact("minX", sumsX.Least), Exact("maxX", sumsX.Largest), Exact("minY", sumsY.Least), Exact("maxY", sumsY.Largest),
-        ]);
+        ], regression);
     }
 
     /// <summary>The value of a name in an entry, a decimal number.</summary>
@@ -90,13 +104,16 @@ internal sealed class Statistics
     public static Value ValueOf(Statistics? statistics, string name) =>
         Find(statistics, name).Number is { } number ? Value.Decimal(number) : throw new Ti30xException(Ti30xError.Statistics);
 
-    /// <summary>x′( or y′( with the 13 digits of a and b (own choice).</summary>
-    /// <exception cref="Ti30xException">What <see cref="ValueOf"/> throws, Division by 0 for x′( with a slope of 0, or Overflow.</exception>
+    /// <summary>x′( or y′( with the 13 digits of the coefficients (own choice).</summary>
+    /// <exception cref="Ti30xException">What <see cref="ValueOf"/> and the equation throw, or Overflow.</exception>
     public static Value Estimate(Statistics? statistics, string name, Value argument)
     {
         Find(statistics, name);
-        var (a, b) = (ValueOf(statistics, Slope).Number, ValueOf(statistics, Intercept).Number);
-        return Value.Decimal(name == EstimateX ? (argument.Number - b) / a : (a * argument.Number) + b);
+        var regression = statistics!._regression!;
+        var coefficients = regression.Coefficients.Select(coefficient => ValueOf(statistics, coefficient).Number).ToList();
+        return Value.Decimal(name == EstimateX
+            ? regression.EstimateX(coefficients, argument.Number)
+            : regression.EstimateY(coefficients, argument.Number));
     }
 
     private static StatValue Find(Statistics? statistics, string name) =>
@@ -120,8 +137,9 @@ internal sealed class Statistics
         return points.Count > 0 ? points : throw new Ti30xException(Ti30xError.Statistics);
     }
 
+    /// <summary>A value rounded to its 13 digits; Error for null.</summary>
     /// <exception cref="Ti30xException">Overflow.</exception>
-    private static StatValue Exact(string name, Rational? number, bool isDeviation = false) =>
+    internal static StatValue Exact(string name, Rational? number, bool isDeviation = false) =>
         new(name, number is { } value ? Value.Decimal(value).Number : null, isDeviation);
 
     /// <summary>S and σ. S needs whole frequencies (p. 34) and more than one value (own choice).</summary>
@@ -196,11 +214,9 @@ internal sealed class Statistics
     }
 
     /// <summary>The square root of a value of at least 0.</summary>
-    private static Rational Root(Rational value) => value.IsZero ? value : Powers.ApproximateRoot(value, 2);
+    internal static Rational Root(Rational value) => value.IsZero ? value : Powers.ApproximateRoot(value, 2);
 
-    private static Rational Sum(IEnumerable<Rational> values) => values.Aggregate(Rational.Zero, (sum, value) => sum + value);
-
-    private readonly record struct Point(Rational X, Rational Y, Rational Frequency);
+    internal static Rational Sum(IEnumerable<Rational> values) => values.Aggregate(Rational.Zero, (sum, value) => sum + value);
 
     /// <summary>The exact sums of one of the variables.</summary>
     private sealed class Sums

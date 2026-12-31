@@ -15,7 +15,8 @@ namespace Calcseum.Ti30xPlus.Tests;
 /// and <c>›</c> before the highlighted cell, and the edit line follows: <c>&lt;45|30|-------; 55|25|; -------|›-------|; ||; L2(3)=&gt;</c>;
 /// in its menu and in that of the statistics, <c>›</c> stands before the chosen item. StatVars is <c>&lt;1-Var:L1,1; ›1:n=4; 2:x̄=52.5; 3↓Sx=5&gt;</c>,
 /// with a blank for the number from the tenth value on; the setup screen has the set items in <c>[ ]</c>:
-/// <c>&lt;1-VAR STATS ↑; DATA: [L1] L2 L3; FREQ: [ONE] L1 L2 L3; ›CALC&gt;</c>.</item>
+/// <c>&lt;1-VAR STATS ↑; DATA: [L1] L2 L3; FREQ: [ONE] L1 L2 L3; ›CALC&gt;</c>,
+/// and that of a regression begins with <c>xDATA: [L1] L2 L3 ↑</c> and ends with its equation, <c>y=ab^x ›CALC</c>.</item>
 /// <item><c>{2ND FIX SCI DEG ▲ ▼ ▸ FULL}</c>: the signs of the status line, with ENG for SCI and RAD or GRAD for DEG,
 /// ▸ of the multi-tap, FULL for the chequered cursor, and L1 L2 L3 for the marks of the data editor.</item>
 /// </list>

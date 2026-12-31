@@ -942,7 +942,7 @@ public sealed class Ti30xCalculator
 
     /// <summary>
     /// The menu STAT-REG, DISTR works as the menu math, but goes round at its ends (p. 40; own choice). StatVars shows the
-    /// last values, 1-VAR STATS and 2-VAR STATS their setup screen; the other items do nothing until the stories 17 and 19.
+    /// last values, every other item of STAT-REG its setup screen; the items of DISTR do nothing until story 19.
     /// </summary>
     private void PressInStatMenu(Ti30xKey key, bool isSecond)
     {
@@ -965,12 +965,16 @@ public sealed class Ti30xCalculator
                 _statSetup = new StatSetup(hasTwoVariables: item == StatMenu.TwoVariables);
                 _mode = Mode.StatSetup;
                 break;
+            case >= StatMenu.FirstRegression:
+                _statSetup = new StatSetup(Regression.All[item - StatMenu.FirstRegression]);
+                _mode = Mode.StatSetup;
+                break;
         }
     }
 
     /// <summary>
     /// The setup screen: ◀ and ▶ choose an item, ▲ and ▼ a row, enter sets the item, and on CALC it calculates (p. 35 to
-    /// 38). Everything else does nothing (own choice).
+    /// 40). Everything else does nothing (own choice).
     /// </summary>
     private void PressInStatSetup(Ti30xKey key, bool isSecond)
     {

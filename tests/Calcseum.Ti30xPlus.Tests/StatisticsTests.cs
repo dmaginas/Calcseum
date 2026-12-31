@@ -228,17 +228,17 @@ public class StatisticsTests
     private static void AssertValues(Statistics statistics, string expected) =>
         Assert.Equal(expected, string.Join("; ", statistics.Values.Select(Shown)));
 
-    private static string Shown(StatValue value) => value.IsFunction
+    internal static string Shown(StatValue value) => value.IsFunction
         ? value.Name
         : $"{value.Name}={(value.Number is { } number ? Ti30xResult.FormatFixed(Ti30xNumber.FromRational(number)) : "Error")}";
 
     private static string Shown(Statistics statistics, string name) =>
         Shown(statistics.Values.Single(value => value.Name == name))[(name.Length + 1)..];
 
-    private static List<Rational> Numbers(string text) =>
+    internal static List<Rational> Numbers(string text) =>
         [.. text.Split(' ', StringSplitOptions.RemoveEmptyEntries).Select(Values.ParseDecimal)];
 
-    private static void Invert(bool[,] dots, int left, int top, int width)
+    internal static void Invert(bool[,] dots, int left, int top, int width)
     {
         for (var y = top; y < top + 12; y++)
         {
@@ -250,7 +250,7 @@ public class StatisticsTests
     }
 
     /// <summary>Characters of 5 × 7 dots, one column and two rows inside their places of 8 × 12.</summary>
-    private static void DrawText(bool[,] dots, string text, int left, int top)
+    internal static void DrawText(bool[,] dots, string text, int left, int top)
     {
         for (var i = 0; i < text.Length; i++)
         {
@@ -264,6 +264,6 @@ public class StatisticsTests
         }
     }
 
-    private static string Draw(bool[,] dots) => string.Join('\n', Enumerable.Range(0, dots.GetLength(0))
+    internal static string Draw(bool[,] dots) => string.Join('\n', Enumerable.Range(0, dots.GetLength(0))
         .Select(row => string.Concat(Enumerable.Range(0, dots.GetLength(1)).Select(column => dots[row, column] ? '#' : '.'))));
 }

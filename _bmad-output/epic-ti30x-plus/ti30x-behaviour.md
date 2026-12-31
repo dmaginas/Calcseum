@@ -1052,7 +1052,7 @@ Default settings. The lists are typed first, as in the examples of story 3.
 What no source shows, story 16 chose as follows. A test that relies on one names it as `Own choice`.
 
 - **Order in 1-Var:** n, x̄, Sx, σx, Σx, Σx², minX, Q1, Med, Q3, maxX. The first three are shown on p. 35.
-- **Menu:** ▼ on the last item goes to the first one; so it does in StatVars. The items 4 to 12 of STAT-REG and all of DISTR are shown and do nothing until the stories 17 and 19. clear and 2nd [quit] go to the home screen.
+- **Menu:** ▼ on the last item goes to the first one; so it does in StatVars. The items of DISTR are shown and do nothing until story 19; story 17 built the items 4 to 12 of STAT-REG. clear and 2nd [quit] go to the home screen.
 - **From the data editor:** 2nd [stat-reg/distr] leaves the editor, as mode does; an unfinished entry of a cell is dropped. The menu, the setup screen, the values, and their errors lead to the home screen, whose own unfinished entry waited. From the history, the menu opens too.
 - **Setup screen:** a line under an item shows the chosen place, as in the MODE menu. ◀ and ▶ stop at the ends of a row, ▲ on the first row does nothing, and a row is entered on its set item. ↑ is always drawn, as in the pictures. Digits and other keys do nothing.
 - **Keys in StatVars:** clear and 2nd [quit] go to the home screen; data opens the editor on L1(1) (p. 37); 2nd [stat-reg/distr] opens the menu. Other keys do nothing.
@@ -1150,6 +1150,13 @@ What no source shows, story 17 chose as follows. A test that relies on one names
 - **Order of the errors:** Dimension mismatch, Frequency, Statistics for empty lists, Domain or Division by 0, Statistics for too few points, Overflow.
 - **Names in an entry:** c, d, and R² are names as a and b are. A name that the last regression does not have, for example b after PropReg or r after QuadraticReg, gives the message Calculate 1-Var,2-Var Stat or a regression.
 - **Text form:** as that of story 16, without a title: `<xDATA: [L1] L2 L3 ↑; yDATA: L1 [L2] L3; FREQ: [ONE] L1 L2 L3; RegEQ→: NO [f(x)] g(x); y=ab^x ›CALC>`.
+
+The build added:
+
+- **x′( after PwrReg:** a y of 0 gives x = 0 if b is above 0, and Division by 0 if b is below 0, because then no x belongs to it. A y whose sign is not that of a gives Domain, except if the reduced b has an odd numerator and an odd denominator: then a power of a negative x has this sign, as with b = 3, and x is negative. y′( takes a negative x as xⁿ does.
+- **x′( after a flat curve:** with b = 0, or b = 1 for ExpReg, it gives Division by 0 before the logarithm is taken, so also for a y of 0 or less.
+- **Range of the estimates:** they calculate the equation as an entry would, so the range of the calculator holds for each part of it: a power from 1E100 on gives Overflow, and one below 1E-99 is 0, also where the product with a would lie inside the range. The same holds for a itself: ExpReg of the years 2000 to 2004 with the y of p. 40 has an a far below 1E-99, so StatVars shows `a=0`, and y′(2002) gives Overflow. Years counted from 0 avoid it.
+- **Highlights of RegEQ→:** f(x) and g(x) are inverted over 29 dots, which end with the last dot of the parenthesis in our own font too.
 
 ## Readings of the device
 
