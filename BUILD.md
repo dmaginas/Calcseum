@@ -7,7 +7,7 @@ How to get from the source code to a running app, and to a package that you can 
 | For | You need |
 |---|---|
 | Build, test, run | The [.NET 10 SDK](https://dotnet.microsoft.com/download), and access to [nuget.org](https://www.nuget.org) for the first build |
-| Package for Windows | Also Windows with Microsoft Edge, which makes the PDF file of the plugin guide |
+| Packages | Also Windows with Microsoft Edge, which makes the PDF file of the plugin guide |
 | Web version | [Node.js](https://nodejs.org) 24 or newer, and access to [npmjs.com](https://www.npmjs.com) for the first build. The desktop app does not need it |
 | Draw the icon again | Also [uv](https://docs.astral.sh/uv/); only needed after a change of the drawing |
 
@@ -69,40 +69,43 @@ Some tests read their keys and expected displays from files in `tests/cases`. Th
 
 Some tests of the HP-35 need the original program. They read it from `roms/hp-35-v2.rom` in the repository, in the form that the section [ROM file](README.md#rom-file) of the README describes. You need the right to use this file. The tests of calcseum-models read the same file, if this repository is in the folder beside it. Some tests of the HP 48GX read its original program, revision K, from `roms/gxrom-k`, in the form that the section [HP 48GX](README.md#hp-48gx) describes. Without these files the tests are skipped, and that is no error. Git ignores the folder `roms`; never commit a ROM.
 
-## Package for Windows
+## Packages
 
 ```sh
 powershell -ExecutionPolicy Bypass -File scripts/package.ps1
 ```
 
-This creates `artifacts/Calcseum-win-x64.zip`, which runs on Windows x64 without an installed .NET. The README says [what is inside](README.md#package-for-windows).
+This creates four packages in `artifacts`, each of which runs without an installed .NET, and `SHA256SUMS.txt` with their checksums:
+
+| File | For |
+|---|---|
+| `Calcseum-win-x64.zip` | Windows x64 |
+| `Calcseum-linux-x64.tar.gz` | Linux x64 |
+| `Calcseum-macos-arm64.tar.gz` | macOS with Apple silicon |
+| `Calcseum-macos-x64.tar.gz` | macOS with an Intel processor |
+
+The README says [what is inside](README.md#packages). The script runs on Windows, because Edge makes the PDF file of the plugin guide.
 
 - The script deletes the content of `artifacts` first. Keep no files of your own there.
 - It runs no tests. Run them before.
-- It checks the result and stops with a message if something is wrong, for example if a plugin or a licence is missing, or if a file `*.rom` or a folder `rom` is among the files to be packed. Do not pass on a zip file if the script ended with an error.
+- It checks the result and stops with a message if something is wrong, for example if a plugin or a licence is missing, or if a file `*.rom` or a folder `rom` is among the files to be packed. Do not pass on a package if the script ended with an error.
 - The package takes two paragraphs from the end of `README.md` for `NOTICE.txt`. If you change how they begin, the script stops.
+- The version stands in `Directory.Build.props`, and the same number in `src/Calcseum.App/Platforms/Info.plist` for macOS. The script stops if they differ. The tag of a release has this number, for example `v1.1.0`.
+- A zip file made on Windows loses the right to run a program. So `scripts/pack-tar.cs` packs the files for Linux and macOS as tar.gz and sets this right for the executable and for `add-to-menu.sh`.
+- The SDK signs the executable for macOS ad hoc, also on Windows, so it runs on Apple silicon. It is not signed by a developer.
 
-## Linux and macOS
+Tried on 2026-12-24 with Ubuntu 26.04 LTS in a virtual machine, published on Windows: all four models of that time run, a calculator can be moved and changed in size, the MG-880 plays its sound, and the entry in the application menu works. The packages for macOS are not tested, because no Mac was available.
 
-There are no finished packages for these systems yet, but you can build the app for them, also on Windows. Choose an empty folder outside of the repository for `<folder>`.
+## Linux and macOS without the script
 
-**Linux**
+You can also publish the app for a single system, also on Windows. Choose an empty folder outside of the repository for `<folder>`.
 
 ```sh
 dotnet publish src/Calcseum.App -c Release -r linux-x64 --self-contained true -o <folder>
-```
-
-If you published on Windows, run `chmod +x Calcseum.App` in that folder on Linux. Then `sh add-to-menu.sh` adds Calcseum with its icon to the application menu. Run it again after you moved the folder.
-
-Tried on 2026-12-24 with Ubuntu 26.04 LTS in a virtual machine, published on Windows: all four models run, a calculator can be moved and changed in size, the MG-880 plays its sound, and the entry in the application menu works.
-
-**macOS**
-
-```sh
 dotnet publish src/Calcseum.App -c Release -r osx-arm64 --self-contained true -o <folder>
 ```
 
-For a Mac with an Intel processor, use `osx-x64`. The command creates `bundle/Calcseum.app` with the icon. It is not signed and not tested, because no Mac was available. If you published on Windows, run `chmod +x bundle/Calcseum.app/Contents/MacOS/Calcseum.App` first.
+For a Mac with an Intel processor, use `osx-x64`. On macOS, the command creates `bundle/Calcseum.app` with the icon. If you published on Windows, run `chmod +x Calcseum.App` on Linux, or `chmod +x bundle/Calcseum.app/Contents/MacOS/Calcseum.App` on macOS, first. On Linux, `sh add-to-menu.sh` then adds Calcseum with its icon to the application menu.
 
 ## Web version
 

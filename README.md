@@ -4,9 +4,9 @@ One app for several real pocket calculators. Each model has its own display, its
 
 Every operating system brings a calculator app, but it is always the same calculator. Calcseum brings real models to your screen. [Why Calcseum exists](MOTIVATION.md) says more.
 
-**[Download for Windows](https://github.com/dmaginas/Calcseum/releases/latest)**: unpack `Calcseum-win-x64.zip` and start `Calcseum.exe`. Nothing has to be installed.
+**[Download](https://github.com/dmaginas/Calcseum/releases/latest)** for Windows, Linux, and macOS: unpack the file of your system and start the app, see [Packages](#packages). Nothing has to be installed.
 
-> Status: version 1.0.0. All four models are complete, with all of their keys and switches: the HP-35, the Texas Instruments Datamath II, the Casio MG-880, and the Sharp EL-531TH. The Casio CFX-400 and the TI-30X Plus MathPrint are complete too, in the desktop app and in the web version.
+> Status: version 1.1.0. Six models are complete, with all of their keys and switches, in the desktop app and in the web version: the HP-35, the Texas Instruments Datamath II, the Casio MG-880, the Sharp EL-531TH, the Casio CFX-400, and the TI-30X Plus MathPrint. The HP 48GX is in work.
 
 The HP-35 from 1972 is a simulator. It behaves like the original (stack, keys, display format, errors) but calculates with modern mathematics, so the last digits can differ. If you supply [a ROM file](#rom-file), an emulator of the original processor runs the original program at its original speed instead. The Datamath II (TI-2500 II) from 1974 is a simulator too, with 8 digits that are cut and not rounded, constants, and percent. The MG-880 from 1980 is a simulator too, with 8 digits, constants, percent, a memory, the game Digital Invader, and a melody mode. Its tones are calculated; there is no recording. The EL-531TH, a scientific school calculator of the 2010s, is a simulator too. It calculates with 14 digits and shows 10. The [HP 48GX](#hp-48gx) from 1993 is in work: it is an emulator that needs a ROM file of yours. It calculates, beeps, loads and saves objects as files, and takes memory cards. The [Casio CFX-400](#casio-cfx-400), a watch of the 1980s with a scientific calculator, is a simulator with the time, an alarm, a stopwatch, a scientific mode that calculates with 12 digits and shows 8, and a mode for other number bases. The [TI-30X Plus MathPrint](#ti-30x-plus-mathprint) of 2018 is a simulator that shows fractions, roots, and powers as in a textbook, calculates with 13 digits, keeps roots and multiples of π exact, calculates with complex numbers, calculates and converts in HEX, BIN, and OCT with bitwise operators, calculates with angles in degrees, radians, and grads, has logarithms to any base and powers of e and 10, calculates sums, products, prime factors, factorials, combinations, and permutations, gives random numbers, stores values in eight variables, repeats a stored operation, evaluates an expression for values that it asks for, knows 20 physical constants, converts units, keeps data in three lists, sorts, fills, and sums them, calculates their statistics and the normal, binomial, and Poisson distribution, shows results in scientific or engineering notation or with fixed decimals, and has the one-line entry Classic too. More models follow later. This repository contains no ROMs.
 
@@ -49,7 +49,7 @@ dotnet test Calcseum.slnx
 dotnet run --project src/Calcseum.App
 ```
 
-[BUILD.md](BUILD.md) says more: the tests of single models, the package, Linux and macOS, and what helps if something fails.
+[BUILD.md](BUILD.md) says more: the tests of single models, the packages for Windows, Linux, and macOS, and what helps if something fails.
 
 You can also write a model outside of this repository, only with the package. The [plugin guide](docs/plugin-guide.md) shows how, with a complete example.
 
@@ -526,9 +526,22 @@ The web version can also show models that come from another server. The owner of
 
 The list has the HP-35, the MG-880, the HP 48GX, the EL-531TH, the CFX-400, and the TI-30X Plus. They come from a server of the owner, so Calcseum does not ask before it loads them. The repository [calcseum-models](https://github.com/dmaginas/calcseum-models) has the external models of Calcseum, two examples, and a [guide](https://github.com/dmaginas/calcseum-models/blob/main/docs/guide.md) that shows how to write one. Other authors may open pull requests there.
 
-## Package for Windows
+## Packages
 
-The package is the zip file `Calcseum-win-x64.zip` of the [latest release](https://github.com/dmaginas/Calcseum/releases/latest); [BUILD.md](BUILD.md#package-for-windows) shows how to create it. It contains `Calcseum.exe`, the folder `plugins` with one subfolder for each model, the folder `plugin-interface` for authors of plugins, the licences of the parts inside, and `NOTICE.txt` with the last two paragraphs of this README. `plugin-interface` holds `Calcseum.Plugins.dll` with its documentation and the [plugin guide](docs/plugin-guide.md) as Markdown and PDF; the app does not need it. The app runs on Windows x64 without an installed .NET. Keep `plugins` beside `Calcseum.exe`: the app looks for its models only there. `Calcseum.exe` is not signed, so Windows can show a warning at the first start.
+The [latest release](https://github.com/dmaginas/Calcseum/releases/latest) has one package for each system; [BUILD.md](BUILD.md#packages) shows how to create them. None of them needs an installed .NET.
+
+| System | File | Start |
+|---|---|---|
+| Windows x64 | `Calcseum-win-x64.zip` | `Calcseum.exe` |
+| Linux x64 | `Calcseum-linux-x64.tar.gz` | `Calcseum/Calcseum.App`; `sh add-to-menu.sh` in the same folder adds it with its icon to the application menu |
+| macOS, Apple silicon | `Calcseum-macos-arm64.tar.gz` | `Calcseum/Calcseum.app` |
+| macOS, Intel | `Calcseum-macos-x64.tar.gz` | `Calcseum/Calcseum.app` |
+
+Each package contains the app, the folder `plugins` with one subfolder for each model, the folder `plugin-interface` for authors of plugins, the licences of the parts inside, and `NOTICE.txt` with the last two paragraphs of this README. On macOS, `plugins` is inside the app bundle, in `Calcseum.app/Contents/MacOS`. `plugin-interface` holds `Calcseum.Plugins.dll` with its documentation and the [plugin guide](docs/plugin-guide.md) as Markdown and PDF; the app does not need it. Keep `plugins` beside the executable: the app looks for its models only there.
+
+- **Windows:** `Calcseum.exe` is not signed, so Windows can show a warning at the first start.
+- **Linux:** unpack it with `tar -xzf Calcseum-linux-x64.tar.gz`; the app keeps its right to run. Run `sh add-to-menu.sh` again after you moved the folder.
+- **macOS:** the app is not signed by a developer, so macOS refuses the first start. Open it once with a right-click and Open, or allow it in System Settings, Privacy & Security, or run `xattr -dr com.apple.quarantine Calcseum.app` in the Terminal. The macOS packages are not tested, because no Mac was available.
 
 All files of a model are in its subfolder: `plugins/hp-35`, `plugins/ti-datamath`, `plugins/casio-mg-880`, `plugins/sharp-el-531th`, `plugins/hp-48gx`, `plugins/casio-cfx-400`, or `plugins/ti-30x-plus`. To remove a model, close the app and delete its subfolder. To add one, put its subfolder into `plugins`. You can rename a subfolder; the name in the menu comes from the plugin. The app ignores libraries that are directly in `plugins` or deeper than one subfolder.
 
@@ -538,7 +551,7 @@ Plugins are programs that run with the same rights as the app. Put only plugins 
 
 The icon is our own drawing: a pocket calculator whose keys are the arches of an amphitheatre.
 
-`Calcseum.exe` contains the icon, and the windows show it in the taskbar. On Linux and macOS, an executable cannot contain an icon, so `dotnet publish` adds what these systems need. There are no finished packages for them yet; [BUILD.md](BUILD.md#linux-and-macos) shows how to build the app for them.
+`Calcseum.exe` contains the icon, and the windows show it in the taskbar. On Linux and macOS, an executable cannot contain an icon, so `dotnet publish` adds what these systems need: `calcseum.png` with `add-to-menu.sh` on Linux, and the app bundle `Calcseum.app` on macOS.
 
 ## Contributing
 
