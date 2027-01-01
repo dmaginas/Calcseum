@@ -105,16 +105,16 @@ public class Ti30xWindowTests
         }
 
         Click(window, Ti30xKey.Digit2);
-        var normal = CapturePixels(window);
+        var normal = CaptureDisplay(window);
         Click(window, Ti30xKey.Power);
         Assert.True(Display(window).IsChequered);
-        var chequered = CapturePixels(window);
+        var chequered = CaptureDisplay(window);
         Assert.NotEqual(normal, chequered);
         Assert.Equal(TimeSpan.FromSeconds(2), DotDisplay.ChequeredTime);
 
         Display(window).EndChequered();
         Assert.False(Display(window).IsChequered);
-        Assert.Equal(normal, CapturePixels(window));
+        Assert.Equal(normal, CaptureDisplay(window));
 
         Click(window, Ti30xKey.Power);
         Assert.True(Display(window).IsChequered);
@@ -316,12 +316,11 @@ public class Ti30xWindowTests
 
     /// <summary>
     /// REQ-16, Measures of the data editor: the marks stand at the columns 0, 63, and 128, and no sign of the status line
-    /// covers another one, whatever is set; without the marks, 2ND keeps its place.
+    /// covers or touches another one, whatever is set; 2ND stands beside the mark L1, else at its own place.
     /// </summary>
     [AvaloniaFact]
     public void SignsDoNotCoverEachOther()
     {
-        const double dot = 600.0 / Ti30xScreen.Width;
         var empty = new Ti30xCalculator().Screen;
         foreach (var angle in Enum.GetValues<AngleUnit>())
         {
@@ -333,15 +332,12 @@ public class Ti30xWindowTests
                     var signs = DotDisplay.PlaceSigns(empty with
                     {
                         Angle = angle, Notation = notation, Base = @base, ListMarks = hasMarks, Second = true, Fix = true, MultiTap = true, MoreAbove = true, MoreBelow = true,
-                    }).OrderBy(sign => sign.Area.Left).ToList();
-                    Assert.True(signs[0].Area.Left >= 0 && signs[^1].Area.Right <= 600);
+                    }).OrderBy(sign => sign.Column).ToList();
+                    Assert.True(signs[0].Column >= 0 && signs[^1].Column + signs[^1].Width <= Ti30xScreen.Width);
                     Assert.All(signs.Zip(signs.Skip(1)), pair => Assert.True(
-                        pair.First.Area.Right < pair.Second.Area.Left, $"{pair.First} covers {pair.Second}"));
-                    Assert.Equal(hasMarks ? [0, 63 * dot, 128 * dot] : [], signs.Where(sign => sign.IsInverted).Select(sign => sign.Area.Left));
-                    if (!hasMarks)
-                    {
-                        Assert.Equal(30, signs.Single(sign => sign.Label == "2ND").Area.Center.X, 6);
-                    }
+                        pair.First.Column + pair.First.Width < pair.Second.Column, $"{pair.First} touches {pair.Second}"));
+                    Assert.Equal(hasMarks ? new[] { 0, 63, 128 } : [], signs.Where(sign => sign.IsInverted).Select(sign => sign.Column));
+                    Assert.Equal(hasMarks ? 12 : 3, signs.Single(sign => sign.Label == "2ND").Column);
                 }
             }
         }
@@ -564,17 +560,17 @@ public class Ti30xWindowTests
         Assert.Equal("5∠3{π/2}▸a+bi|-5i", Screen(window).Lines[^2]);
     }
 
-    /// <summary>REQ-20, Measures of the number bases: H, B, and O stand above their columns.</summary>
+    /// <summary>REQ-20, REQ-26 (ti30x-look.md, Display): H, B, and O stand in their columns.</summary>
     [AvaloniaTheory]
-    [InlineData(NumberBase.Hexadecimal, "H", 41, 45)]
+    [InlineData(NumberBase.Hexadecimal, "H", 41, 44)]
     [InlineData(NumberBase.Binary, "B", 46, 49)]
     [InlineData(NumberBase.Octal, "O", 50, 53)]
     public void SignOfTheBaseHasItsPlace(NumberBase @base, string label, int left, int right)
     {
-        const double dot = 600.0 / Ti30xScreen.Width;
         var signs = DotDisplay.PlaceSigns(new Ti30xCalculator().Screen with { Base = @base });
 
-        Assert.Equal((left + right) / 2.0 * dot, signs.Single(sign => sign.Label == label).Area.Center.X, 6);
+        var sign = signs.Single(sign => sign.Label == label);
+        Assert.Equal((left, right), (sign.Column, sign.Column + sign.Width - 1));
         Assert.Equal(2, signs.Count);
     }
 

@@ -3,6 +3,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Input;
+using Avalonia.Interactivity;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using Calcseum.App;
@@ -29,6 +30,35 @@ internal static class WindowDriver
         return window;
     }
 
+    /// <summary>One pixel is one unit of the drawing.</summary>
+    public static MainWindow OpenAtDrawingSize()
+    {
+        // When it opens, the window shrinks to the size of the screen, so it gets this size later.
+        var window = Open();
+        SetSize(window, CaseDrawing.DrawingWidth, CaseDrawing.DrawingHeight);
+        return window;
+    }
+
+    public static void SetSize(Window window, double width, double height)
+    {
+        (window.Width, window.Height) = (width, height);
+        Dispatcher.UIThread.RunJobs();
+        window.UpdateLayout();
+    }
+
+    public static void Type(Window window, Key key, string? symbol, RawInputModifiers modifiers = RawInputModifiers.None)
+    {
+        window.KeyPress(key, modifiers, PhysicalKey.None, symbol);
+        window.KeyRelease(key, modifiers, PhysicalKey.None, symbol);
+    }
+
+    public static void ChooseModel(Window window, string name)
+    {
+        window.ContextMenu!.Items.OfType<MenuItem>().Single(item => name.Equals(item.Header))
+            .RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+        Dispatcher.UIThread.RunJobs();
+    }
+
     public static void Click(Window window, params Ti30xKey[] keys)
     {
         foreach (var key in keys)
@@ -52,6 +82,16 @@ internal static class WindowDriver
         window.GetVisualDescendants().OfType<DotDisplay>().Single();
 
     public static Ti30xScreen Screen(Window window) => Display(window).Content!;
+
+    /// <summary>What the display shows. A key that was pressed before can differ from a new one by a trace at its smooth edge.</summary>
+    public static List<Avalonia.Media.Color> CaptureDisplay(Window window)
+    {
+        var frame = Pixels.Of(window);
+        var display = Display(window);
+        var area = new Rect(
+            display.TranslatePoint(default, window)!.Value, display.TranslatePoint(new Point(display.Bounds.Width, display.Bounds.Height), window)!.Value);
+        return frame.Find(area, _ => true).Select(pixel => frame.At(pixel.X, pixel.Y)).ToList();
+    }
 
     /// <summary>What the window shows, as text to compare.</summary>
     public static string CapturePixels(Window window)

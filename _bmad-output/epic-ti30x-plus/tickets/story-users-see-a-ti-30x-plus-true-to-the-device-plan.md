@@ -3,14 +3,14 @@ title: 'Users see a TI-30X Plus true to the device'
 type: feature
 ticket: '7'
 created: '2027-01-01'
-status: ready-for-dev
-baseline_revision: ''
+status: built
+baseline_revision: '5baca09181b91e33a8e4b79f707ada03bd830ec6'
 route: 'full'
 route_source: 'auto'
 risk: 'medium'
-review: ''
-review_source: ''
-lenses_ran: []
+review: quick
+review_source: pinned
+lenses_ran: ['quick']
 review_loop_iteration: 0
 context: ['_bmad-output/epic-ti30x-plus/ti30x-look.md', '_bmad-output/epic-ti30x-plus/tickets/story-users-see-a-ti-30x-plus-true-to-the-device.md']
 ---
@@ -76,13 +76,13 @@ Paths without a folder are in `src/Calcseum.Ti30xPlus.Plugin/`.
 ## Tasks & Acceptance
 
 **Execution:**
-- [ ] `Assets/Fonts/`, csproj -- the three fonts of the EL-531TH, and Source Sans 3 Bold and Light from the release of Adobe on GitHub, with the OFL texts -- REQ-26, REQ-30
-- [ ] `CaseDrawing.cs`, `KeyPlace.cs`, `CalculatorKey.cs`, `Paint.cs` -- case, solar cell, display frame, guard, keys, and arrow pad with four quarters -- REQ-26, REQ-28
-- [ ] `LabelPart.cs`, `KeyLabels.cs`, `FrontLabels.cs` (new) -- all labels on the front, on the keys, and above them -- REQ-26
-- [ ] `DotDisplay.cs`, `StatusFont.cs` (new) -- the dot grid, the shadow, and the signs as dots -- REQ-26
-- [ ] `ComputerKeyboard.cs` (new), `Ti30xView.cs`, `CalculatorKey.cs` -- the table of the story, held keys -- REQ-27
-- [ ] `tests/Calcseum.Ti30xPlus.Plugin.Tests/` -- `LookTests.cs`, `KeyboardTests.cs`, `Pixels.cs` (new), the two old tests of the signs with their new places -- proof
-- [ ] `ti30x-behaviour.md` (computer keyboard, own choice), `README.md`, `CLAUDE.md` -- complete on the desktop, the keyboard table, the fonts -- REQ-29
+- [x] `Assets/Fonts/`, csproj -- the three fonts of the EL-531TH, and Source Sans 3 Bold and Light from the release of Adobe on GitHub, with the OFL texts -- REQ-26, REQ-30
+- [x] `CaseDrawing.cs`, `KeyPlace.cs`, `CalculatorKey.cs`, `Paint.cs` -- case, solar cell, display frame, guard, keys, and arrow pad with four quarters -- REQ-26, REQ-28
+- [x] `LabelPart.cs`, `KeyLabels.cs`, `FrontLabels.cs` (new) -- all labels on the front, on the keys, and above them -- REQ-26
+- [x] `DotDisplay.cs`, `StatusFont.cs` (new) -- the dot grid, the shadow, and the signs as dots -- REQ-26
+- [x] `ComputerKeyboard.cs` (new), `Ti30xView.cs`, `CalculatorKey.cs` -- the table of the story, held keys -- REQ-27
+- [x] `tests/Calcseum.Ti30xPlus.Plugin.Tests/` -- `LookTests.cs`, `KeyboardTests.cs`, `Pixels.cs` (new), the two old tests of the signs with their new places -- proof
+- [x] `ti30x-behaviour.md` (computer keyboard, own choice), `README.md`, `CLAUDE.md` -- complete on the desktop, the keyboard table, the fonts -- REQ-29
 
 **Acceptance Criteria:**
 - REQ-26: The drawing shall keep each label of ti30x-look.md within 2 units of its place, or 3 units where only photo F gives it.
@@ -92,9 +92,23 @@ Paths without a folder are in `src/Calcseum.Ti30xPlus.Plugin/`.
 
 ## Implementation Notes
 
+- `ArrowPad.cs` is a further new file: the cap, its four quarters, and the arrow key at a point.
+- The cap of the pad is drawn once by `CaseDrawing`, and each arrow key draws only its triangle and the shade when pressed. Four caps, each cut to its triangle, would let the dark ground show along the diagonals.
+- All dots are one shape, because rows drawn one by one would show light lines at other sizes of the window.
+- DEG has its own D of 3 dots, because its place is one dot narrower than D, E, and G need with the D of the other signs.
+- The widths of the labels above the keys were measured in photo F, because ti30x-look.md gives only their centre and height.
+- `RefusedKeyMakesTheCursorChequered` now compares only the display: a key that was pressed before keeps traces of a few colour levels at its smooth edge.
+
 ## Plan Change Log
 
 ## Review Triage Log
+
+| Finding | Verdict | Route | Evidence |
+|---|---|---|---|
+| The contrast signs are closed circles with the right half filled on both keys, not open half circles | low | patch (document) | Photo F shows exactly what is drawn. The sentence in ti30x-look.md was wrong and is corrected. |
+| The boxes of e□ 10□ are 14 × 14, not 11 × 11 | low | patch (document) | Photo B shows about 14 to 15 outside; 11 is the middle of the line. ti30x-look.md now gives both. |
+| Row 3 is tested with a tolerance of 3 units, although photo B shows it | low | patch | The criterion allows 3 units only where photo F alone gives the place. Both tests now use 2 for row 3. |
+| ti30x-behaviour.md and the source of `SignOfTheBaseHasItsPlace` give the old columns of B and O | low | patch | The places moved with this story. Both now point to ti30x-look.md. |
 
 ## Design Notes
 

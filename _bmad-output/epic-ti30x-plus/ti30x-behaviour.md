@@ -76,10 +76,42 @@ Five columns, from the top. The arrow pad takes the columns 4 and 5 of the first
 | 9 | on [off] | 0 [reset] | . [,] | (−) [answer] | enter |
 
 - The key xⁿ of this document is printed x□; the toggle key is printed ◂▸≈. n/d is printed as two small boxes over a bar, its second function 1/x as 1 over a small box, and U n/d as a large box beside a fraction of two small boxes (confirmed by the user, 2026-12-29).
-- 2nd is light blue, ÷ × − + ◂▸≈ and enter are grey, the digits and the point are white, all other keys are dark. The colours and measures are the matter of story 7.
+- 2nd is light blue, ÷ × − + ◂▸≈ and enter are grey, the digits and the point are white, all other keys are dark. The colours and measures are in ti30x-look.md.
 
 - 2nd pressed again takes 2nd back (p. 2).
 - All other keys do nothing until their story is built.
+
+## Computer keyboard
+
+Our own choice, as the EL-531TH where both have the same key; tests name this section.
+
+| Key | Calculator key |
+|---|---|
+| 0 to 9, also on the number pad | the digit |
+| . or , | . |
+| + − * / ( ) | + − × ÷ ( ) |
+| Enter or = | enter |
+| Arrow keys | ◀ ▶ ▲ ▼ |
+| Backspace | delete |
+| Delete or Esc | clear |
+| Home | on |
+| Tab | 2nd |
+| N | (−) |
+| F | n/d |
+| Y or ^ | xⁿ |
+| Q | x² |
+| E | EE |
+| S, C, T | sin, cos, tan |
+| L | ln log |
+| W | e□ 10□ |
+| P | π e i |
+| ! | ! nCr nPr |
+| X | x with yzt and abcd |
+| R | sto→ |
+| A | ◂▸≈ |
+| M, D, B, O | math, data, table, mode |
+
+A key that is held down counts once, and its key is drawn as pressed until it goes up. Upper and lower case are the same. The character counts, not the place of the key: on a German keyboard, ^ waits for the next key and may not arrive, and Y does the same. With Ctrl, Alt, or the Windows key, and with all other keys, nothing happens. While the calculator is off, only Home works.
 
 ## Entry (p. 1, 7, 11, 15, 16)
 
@@ -1938,7 +1970,7 @@ The build added:
 
 Dots of the 192 × 72 of the display, the first one 0.
 
-- In the status line, H stands in the columns 41 to 44 and B in 46 to 48, each in the rows 1 to 5. No picture shows O.
+- In the status line, H stands in the columns 41 to 44 and B in 46 to 48, each in the rows 1 to 5. No picture shows O. The places in the drawing are in ti30x-look.md, Display.
 - The operators between two numbers have a free place on each side: `1111 and 1010` takes 13 places. Each character of `2's(` and `not(` takes one place, and so does ▸ with each letter behind it.
 - A to F are upright and bolder than the variables; the signs h, b, d, and o are light and upright.
 - A result stands beside its entry when two places stay free, as any result: `127▸Hex` with `7Fh`; `FFh▸Bin` has its result in the next line.
@@ -1988,7 +2020,7 @@ What no source shows, story 24 chose as follows. A test that relies on one names
 - **History:** the lines keep their form when the base changes. A pasted line is read in the base that is set then; numbers with a sign keep their value.
 - **Menu:** it works as the menu math: it opens with CONVR, ▶ and ◀ go round its tabs, and a number types its item at once. It opens where the menu math opens. On an empty line, the items of CONVR and the operators between two numbers put `ans` before them; the signs of TYPE, not(, and 2's( do not.
 - **Error:** clear goes from `Change mode to DEC.` back to the entry, as from any error.
-- **Status line:** O stands right of B, in the columns 50 to 52.
+- **Status line:** O stands right of B (columns in ti30x-look.md, Display).
 - **CLASSIC:** the examples give the same results.
 - **Text form:** the signs of TYPE are written `ʰ`, `ᵇ`, `ᵈ`, and `ᵒ`, because b and d are also variables: `FFʰ▸Bin`, `200ᵒ`, `1111 and 1010`. The status line is `{H DEG}`.
 
@@ -2005,7 +2037,7 @@ The build added:
 - **Stored operation:** the line of 2nd [op] shows the last result as it was shown, also in another base; the calculation uses its value.
 - **Five keys:** they also show the error in the history, which then closes, and on the page `op=`, which stays open behind the error. 2nd [quit] leaves an empty entry, as after any other error.
 - **Menu:** insert stays on, as for the menu math. In the text form, `›` stands before the chosen item, as in COMPLEX.
-- **Status line:** H, B, and O stand with their middle over the measured columns.
+- **Status line:** H, B, and O stand in the columns of ti30x-look.md, Display, close to the measured ones.
 - **Earlier cases:** 2nd [base n] has a function now, so the two cases of a key of a later story no longer press it.
 
 ## Keys of story 6

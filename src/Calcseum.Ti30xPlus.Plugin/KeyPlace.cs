@@ -2,7 +2,7 @@ using Avalonia;
 
 namespace Calcseum.Ti30xPlus.Plugin;
 
-/// <summary>The colours of the keys (D1); their exact shades are the matter of story 7.</summary>
+/// <summary>The colours of the keys (ti30x-look.md, Colours).</summary>
 internal enum KeyColor
 {
     Dark,
@@ -11,17 +11,28 @@ internal enum KeyColor
     White,
 }
 
-/// <summary>A key in the plain drawing, after the photo of the device (D1 of ti30x-behaviour.md).</summary>
-/// <param name="Label">The label on the key face.</param>
-/// <param name="Second">The second function, printed above the key; empty if there is none.</param>
-internal sealed record KeyPlace(Ti30xKey Key, string Label, string Second, Rect Area, KeyColor Color)
+/// <summary>A key in the drawing (ti30x-look.md, Keys).</summary>
+/// <param name="Label">The text form of the label on the key.</param>
+/// <param name="Second">The text form of the second function, printed above the key; empty if there is none.</param>
+/// <param name="Cap">The cap with its round corners; of an arrow key, the bounds of its quarter of the pad.</param>
+internal sealed record KeyPlace(Ti30xKey Key, string Label, string Second, RoundedRect Cap, KeyColor Color)
 {
-    private const double Left = 40;
-    private const double ColumnWidth = (CaseDrawing.DrawingWidth - (2 * Left)) / 5;
-    private const double FirstCenterY = 455;
-    private const double RowDistance = 112;
-    private const double KeyWidth = 96;
-    private const double KeyHeight = 58;
+    private const double KeyWidth = 93;
+    private const double KeyHeight = 69;
+    private const double KeyRadius = 9;
+    private const double WhiteKeyHeight = 77;
+    private const double WhiteKeyRadius = 8;
+
+    /// <summary>The radius at the four outer corners of the block of white keys.</summary>
+    private const double BlockRadius = 20;
+
+    private static readonly double[] ColumnEdges = [102.5, 228.7, 355, 481.3, 607];
+    private static readonly double[] RowEdges = [690, 791, 892, 992, 1093, 1194, 1295, 1396, 1496];
+
+    /// <summary>The upper edges of the white keys, from the sixth row on.</summary>
+    private static readonly double[] WhiteRowEdges = [1193, 1304.5, 1415.5, 1526.5];
+
+    public Rect Area => Cap.Rect;
 
     /// <summary>The keys from top to bottom, each row from left to right; the arrow pad takes the columns 4 and 5 of the
     /// rows 1 and 2.</summary>
@@ -64,33 +75,37 @@ internal sealed record KeyPlace(Ti30xKey Key, string Label, string Second, Rect 
             for (var column = 0; column < rows[row].Length; column++)
             {
                 var (key, label, second, color) = rows[row][column];
-                all.Add(new KeyPlace(key, label, second, Place(row, column), color));
+                all.Add(new KeyPlace(key, label, second, Place(key, row, column, color), color));
             }
 
             if (row == 0)
             {
-                all.AddRange(ArrowPad());
+                all.AddRange(CreateArrows());
             }
         }
 
         return all;
     }
 
-    private static Rect Place(int row, int column) => new(
-        Left + ((column + 0.5) * ColumnWidth) - (KeyWidth / 2), FirstCenterY + (row * RowDistance) - (KeyHeight / 2),
-        KeyWidth, KeyHeight);
-
-    /// <summary>The four arrows around the middle of the columns 4 and 5 of the first two rows.</summary>
-    private static IEnumerable<KeyPlace> ArrowPad()
+    private static RoundedRect Place(Ti30xKey key, int row, int column, KeyColor color)
     {
-        const double width = 84;
-        const double height = 50;
-        var center = new Point(Left + (4 * ColumnWidth), FirstCenterY + (RowDistance / 2));
-        Rect At(double dx, double dy) => new(center.X + dx - (width / 2), center.Y + dy - (height / 2), width, height);
+        var x = ColumnEdges[column];
+        if (color != KeyColor.White)
+        {
+            return new RoundedRect(new Rect(x, RowEdges[row], KeyWidth, KeyHeight), KeyRadius);
+        }
 
-        yield return new KeyPlace(Ti30xKey.Left, "◀", "", At(-width, 0), KeyColor.Dark);
-        yield return new KeyPlace(Ti30xKey.Right, "▶", "", At(width, 0), KeyColor.Dark);
-        yield return new KeyPlace(Ti30xKey.Up, "▲", "", At(0, -RowDistance / 2), KeyColor.Dark);
-        yield return new KeyPlace(Ti30xKey.Down, "▼", "", At(0, RowDistance / 2), KeyColor.Dark);
+        double Radius(Ti30xKey corner) => key == corner ? BlockRadius : WhiteKeyRadius;
+        return new RoundedRect(
+            new Rect(x, WhiteRowEdges[row - 5], KeyWidth, WhiteKeyHeight), Radius(Ti30xKey.Digit7), Radius(Ti30xKey.Digit9),
+            Radius(Ti30xKey.Negative), Radius(Ti30xKey.Digit0));
+    }
+
+    private static IEnumerable<KeyPlace> CreateArrows()
+    {
+        (Ti30xKey Key, string Label)[] arrows =
+            [(Ti30xKey.Left, "◀"), (Ti30xKey.Right, "▶"), (Ti30xKey.Up, "▲"), (Ti30xKey.Down, "▼")];
+        return arrows.Select(arrow =>
+            new KeyPlace(arrow.Key, arrow.Label, "", new RoundedRect(ArrowPad.FindArea(arrow.Key)), KeyColor.Grey));
     }
 }

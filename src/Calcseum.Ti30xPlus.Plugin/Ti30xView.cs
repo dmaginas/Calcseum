@@ -6,8 +6,8 @@ using Calcseum.Plugins;
 namespace Calcseum.Ti30xPlus.Plugin;
 
 /// <summary>
-/// The TI-30X Plus: passes clicks to the engine and shows its display. It has the clock that switches the engine off, and the
-/// file that keeps its state. The computer keyboard comes with story 7.
+/// The TI-30X Plus: passes clicks and the computer keyboard to the engine and shows its display. It has the clock that switches
+/// the engine off, and the file that keeps its state.
 /// </summary>
 public sealed class Ti30xView : CalculatorView
 {
@@ -19,6 +19,11 @@ public sealed class Ti30xView : CalculatorView
     private readonly Ti30xCalculator _calculator;
     private readonly DotDisplay _display = new() { Name = "Display" };
     private readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromSeconds(1) };
+
+    private readonly Dictionary<Ti30xKey, CalculatorKey> _keys = [];
+
+    /// <summary>The keys that are down on the computer keyboard, also those without a calculator key.</summary>
+    private readonly Dictionary<Enum, Ti30xKey?> _heldKeys = [];
 
     /// <summary>The state that the file holds, or that the calculator started with: only another one is written.</summary>
     private string _written;
@@ -39,6 +44,7 @@ public sealed class Ti30xView : CalculatorView
         {
             var key = new CalculatorKey(place);
             key.Click += (_, _) => PressKey(place.Key);
+            _keys.Add(place.Key, key);
             Children.Add(key);
         }
 
@@ -50,14 +56,33 @@ public sealed class Ti30xView : CalculatorView
 
     public override void PressComputerKey(KeyEventArgs e)
     {
+        var key = ComputerKeyboard.Find(e);
+
+        // The system repeats a key that is held down. It counts once; that is our own choice.
+        if (_heldKeys.TryAdd(IdentifyKey(e), key) && key is { } pressed)
+        {
+            _keys[pressed].IsHeld = true;
+            PressKey(pressed);
+        }
+
+        e.Handled |= key is not null; // Otherwise Tab and the arrow keys would move the focus.
     }
 
     public override void ReleaseComputerKey(KeyEventArgs e)
     {
+        if (_heldKeys.Remove(IdentifyKey(e), out var key) && key is { } released)
+        {
+            _keys[released].IsHeld = _heldKeys.ContainsValue(released);
+        }
     }
 
     public override void ReleaseHeldKeys()
     {
+        _heldKeys.Clear();
+        foreach (var key in _keys.Values)
+        {
+            key.IsHeld = false;
+        }
     }
 
     /// <summary>Switches the calculator off when its time has passed. The timer calls it once a second.</summary>
@@ -83,6 +108,10 @@ public sealed class Ti30xView : CalculatorView
         base.OnDetachedFromVisualTree(e);
         _timer.Stop();
     }
+
+    /// <summary>The place of the key stays the same when Shift changes meanwhile. Virtual keyboards have no places.</summary>
+    private static Enum IdentifyKey(KeyEventArgs e) =>
+        e.PhysicalKey != PhysicalKey.None ? e.PhysicalKey : e.Key;
 
     private void PressKey(Ti30xKey key)
     {

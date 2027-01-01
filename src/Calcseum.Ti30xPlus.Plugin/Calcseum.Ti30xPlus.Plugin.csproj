@@ -4,6 +4,9 @@
     <PluginFolder>ti-30x-plus</PluginFolder>
   </PropertyGroup>
   <ItemGroup>
+    <AvaloniaResource Include="Assets\**" />
+  </ItemGroup>
+  <ItemGroup>
     <InternalsVisibleTo Include="Calcseum.Ti30xPlus.Plugin.Tests" />
   </ItemGroup>
   <!-- The app brings Avalonia and Calcseum.Plugins, so they do not belong into the folder plugins. -->

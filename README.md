@@ -6,9 +6,9 @@ Every operating system brings a calculator app, but it is always the same calcul
 
 **[Download for Windows](https://github.com/dmaginas/Calcseum/releases/latest)**: unpack `Calcseum-win-x64.zip` and start `Calcseum.exe`. Nothing has to be installed.
 
-> Status: version 1.0.0. All four models are complete, with all of their keys and switches: the HP-35, the Texas Instruments Datamath II, the Casio MG-880, and the Sharp EL-531TH. The Casio CFX-400 is complete too, in the desktop app and in the web version. The TI-30X Plus MathPrint is in work.
+> Status: version 1.0.0. All four models are complete, with all of their keys and switches: the HP-35, the Texas Instruments Datamath II, the Casio MG-880, and the Sharp EL-531TH. The Casio CFX-400 is complete too, in the desktop app and in the web version. The TI-30X Plus MathPrint is complete in the desktop app; its web version follows.
 
-The HP-35 from 1972 is a simulator. It behaves like the original (stack, keys, display format, errors) but calculates with modern mathematics, so the last digits can differ. If you supply [a ROM file](#rom-file), an emulator of the original processor runs the original program at its original speed instead. The Datamath II (TI-2500 II) from 1974 is a simulator too, with 8 digits that are cut and not rounded, constants, and percent. The MG-880 from 1980 is a simulator too, with 8 digits, constants, percent, a memory, the game Digital Invader, and a melody mode. Its tones are calculated; there is no recording. The EL-531TH, a scientific school calculator of the 2010s, is a simulator too. It calculates with 14 digits and shows 10. The [HP 48GX](#hp-48gx) from 1993 is in work: it is an emulator that needs a ROM file of yours. It calculates, beeps, loads and saves objects as files, and takes memory cards. The [Casio CFX-400](#casio-cfx-400), a watch of the 1980s with a scientific calculator, is a simulator with the time, an alarm, a stopwatch, a scientific mode that calculates with 12 digits and shows 8, and a mode for other number bases. The [TI-30X Plus MathPrint](#ti-30x-plus-mathprint) of 2018 is in work: a simulator that shows fractions, roots, and powers as in a textbook, calculates with 13 digits, keeps roots and multiples of π exact, calculates with complex numbers, calculates and converts in HEX, BIN, and OCT with bitwise operators, calculates with angles in degrees, radians, and grads, has logarithms to any base and powers of e and 10, calculates sums, products, prime factors, factorials, combinations, and permutations, gives random numbers, stores values in eight variables, repeats a stored operation, evaluates an expression for values that it asks for, knows 20 physical constants, converts units, keeps data in three lists, sorts, fills, and sums them, calculates their statistics and the normal, binomial, and Poisson distribution, shows results in scientific or engineering notation or with fixed decimals, and has the one-line entry Classic too. More models follow later. This repository contains no ROMs.
+The HP-35 from 1972 is a simulator. It behaves like the original (stack, keys, display format, errors) but calculates with modern mathematics, so the last digits can differ. If you supply [a ROM file](#rom-file), an emulator of the original processor runs the original program at its original speed instead. The Datamath II (TI-2500 II) from 1974 is a simulator too, with 8 digits that are cut and not rounded, constants, and percent. The MG-880 from 1980 is a simulator too, with 8 digits, constants, percent, a memory, the game Digital Invader, and a melody mode. Its tones are calculated; there is no recording. The EL-531TH, a scientific school calculator of the 2010s, is a simulator too. It calculates with 14 digits and shows 10. The [HP 48GX](#hp-48gx) from 1993 is in work: it is an emulator that needs a ROM file of yours. It calculates, beeps, loads and saves objects as files, and takes memory cards. The [Casio CFX-400](#casio-cfx-400), a watch of the 1980s with a scientific calculator, is a simulator with the time, an alarm, a stopwatch, a scientific mode that calculates with 12 digits and shows 8, and a mode for other number bases. The [TI-30X Plus MathPrint](#ti-30x-plus-mathprint) of 2018 is a simulator that shows fractions, roots, and powers as in a textbook, calculates with 13 digits, keeps roots and multiples of π exact, calculates with complex numbers, calculates and converts in HEX, BIN, and OCT with bitwise operators, calculates with angles in degrees, radians, and grads, has logarithms to any base and powers of e and 10, calculates sums, products, prime factors, factorials, combinations, and permutations, gives random numbers, stores values in eight variables, repeats a stored operation, evaluates an expression for values that it asks for, knows 20 physical constants, converts units, keeps data in three lists, sorts, fills, and sums them, calculates their statistics and the normal, binomial, and Poisson distribution, shows results in scientific or engineering notation or with fixed decimals, and has the one-line entry Classic too. More models follow later. This repository contains no ROMs.
 
 A [web version](#web-version) for computers and phones has all four models too.
 
@@ -28,7 +28,7 @@ A [web version](#web-version) for computers and phones has all four models too.
 | [src/Calcseum.Hp48gx](src/Calcseum.Hp48gx) | The engine of the HP 48GX, an emulator without a ROM or a user interface: memory, hardware registers, timers, display, and keys around the Saturn processor. [Its document](_bmad-output/epic-hp-48gx/hp48gx-hardware.md) has the rules and their sources |
 | [src/Calcseum.CasioCfx400.Plugin](src/Calcseum.CasioCfx400.Plugin) | The CFX-400 as a plugin: drawing, keys, buttons, computer keyboard, the tones of its alarm and its stopwatch, and the file with what the watch keeps |
 | [src/Calcseum.CasioCfx400](src/Calcseum.CasioCfx400) | The engine of the CFX-400, time, scientific, base-n, alarm, and stopwatch mode, without a user interface; it reports its tones |
-| [src/Calcseum.Ti30xPlus.Plugin](src/Calcseum.Ti30xPlus.Plugin) | The TI-30X Plus as a plugin, in work: a plain drawing, its keys, and its display of dots |
+| [src/Calcseum.Ti30xPlus.Plugin](src/Calcseum.Ti30xPlus.Plugin) | The TI-30X Plus as a plugin: drawing, keys, computer keyboard, its display of dots, and the file with what it keeps |
 | [src/Calcseum.Ti30xPlus](src/Calcseum.Ti30xPlus) | The engine of the TI-30X Plus without a user interface: the entry in MathPrint and in Classic, its layout in our own dot font, exact fractions, roots, and multiples of π, the trigonometric and hyperbolic functions, logarithms, sums, products, number functions, combinations, and random numbers, the eight variables, the data editor with its three lists, their formulas, sorts, sequences, and sums, the statistics of one or two of them, nine regressions, seven functions of the normal, binomial, and Poisson distribution, complex numbers, the number bases HEX, BIN, and OCT with their bitwise operators, the functions f(x) and g(x) with their table, the stored operation, the evaluation of expressions, 20 physical constants, 40 conversions of units, and the menus MODE, math, RANDOM, COMPLEX, and that of the number bases. [Its document](_bmad-output/epic-ti30x-plus/ti30x-behaviour.md) has the rules and their sources |
 | [src/Calcseum.Sound](src/Calcseum.Sound) | The sound output that the plugins share: tones of a square wave, and the sound libraries of Windows, Linux, and macOS. The MG-880, the HP 48GX, and the CFX-400 use it |
 | [src/Calcseum.Saturn](src/Calcseum.Saturn) | The Saturn processor of several HP calculators, without a memory, a ROM, or a user interface. The HP 48GX uses it. [Its document](_bmad-output/epic-hp-48gx/hp48gx-processor.md) has the instructions and their sources |
@@ -392,7 +392,7 @@ The watch keeps the memory, the angle unit, the choice of 12 or 24 hours, the di
 
 ### TI-30X Plus MathPrint
 
-The TI-30X Plus MathPrint is in work, and so far it has a plain drawing. It shows the entry in four lines of dots as in a textbook: fractions, mixed numbers, powers, roots, logarithms, absolute values, sums, and products, nested up to four levels. The mouse presses all 45 keys; the computer keyboard follows later.
+The TI-30X Plus MathPrint is complete in the desktop app. It shows the entry in four lines of dots as in a textbook: fractions, mixed numbers, powers, roots, logarithms, absolute values, sums, and products, nested up to four levels. The mouse presses all 45 keys, each quarter of the arrow pad its own arrow key, and [the computer keyboard](#computer-keyboard-of-the-ti-30x-plus) presses the keys of the first functions. "Calcseum" stands in the place of the logo and the name of the manufacturer.
 
 - **Entry:** ◀ and ▶ move the cursor, also through the fields of a template; a digit typed in the middle replaces the one under the cursor, and after 2nd [insert] it is put before it. delete removes a character, clear the entry, and clear on an empty line the screen. ▼ goes from a numerator to its denominator, ▲ back. An operator at the start of an entry puts `ans` before it.
 - **Templates:** n/d, 2nd [U n/d], xⁿ, x², 2nd [√], 2nd [ⁿ√], and 2nd [1/x]. A number before n/d, U n/d, or ⁿ√ becomes its first part. A key for a fifth level makes the cursor chequered for about two seconds.
@@ -425,7 +425,37 @@ The TI-30X Plus MathPrint is in work, and so far it has a plain drawing. It show
 
 What the calculator keeps is in the file `%LOCALAPPDATA%\Calcseum\ti-30x-plus-state.json`: the modes, the variables, the history with `ans`, the lists with their formulas, the statistics, the functions with TABLE SETUP, the stored operation, the kept expression, and the place in the sequence of the random numbers. Delete the file while the app is closed to start with a reset calculator. A damaged file gives a reset calculator too.
 
-The true look and the computer keyboard follow in later stories of [its epic](_bmad-output/epic-ti30x-plus/epic-ti30x-plus.md). It is not in the web version yet.
+#### Computer keyboard of the TI-30X Plus
+
+| Computer keyboard | Calculator key |
+|---|---|
+| 0 to 9, also on the number pad | the digit |
+| . or , | . |
+| + − * / ( ) | + − × ÷ ( ) |
+| Enter or = | enter |
+| Arrow keys | ◀ ▶ ▲ ▼ |
+| Backspace | delete |
+| Delete or Esc | clear |
+| Home | on |
+| Tab | 2nd |
+| N | (−) |
+| F | n/d |
+| Y or ^ | xⁿ |
+| Q | x² |
+| E | EE |
+| S, C, T | sin, cos, tan |
+| L | ln log |
+| W | e□ 10□ |
+| P | π e i |
+| ! | ! nCr nPr |
+| X | x with yzt and abcd |
+| R | sto→ |
+| A | ◂▸≈ |
+| M, D, B, O | math, data, table, mode |
+
+Upper and lower case are the same, and a key that is held down counts once. With Ctrl, Alt, or the Windows key, nothing happens. On a German keyboard, ^ waits for the next key, so Y is easier. 1, F, 2, ▶, +, 1, F, 3, and Enter show 5/6.
+
+The TI-30X Plus is not in the web version yet; this follows in the last story of [its epic](_bmad-output/epic-ti30x-plus/epic-ti30x-plus.md).
 
 ## Web version
 
@@ -518,7 +548,7 @@ Only the owner changes this repository: changes of others are refused, and pull 
 
 [MIT](LICENSE) © 2026 Dimos Maginas.
 
-The fonts Arimo and Tinos (HP-35, HP 48GX, and CFX-400) are under the [SIL Open Font License](src/Calcseum.Hp35.Plugin/Assets/Fonts/Arimo-OFL.txt), and so are [Source Sans 3](src/Calcseum.SharpEl531th.Plugin/Assets/Fonts/SourceSans3-OFL.txt) and [Source Serif 4](src/Calcseum.SharpEl531th.Plugin/Assets/Fonts/SourceSerif4-OFL.txt) (EL-531TH). [licenses](licenses) contains the licences of the libraries that do not bring their own file. The web version ships no font file. The build writes the licences of its libraries into the file `licences.txt` of the site. The letters on the web HP-35, the web HP 48GX, and the web CFX-400 are outlines of Arimo and Tinos, and those on the web EL-531TH outlines of Source Sans 3 and Source Serif 4; their licences are in [calcseum-models](https://github.com/dmaginas/calcseum-models).
+The fonts Arimo and Tinos (HP-35, HP 48GX, and CFX-400) are under the [SIL Open Font License](src/Calcseum.Hp35.Plugin/Assets/Fonts/Arimo-OFL.txt), and so are [Source Sans 3](src/Calcseum.SharpEl531th.Plugin/Assets/Fonts/SourceSans3-OFL.txt) and [Source Serif 4](src/Calcseum.SharpEl531th.Plugin/Assets/Fonts/SourceSerif4-OFL.txt) (EL-531TH and TI-30X Plus). [licenses](licenses) contains the licences of the libraries that do not bring their own file. The web version ships no font file. The build writes the licences of its libraries into the file `licences.txt` of the site. The letters on the web HP-35, the web HP 48GX, and the web CFX-400 are outlines of Arimo and Tinos, and those on the web EL-531TH outlines of Source Sans 3 and Source Serif 4; their licences are in [calcseum-models](https://github.com/dmaginas/calcseum-models).
 
 The folders `.agents/skills`, `.claude/skills`, and `_bmad` contain tools of the [BMAD method](https://github.com/bmad-code-org/BMAD-METHOD), © 2025 BMad Code, LLC, under their own [MIT licence](_bmad/LICENSE). The files that this licence links to are in the repository of the BMAD method. The tools are only for the development and are not in the package.
 

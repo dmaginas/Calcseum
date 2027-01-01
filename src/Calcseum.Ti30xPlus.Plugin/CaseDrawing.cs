@@ -5,28 +5,41 @@ using Avalonia.Media;
 namespace Calcseum.Ti30xPlus.Plugin;
 
 /// <summary>
-/// Everything that does not move, still plain: the case, the frame of the display, and the second functions above the
-/// keys. The measures and colours are those of story 7.
+/// Everything that does not move: the case, the front with its labels, the solar cell, and the arrow pad (ti30x-look.md,
+/// Drawing area).
 /// </summary>
 public sealed class CaseDrawing : Control
 {
-    public const double DrawingWidth = 700;
-    public const double DrawingHeight = 1420;
-
-    private const double LabelSize = 16;
-    private const double LabelDistance = 12;
+    public const double DrawingWidth = 800;
+    public const double DrawingHeight = 1702;
 
     /// <summary>The outline of the whole device; the window is cut to it.</summary>
     internal static readonly Geometry Case = Geometry.Parse(
-        "M 40,0 H 660 Q 700,0 700,40 V 1380 Q 700,1420 660,1420 H 40 Q 0,1420 0,1380 V 40 Q 0,0 40,0 Z");
+        "M 99,0 H 701 A 99,99 0 0 1 800,99 V 1603 A 99,99 0 0 1 701,1702 H 99 A 99,99 0 0 1 0,1603 V 99 A 99,99 0 0 1 99,0 Z");
 
-    /// <summary>192 × 72 dots of 3.125 units.</summary>
-    internal static readonly Rect DisplayWindow = new(50, 90, 600, 225);
+    internal static readonly Rect DisplayWindow = new(103, 364.5, 594, 243.5);
 
-    private static readonly IBrush CaseBrush = Paint.Solid("#2A2D33");
-    private static readonly IBrush FrameBrush = Paint.Solid("#111316");
-    private static readonly IBrush SecondBrush = Paint.Solid("#8CC8EE");
-    private static readonly IBrush NameBrush = Paint.Solid("#E6E8EB");
+    private const double SeamY = 644;
+    private const double ThinLine = 2;
+    private const double GapWidth = 4;
+
+    private static readonly RoundedRect Front = new(new Rect(9, 16, 782, 1668), 85);
+    private static readonly RoundedRect SolarCell = new(new Rect(103, 100, 594, 127), 22, 22, 5, 5);
+    private static readonly double[] SolarLines = [187, 272, 357, 443, 528, 614];
+    private static readonly RoundedRect Guard = new(new Rect(91, 1496, 9, 66), 3);
+
+    /// <summary>The white edge is lighter at the top, down to the end of the round corners.</summary>
+    private static readonly IBrush EdgeBrush = Paint.Gradient("#FAFAFA", "#D9DBDA", 99 / DrawingHeight);
+
+    private static readonly IBrush FrontBrush = Paint.Solid("#252734");
+    private static readonly IBrush SeamBrush = Paint.Solid("#171923");
+    private static readonly IBrush SolarBrush = Paint.Solid("#20090A");
+    private static readonly IBrush SolarLineBrush = Paint.Solid("#3B2D2C");
+    private static readonly IBrush GapBrush = Paint.Solid("#0F0F11");
+    private static readonly IBrush PadBrush = Paint.Solid("#636D74");
+
+    /// <summary>The ridge beside the key on has the colour of the front; its lighter edge is that of the dark keys.</summary>
+    private static readonly IPen GuardEdge = Paint.Line(Paint.Solid("#797980", 0.5), 1.5);
 
     public CaseDrawing()
     {
@@ -37,13 +50,28 @@ public sealed class CaseDrawing : Control
 
     public override void Render(DrawingContext context)
     {
-        context.DrawGeometry(CaseBrush, null, Case);
-        context.DrawRectangle(FrameBrush, null, DisplayWindow.Inflate(16), 12, 12);
-        Paint.DrawLabel(context, "TI-30X Plus MathPrint", new Point(DrawingWidth / 2, 40), 26, NameBrush);
-        foreach (var place in KeyPlace.All)
+        context.DrawGeometry(EdgeBrush, null, Case);
+        context.DrawRectangle(FrontBrush, null, Front);
+        context.DrawRectangle(SeamBrush, null, new Rect(Front.Rect.X, SeamY - (ThinLine / 2), Front.Rect.Width, ThinLine));
+        context.DrawRectangle(SolarBrush, null, SolarCell);
+        foreach (var x in SolarLines)
         {
-            Paint.DrawLabel(
-                context, place.Second, new Point(place.Area.Center.X, place.Area.Top - LabelDistance), LabelSize, SecondBrush);
+            context.DrawRectangle(
+                SolarLineBrush, null, new Rect(x - (ThinLine / 2), SolarCell.Rect.Y, ThinLine, SolarCell.Rect.Height));
+        }
+
+        foreach (var place in KeyPlace.All.Where(place => !ArrowPad.IsArrow(place.Key)))
+        {
+            context.DrawRectangle(GapBrush, null, place.Cap.Inflate(GapWidth, GapWidth));
+        }
+
+        context.DrawRectangle(GapBrush, null, ArrowPad.Cap.Inflate(GapWidth, GapWidth));
+        context.DrawRectangle(PadBrush, null, ArrowPad.Cap);
+        context.DrawRectangle(FrontBrush, null, Guard);
+        context.DrawRectangle(null, GuardEdge, Guard.Deflate(0.75, 0.75));
+        foreach (var label in FrontLabels.All)
+        {
+            label.Draw(context);
         }
     }
 }

@@ -44,7 +44,7 @@ The columns begin at x 102.5, 228.7, 355, 481.3, and 607. Row numbers are those 
 
 ## Labels
 
-Two kinds of letters: **s** = a humanist sans serif, and **i** = a bold serif italic for formulas. Fonts: Source Sans 3 and Source Serif 4, as in the EL-531TH (own choice). Boxes, roots, arrows, the signs of the operations, and the half circles are drawn. The numbers are the left and right edge, then the upper and lower edge of the ink.
+Two kinds of letters: **s** = a humanist sans serif, and **i** = a bold serif italic for formulas. Fonts: Source Sans 3 and Source Serif 4, as in the EL-531TH (own choice). Boxes, roots, arrows, the signs of the operations, and the circles of the contrast keys are drawn. The numbers are the left and right edge, then the upper and lower edge of the ink.
 
 ### Front
 
@@ -64,7 +64,7 @@ White, s semibold, if not stated otherwise.
 | 2nd (regular, dark) | 124–172 | 713–737 |
 | mode, delete | 239–313, 361–440 | 712–736 |
 | ln log, math, data | 116–183, 242–307, 373–428 | 812–836, log down to 842 |
-| e□ 10□ | 111–189 | 903–934, the boxes 11 × 11 at the top |
+| e□ 10□ | 111–189 | 903–934, the boxes at the top, 14 × 14 outside and 11 × 11 at the middle of their line |
 | EE, table, clear | 260–291, 494–558, 621–682 | 911–936 |
 | ! nCr nPr | 370–426 | 898–947: a tall !, then nCr above nPr |
 | π e i | i, 125–169 | 1002–1044: π large, then e above i |
@@ -98,7 +98,7 @@ Light blue, s semibold, centred above the key, capitals 15 high.
 | 8 | recall, f◂▸d; A, B, C | 1368–1386; 1390–1405 |
 | 9 | off; reset, a comma, answer | 1468–1486; 1501–1516 |
 
-The half circles of the contrast keys are 20 wide and open at one side, with a small triangle beside them: ◂ left of it on −, ▸ right of it on +.
+The sign of both contrast keys is a circle 20 wide whose right half is filled, with a small triangle beside it: ◂ left of it on −, ▸ right of it on +.
 
 ## Display
 
