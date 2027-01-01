@@ -109,7 +109,7 @@ public sealed class DotDisplay : Control
 
     /// <summary>
     /// The signs of the status line that are shown. Each has its own place, FIX to RAD as on p. 5, 13, 24, 53, and 54; those of GRAD and O
-    /// are own choices. 2ND stands to the right of the mark L1 while the marks are shown.
+    /// are own choices. While the calculator is off, there are none. 2ND stands to the right of the mark L1 while the marks are shown.
     /// </summary>
     internal static List<StatusSign> PlaceSigns(Ti30xScreen screen)
     {
@@ -124,6 +124,11 @@ public sealed class DotDisplay : Control
         ];
         const double height = Ti30xScreen.StatusHeight * Dot;
         var placed = new List<StatusSign>();
+        if (screen.IsOff)
+        {
+            return placed;
+        }
+
         foreach (var (_, label, x) in signs.Where(sign => sign.IsShown))
         {
             var width = Paint.MeasureLabel(label, SignSize);

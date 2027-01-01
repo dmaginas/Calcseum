@@ -93,6 +93,24 @@ internal sealed class Surd : Form
             .Select(term => (term.Key, term.Value)).ToList());
     }
 
+    /// <summary>The sum with exactly these terms, as it was kept.</summary>
+    /// <returns>
+    /// Null if no calculation gives it: terms in another order or twice, a radicand with a square factor, no root at all, or too
+    /// long parts.
+    /// </returns>
+    public static Surd? Restore(IReadOnlyList<(BigInteger Radicand, Rational Coefficient)> terms)
+    {
+        // A radicand whose factors cannot be found was never simplified by a root, but by a product of two roots.
+        if (terms.Any(term => term.Radicand.Sign <= 0
+            || Rational.CountDigits(term.Radicand) > LongestPart || SplitSquare(term.Radicand) is { Root.IsOne: false }))
+        {
+            return null;
+        }
+
+        var surd = Create(terms);
+        return surd.Terms.SequenceEqual(terms) && surd.AsRational is null && !surd.IsTooLong ? surd : null;
+    }
+
     /// <summary>The square root of a rational of at least 0, simplified: √(p/q) = √(pq)/q (D20).</summary>
     /// <returns>Null if the radicand is too long or its square factors cannot be found (own choice).</returns>
     public static Surd? SquareRoot(Rational value)

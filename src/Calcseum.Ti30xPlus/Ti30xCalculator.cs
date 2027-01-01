@@ -4,12 +4,11 @@ namespace Calcseum.Ti30xPlus;
 
 /// <summary>
 /// The TI-30X Plus MathPrint after its guidebook and the readings of the device (ti30x-behaviour.md), as far as the
-/// stories 1 to 5 and 9 to 24 of its epic go: the entry in MathPrint and in Classic, the order of operations, the history,
+/// stories 1 to 6 and 9 to 24 of its epic go: the entry in MathPrint and in Classic, the order of operations, the history,
 /// fractions, powers, and roots, exact roots and multiples of π, the toggle ◂▸≈, the eight variables with sto→, RECALL VAR, and CLEAR VAR,
 /// the MODE menu with the angle unit, SCI, ENG, FIX, and CLASSIC, the trigonometric and hyperbolic functions with the
 /// tabs DMS and R◂▸P of the menu math, logarithms and powers of e and 10, the tabs MATH and NUM, and factorials, combinations,
-/// permutations, random numbers, the data editor with its three lists, their formulas, and their sorts, sequences, and sums, the statistics of one or two of them, nine regressions, the distributions, the functions f(x) and g(x) with their table, the stored operation, 20 physical constants, the conversions of units, the evaluation of an expression for asked values, complex numbers, and the number bases with the operators of LOGIC. The keys of later stories do
-/// nothing. It has no clock, no random source, and no state outside itself (INV-3).
+/// permutations, random numbers, the data editor with its three lists, their formulas, and their sorts, sequences, and sums, the statistics of one or two of them, nine regressions, the distributions, the functions f(x) and g(x) with their table, the stored operation, 20 physical constants, the conversions of units, the evaluation of an expression for asked values, complex numbers, the number bases with the operators of LOGIC, and off and on with the kept state. It has no clock, no random source, and no state outside itself (INV-3).
 /// </summary>
 public sealed class Ti30xCalculator
 {
@@ -24,6 +23,9 @@ public sealed class Ti30xCalculator
     private Mode _mode = Mode.Home;
     private bool _second;
     private bool _cursorFull;
+
+    /// <summary>Off: only on works (Own choices of story 6).</summary>
+    private bool _isOff;
     private Ti30xError _error;
     private int _marked;
     private int _resetChoice;
@@ -151,11 +153,16 @@ public sealed class Ti30xCalculator
     /// <param name="randomStart">
     /// The start of the random numbers, 0 or more. Without it, they are the same for each new calculator, as after 0→rand.
     /// </param>
-    public Ti30xCalculator(long randomStart = 0)
+    /// <param name="keptText">
+    /// An earlier <see cref="KeptText"/>: the calculator starts as after 2nd [off] and on. Without one, and with a damaged one, it
+    /// starts as after a reset.
+    /// </param>
+    public Ti30xCalculator(long randomStart = 0, string? keptText = null)
     {
-        _random = new RandomSequence(randomStart);
+        var kept = KeptStateText.Read(keptText) ?? KeptState.New(randomStart);
+        _random = new RandomSequence(kept.Random);
         _data = new DataEditor(CalculateList);
-        ClearVariables();
+        Load(kept);
         Screen = BuildScreen();
     }
 
@@ -245,8 +252,42 @@ public sealed class Ti30xCalculator
 
     public Ti30xScreen Screen { get; private set; }
 
+    /// <summary>
+    /// What the calculator keeps after it is closed, as text. Of what is open, only the text of f(x), g(x), or a field of TABLE SETUP
+    /// counts, as 2nd [off] leaves it.
+    /// </summary>
+    public string KeptText => KeptStateText.Write(new KeptState(
+        _settings, [.. _variables], [.. _history],
+        [.. _data.Lists.Select((list, i) => new KeptList([.. list], _data.FormulaOf(i)))],
+        _statistics,
+        [.. Enumerable.Range(0, Functions.Count).Select(i => _opened == Opened.Function && i == _function ? _editLine.Top : _functions[i])],
+        _tableSetup.Keep(_pages == _tableSetup && _typed == Typed.Field ? _editLine.Top : null),
+        _operation, _isOperationNew, _expression, _random.State));
+
+    /// <summary>
+    /// The calculator goes off by itself: whoever has a clock calls this three minutes after the last key (p. 1). on brings back the
+    /// same screen; only 2nd and the multi-tap have ended.
+    /// </summary>
+    public void SwitchOff()
+    {
+        (_second, _multiTap, _cursorFull) = (false, null, false);
+        _isOff = true;
+        Screen = BuildScreen();
+    }
+
     public void Press(Ti30xKey key)
     {
+        if (_isOff)
+        {
+            if (key == Ti30xKey.On)
+            {
+                _isOff = false;
+                Screen = BuildScreen();
+            }
+
+            return;
+        }
+
         _cursorFull = false;
         var isSecond = _second;
         _second = false;
@@ -254,6 +295,17 @@ public sealed class Ti30xCalculator
         // Any key ends the multi-tap; the key that started it goes on with it.
         var tapping = _multiTap;
         _multiTap = null;
+        if (isSecond && key == Ti30xKey.On)
+        {
+            // 2nd [off] closes what is open, as 2nd [quit] does, and after on, the home screen is empty (own choice).
+            CloseEditor();
+            _mode = Mode.Home;
+            _homeEntry.Clear();
+            _shownFrom = _history.Count;
+            SwitchOff();
+            return;
+        }
+
         if (_mode == Mode.OperationSet)
         {
             // Any key closes the message and works at once (p. 44, 65); enter and clear only close it (own choice).
@@ -2494,7 +2546,7 @@ public sealed class Ti30xCalculator
     {
         for (var i = 0; i < _variables.Length; i++)
         {
-            _variables[i] = Ti30xResult.Choose(Value.Exact(Rational.Zero), mayBeFraction: true, converts: false);
+            _variables[i] = Ti30xResult.Zero;
         }
     }
 
@@ -2506,23 +2558,35 @@ public sealed class Ti30xCalculator
     /// </summary>
     private void Reset()
     {
-        ClearVariables();
-        _data.ClearFormulas();
-        _data.ClearAll();
         CloseEditor();
-        _settings = default;
         _homeEntry.Clear();
-        _history.Clear();
-        _shownFrom = 0;
-        _answer = Value.Exact(Rational.Zero);
-        _shownAnswer = Ti30xResult.DigitRow("0");
-        _last = null;
-        _statistics = null;
-        _functions.Clear();
-        _tableSetup = new TableSetup();
-        _operation = new Row();
-        _expression = new Row();
+        Load(KeptState.New(_random.State));
         _mode = Mode.MemoryCleared;
+    }
+
+    /// <summary>
+    /// Takes over a kept state, or that of a reset; only the start passes on the random numbers. The earlier lines are hidden, as
+    /// after 2nd [off]. <c>ans</c> and the result for ◂▸≈ follow from the newest line, which has set them.
+    /// </summary>
+    private void Load(KeptState kept)
+    {
+        _settings = kept.Settings;
+        kept.Variables.CopyTo(_variables);
+        _history.Clear();
+        _history.AddRange(kept.History);
+        _shownFrom = _history.Count;
+        _last = _history.Count > 0 ? _history[^1].Result : null;
+        _answer = _last?.Answer ?? Value.Exact(Rational.Zero);
+        _shownAnswer = _last?.Shown ?? Ti30xResult.DigitRow("0");
+        _data.Restore(kept.Lists);
+        _statistics = kept.Statistics;
+        for (var i = 0; i < Functions.Count; i++)
+        {
+            _functions[i] = kept.Functions[i];
+        }
+
+        _tableSetup = new TableSetup(kept.Table);
+        (_operation, _isOperationNew, _expression) = (kept.Operation, kept.IsOperationNew, kept.Expression);
     }
 
     private void Type(string text) => Refuse(Entry.Type(text));
@@ -2791,6 +2855,11 @@ public sealed class Ti30xCalculator
     private Ti30xScreen BuildScreen()
     {
         var picture = new Picture(Ti30xScreen.Width, Ti30xScreen.Height);
+        if (_isOff)
+        {
+            return Screens.Off(picture);
+        }
+
         var screen = _mode switch
         {
             Mode.Error => Screens.Error(picture, _error, _second),

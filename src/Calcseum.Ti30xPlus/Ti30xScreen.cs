@@ -14,10 +14,11 @@ namespace Calcseum.Ti30xPlus;
 /// <param name="MultiTap">The multi-tap of π e i lasts: a small ▸ at the right of the status line (p. 2, 6).</param>
 /// <param name="ListMarks">The data editor is shown: L1, L2, and L3 stand in the status line above their columns (p. 2, 35).</param>
 /// <param name="Base">H, B, or O in the status line; nothing for DEC (p. 2).</param>
+/// <param name="IsOff">The calculator is off: no dot is dark, and the status line is empty too. The text form is <c>off</c>.</param>
 public sealed record Ti30xScreen(
     bool[,] Dots, IReadOnlyList<string> Lines, Ti30xCursor? Cursor, bool Second, bool MoreAbove, bool MoreBelow,
     bool CursorFull, bool MultiTap = false, AngleUnit Angle = AngleUnit.Degree, Notation Notation = Notation.Normal, bool Fix = false,
-    bool ListMarks = false, NumberBase Base = NumberBase.Decimal)
+    bool ListMarks = false, NumberBase Base = NumberBase.Decimal, bool IsOff = false)
 {
     /// <summary>Dots of a row.</summary>
     public const int Width = 192;

@@ -1,6 +1,6 @@
 # Behaviour of the TI-30X Plus MathPrint
 
-As of 2027-01-01. This document covers the stories 1 to 5 and 9 to 24; each later story adds its sections. The user owns a device. The owner takes no more readings since 2026-12-30; what no source shows is an own choice of the story that needs it.
+As of 2027-01-01. This document covers the stories 1 to 6 and 9 to 24; each later story adds its sections. The user owns a device. The owner takes no more readings since 2026-12-30; what no source shows is an own choice of the story that needs it.
 
 ## Sources, in the order of their rank
 
@@ -844,7 +844,7 @@ What no source shows, story 15 chose as follows. A test that relies on one names
 - **Operands:** `!` belongs to the operand before it, so n/d and the other templates take 4! whole. Of 5 nCr 2, they take only the 2. rand is a value of one symbol like `ans`: 2rand is 2 × rand.
 - **Menu RANDOM:** it works as the menu RESET: ▲ and ▼ choose, enter takes the item; clear and 2nd [quit] go back to the entry as it was, all other keys do nothing, also after 2nd. insert stays on, as for the menu math.
 - **rand:** each rand and each randint( takes the next number of the sequence, in the order in which the entry is evaluated, also in each term of a sum. enter on an empty line evaluates the entry again and so gives a new number. An entry that ends with an error does not give its numbers back.
-- **Start:** a stored number is taken modulo 2147483563. If this gives 0, the start is 12345. Each new calculator in the app starts with a random number; without one, for tests, the engine starts as after `0→rand`.
+- **Start:** a stored number is taken modulo 2147483563. If this gives 0, the start is 12345. In the app, a calculator without a kept state starts with a random number (Own choices of story 6); without one, for tests, the engine starts as after `0→rand`.
 - **Storing into rand:** anything but a whole number of 0 or more gives Domain, and the sequence goes on as before. →rand ends the entry as →x does, with the same errors, and a conversion may stand before it. sto→ on an empty line gives `ans→rand`.
 - **reset and CLEAR VAR:** the sequence goes on. It is kept after the app is closed (Own choices of story 6).
 - **randint:** A and B are whole numbers, also below 0, else Domain; A above B gives Domain too. If both are exact, the result is exact. In a range of more than 2147483562 numbers, not every one of them can come.
@@ -2036,6 +2036,16 @@ What no source shows, story 6 chose as follows. A test that relies on one names 
 - **When it is written:** after each key that changes what is kept, so a crash of the app loses only the unfinished entry. A write that fails goes unnoticed, and the next change tries again.
 - **Damaged state:** if any part of it cannot be read or does not fit, for example a list with 51 elements or an entry with five levels, none of it is used. The calculator then starts as after 2nd [reset] 2, without the screen MEMORY CLEARED and without a message. The same holds for a missing file and for a state of a later format.
 - **Text form:** the screen that is off is `<off>`. Two words in the steps of a case are no keys: `wait` lets the 3 minutes pass, and `reopen` closes the calculator and opens it again from its kept state.
+
+The build added:
+
+- **MEMORY CLEARED:** 2nd does nothing on this screen (story 1), so 2nd [off] does not work there either. After the three minutes, on brings it back; after the app was closed, the home screen is empty.
+- **TABLE SETUP:** the text of an open field of TABLE SETUP is kept too, because 2nd [quit] keeps it.
+- **insert:** it stays on through the three minutes, as the cursor does.
+- **Key after the time:** a key that comes when the three minutes have passed finds the calculator off, also if the display has not been cleared yet.
+- **Random list:** the kept values of a formula with rand stay as they are; nothing is calculated again when the state is read. The next change of a list in the formula calculates it again.
+- **Limits of the check:** parts that fit each on their own are not compared with each other, except the value of a result with its `ans`. So a file that somebody changed by hand can show a number that differs from its value, or statistics that no calculation gives.
+- **Empty start:** the display shows no ▲ after on if the history is empty, and ▲ for hidden lines if it is not.
 
 ## Readings of the device
 

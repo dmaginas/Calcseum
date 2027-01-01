@@ -33,8 +33,7 @@ public class ClassicTests
             foreach (Match enter in Regex.Matches(row.Steps, @"(?<=^|\s)enter(?=\s|$)"))
             {
                 var keys = Regex.Replace(row.Steps[..enter.Index], Keys.CheckPattern, " ");
-                var inClassic = new Ti30xCalculator();
-                Keys.Press(inClassic, keys);
+                var inClassic = Keys.Press(new Ti30xCalculator(), keys);
                 if (inClassic.Screen.Cursor is null || inClassic.Screen.Second || inClassic.Screen.ListMarks
                     || Regex.IsMatch(inClassic.Screen.Lines[0], @" ↑ ?↓?$|^x\||^op=|^Expr="))
                 {
@@ -45,8 +44,7 @@ public class ClassicTests
                 Assert.DoesNotContain('{', inClassic.Screen.Lines[^1]);
                 Keys.Press(inClassic, "enter");
 
-                var inMathPrint = new Ti30xCalculator();
-                Keys.Press(inMathPrint, $"{keys} enter");
+                var inMathPrint = Keys.Press(new Ti30xCalculator(), $"{keys} enter");
                 var name = $"{row.Steps[..enter.Index]} enter";
                 compared++;
                 if (inMathPrint.Screen.Lines[0] == "Error")

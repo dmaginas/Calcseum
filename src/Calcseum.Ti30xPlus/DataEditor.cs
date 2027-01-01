@@ -1,3 +1,5 @@
+using System.Collections.Immutable;
+
 namespace Calcseum.Ti30xPlus;
 
 /// <summary>
@@ -41,7 +43,10 @@ internal sealed class DataEditor(Func<ListFormula, IReadOnlyList<Ti30xResult>> c
     public Ti30xResult? Value => Place < _lists[List].Count ? _lists[List][Place] : null;
 
     /// <summary>The formula of the list of the highlighted cell; null without one.</summary>
-    public ListFormula? Formula => _formulas[List];
+    public ListFormula? Formula => FormulaOf(List);
+
+    /// <summary>The formula of a list, counted from 0; null without one.</summary>
+    public ListFormula? FormulaOf(int list) => _formulas[list];
 
     /// <summary>The list of the highlighted cell has a formula, so that its elements can be neither typed nor deleted (p. 46).</summary>
     public bool IsProtected => Formula is not null;
@@ -162,10 +167,50 @@ internal sealed class DataEditor(Func<ListFormula, IReadOnlyList<Ti30xResult>> c
         MoveToStart();
     }
 
+    public void ClearFormulas() => Array.Clear(_formulas);
+
+    /// <summary>
+    /// Puts kept lists with their formulas in the place of all lists and highlights L1(1). Nothing is calculated again: the
+    /// kept values count.
+    /// </summary>
+    /// <param name="lists">One for each list, with formulas that pass <see cref="CheckFormulas"/>.</param>
+    public void Restore(ImmutableArray<KeptList> lists)
+    {
+        for (var list = 0; list < ListCount; list++)
+        {
+            _lists[list] = [.. lists[list].Elements];
+            _formulas[list] = lists[list].Formula;
+        }
+
+        MoveToFirstCell();
+    }
+
+    /// <summary>Checks kept formulas as <see cref="SetFormula"/> does each new one.</summary>
+    /// <param name="formulas">One for each list; null for a list without one.</param>
+    /// <exception cref="Ti30xException">Syntax, Expression is too long, or Formula without a name of a list or for a circle.</exception>
+    public static void CheckFormulas(ImmutableArray<ListFormula?> formulas)
+    {
+        var open = Enumerable.Range(0, ListCount).Where(list => formulas[list] is not null).ToList();
+        foreach (var list in open)
+        {
+            Evaluator.CheckSyntax(formulas[list]!.Entry);
+        }
+
+        while (open.Count > 0)
+        {
+            // Without a circle, there is always a formula that needs none of the other lists with an open one.
+            var next = open.FindIndex(list => !formulas[list]!.Lists.Any(open.Contains));
+            if (next < 0 || formulas[open[next]]!.Lists.IsEmpty)
+            {
+                throw new Ti30xException(Ti30xError.Formula);
+            }
+
+            open.RemoveAt(next);
+        }
+    }
+
     /// <summary>Deletes the formula of one list; its values stay (p. 46; own choice).</summary>
     public void ClearFormula(int list) => _formulas[list] = null;
-
-    public void ClearFormulas() => Array.Clear(_formulas);
 
     /// <summary>
     /// Calculates every list again that depends on the changed ones, also over another formula, each once and after those

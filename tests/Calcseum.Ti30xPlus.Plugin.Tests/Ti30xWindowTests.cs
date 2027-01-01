@@ -12,7 +12,7 @@ public class Ti30xWindowTests
     /// <summary>This view offers no entries of its own, so the menu stays as before.</summary>
     [AvaloniaFact]
     public void ViewOffersNoMenuEntries() =>
-        Assert.IsNotAssignableFrom<Calcseum.Plugins.IMenuEntrySource>(new Ti30xModel().CreateView());
+        Assert.IsNotAssignableFrom<Calcseum.Plugins.IMenuEntrySource>(new TestedModel().CreateView());
 
     /// <summary>REQ-01: the build puts the model beside the app, and <c>--model</c> finds it with 45 keys (D1).</summary>
     [AvaloniaFact]
@@ -27,9 +27,8 @@ public class Ti30xWindowTests
 
         Assert.IsType<Ti30xView>(window.FindControl<Viewbox>("Drawing")!.Child);
         var screen = Screen(window);
-        Assert.Equal([""], screen.Lines); // An empty line with the cursor, and DEG.
+        Assert.Equal([""], screen.Lines); // An empty line with the cursor; the modes are those that the user has kept.
         Assert.NotNull(screen.Cursor);
-        Assert.Equal(AngleUnit.Degree, screen.Angle);
         Assert.Equal(45, Keys(window).Count);
         Assert.Equal(Enum.GetNames<Ti30xKey>().Order(), Keys(window).Select(key => key.Name!).Order());
     }
@@ -757,7 +756,7 @@ public class Ti30xWindowTests
     [AvaloniaFact]
     public void MenuNamesTheSimulatorAndHasNoSound()
     {
-        Assert.Equal("Simulator", new Ti30xView().EngineLine);
+        Assert.Equal("Simulator", new TestedModel().CreateView().EngineLine);
         Assert.False(Open().FindControl<MenuItem>("SoundItem")!.IsVisible);
     }
 }

@@ -373,6 +373,17 @@ internal sealed class Symbol(string text) : Item
         Text is Pi or Euler or Imaginary or Answer or Random || IsVariable || List is not null || (StatisticsName is not null && !IsEstimate)
             || Text[0] == ConstantMark;
 
+    /// <summary>One of the symbols that a key, a menu, or a result can give; no for any other text, also an empty one.</summary>
+    public bool IsKnown => Text.Length > 0 && Text[0] switch
+    {
+        ConstantMark => Constants.Signs.Contains(Text[1..]),
+        StatisticsMark => Statistics.IsName(Text[1..]),
+        >= FirstHexDigit and < (char)(FirstHexDigit + HexDigitCount) => Text.Length == 1,
+        _ => IsNumberPart || IsOpen || IsUnit || IsConversion || IsChoice || IsLogic || IsConstant
+            || Text is Add or Subtract or Multiply or Divide or Negative or Close or Percent or Square or Store or Comma or Angle or Factorial
+                or FractionSlash or MixedSpace or Power or Root or Reciprocal,
+    };
+
     public override Item Clone() => new Symbol(Text);
 
     /// <summary>× is shown as <c>*</c>, ÷ as <c>/</c>, and − as <c>-</c> (section Display); a name of the statistics and a physical constant have no mark, a conversion of units has its free place, and a hexadecimal digit is its letter.</summary>

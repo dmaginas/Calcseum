@@ -22,7 +22,7 @@ internal static class WindowDriver
 
     public static MainWindow Open(params ICalculatorModel[] models)
     {
-        models = models.Length == 0 ? [new Ti30xModel()] : models;
+        models = models.Length == 0 ? [new TestedModel()] : models;
         var window = new MainWindow(models, models[0], LastModel, Sound, new StorageFileChooser());
         window.Show();
         Dispatcher.UIThread.RunJobs(); // The keys get their final places.

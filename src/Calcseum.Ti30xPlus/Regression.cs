@@ -106,6 +106,9 @@ internal sealed class Regression
     public static IEnumerable<StatValue> NoLine =>
         [.. Linear.Coefficients.Concat([SquareOfLine, Correlation]).Select(name => new StatValue(name, null))];
 
+    /// <summary>r², r, or R², which can be Error though the equation has its coefficients.</summary>
+    public static bool IsCorrelation(string name) => name is SquareOfLine or Correlation or SquareOfCurve;
+
     /// <summary>The equation that RegEQ→ stores into f(x) or g(x), as a user would type it in MATHPRINT (own choice).</summary>
     /// <param name="coefficients">From a on; each is written with its 13 digits.</param>
     public Row Write(IReadOnlyList<Rational> coefficients) => new(_write(coefficients));

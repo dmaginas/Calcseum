@@ -15,5 +15,5 @@ public sealed class Ti30xModel : ICalculatorModel
 
     public double StartHeight => 790;
 
-    public CalculatorView CreateView() => new Ti30xView();
+    public CalculatorView CreateView() => new Ti30xView(StateFile.DefaultFolder, TimeProvider.System);
 }

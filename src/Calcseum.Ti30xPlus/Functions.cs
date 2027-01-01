@@ -29,8 +29,6 @@ internal sealed class Functions
     /// <summary>The entry <c>f(x)</c> or <c>g(x)</c>, which a cell of the table evaluates.</summary>
     public static Row CallOf(int function) => new(new Symbol(Symbol.OfFunction(function)), new Symbol(Symbol.RunningVariable));
 
-    public void Clear() => Array.Fill(_texts, new Row());
-
     /// <summary>The functions that an entry uses, also through each other, in their order.</summary>
     public ImmutableArray<int> UsedBy(IEnumerable<Item> items)
     {

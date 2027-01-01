@@ -3,14 +3,14 @@ title: 'Users find their values again on a TI-30X Plus'
 type: feature
 ticket: '6'
 created: '2027-01-01'
-status: ready-for-dev
-baseline_revision: ''
+status: built
+baseline_revision: 'e5390ebeca94e01b97cdc068fd687671439ade9d'
 route: 'full'
 route_source: 'auto'
 risk: 'medium'
-review: ''
-review_source: ''
-lenses_ran: []
+review: quick
+review_source: pinned
+lenses_ran: [quick]
 review_loop_iteration: 0
 context: ['_bmad-output/epic-ti30x-plus/ti30x-behaviour.md', '_bmad-output/epic-ti30x-plus/tickets/story-users-find-their-values-again-on-a-ti-30x-plus.md']
 ---
@@ -77,14 +77,14 @@ Paths without a folder are in `src/Calcseum.Ti30xPlus/`.
 ## Tasks & Acceptance
 
 **Execution:**
-- [ ] `Ti30xCalculator.cs`, `Ti30xScreen.cs`, `Screens.cs` -- off: 2nd [off] from everywhere, `SwitchOff()` for the three minutes, on -- REQ-23
-- [ ] `KeptState.cs`, `KeptStateText.cs` (new), `Ti30xCalculator.cs` -- tracer bullet: the kept text with the modes, the variables, `ans`, and the history, and a calculator that starts from it -- REQ-24
-- [ ] the same files, `Items.cs`, `Ti30xResult.cs`, `DataEditor.cs`, `Statistics.cs`, `TableSetup.cs`, `RandomSequence.cs` -- all other kept parts -- REQ-24
-- [ ] `KeptStateText.cs` -- every check of the reader -- REQ-25
-- [ ] `StateFile.cs` (new), `Ti30xView.cs`, `Ti30xModel.cs`, `DotDisplay.cs` of the plugin -- the file, the three minutes, the empty display -- REQ-23, REQ-24, REQ-25
-- [ ] `tests/Calcseum.Ti30xPlus.Tests/`, `tests/cases/ti-30x-plus.json` -- `wait`, `reopen`, and `<off>`; each row of Verification and of the matrix with its source; the check over all shared cases; the damaged texts -- proof
-- [ ] `tests/Calcseum.Ti30xPlus.Plugin.Tests/` -- a tested model with its own folder and clock; the three minutes; a restart; a damaged file; a folder that cannot be written -- proof
-- [ ] `ti30x-behaviour.md`, `README.md`, `CLAUDE.md` -- further own choices, the file and how to delete it, state of the model -- documentation
+- [x] `Ti30xCalculator.cs`, `Ti30xScreen.cs`, `Screens.cs` -- off: 2nd [off] from everywhere, `SwitchOff()` for the three minutes, on -- REQ-23
+- [x] `KeptState.cs`, `KeptStateText.cs` (new), `Ti30xCalculator.cs` -- tracer bullet: the kept text with the modes, the variables, `ans`, and the history, and a calculator that starts from it -- REQ-24
+- [x] the same files, `Items.cs`, `Ti30xResult.cs`, `DataEditor.cs`, `Statistics.cs`, `TableSetup.cs`, `RandomSequence.cs` -- all other kept parts -- REQ-24
+- [x] `KeptStateText.cs` -- every check of the reader -- REQ-25
+- [x] `StateFile.cs` (new), `Ti30xView.cs`, `Ti30xModel.cs`, `DotDisplay.cs` of the plugin -- the file, the three minutes, the empty display -- REQ-23, REQ-24, REQ-25
+- [x] `tests/Calcseum.Ti30xPlus.Tests/`, `tests/cases/ti-30x-plus.json` -- `wait`, `reopen`, and `<off>`; each row of Verification and of the matrix with its source; the check over all shared cases; the damaged texts -- proof
+- [x] `tests/Calcseum.Ti30xPlus.Plugin.Tests/` -- a tested model with its own folder and clock; the three minutes; a restart; a damaged file; a folder that cannot be written -- proof
+- [x] `ti30x-behaviour.md`, `README.md`, `CLAUDE.md` -- further own choices, the file and how to delete it, state of the model -- documentation
 
 **Acceptance Criteria:**
 - REQ-24: WHEN any shared case ends, a calculator started from its kept text shall write the same text again and show the screen that 2nd [off] and on give.
@@ -93,9 +93,21 @@ Paths without a folder are in `src/Calcseum.Ti30xPlus/`.
 
 ## Implementation Notes
 
+- `StatisticsKind.cs` (new) has a sample of each calculation of STAT-REG. From it, the reader takes the names and the order of the values, and `Symbol.IsKnown` the names of the statistics.
+- `ans`, the last result for ◂▸≈, and the shown `ans` are not written: they always follow from the newest line of the history.
+- The text of an open field of TABLE SETUP is kept too, because 2nd [quit] keeps it.
+- A row may have up to 3000 symbols in the kept text, and not 300: a stored operation, the parentheses of enter, and the change to CLASSIC make it longer than an entry.
+
 ## Plan Change Log
 
 ## Review Triage Log
+
+| Finding | Verdict | Route | Evidence |
+| --- | --- | --- | --- |
+| `Statistics.Restore`: missing numbers are checked one by one, so a 2-Var with a missing and b present, or a negative n, is accepted | low | reject | Real, but only a file changed by hand has it: a write replaces the file in one step, and a cut text is no JSON. The fix needs rules for each calculation. The limit is now in ti30x-behaviour.md |
+| `KeptStateText.ReadResult`: `shown`, `isExact`, and `parts` are not compared with the value | low | reject | Real, and the same case: only a change by hand leads to it. The fix would evaluate each shown row again. The limit is now in ti30x-behaviour.md |
+| ti30x-behaviour.md, own choices of story 15: each new calculator starts with a random number | low | patch | It contradicted the own choices of story 6; only a calculator without a kept state does. The line is corrected |
+| `KeptStateWindowTests`: no test fails if the timer of the view is not started | low | reject | The code is right; the tests call `AdvanceTime` as the timer does. A test of the timer itself would wait for real time, and the CFX-400 has none either |
 
 ## Design Notes
 

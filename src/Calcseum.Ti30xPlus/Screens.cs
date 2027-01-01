@@ -965,6 +965,9 @@ internal static partial class Screens
         return Fixed(picture, lines, second: false);
     }
 
+    /// <summary>The empty display of the calculator that is off (Own choices of story 6).</summary>
+    public static Ti30xScreen Off(Picture picture) => Fixed(picture, ["off"], second: false) with { IsOff = true };
+
     private static Ti30xScreen Fixed(Picture picture, string[] lines, bool second) =>
         new(picture.Dots, lines, null, second, MoreAbove: false, MoreBelow: false, CursorFull: false);
 

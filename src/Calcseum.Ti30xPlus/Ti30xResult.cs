@@ -63,6 +63,13 @@ internal sealed record Ti30xResult(Value Value, Value Answer, Row Shown, bool Is
     /// <summary>The base whose sign the shown number has; null for a result of DEC.</summary>
     public NumberBase? Base { get; private init; }
 
+    /// <summary>0, as each variable has it after a reset.</summary>
+    public static Ti30xResult Zero => Choose(Value.Exact(Rational.Zero), mayBeFraction: true, converts: false);
+
+    /// <summary>A kept result with all its members, as it was shown.</summary>
+    public static Ti30xResult Restore(Value value, Value answer, Row shown, bool isExact, ComplexParts? parts, NumberBase? @base) =>
+        new(value, answer, shown, isExact) { Parts = parts, Base = @base };
+
     /// <summary>A mixed number is shown, in MathPrint or in Classic.</summary>
     public bool IsMixed => Shown.Items.Any(item => item is MixedTemplate or Symbol { Text: Symbol.MixedSpace });
 

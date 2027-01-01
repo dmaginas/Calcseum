@@ -15,7 +15,21 @@ internal sealed class TableSetup : SetupPages
     private readonly FieldRow _step = new("Step=", "1");
     private readonly ChoiceRow _mode = new("", Modes);
 
-    public TableSetup() => Pages = [[_start, _step, _mode, new ActionRow("CALC")]];
+    /// <param name="kept">What was kept before; null for the texts and the choice of a reset.</param>
+    public TableSetup(KeptTable? kept = null)
+    {
+        Pages = [[_start, _step, _mode, new ActionRow("CALC")]];
+        if (kept is not null)
+        {
+            (_start.Text, _step.Text, _mode.SetItem) = (kept.Start, kept.Step, kept.IsAsked ? 1 : 0);
+        }
+    }
+
+    /// <summary>The texts and the choice, which stay when the calculator is closed.</summary>
+    /// <param name="typed">The text that is being typed into the chosen field; null if no field is open.</param>
+    public KeptTable Keep(Row? typed = null) => new(TextOf(_start, typed), TextOf(_step, typed), _mode.SetItem == 1);
+
+    private Row TextOf(FieldRow field, Row? typed) => typed is not null && Field == field ? typed : field.Text;
 
     public override string Title => "TABLE SETUP";
 

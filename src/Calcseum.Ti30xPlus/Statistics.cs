@@ -41,6 +41,28 @@ internal sealed class Statistics
     /// <summary>The values in the order of StatVars.</summary>
     public ImmutableArray<StatValue> Values { get; }
 
+    /// <summary>The numbers of <see cref="Values"/>, from which <see cref="Restore"/> makes the same statistics again.</summary>
+    public IEnumerable<Rational?> Numbers => Values.Select(value => value.Number);
+
+    /// <summary>A value of StatVars, or x′( or y′(, has this name.</summary>
+    public static bool IsName(string name) => StatisticsKind.All.Any(kind => kind.Sample.Values.Any(value => value.Name == name));
+
+    /// <summary>The statistics that were kept, without the lists they come from.</summary>
+    /// <param name="title">The title of StatVars, which names the calculation, <c>2-Var:L1,L2,1</c>.</param>
+    /// <param name="numbers">Those of <see cref="Numbers"/>, each of at most 13 digits.</param>
+    /// <returns>Null if no calculation has this title, or it has other numbers: more, fewer, or Error where none can be.</returns>
+    public static Statistics? Restore(string title, IReadOnlyList<Rational?> numbers)
+    {
+        if (StatisticsKind.All.FirstOrDefault(kind => kind.HasTitle(title)) is not { Sample: var sample } kind
+            || sample.Values.Length != numbers.Count
+            || sample.Values.Zip(numbers).Any(pair => pair.Second is null ? !kind.CanMiss(pair.First) : pair.First.IsFunction))
+        {
+            return null;
+        }
+
+        return new([.. sample.Values.Zip(numbers, (value, number) => value with { Number = number })], sample._regression);
+    }
+
     /// <summary>1-VAR STATS.</summary>
     /// <param name="frequencies">How often each element counts; null for ONE.</param>
     /// <exception cref="Ti30xException">Dimension mismatch, Frequency, Statistics, or Overflow.</exception>

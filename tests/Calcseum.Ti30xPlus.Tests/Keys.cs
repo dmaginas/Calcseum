@@ -5,7 +5,9 @@ namespace Calcseum.Ti30xPlus.Tests;
 /// <summary>
 /// Presses keys that are written as in ti30x-behaviour.md; <c>−</c> is the subtraction and <c>(−)</c> the negative
 /// sign. A second label names its key, so 2nd is written before it: <c>2nd √</c>, <c>2nd U</c> for U n/d. Spaces
-/// between the keys do not count; <c>2nd clrvar</c> is 2nd [clear var], <c>prb</c> the key ! nCr nPr, and <c>2nd data</c> 2nd [stat-reg/distr]. Checks in the steps:
+/// between the keys do not count; <c>2nd clrvar</c> is 2nd [clear var], <c>prb</c> the key ! nCr nPr, and <c>2nd data</c> 2nd [stat-reg/distr].
+/// Two words are no keys: <c>wait</c> lets the three minutes pass, and <c>reopen</c> closes the calculator and opens it again from its
+/// kept state. Checks in the steps:
 /// <list type="bullet">
 /// <item><c>[entry|result]</c>: the newest pair of the history; a result in a line of its own counts too. A line of 2nd [op] has
 /// its counter before the result, <c>[4*2+3|n=1 11]</c>.</item>
@@ -26,6 +28,7 @@ namespace Calcseum.Ti30xPlus.Tests;
 /// and the table has its heads, three rows, and the line below: <c>&lt;x|f(x)|; ›15|315|; 18|324|; 21|315|; x=15&gt;</c>.
 /// The page of the stored operation is <c>&lt;op=*2+3 ↓&gt;</c>, and empty <c>&lt;op=; ; Enter operation.; Set op:[enter] ↓&gt;</c>.
 /// The page of the expression evaluation is <c>&lt;Expr=2x+z ↓&gt;</c>, empty <c>&lt;Expr=; ; Enter Expression ↓&gt;</c>, and a question <c>&lt;x={1/4} ↑ ↓&gt;</c>.
+/// The display that is off is <c>&lt;off&gt;</c>, and its status line <c>{}</c>.
 /// The menus of the constants and CONVERSIONS have <c>›</c> before the chosen item, and a page of conversions before the chosen one:
 /// <c>&lt;Temperature ↑; ›°F▸°C, °C▸°F; °C▸K, K▸°C&gt;</c>.</item>
 /// <item><c>{2ND FIX H SCI DEG ▲ ▼ ▸ FULL}</c>: the signs of the status line, with B or O for H, ENG for SCI, and RAD or GRAD for DEG,
@@ -93,6 +96,7 @@ internal static class Keys
         ["◂▸≈"] = Ti30xKey.Toggle,
         ["f◂▸d"] = Ti30xKey.Toggle,
         ["on"] = Ti30xKey.On,
+        ["off"] = Ti30xKey.On,
         ["reset"] = Ti30xKey.Digit0,
         ["."] = Ti30xKey.DecimalPoint,
         ["(−)"] = Ti30xKey.Negative,
@@ -124,21 +128,20 @@ internal static class Keys
     /// </summary>
     public const string CheckPattern = @"\[[^\]]*\]|<(?:[^>]|>(?=0))*>|\{[^}]*\}";
 
-    /// <summary>A check or a key; the longest name counts.</summary>
+    private const string Wait = "wait";
+    private const string Reopen = "reopen";
+
+    /// <summary>A check, a key, or one of the two words; the longest name counts.</summary>
     private static readonly Regex Step = new(
         $"{CheckPattern}|"
-        + string.Join('|', Names.Keys.OrderByDescending(name => name.Length).Select(Regex.Escape)));
+        + string.Join('|', Names.Keys.Append(Wait).Append(Reopen).OrderByDescending(name => name.Length).Select(Regex.Escape)));
 
     /// <summary>Presses the keys on a new calculator, checks the screens, and returns the calculator.</summary>
-    public static Ti30xCalculator Check(string name, string steps)
-    {
-        var calculator = new Ti30xCalculator();
-        Check(calculator, name, steps);
-        return calculator;
-    }
+    public static Ti30xCalculator Check(string name, string steps) => Check(new Ti30xCalculator(), name, steps);
 
     /// <param name="name">Names the case in the message of a failure, together with the whole steps.</param>
-    public static void Check(Ti30xCalculator calculator, string name, string steps)
+    /// <returns>The calculator, or after <c>reopen</c> the new one.</returns>
+    public static Ti30xCalculator Check(Ti30xCalculator calculator, string name, string steps)
     {
         var end = 0;
         var checks = 0;
@@ -162,19 +165,34 @@ internal static class Keys
                 continue;
             }
 
-            calculator.Press(Names[step.Value]);
+            calculator = Perform(calculator, step.Value);
         }
 
         Assert.True(string.IsNullOrWhiteSpace(steps[end..]), $"{name}: {steps} has an unknown key at the end");
         Assert.True(checks > 0, $"{name}: {steps} has no check");
+        return calculator;
     }
 
     /// <summary>Presses keys without a check between them.</summary>
-    public static void Press(Ti30xCalculator calculator, string keys)
+    /// <returns>The calculator, or after <c>reopen</c> the new one.</returns>
+    public static Ti30xCalculator Press(Ti30xCalculator calculator, string keys) =>
+        Split(keys).Aggregate(calculator, Perform);
+
+    /// <summary>The keys one by one, each for a <see cref="Press"/> of its own.</summary>
+    public static IEnumerable<string> Split(string keys) => Step.Matches(keys).Select(step => step.Value);
+
+    private static Ti30xCalculator Perform(Ti30xCalculator calculator, string step)
     {
-        foreach (Match step in Step.Matches(keys))
+        switch (step)
         {
-            calculator.Press(Names[step.Value]);
+            case Wait:
+                calculator.SwitchOff();
+                return calculator;
+            case Reopen:
+                return new Ti30xCalculator(keptText: calculator.KeptText);
+            default:
+                calculator.Press(Names[step]);
+                return calculator;
         }
     }
 
@@ -201,6 +219,11 @@ internal static class Keys
 
     public static string ReadSigns(Ti30xScreen screen)
     {
+        if (screen.IsOff)
+        {
+            return "";
+        }
+
         (bool IsShown, string Text)[] signs =
         [
             (screen.Second, "2ND"), (screen.Fix, "FIX"), (screen.Base == NumberBase.Hexadecimal, "H"),

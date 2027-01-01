@@ -17,7 +17,8 @@ internal sealed class RandomSequence
 
     private const long Multiplier = 40_014;
 
-    private long _state;
+    /// <summary>The last number, or the start; a sequence that starts here goes on in the same way.</summary>
+    public long State { get; private set; }
 
     /// <param name="start">A whole number of 0 or more.</param>
     public RandomSequence(BigInteger start) => Restart(start);
@@ -27,9 +28,9 @@ internal sealed class RandomSequence
     {
         ArgumentOutOfRangeException.ThrowIfNegative(start);
         var state = (long)(start % Modulus);
-        _state = state == 0 ? DefaultStart : state;
+        State = state == 0 ? DefaultStart : state;
     }
 
     /// <summary>The next number, from 1 to <see cref="Modulus"/> − 1.</summary>
-    public long Next() => _state = Multiplier * _state % Modulus;
+    public long Next() => State = Multiplier * State % Modulus;
 }
