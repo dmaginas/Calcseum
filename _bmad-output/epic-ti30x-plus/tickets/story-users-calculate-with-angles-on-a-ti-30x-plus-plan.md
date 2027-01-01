@@ -3,7 +3,7 @@ title: 'Users calculate with angles on a TI-30X Plus'
 type: feature
 ticket: '9'
 created: '2026-12-30'
-status: built
+status: done
 baseline_revision: 'a0f187ea1e4639f1b1f447a65cb42f997eed777a'
 route: 'full'
 route_source: 'auto'

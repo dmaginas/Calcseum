@@ -3,7 +3,7 @@ title: 'Users calculate logarithms on a TI-30X Plus'
 type: feature
 ticket: '13'
 created: '2026-12-30'
-status: built
+status: done
 baseline_revision: 'a3442e9a98e50dfeddd4c86f827b14223fdf8cc6'
 route: 'full'
 route_source: 'auto'

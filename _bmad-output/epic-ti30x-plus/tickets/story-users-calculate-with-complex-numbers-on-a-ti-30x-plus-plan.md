@@ -3,7 +3,7 @@ title: 'Users calculate with complex numbers on a TI-30X Plus'
 type: feature
 ticket: '5'
 created: '2026-12-31'
-status: built
+status: done
 baseline_revision: '898fbe3ef85dbd24d146c98d20041f8cf60a83bc'
 route: 'full'
 route_source: 'auto'

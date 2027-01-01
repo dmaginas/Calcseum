@@ -3,7 +3,7 @@ title: 'Users evaluate expressions for asked values on a TI-30X Plus'
 type: feature
 ticket: '23'
 created: '2026-12-31'
-status: built
+status: done
 baseline_revision: '00d779b1f5fa6c719838af6f139473b54f9881f4'
 route: 'full'
 route_source: 'auto'

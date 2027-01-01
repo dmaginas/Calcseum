@@ -3,7 +3,7 @@ title: 'Users calculate probabilities on a TI-30X Plus'
 type: feature
 ticket: '15'
 created: '2026-12-30'
-status: built
+status: done
 baseline_revision: '20e611e6ae77127ce3fd785a2fc1324da90d8cbc'
 route: 'full'
 route_source: 'auto'

@@ -3,7 +3,7 @@ title: 'Users calculate on a TI-30X Plus in the browser'
 type: feature
 ticket: '8'
 created: '2027-01-01'
-status: built
+status: done
 baseline_revision: 'c39da2f8596fa28fe9890c3bfc217d72976bb194'
 route: 'full'
 route_source: 'auto'

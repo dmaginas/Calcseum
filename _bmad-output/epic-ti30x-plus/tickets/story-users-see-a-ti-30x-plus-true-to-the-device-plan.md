@@ -3,7 +3,7 @@ title: 'Users see a TI-30X Plus true to the device'
 type: feature
 ticket: '7'
 created: '2027-01-01'
-status: built
+status: done
 baseline_revision: '5baca09181b91e33a8e4b79f707ada03bd830ec6'
 route: 'full'
 route_source: 'auto'

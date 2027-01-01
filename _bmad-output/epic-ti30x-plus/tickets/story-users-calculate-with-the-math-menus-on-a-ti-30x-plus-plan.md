@@ -3,7 +3,7 @@ title: 'Users calculate with the MATH menus on a TI-30X Plus'
 type: feature
 ticket: '14'
 created: '2026-12-30'
-status: built
+status: done
 baseline_revision: '4fd5c3c0c4ad4fc682027f2fe13ad3d44f3b4871'
 route: 'full'
 route_source: 'auto'

@@ -3,7 +3,7 @@ title: 'Users make function tables on a TI-30X Plus'
 type: feature
 ticket: '4'
 created: '2026-12-31'
-status: built
+status: done
 review: quick
 review_source: pinned
 lenses_ran: ['quick']

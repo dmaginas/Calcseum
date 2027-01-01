@@ -3,7 +3,7 @@ title: 'Users keep values in variables on a TI-30X Plus'
 type: feature
 ticket: '10'
 created: '2026-12-29'
-status: built
+status: done
 baseline_revision: 'b93c604ef138fd758b7b9e1a183658e3966f8b00'
 route: 'full'
 route_source: 'auto'

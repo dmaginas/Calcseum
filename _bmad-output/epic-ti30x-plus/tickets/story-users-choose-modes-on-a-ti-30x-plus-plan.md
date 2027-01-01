@@ -3,7 +3,7 @@ title: 'Users choose modes on a TI-30X Plus'
 type: feature
 ticket: '11'
 created: '2026-12-30'
-status: built
+status: done
 baseline_revision: '74a53acb4cf270a5fad3d049a8a899abda048e22'
 route: 'full'
 route_source: 'auto'

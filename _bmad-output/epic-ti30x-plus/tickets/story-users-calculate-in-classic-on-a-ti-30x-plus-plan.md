@@ -3,7 +3,7 @@ title: 'Users calculate in Classic on a TI-30X Plus'
 type: feature
 ticket: '12'
 created: '2026-12-30'
-status: built
+status: done
 baseline_revision: 'd881739f40a8eb6f686830ccc38bc3730ab97dc0'
 route: 'full'
 route_source: 'auto'

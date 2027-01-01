@@ -3,7 +3,7 @@ title: 'Users fill lists by formulas on a TI-30X Plus'
 type: feature
 ticket: '18'
 created: '2026-12-31'
-status: built
+status: done
 review: quick
 review_source: pinned
 lenses_ran: ['quick']

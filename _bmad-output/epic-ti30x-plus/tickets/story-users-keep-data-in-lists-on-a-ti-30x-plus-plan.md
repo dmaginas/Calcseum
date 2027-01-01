@@ -3,7 +3,7 @@ title: 'Users keep data in lists on a TI-30X Plus'
 type: feature
 ticket: '3'
 created: '2026-12-30'
-status: built
+status: done
 baseline_revision: '6c3d8fae1ff58508e57751b3e671f8ee69cad906'
 route: 'full'
 route_source: 'auto'

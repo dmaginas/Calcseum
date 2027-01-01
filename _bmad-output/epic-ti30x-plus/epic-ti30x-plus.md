@@ -1,5 +1,6 @@
 ---
 type: epic
+status: done
 title: "Users calculate on a TI-30X Plus MathPrint"
 okrs: []
 invariants: ["INV-1", "INV-2", "INV-3", "INV-4"]
@@ -134,6 +135,7 @@ The user calculates on the TI-30X Plus, in MathPrint and in Classic, with all fu
 - Decision: 2026-12-31, The evaluation of expressions with 2nd [expr-eval] (p. 54) had no requirement and no story; it becomes REQ-33 and story 23.
 - Decision: 2026-12-31, The web version (story 8) stays the last story; the engine is ported once, when it is complete.
 - Decision: 2026-12-31, Story 5 is split in two, because the parts work on their own: complex numbers (5) and number bases (24). Story 5 comes first, because complex numbers reach into variables, functions, and the evaluation.
+- Decision: 2027-01-01, The user tested the web TI-30X Plus after story 8 and found everything in order. The epic was closed. There was no retrospective.
 - The user owns a TI-30X Plus MathPrint (stated on 2026-12-29). Its readings are the second source after the guidebook.
 - The guidebook shows the screen after most examples. Its pictures give a display of 192 × 72 dots. The keys come from a photo of the device, which stays out of the repository.
 - Assumption: Digits that neither the guidebook nor the device shows are calculated, and the behaviour document names each such case as an own calculation.

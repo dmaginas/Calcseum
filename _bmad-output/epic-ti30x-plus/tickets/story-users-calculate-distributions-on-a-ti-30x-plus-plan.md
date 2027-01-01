@@ -3,7 +3,7 @@ title: 'Users calculate distributions on a TI-30X Plus'
 type: feature
 ticket: '19'
 created: '2026-12-31'
-status: built
+status: done
 review: quick
 review_source: pinned
 lenses_ran: ['quick']

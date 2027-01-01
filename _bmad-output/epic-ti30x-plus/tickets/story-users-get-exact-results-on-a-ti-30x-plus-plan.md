@@ -3,7 +3,7 @@ title: 'Users get exact results on a TI-30X Plus'
 type: feature
 ticket: '2'
 created: '2026-12-29'
-status: built
+status: done
 baseline_revision: '9d2fd8082b5f8faeb88182eb8c99ee1db0e7f93b'
 route: 'full'
 route_source: 'auto'

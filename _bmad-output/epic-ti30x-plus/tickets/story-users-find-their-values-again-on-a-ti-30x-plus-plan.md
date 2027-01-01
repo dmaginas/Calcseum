@@ -3,7 +3,7 @@ title: 'Users find their values again on a TI-30X Plus'
 type: feature
 ticket: '6'
 created: '2027-01-01'
-status: built
+status: done
 baseline_revision: 'e5390ebeca94e01b97cdc068fd687671439ade9d'
 route: 'full'
 route_source: 'auto'

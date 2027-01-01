@@ -3,7 +3,7 @@ title: 'Users calculate in number bases on a TI-30X Plus'
 type: feature
 ticket: '24'
 created: '2027-01-01'
-status: built
+status: done
 baseline_revision: '653c331db6d80b1f657bcbe6b5cf2d9c0d80a926'
 route: 'full'
 route_source: 'auto'

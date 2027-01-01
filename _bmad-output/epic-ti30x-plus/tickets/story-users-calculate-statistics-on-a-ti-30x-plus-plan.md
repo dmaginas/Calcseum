@@ -3,7 +3,7 @@ title: 'Users calculate statistics on a TI-30X Plus'
 type: feature
 ticket: '16'
 created: '2026-12-30'
-status: built
+status: done
 baseline_revision: 'c12e8405da4ffb8212813c4d6b8eece9aa05d5ca'
 route: 'full'
 route_source: 'auto'
