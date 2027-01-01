@@ -1,6 +1,6 @@
 # Behaviour of the TI-30X Plus MathPrint
 
-As of 2026-12-31. This document covers the stories 1 to 5 and 9 to 23; each later story adds its sections. The user owns a device. The owner takes no more readings since 2026-12-30; what no source shows is an own choice of the story that needs it.
+As of 2027-01-01. This document covers the stories 1 to 5 and 9 to 24; each later story adds its sections. The user owns a device. The owner takes no more readings since 2026-12-30; what no source shows is an own choice of the story that needs it.
 
 ## Sources, in the order of their rank
 
@@ -185,6 +185,7 @@ The message fills the screen, centred (D9, 2026-12-29): line 1 is `Error`, inver
 |---|---|
 | Argument | a function has the wrong number of arguments (story 9); the lower bound of a sum or a product is above the upper one (story 14) |
 | Break | the on key ended the evaluation (story 14, see its own choice Long sums) |
+| Change mode to DEC. | an application that works only in DEC, while HEX, BIN, or OCT is set (story 24) |
 | Calculate 1-Var,2-Var Stat or a regression. | StatVars was chosen before any statistics (story 16) |
 | Dimension mismatch | 2-VAR STATS with lists of different lengths (story 16); a formula of such lists (story 18) |
 | Division by 0 | the entry divides by 0 |
@@ -1905,6 +1906,91 @@ The build added:
 - **CLASSIC:** the examples of p. 60 and 61 give the same results in one line.
 - **Menu:** ▼ on the last item and ▲ on the first do nothing. The menu shows its items in the text form with `›` before the chosen one, as RANDOM.
 - **Earlier cases:** 2nd [π e i] opens the menu, so the case of a key of a later story uses 2nd [−] instead. ln(i), e^(i), and sin(i) give Invalid data type, i in a cell or a formula Input must be Real. A formula of the data editor with i is no syntax error; its value is refused when it is calculated.
+
+## Keys of story 24
+
+| Key | Function |
+|---|---|
+| 2nd [base n] | the menu of the number bases with the tabs CONVR, TYPE, and LOGIC (p. 52, 53) |
+| 2nd [A] to 2nd [F] | the hexadecimal digits A to F, on the keys 1 to 6 (p. 5, 53, D1) |
+
+## Number bases (p. 2, 5, 8, 10, 50, 52 to 54, 62)
+
+- The row Number base of the MODE menu sets the base for calculations: DEC, HEX, BIN, or OCT (p. 5). The status line shows H, B, or O; DEC has no sign (p. 2).
+- While a base other than DEC is set, a result stands in this base with its sign behind it: `1010b`, `FEh` (p. 53, 54). The typed numbers need no sign.
+- In DEC, a result has no sign, also that of a number with a sign: 200o gives `128` (p. 53).
+- A negative whole number is shown as its two's complement with 10 digits: 11111 xnor 10101 gives `1111110101b`, which is -11, and 2's(FF) gives `FFFFFFFF01h`, which is -255 (p. 53, 54). In DEC, it has its negative sign: 192 nand 48 gives `-1` (p. 54).
+- and and nand have the level 10, or, xor, and xnor the level 11, below + and − (p. 10).
+- The conversions of CONVR stand only at the end of an entry and only on the home screen; elsewhere they are ignored (p. 10).
+- The table works only in DEC (p. 50). In HEX, BIN, and OCT, the keys 2nd [expr-eval], table, 2nd [convert], 2nd [stat-reg/distr], and data show an error (p. 62).
+
+| Tab | Items | Meaning |
+|---|---|---|
+| CONVR | 1:▸Hex, 2:▸Bin, 3:▸Dec, 4:▸Oct | shows a real number in this base (p. 52) |
+| TYPE, with ▶ | 1:h, 2:b, 3:d, 4:o | behind a number: its base, whatever base is set; h, b, and o for a whole number, d for a number (p. 52) |
+| LOGIC, with ◀ | 1:and, 2:or, 3:xor, 4:xnor, 5:not(, 6:2's(, 7:nand | bitwise operators of two whole numbers; not( and 2's( take one number (p. 53) |
+
+| Message | Condition |
+|---|---|
+| Change mode / to DEC. | one of the five keys above while HEX, BIN, or OCT is set (p. 62) |
+
+### Measures of the number bases (measured from the pictures of p. 52 to 54)
+
+Dots of the 192 × 72 of the display, the first one 0.
+
+- In the status line, H stands in the columns 41 to 44 and B in 46 to 48, each in the rows 1 to 5. No picture shows O.
+- The operators between two numbers have a free place on each side: `1111 and 1010` takes 13 places. Each character of `2's(` and `not(` takes one place, and so does ▸ with each letter behind it.
+- A to F are upright and bolder than the variables; the signs h, b, d, and o are light and upright.
+- A result stands beside its entry when two places stay free, as any result: `127▸Hex` with `7Fh`; `FFh▸Bin` has its result in the next line.
+
+## Examples of the guidebook for story 24
+
+Default settings and an empty history, unless a row names others.
+
+| Keys | Screen | Page |
+|---|---|---|
+| clear 127 2nd [base n] 1 enter | 127▸Hex with 7Fh | 52 |
+| clear 2nd [F] 2nd [F] 2nd [base n] ▶ 1 2nd [base n] 2 enter | FFh▸Bin, 11111111b in the next line | 53 |
+| clear 10000000 2nd [base n] ▶ 2 2nd [base n] 4 enter | 10000000b▸Oct, 200o in the next line | 53 |
+| then ▲ enter enter | 200o with 128 | 53 |
+| clear mode ▼ ▼ ▼ ▼ ▶ ▶ enter clear 1111 2nd [base n] ◀ 1 1010 enter | 1111 and 1010, 1010b in the next line, status B DEG | 53 |
+| then 1111 2nd [base n] ◀ 2 1010 enter | 1111 or 1010, 1111b in the next line | 53 |
+| then clear 11111 2nd [base n] ◀ 3 10101 enter | 11111 xor 10101, 1010b in the next line | 53 |
+| then 11111 2nd [base n] ◀ 4 10101 enter | 11111 xnor 10101, 1111110101b in the next line | 53, 54 |
+| clear mode ▼ ▼ ▼ ▼ ▶ enter clear 2nd [base n] ◀ 6 2nd [F] 2nd [F] ) enter | 2's(FF), FFFFFFFF01h in the next line, status H DEG | 54 |
+| then 2nd [base n] ◀ 5 2nd [answer] ) enter | not(ans) with FEh | 54 |
+| clear mode ▼ ▼ ▼ ▼ enter clear 192 2nd [base n] ◀ 7 48 enter | 192 nand 48 with -1 | 54 |
+
+The guidebook leaves out the clear that closes the MODE menu before the typing.
+
+## Own choices of story 24
+
+What no source shows, story 24 chose as follows. A test that relies on one names it as `Own choice`.
+
+- **Range:** a number in a base has at most 10 digits; zeros before it do not count. The upper half of the numbers with 10 digits is negative, as the two examples of p. 53 and 54 show:
+
+| Base | Largest | Smallest |
+|---|---|---|
+| HEX | 2540BE3FFh, which is 9999999999 | FDABF41C01h, which is -9999999999 |
+| OCT | 3777777777o, which is 536870911 | 4000000000o, which is -536870912 |
+| BIN | 111111111b, which is 511 | 1000000000b, which is -512 |
+
+- **Outside the range:** a typed number or a result outside of it gives Overflow, also a typed hexadecimal number between the two limits. Steps in between are not limited.
+- **Result that is not whole:** in HEX, BIN, and OCT, and behind ▸Hex, ▸Bin, and ▸Oct, the decimals of a result are cut off: 7÷2 gives `3h`, −7÷2 `FFFFFFFFFDh`. ans and a variable keep the whole number that is shown. Steps in between keep their decimals.
+- **Digits:** a digit that the base does not have gives Syntax at enter: 2 in BIN, A in DEC. A point or E in a number of another base than 10 gives Syntax too. Every number of an entry is read in the set base, also an exponent or a part of a fraction; the keys always type.
+- **Signs of TYPE:** a sign belongs to the digits directly before it; without them, it gives Syntax. 2.5d is valid. A negative sign stands before the number: ⁻FFh is -255.
+- **▸Dec:** in DEC, it shows the number as it is, without a sign; in another base, with `d`, so that a pasted result keeps its value. Its decimals stay.
+- **Logic:** an operand that is not whole gives Domain. In DEC, operands and results have the range of HEX, otherwise Overflow. not(n) is −n−1, 2's(n) is −n. Operators of the same level go from left to right.
+- **Complex numbers:** an operand of LOGIC, an argument of CONVR, or a result in HEX, BIN, or OCT that is complex gives Invalid data type.
+- **Number formats:** FIX, SCI, and ENG do not change a result in HEX, BIN, or OCT. ◂▸≈ on it shows it again, as for 5 (D18). In DEC, ◂▸≈ on `7Fh` gives the line `7Fh◂▸` with 127.
+- **Functions:** all functions of the home screen also work in HEX, BIN, and OCT; only their result is cut. f( and g( read their text in DEC. `op=` is read in the base that is set when it is applied.
+- **RECALL VAR:** in HEX, BIN, and OCT, a whole number within the range is shown and pasted in this base with its sign. Any other value is shown as in DEC, and choosing it types the name of the variable, which keeps its value.
+- **History:** the lines keep their form when the base changes. A pasted line is read in the base that is set then; numbers with a sign keep their value.
+- **Menu:** it works as the menu math: it opens with CONVR, ▶ and ◀ go round its tabs, and a number types its item at once. It opens where the menu math opens. On an empty line, the items of CONVR and the operators between two numbers put `ans` before them; the signs of TYPE, not(, and 2's( do not.
+- **Error:** clear goes from `Change mode to DEC.` back to the entry, as from any error.
+- **Status line:** O stands right of B, in the columns 50 to 52.
+- **CLASSIC:** the examples give the same results.
+- **Text form:** the signs of TYPE are written `ʰ`, `ᵇ`, `ᵈ`, and `ᵒ`, because b and d are also variables: `FFʰ▸Bin`, `200ᵒ`, `1111 and 1010`. The status line is `{H DEG}`.
 
 ## Readings of the device
 
