@@ -20,6 +20,9 @@ public enum Ti30xError
     /// </summary>
     Break,
 
+    /// <summary>An application that works only in DEC is opened while HEX, BIN, or OCT is set (p. 62).</summary>
+    ChangeMode,
+
     /// <summary>sigma of a normal distribution is not above 0 (p. 63).</summary>
     Deviation,
 

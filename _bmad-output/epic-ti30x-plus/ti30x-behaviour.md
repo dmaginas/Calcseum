@@ -457,7 +457,7 @@ The owner takes no more readings (decision of 2026-12-30). What the guidebook le
 
 - **Drawing of the menu:** the characters of the small font in places of 8 × 12 dots, with 6 dots between two items; this comes close to the pictures of p. 4. The chosen item has a line under it, the set item is inverted; an item can have both.
 - **Moving:** ▼ and ▲ go to the first item of the next row, also across the pages; the second page shows its two rows alone. p. 28 shows that ▼ does not go to the set item. ▲ in the first row, ▼ in the last one, ◀ on the first item, and ▶ on the last one do nothing.
-- **Items not yet built:** HEX, BIN, and OCT (story 24) are shown and can be chosen, but enter leaves the setting as it is. CLASSIC did so until story 12, a+bi and r∠θ until story 5.
+- **Items not yet built:** all items of the menu can be set. Until their story was built, enter left the setting as it was: CLASSIC until story 12, a+bi and r∠θ until story 5, and HEX, BIN, and OCT until story 24.
 - **Other keys:** they do nothing in the menu, also after 2nd, but for 2nd [quit]. clear and 2nd [quit] go back to the home screen with the entry as it was, as D31 shows for CLEAR VAR.
 - **SCI:** up to 10 digits before the E, zeros at the end left out: 5 gives `5E0`, 0 `0E0`, 2 ÷ 3 `6.666666667E-1`.
 - **ENG:** the same with one to three digits before the point: 2 ÷ 3 gives `666.6666667E-3`, 0.00012 `120E-6`. If rounding gives 1000, the exponent grows: 999.99999999999 gives `1E3`.
@@ -1991,6 +1991,22 @@ What no source shows, story 24 chose as follows. A test that relies on one names
 - **Status line:** O stands right of B, in the columns 50 to 52.
 - **CLASSIC:** the examples give the same results.
 - **Text form:** the signs of TYPE are written `ʰ`, `ᵇ`, `ᵈ`, and `ᵒ`, because b and d are also variables: `FFʰ▸Bin`, `200ᵒ`, `1111 and 1010`. The status line is `{H DEG}`.
+
+The build added:
+
+- **Signs of TYPE:** behind a sign, nothing of a further number may follow, neither a digit nor a second sign: `10ᵇ1` gives Syntax. `10ᵇ(3)` is a multiplication. n/d and the other templates take a number with its letters and its sign as one operand.
+- **Other conversions:** in HEX, BIN, and OCT, a conversion at the end that is none of CONVR does not change the form of the result: 15▸Pfactor and 15◂▸ give `Fʰ` in HEX. A conversion of units converts first, and its result is cut.
+- **Whole numbers:** a result in a base is cut from the 13 digits of the value, not from the 10 that DEC shows, as iPart( does, and an operand of LOGIC must be whole with all of its 13 digits. e^(ln(7)) is 6.999999999998, which DEC shows as `7`: with ▸Hex it gives `6ʰ`, and as an operand of and Domain.
+- **Range in a text:** a number outside of its range is no syntax error. In f(x) or g(x), it gives Error in the cells of the table, and in a formula of a list, Syntax comes before its Overflow.
+- **▸Dec:** in another base than DEC, a fraction or a root before it is shown as a decimal number, `-3.5ᵈ`. FIX, SCI, and ENG do not change it.
+- **Logic:** in HEX, BIN, and OCT, the operands and results of LOGIC are steps in between and have no range; only the result of the entry has one.
+- **Variables:** a variable keeps the number without its sign, so that RECALL VAR shows a value stored in HEX as `3` in DEC.
+- **Toggle:** in HEX, BIN, and OCT, ◂▸≈ shows a last result that has a sign in its own base again, also after a change of the base. A last result without a sign is shown in the set base and cut, and its line keeps the form of before: `127◂▸` with `7Fʰ`.
+- **Stored operation:** the line of 2nd [op] shows the last result as it was shown, also in another base; the calculation uses its value.
+- **Five keys:** they also show the error in the history, which then closes, and on the page `op=`, which stays open behind the error. 2nd [quit] leaves an empty entry, as after any other error.
+- **Menu:** insert stays on, as for the menu math. In the text form, `›` stands before the chosen item, as in COMPLEX.
+- **Status line:** H, B, and O stand with their middle over the measured columns.
+- **Earlier cases:** 2nd [base n] has a function now, so the two cases of a key of a later story no longer press it.
 
 ## Readings of the device
 

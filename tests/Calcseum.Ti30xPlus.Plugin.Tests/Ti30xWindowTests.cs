@@ -326,13 +326,14 @@ public class Ti30xWindowTests
         var empty = new Ti30xCalculator().Screen;
         foreach (var angle in Enum.GetValues<AngleUnit>())
         {
-            foreach (var notation in Enum.GetValues<Notation>())
+            foreach (var (notation, @base) in Enum.GetValues<Notation>().SelectMany(notation => Enum.GetValues<NumberBase>().Select(@base => (notation, @base))))
             {
-                foreach (var hasMarks in new[] { false, true })
+                // The marks stand only in the data editor, which works only in DEC.
+                foreach (var hasMarks in @base == NumberBase.Decimal ? new[] { false, true } : [false])
                 {
                     var signs = DotDisplay.PlaceSigns(empty with
                     {
-                        Angle = angle, Notation = notation, ListMarks = hasMarks, Second = true, Fix = true, MultiTap = true, MoreAbove = true, MoreBelow = true,
+                        Angle = angle, Notation = notation, Base = @base, ListMarks = hasMarks, Second = true, Fix = true, MultiTap = true, MoreAbove = true, MoreBelow = true,
                     }).OrderBy(sign => sign.Area.Left).ToList();
                     Assert.True(signs[0].Area.Left >= 0 && signs[^1].Area.Right <= 600);
                     Assert.All(signs.Zip(signs.Skip(1)), pair => Assert.True(
@@ -375,6 +376,7 @@ public class Ti30xWindowTests
             [Ti30xKey.Down, Ti30xKey.Right],
             [Ti30xKey.Down, Ti30xKey.Right, Ti30xKey.Right],
             [Ti30xKey.Down, Ti30xKey.Down, Ti30xKey.Right],
+            .. Enumerable.Range(1, 3).Select(item => (Ti30xKey[])[.. Enumerable.Repeat(Ti30xKey.Down, 4), .. Enumerable.Repeat(Ti30xKey.Right, item)]),
         ];
         var images = new HashSet<string>();
         foreach (var keys in modes)
@@ -563,6 +565,33 @@ public class Ti30xWindowTests
         Assert.Equal("5∠3{π/2}▸a+bi|-5i", Screen(window).Lines[^2]);
     }
 
+    /// <summary>REQ-20, Measures of the number bases: H, B, and O stand above their columns.</summary>
+    [AvaloniaTheory]
+    [InlineData(NumberBase.Hexadecimal, "H", 41, 45)]
+    [InlineData(NumberBase.Binary, "B", 46, 49)]
+    [InlineData(NumberBase.Octal, "O", 50, 53)]
+    public void SignOfTheBaseHasItsPlace(NumberBase @base, string label, int left, int right)
+    {
+        const double dot = 600.0 / Ti30xScreen.Width;
+        var signs = DotDisplay.PlaceSigns(new Ti30xCalculator().Screen with { Base = @base });
+
+        Assert.Equal((left + right) / 2.0 * dot, signs.Single(sign => sign.Label == label).Area.Center.X, 6);
+        Assert.Equal(2, signs.Count);
+    }
+
+    /// <summary>REQ-20 (G p. 54): HEX, then 2's(FF) from the menu of the number bases, by clicks.</summary>
+    [AvaloniaFact]
+    public void ClicksCalculateInHex()
+    {
+        var window = Open();
+        Click(window, [Ti30xKey.Mode, .. Enumerable.Repeat(Ti30xKey.Down, 4), Ti30xKey.Right, Ti30xKey.Enter, Ti30xKey.Clear]);
+        Click(window, Ti30xKey.Second, Ti30xKey.Digit9, Ti30xKey.Left);
+        Assert.Equal(["CONVR TYPE [LOGIC]", "›1:and", "2:or", "3↓xor"], Screen(window).Lines);
+        Click(window, Ti30xKey.Digit6, Ti30xKey.Second, Ti30xKey.Digit6, Ti30xKey.Second, Ti30xKey.Digit6, Ti30xKey.CloseParenthesis, Ti30xKey.Enter);
+        Assert.Equal(["2's(FF)", "|FFFFFFFF01ʰ", ""], Screen(window).Lines);
+        Assert.Contains(DotDisplay.PlaceSigns(Screen(window)), sign => sign.Label == "H");
+    }
+
     /// <summary>Each kind of screen is drawn; a character without a drawing would end the app.</summary>
     [AvaloniaFact]
     public void EachScreenCanBeDrawn()
@@ -696,6 +725,9 @@ public class Ti30xWindowTests
             [Ti30xKey.Mode],
             [Ti30xKey.Mode, Ti30xKey.Down, Ti30xKey.Down, Ti30xKey.Down, Ti30xKey.Down],
             [Ti30xKey.Second, Ti30xKey.Pi],
+            .. Enumerable.Range(0, 3).Select(tab => (Ti30xKey[])[Ti30xKey.Second, Ti30xKey.Digit9, .. Enumerable.Repeat(Ti30xKey.Right, tab)]),
+            [Ti30xKey.Second, Ti30xKey.Digit9, Ti30xKey.Left, .. Enumerable.Repeat(Ti30xKey.Down, 6)],
+            [Ti30xKey.Mode, .. Enumerable.Repeat(Ti30xKey.Down, 4), Ti30xKey.Right, Ti30xKey.Enter, Ti30xKey.Clear, Ti30xKey.Data],
             [Ti30xKey.Second, Ti30xKey.Pi, .. Enumerable.Repeat(Ti30xKey.Down, 7)],
             [
                 Ti30xKey.Digit1, Ti30xKey.DecimalPoint, Ti30xKey.Digit2, Ti30xKey.Digit3, Ti30xKey.Digit4, Ti30xKey.Add, Ti30xKey.Digit9, Ti30xKey.DecimalPoint, Ti30xKey.Digit8,

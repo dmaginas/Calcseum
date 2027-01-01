@@ -96,7 +96,8 @@ internal static class StoredOperation
     /// <summary>The weakest binding that keeps its value before this item.</summary>
     private static Binding BindingBefore(Item first) => first switch
     {
-        Symbol { Text: Symbol.Add or Symbol.Subtract or Symbol.Store or Symbol.Close or Symbol.Comma } or Symbol { IsConversion: true } => Binding.Sum,
+        Symbol { Text: Symbol.Add or Symbol.Subtract or Symbol.Store or Symbol.Close or Symbol.Comma }
+            or Symbol { IsConversion: true } or Symbol { IsLogic: true } => Binding.Sum,
         Symbol { IsChoice: true } => Binding.MixedNumber,
         Symbol { Text: Symbol.FractionSlash } => Binding.Fraction,
         Symbol { Text: Symbol.Power or Symbol.Root or Symbol.MixedSpace } => Binding.Power,

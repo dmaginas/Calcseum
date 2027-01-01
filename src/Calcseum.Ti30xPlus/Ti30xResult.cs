@@ -7,14 +7,14 @@ namespace Calcseum.Ti30xPlus;
 /// <summary>
 /// The result of an entry as the screen shows it: a reduced improper fraction (section Fractions), an exact root or
 /// multiple of π (section Exact results), an angle in degrees, minutes, and seconds, a mixed number, prime factors, or a decimal number of at most 10
-/// digits (section Digits). A complex result is a+bi or r∠θ, each part in one of these forms (Own choices of story 5).
+/// digits (section Digits). A complex result is a+bi or r∠θ, each part in one of these forms (Own choices of story 5). In HEX, BIN, and OCT, it is a whole number with its sign (section Number bases).
 /// </summary>
 /// <param name="Value">The whole value with its exact form, which the toggle shows in the other form.</param>
 /// <param name="Answer">What <c>ans</c> gets: an exact result stays exact, a decimal one gets 13 digits.</param>
 /// <param name="Shown">The result in the notation of the entry, which the screen lays out and enter in the history
 /// pastes: <c>{41/9}</c>, <c>2√{2}</c>, <c>{5π/6}</c>, <c>0.625</c>, <c>6.67E⁻11</c>,
 /// <c>1°30′0″</c>, <c>4{1/2}</c>, <c>2^{3}×3</c>.</param>
-/// <param name="IsExact">A fraction, a root, a multiple of π, an angle of ▸DMS, a mixed number, or prime factors are shown: a form that the modes leave
+/// <param name="IsExact">A fraction, a root, a multiple of π, an angle of ▸DMS, a mixed number, prime factors, or a number with a sign of TYPE are shown: a form that the modes leave
 /// alone and that ◂▸≈ makes decimal. False for a decimal or whole number.</param>
 internal sealed record Ti30xResult(Value Value, Value Answer, Row Shown, bool IsExact)
 {
@@ -59,6 +59,9 @@ internal sealed record Ti30xResult(Value Value, Value Answer, Row Shown, bool Is
             return place;
         }
     }
+
+    /// <summary>The base whose sign the shown number has; null for a result of DEC.</summary>
+    public NumberBase? Base { get; private init; }
 
     /// <summary>A mixed number is shown, in MathPrint or in Classic.</summary>
     public bool IsMixed => Shown.Items.Any(item => item is MixedTemplate or Symbol { Text: Symbol.MixedSpace });
@@ -140,6 +143,33 @@ internal sealed record Ti30xResult(Value Value, Value Answer, Row Shown, bool Is
             ? Exact(Value.Exact(fraction))
             : Decimal(value);
     }
+
+    /// <summary>
+    /// The result with the sign of a base: in HEX, BIN, and OCT its whole part, which <c>ans</c> gets too; with d, as ▸Dec
+    /// shows it while another base is set, the decimal number (Own choices of story 24).
+    /// </summary>
+    /// <exception cref="Ti30xException">Invalid data type for a complex value, or Overflow.</exception>
+    public static Ti30xResult InBase(Value value, NumberBase @base)
+    {
+        value = ComplexNumbers.RealOnly(value);
+        Ti30xResult result;
+        if (@base == NumberBase.Decimal)
+        {
+            result = Decimal(value);
+        }
+        else
+        {
+            var whole = NumberFunctions.WholePart(value).Number.Numerator;
+            value = Value.Exact(Rational.FromInteger(whole));
+            result = new(value, value, new Row(NumberBases.Write(@base, whole).Select(Symbol.OfDigit)), IsExact: true);
+        }
+
+        result.Shown.Add(new Symbol(Symbol.SignOf(@base)));
+        return result with { IsExact = true, Base = @base };
+    }
+
+    /// <summary>The same value without the sign of a base, as a variable keeps it.</summary>
+    public Ti30xResult WithoutBase() => Base is null ? this : Decimal(Value);
 
     /// <summary>
     /// ▸DMS: the same value and <c>ans</c>, shown in degrees, minutes, and seconds (p. 23, 24). The angle is rounded as a

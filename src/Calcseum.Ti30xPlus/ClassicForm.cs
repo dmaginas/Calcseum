@@ -125,16 +125,16 @@ internal static class ClassicForm
     }
 
     /// <summary>
-    /// A fraction, a mixed number, 1/x, or an n-th root needs no parentheses alone or beside + − × ÷ nCr nPr → a comma, a
+    /// A fraction, a mixed number, 1/x, or an n-th root needs no parentheses alone or beside + − × ÷ nCr nPr, an operator of LOGIC, → a comma, a
     /// parenthesis, a negative sign before it, or a conversion after it. The sign of an exponent after E is no such sign.
     /// </summary>
     private static bool CanStandFree(Item[] items, int place)
     {
         var start = SkipSigns(items, place);
         var isFreeBefore = start == 0
-            || items[start - 1] is Symbol { IsOpen: true } or Symbol { IsChoice: true } or Symbol { Text: Symbol.Add or Symbol.Subtract or Symbol.Multiply or Symbol.Divide or Symbol.Comma }
+            || items[start - 1] is Symbol { IsOpen: true } or Symbol { IsChoice: true } or Symbol { IsLogic: true } or Symbol { Text: Symbol.Add or Symbol.Subtract or Symbol.Multiply or Symbol.Divide or Symbol.Comma }
             || (start < place && items[start - 1] is not Symbol { Text: Symbol.Power or Symbol.Root or Symbol.FractionSlash or Symbol.MixedSpace or Symbol.Exponent });
-        return isFreeBefore && (place + 1 == items.Length || items[place + 1] is Symbol { IsConversion: true } or Symbol { IsChoice: true } or Symbol
+        return isFreeBefore && (place + 1 == items.Length || items[place + 1] is Symbol { IsConversion: true } or Symbol { IsChoice: true } or Symbol { IsLogic: true } or Symbol
         {
             Text: Symbol.Add or Symbol.Subtract or Symbol.Multiply or Symbol.Divide or Symbol.Comma or Symbol.Store or Symbol.Close,
         });

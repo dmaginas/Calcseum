@@ -327,7 +327,7 @@ internal sealed class Layout(Row? cursorRow = null, int cursorPlace = 0, bool is
 
     /// <summary>
     /// The characters of a symbol: ◂▸ takes one place (p. 20), and so do ⁻¹ in the name of a function (p. 27) and x with a bar
-    /// (p. 35). A name of the statistics and a constant are shown without their mark, and a conversion of units with a free place before it (p. 58).
+    /// (p. 35). A name of the statistics and a constant are shown without their mark, and a conversion of units with a free place before it (p. 58). A to F are the bold letters of the font.
     /// </summary>
     private static string Shown(Symbol symbol) => symbol.Text switch
     {
@@ -336,6 +336,7 @@ internal sealed class Layout(Row? cursorRow = null, int cursorPlace = 0, bool is
         Ti30xPlus.Symbol.Subtract => "-",
         Ti30xPlus.Symbol.Exponent => "ᴇ",
         Ti30xPlus.Symbol.Reciprocal => symbol.Text,
+        _ when symbol.HexDigit is not null => symbol.Text,
         _ => DotFont.InPlaces(symbol.ToText())
             .Replace(Ti30xPlus.Symbol.Reciprocal, $"{DotFont.InverseInOnePlace}", StringComparison.Ordinal),
     };

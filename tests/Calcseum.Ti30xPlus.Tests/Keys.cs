@@ -28,7 +28,7 @@ namespace Calcseum.Ti30xPlus.Tests;
 /// The page of the expression evaluation is <c>&lt;Expr=2x+z ↓&gt;</c>, empty <c>&lt;Expr=; ; Enter Expression ↓&gt;</c>, and a question <c>&lt;x={1/4} ↑ ↓&gt;</c>.
 /// The menus of the constants and CONVERSIONS have <c>›</c> before the chosen item, and a page of conversions before the chosen one:
 /// <c>&lt;Temperature ↑; ›°F▸°C, °C▸°F; °C▸K, K▸°C&gt;</c>.</item>
-/// <item><c>{2ND FIX SCI DEG ▲ ▼ ▸ FULL}</c>: the signs of the status line, with ENG for SCI and RAD or GRAD for DEG,
+/// <item><c>{2ND FIX H SCI DEG ▲ ▼ ▸ FULL}</c>: the signs of the status line, with B or O for H, ENG for SCI, and RAD or GRAD for DEG,
 /// ▸ of the multi-tap, FULL for the chequered cursor, and L1 L2 L3 for the marks of the data editor.</item>
 /// </list>
 /// The text form of the entry is that of the plan of story 1: <c>{a/b}</c>, <c>w{a/b}</c>, <c>√{x}</c>,
@@ -38,6 +38,7 @@ namespace Calcseum.Ti30xPlus.Tests;
 /// <c>Σ_{1}^{4}(x*2)</c> or <c>Π_{1}^{5}(x)</c>, and in Classic <c>abs(x)</c>, <c>sum(x*2,x,1,4)</c>, <c>prod(x,x,1,5)</c>;
 /// a logarithm or a power of e or 10 is <c>log_{2}(8)</c>, <c>e^{x}</c>, <c>⏨^{x}</c>, and in Classic <c>logBASE(8,2)</c>, <c>e^(x)</c>, <c>⏨^(x)</c>; nCr and nPr have their blanks, <c>52 nCr 5</c>; × is <c>*</c>, ÷ <c>/</c>, − <c>-</c>, and the negative sign <c>⁻</c>.
 /// A physical constant is its sign, <c>2c</c>, and a conversion of units has its free place, <c>5 in▸cm</c>.
+/// The signs of TYPE are <c>FFʰ</c>, <c>11ᵇ</c>, <c>5ᵈ</c>, and <c>17ᵒ</c>, because b and d are also variables.
 /// </summary>
 internal static class Keys
 {
@@ -98,6 +99,13 @@ internal static class Keys
         ["answer"] = Ti30xKey.Negative,
         [","] = Ti30xKey.DecimalPoint,
         ["enter"] = Ti30xKey.Enter,
+        ["base n"] = Ti30xKey.Digit9,
+        ["A"] = Ti30xKey.Digit1,
+        ["B"] = Ti30xKey.Digit2,
+        ["C"] = Ti30xKey.Digit3,
+        ["D"] = Ti30xKey.Digit4,
+        ["E"] = Ti30xKey.Digit5,
+        ["F"] = Ti30xKey.Digit6,
         ["0"] = Ti30xKey.Digit0,
         ["1"] = Ti30xKey.Digit1,
         ["2"] = Ti30xKey.Digit2,
@@ -195,7 +203,8 @@ internal static class Keys
     {
         (bool IsShown, string Text)[] signs =
         [
-            (screen.Second, "2ND"), (screen.Fix, "FIX"), (screen.Notation == Notation.Scientific, "SCI"),
+            (screen.Second, "2ND"), (screen.Fix, "FIX"), (screen.Base == NumberBase.Hexadecimal, "H"),
+            (screen.Base == NumberBase.Binary, "B"), (screen.Base == NumberBase.Octal, "O"), (screen.Notation == Notation.Scientific, "SCI"),
             (screen.Notation == Notation.Engineering, "ENG"), (screen.Angle == AngleUnit.Degree, "DEG"),
             (screen.Angle == AngleUnit.Radian, "RAD"), (screen.Angle == AngleUnit.Gradian, "GRAD"), (screen.MoreAbove, "▲"), (screen.MoreBelow, "▼"), (screen.MultiTap, "▸"),
             (screen.CursorFull, "FULL"), (screen.ListMarks, "L1 L2 L3"),

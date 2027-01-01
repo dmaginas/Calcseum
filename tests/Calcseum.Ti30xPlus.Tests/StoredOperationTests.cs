@@ -37,7 +37,7 @@ public class StoredOperationTests
     [
         Text("+1"), Text("−1"), Text("×2"), Text("÷2"), Text("²"), Text("%"), Text("!"), Text("°"), Text("ʳ"),
         Text(new PowerTemplate(Text("2"))), Text(new PowerTemplate(Text("2")), "²"), Text(new Symbol(Symbol.Reciprocal)),
-        Text(new Symbol(Symbol.Combinations), "2"), Text("2"), Text(".5"), Text("E3"), Text("(3)"), Text("π"), Text("⁻3"), Text("x"),
+        Text(new Symbol(Symbol.Combinations), "2"), Text(new Symbol(Symbol.Or), "2"), Text(new Symbol(Symbol.Nand), "2"), Text("2"), Text(".5"), Text("E3"), Text("(3)"), Text("π"), Text("⁻3"), Text("x"),
         Text(Root("2")), Text(Fraction("1", "2")), Text(new MixedTemplate(Text("3"), Text("1"), Text("2"))),
         Text(new RootTemplate(Text("3"), Text("8"))), Text(new ReciprocalTemplate(Text("4"))), Text(new Symbol("sin("), "30"),
         Text("^2"), Text("⁄2"), Text(new Symbol(Symbol.Root), "8"), Text("␣1⁄2"), Text(new Symbol(Symbol.Toggle)),

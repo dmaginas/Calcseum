@@ -17,7 +17,7 @@ internal abstract class Item
 /// <summary>
 /// One character or word of the entry. <see cref="Text"/> is one of the constants: digits, the point, the operators,
 /// the parentheses, the postfix signs, nCr and nPr, the constants π, e, and i, rand, the conversions at the end, → of sto→, the eight
-/// variables, the names of the lists and of the statistics, the physical constants, the conversions of units, the functions, <c>f(</c> and <c>g(</c> among them, with their open parenthesis, the comma, the unit signs of angles, and the symbols of Classic,
+/// variables, the names of the lists and of the statistics, the physical constants, the conversions of units, the functions, <c>f(</c> and <c>g(</c> among them, with their open parenthesis, the comma, the unit signs of angles, the digits A to F, the signs and conversions of the number bases, the operators of LOGIC, and the symbols of Classic,
 /// which stand for the templates of MathPrint.
 /// </summary>
 internal sealed class Symbol(string text) : Item
@@ -139,6 +139,31 @@ internal sealed class Symbol(string text) : Item
     /// <summary>Shows a result in Cartesian form, at the end of an entry (p. 60).</summary>
     public const string ConvertToRectangular = "▸a+bi";
 
+    /// <summary>
+    /// The signs of TYPE behind a number: its base (p. 52). Their texts are raised letters, because b and d are also
+    /// variables; the screen shows them as h, b, d, and o.
+    /// </summary>
+    public const string HexSign = "ʰ";
+    public const string BinarySign = "ᵇ";
+    public const string DecimalSign = "ᵈ";
+    public const string OctalSign = "ᵒ";
+
+    /// <summary>The conversions of CONVR, which show a result in a base, at the end of an entry (p. 10, 52).</summary>
+    public const string ConvertToHex = "▸Hex";
+    public const string ConvertToBinary = "▸Bin";
+    public const string ConvertToDecimal = "▸Dec";
+    public const string ConvertToOctal = "▸Oct";
+
+    /// <summary>The operators of LOGIC, with the blanks that p. 53 shows.</summary>
+    public const string And = " and ";
+    public const string Or = " or ";
+    public const string Xor = " xor ";
+    public const string Xnor = " xnor ";
+    public const string Nand = " nand ";
+
+    public const string Not = "not(";
+    public const string TwosComplement = "2's(";
+
     /// <summary>The factorial of the operand before it (p. 42).</summary>
     public const string Factorial = "!";
 
@@ -174,6 +199,13 @@ internal sealed class Symbol(string text) : Item
     /// Stands before the sign of a physical constant, so that c, a0, and e are not the variables c and a and not e of the key π e i; no screen shows it.
     /// </summary>
     public const char ConstantMark = '\uE011';
+
+    /// <summary>
+    /// The text of the digit A, which those of B to F follow, so that E is not the sign of EE; the font has bold letters
+    /// for them.
+    /// </summary>
+    public const char FirstHexDigit = '\uE020';
+    private const int HexDigitCount = 6;
 
     /// <summary>
     /// The functions with their calculation and the number of their arguments; each is one symbol with its open parenthesis
@@ -246,6 +278,47 @@ internal sealed class Symbol(string text) : Item
     /// <summary>The conversion of 2nd [convert]; null for any other symbol.</summary>
     public UnitConversion? UnitConversion => UnitConversions.Find(Text);
 
+    /// <summary>A digit 0 to 9, or the symbol of a hexadecimal digit A to F.</summary>
+    public static Symbol OfDigit(char digit) => new(char.IsAsciiDigit(digit) ? $"{digit}" : $"{(char)(FirstHexDigit + digit - 'A')}");
+
+    /// <summary>A to F for a hexadecimal digit; null for any other symbol, also for 0 to 9.</summary>
+    public char? HexDigit => Text[0] - FirstHexDigit is >= 0 and < HexDigitCount and var place ? (char)('A' + place) : null;
+
+    /// <summary>The base that a sign of TYPE gives to the digits before it; null for any other symbol.</summary>
+    public NumberBase? BaseSign => Text switch
+    {
+        HexSign => NumberBase.Hexadecimal,
+        BinarySign => NumberBase.Binary,
+        DecimalSign => NumberBase.Decimal,
+        OctalSign => NumberBase.Octal,
+        _ => null,
+    };
+
+    /// <summary>The sign of TYPE for a base.</summary>
+    public static string SignOf(NumberBase @base) => @base switch
+    {
+        NumberBase.Hexadecimal => HexSign,
+        NumberBase.Binary => BinarySign,
+        NumberBase.Octal => OctalSign,
+        _ => DecimalSign,
+    };
+
+    /// <summary>The base of a conversion of CONVR; null for any other symbol.</summary>
+    public NumberBase? BaseConversion => Text switch
+    {
+        ConvertToHex => NumberBase.Hexadecimal,
+        ConvertToBinary => NumberBase.Binary,
+        ConvertToDecimal => NumberBase.Decimal,
+        ConvertToOctal => NumberBase.Octal,
+        _ => null,
+    };
+
+    /// <summary>and, nand, or, xor, or xnor between two operands, below + and − (p. 10).</summary>
+    public bool IsLogic => Text is And or Nand or Or or Xor or Xnor;
+
+    /// <summary>not( or 2's(.</summary>
+    public bool IsComplement => Text is Not or TwosComplement;
+
     /// <summary>x′( or y′( of the statistics.</summary>
     public bool IsEstimate => StatisticsName is Statistics.EstimateX or Statistics.EstimateY;
 
@@ -257,21 +330,24 @@ internal sealed class Symbol(string text) : Item
 
     public bool IsDigit => Text.Length == 1 && char.IsAsciiDigit(Text[0]);
 
-    /// <summary>A digit, the point, or E: a part of a number.</summary>
-    public bool IsNumberPart => IsDigit || Text is Point or Exponent;
+    /// <summary>A digit, also A to F, or the point: a number begins with it.</summary>
+    public bool StartsNumber => IsDigit || HexDigit is not null || Text == Point;
+
+    /// <summary>A digit, also A to F, the point, E, or a sign of TYPE: a part of a number.</summary>
+    public bool IsNumberPart => StartsNumber || Text == Exponent || BaseSign is not null;
 
     /// <summary>A symbol that opens a parenthesis: <c>(</c>, <c>√(</c>, or a function.</summary>
     public bool IsOpen => Text is Open or SquareRoot || IsFunction;
 
-    /// <summary>A function such as <c>sin(</c>, <c>sum(</c>, <c>prod(</c>, <c>randint(</c>, <c>x′(</c>, <c>y′(</c>, <c>f(</c>, and <c>g(</c> among them.</summary>
-    public bool IsFunction => IsSeries || Text == RandomInteger || IsEstimate || TableFunction is not null || Functions.ContainsKey(Text);
+    /// <summary>A function such as <c>sin(</c>, <c>sum(</c>, <c>prod(</c>, <c>randint(</c>, <c>x′(</c>, <c>y′(</c>, <c>f(</c>, <c>g(</c>, <c>not(</c>, and <c>2's(</c> among them.</summary>
+    public bool IsFunction => IsSeries || Text == RandomInteger || IsEstimate || IsComplement || TableFunction is not null || Functions.ContainsKey(Text);
 
     /// <summary><c>sum(</c> or <c>prod(</c>, whose expression is evaluated once for each term.</summary>
     public bool IsSeries => Text is Sum or Product;
 
     /// <summary>
     /// The calculation of the function and the number of its arguments, if the symbol is one that is calculated from the
-    /// values of its arguments alone; null for <c>sum(</c>, <c>prod(</c>, <c>randint(</c>, <c>x′(</c>, <c>y′(</c>, <c>f(</c>, and <c>g(</c>.
+    /// values of its arguments alone; null for <c>sum(</c>, <c>prod(</c>, <c>randint(</c>, <c>x′(</c>, <c>y′(</c>, <c>f(</c>, <c>g(</c>, <c>not(</c>, and <c>2's(</c>.
     /// </summary>
     public (Calculation Calculate, int Arguments)? Function => Functions.TryGetValue(Text, out var function) ? function : null;
 
@@ -284,10 +360,10 @@ internal sealed class Symbol(string text) : Item
     /// <summary>°, ′, ″, ʳ, or ᵍ behind an angle.</summary>
     public bool IsUnit => Text is Degree or Minute or Second or Radian or Gradian;
 
-    /// <summary>▸f◂▸d, ◂▸, ▸DMS, ▸n/d◂▸Un/d, ▸Pfactor, ▸r∠θ, ▸a+bi, or a conversion of units, which stands only at the end of an entry.</summary>
+    /// <summary>▸f◂▸d, ◂▸, ▸DMS, ▸n/d◂▸Un/d, ▸Pfactor, ▸r∠θ, ▸a+bi, a conversion of CONVR, or a conversion of units, which stands only at the end of an entry.</summary>
     public bool IsConversion =>
         Text is Convert or Toggle or ConvertToDms or ConvertToMixed or ConvertToFactors or ConvertToPolar or ConvertToRectangular
-        || UnitConversion is not null;
+        || BaseConversion is not null || UnitConversion is not null;
 
     /// <summary>One of the eight variables x, y, z, t, a, b, c, d.</summary>
     public bool IsVariable => Text.Length == 1 && Variables.Contains(Text[0], StringComparison.Ordinal);
@@ -299,13 +375,14 @@ internal sealed class Symbol(string text) : Item
 
     public override Item Clone() => new Symbol(Text);
 
-    /// <summary>× is shown as <c>*</c>, ÷ as <c>/</c>, and − as <c>-</c> (section Display); a name of the statistics and a physical constant have no mark, and a conversion of units has its free place.</summary>
+    /// <summary>× is shown as <c>*</c>, ÷ as <c>/</c>, and − as <c>-</c> (section Display); a name of the statistics and a physical constant have no mark, a conversion of units has its free place, and a hexadecimal digit is its letter.</summary>
     public override string ToText() => Text switch
     {
         Multiply => "*",
         Divide => "/",
         Subtract => "-",
         _ when UnitConversion is not null => $" {Text}",
+        _ when HexDigit is { } digit => $"{digit}",
         _ => StatisticsName ?? PhysicalConstant?.Sign ?? Text,
     };
 

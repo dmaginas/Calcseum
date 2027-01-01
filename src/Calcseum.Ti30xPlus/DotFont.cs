@@ -11,7 +11,7 @@ namespace Calcseum.Ti30xPlus;
 /// items of a menu that lie above or below; <c>∠</c> and <c>θ</c> stand in the MODE menu; <c>√</c> is the root of a value
 /// in one line. Classic has the thick slash <c>⁄</c>, <c>␣</c>, <c>^</c>, <c>²</c>, and the parts of <c>ˣ√</c> and <c>⁻¹</c>;
 /// <c>⏨</c> is the narrow 10 of 10□, low in its place (p. 29).
-/// <c>Σ</c> and <c>Π</c> are the signs of sum and prod, <c>σ</c>, <c>ȳ</c>, and x with a bar names of the statistics, and <c>³</c> stands in the equation of a cubic. <c>µ</c> and <c>ε</c> stand in the signs of constants. <c>≤</c> and <c>&gt;</c> stand in messages, and <c>…</c> where a sum is cut off. Behind an angle stand <c>°</c>, <c>′</c>, <c>″</c>, and <c>ʳ</c> and <c>ᵍ</c>, small and high in their places.
+/// <c>Σ</c> and <c>Π</c> are the signs of sum and prod, <c>σ</c>, <c>ȳ</c>, and x with a bar names of the statistics, and <c>³</c> stands in the equation of a cubic. <c>µ</c> and <c>ε</c> stand in the signs of constants. <c>≤</c> and <c>&gt;</c> stand in messages, and <c>…</c> where a sum is cut off. Behind an angle stand <c>°</c>, <c>′</c>, <c>″</c>, and <c>ʳ</c> and <c>ᵍ</c>, small and high in their places. The hexadecimal digits A to F are bold letters of their own, and the signs of TYPE <c>ʰ</c>, <c>ᵇ</c>, <c>ᵈ</c>, and <c>ᵒ</c> are drawn as h, b, d, and o (section Measures of the number bases).
 /// </summary>
 internal sealed class DotFont
 {
@@ -95,6 +95,7 @@ internal sealed class DotFont
         ['⏨'] = [".....", ".....", "#.###", "#.#.#", "#.#.#", "#.#.#", "#.###"],
         ['°'] = [".##..", "#..#.", "#..#.", ".##..", ".....", ".....", "....."],
         ['′'] = ["..#..", "..#..", ".#...", ".....", ".....", ".....", "....."],
+        ['\''] = ["..#..", "..#..", ".#...", ".....", ".....", ".....", "....."],
         ['″'] = [".#.#.", ".#.#.", "#.#..", ".....", ".....", ".....", "....."],
         ['ʳ'] = ["#.#..", "##.#.", "#....", "#....", ".....", ".....", "....."],
         ['ᵍ'] = [".###.", "#..#.", ".###.", "...#.", ".##..", ".....", "....."],
@@ -121,6 +122,16 @@ internal sealed class DotFont
         ['D'] = ["###..", "#..#.", "#...#", "#...#", "#...#", "#..#.", "###.."],
         ['E'] = ["#####", "#....", "#....", "####.", "#....", "#....", "#####"],
         ['F'] = ["#####", "#....", "#....", "####.", "#....", "#....", "#...."],
+        [(char)(Symbol.FirstHexDigit + 0)] = [".###.", "##.##", "##.##", "#####", "##.##", "##.##", "##.##"],
+        [(char)(Symbol.FirstHexDigit + 1)] = ["####.", "##.##", "##.##", "####.", "##.##", "##.##", "####."],
+        [(char)(Symbol.FirstHexDigit + 2)] = [".####", "##...", "##...", "##...", "##...", "##...", ".####"],
+        [(char)(Symbol.FirstHexDigit + 3)] = ["####.", "##.##", "##.##", "##.##", "##.##", "##.##", "####."],
+        [(char)(Symbol.FirstHexDigit + 4)] = ["#####", "##...", "##...", "####.", "##...", "##...", "#####"],
+        [(char)(Symbol.FirstHexDigit + 5)] = ["#####", "##...", "##...", "####.", "##...", "##...", "##..."],
+        ['ʰ'] = ["#....", "#....", "#.##.", "##..#", "#...#", "#...#", "#...#"],
+        ['ᵇ'] = ["#....", "#....", "#.##.", "##..#", "#...#", "#...#", "####."],
+        ['ᵈ'] = ["....#", "....#", ".##.#", "#..##", "#...#", "#...#", ".####"],
+        ['ᵒ'] = [".....", ".....", ".###.", "#...#", "#...#", "#...#", ".###."],
         ['G'] = [".###.", "#...#", "#....", "#.###", "#...#", "#...#", ".####"],
         ['H'] = ["#...#", "#...#", "#...#", "#####", "#...#", "#...#", "#...#"],
         ['I'] = [".###.", "..#..", "..#..", "..#..", "..#..", "..#..", ".###."],

@@ -4,7 +4,7 @@ namespace Calcseum.Ti30xPlus;
 
 /// <summary>
 /// Evaluates the entry tree in the order of the section Order of operations of ti30x-behaviour.md: parentheses and
-/// templates, functions, then x², xⁿ, %, !, and the unit signs of angles from left to right, negation, nCr and nPr, ×, ÷, and implied multiplication, then + and −. The
+/// templates, functions, then x², xⁿ, %, !, and the unit signs of angles from left to right, negation, nCr and nPr, ×, ÷, and implied multiplication, + and −, then the operators of LOGIC. The
 /// symbols of Classic have their own levels (Own choices of story 12), whatever mode is set, because both kinds can stand
 /// in one entry. Each step keeps the exact form where the section Exact results allows it (<see cref="Arithmetic"/>).
 /// Complex values go through the operations of Own choices of story 5; every other function or power refuses them with
@@ -74,10 +74,11 @@ internal sealed class Evaluator
     /// <param name="Functions">The texts of f(x) and g(x), already checked for all that the entry uses; null while only the syntax is checked.</param>
     /// <param name="Term">The term of the innermost sum or product around the field, if there is one.</param>
     /// <param name="Complex">The set format of complex results: under REAL, √ of a negative number gives Domain.</param>
+    /// <param name="Base">The base in which a number without a sign of TYPE is read.</param>
     private sealed record Surroundings(
         Value Answer, Func<char, Value> Variables, AngleUnit Unit, RandomSequence Random, Statistics? Statistics, TermCount Terms,
         Func<int, Value>? Elements = null, bool IsCheck = false, Functions? Functions = null, TermCount.Term? Term = null,
-        ComplexFormat Complex = ComplexFormat.Real);
+        ComplexFormat Complex = ComplexFormat.Real, NumberBase Base = NumberBase.Decimal);
 
     private static readonly Value One = Value.Exact(Rational.One);
 
@@ -86,20 +87,21 @@ internal sealed class Evaluator
     /// <param name="unit">The set unit, in which angles go in and come out (p. 23).</param>
     /// <param name="random">The random numbers of the calculator. An error does not give them back (own choice).</param>
     /// <param name="isAnswerMixed">The last result is shown as a mixed number, for ▸n/d◂▸Un/d.</param>
-    /// <param name="isCell">The entry is that of a cell of the data editor, which ignores ▸DMS and ▸Pfactor (p. 10).</param>
+    /// <param name="isCell">The entry is that of a cell of the data editor, which ignores ▸DMS, ▸Pfactor, and the conversions of CONVR (p. 10).</param>
     /// <param name="statistics">The values of the last statistics, which their names in the entry stand for; null if there are none.</param>
     /// <param name="elements">For the formula of a list, the element of each list in the row; without it, a name of a list gives Syntax.</param>
     /// <param name="terms">Counts the terms of several evaluations together, as those of the rows of a formula.</param>
     /// <param name="functions">The texts of f(x) and g(x); without them, f( and g( give Invalid function.</param>
     /// <param name="complex">The set format of complex results, in which a complex result is shown (p. 4, 59).</param>
+    /// <param name="base">The set base, in which numbers are read and the result of the home screen is shown (p. 5, 53).</param>
     /// <returns>The result, and the variable or rand behind → at the end of the entry, which stores it, if there is one.</returns>
     /// <exception cref="Ti30xException">The entry cannot be evaluated.</exception>
     public static (Ti30xResult Result, Symbol? Store) Evaluate(
         Row entry, Value answer, Func<char, Value> variables, AngleUnit unit, RandomSequence random, bool isAnswerMixed = false,
         bool isCell = false, Statistics? statistics = null, Func<int, Value>? elements = null, TermCount? terms = null,
-        Functions? functions = null, ComplexFormat complex = ComplexFormat.Real) => Evaluate(
+        Functions? functions = null, ComplexFormat complex = ComplexFormat.Real, NumberBase @base = NumberBase.Decimal) => Evaluate(
         entry,
-        new Surroundings(answer, variables, unit, random, statistics, terms ?? new TermCount(), elements, Functions: functions ?? new Functions(), Complex: complex),
+        new Surroundings(answer, variables, unit, random, statistics, terms ?? new TermCount(), elements, Functions: functions ?? new Functions(), Complex: complex, Base: @base),
         isAnswerMixed,
         isCell);
 
@@ -155,7 +157,7 @@ internal sealed class Evaluator
         // ignores do not count there.
         if (value.IsComplex && conversion?.Text is { } text
             && text is not (Symbol.Toggle or Symbol.ConvertToPolar or Symbol.ConvertToRectangular)
-            && !(isCell && text is Symbol.ConvertToDms or Symbol.ConvertToFactors))
+            && !(isCell && (text is Symbol.ConvertToDms or Symbol.ConvertToFactors || conversion.BaseConversion is not null)))
         {
             throw new Ti30xException(Ti30xError.InvalidDataType);
         }
@@ -164,6 +166,14 @@ internal sealed class Evaluator
         {
             // The value of the whole entry (p. 10, 56), which is decimal from here on.
             value = units.Convert(value);
+        }
+
+        // Only here the result takes the form of a base, so that all steps keep their values. Any other conversion has no
+        // effect on this form; ▸Dec in DEC shows the result as it is (Own choices of story 24).
+        var shownBase = conversion?.BaseConversion ?? surroundings.Base;
+        if (!isCell && (shownBase, surroundings.Base) is not (NumberBase.Decimal, NumberBase.Decimal))
+        {
+            return (Ti30xResult.InBase(value, shownBase), store);
         }
 
         // ′ and ″ count like ÷ (own choice): 1°30′ gives 1.5.
@@ -344,7 +354,7 @@ internal sealed class Evaluator
     private static Value EvaluateRow(IReadOnlyList<Item> items, Surroundings surroundings)
     {
         var evaluator = new Evaluator(items, surroundings);
-        var value = evaluator.Sum();
+        var value = evaluator.Logic();
         if (evaluator._place < evaluator._items.Count)
         {
             throw new Ti30xException(Ti30xError.Syntax);
@@ -359,6 +369,38 @@ internal sealed class Evaluator
     private Item? Next => _place < _items.Count ? _items[_place] : null;
 
     private bool NextIs(string text) => Next is Symbol symbol && symbol.Text == text;
+
+    /// <summary>Level 11: or, xor, and xnor, from left to right.</summary>
+    private Value Logic()
+    {
+        var value = Conjunction();
+        while (Next is Symbol { Text: Symbol.Or or Symbol.Xor or Symbol.Xnor } sign)
+        {
+            _place++;
+            value = Combine(sign, value, Conjunction());
+        }
+
+        return value;
+    }
+
+    /// <summary>Level 10: and and nand, from left to right.</summary>
+    private Value Conjunction()
+    {
+        var value = Sum();
+        while (Next is Symbol { Text: Symbol.And or Symbol.Nand } sign)
+        {
+            _place++;
+            value = Combine(sign, value, Sum());
+        }
+
+        return value;
+    }
+
+    private Value Combine(Symbol sign, Value left, Value right) =>
+        Spend(BitwiseLogic.Combine(sign.Text, Real(left), Real(right), IsLogicLimited));
+
+    /// <summary>In DEC, LOGIC has the range of HEX; in the other bases, only the result of the entry has a range (own choice).</summary>
+    private bool IsLogicLimited => _surroundings.Base == NumberBase.Decimal;
 
     /// <summary>Level 9: + and −.</summary>
     private Value Sum()
@@ -425,7 +467,7 @@ internal sealed class Evaluator
 
     private static bool StartsOperand(Item? item) => item switch
     {
-        Symbol symbol => symbol.IsDigit || symbol.IsConstant || symbol.IsOpen || symbol.Text is Symbol.Point or Symbol.Negative,
+        Symbol symbol => symbol.StartsNumber || symbol.IsConstant || symbol.IsOpen || symbol.Text == Symbol.Negative,
         PowerTemplate => false,
         Template => true,
         _ => false,
@@ -610,16 +652,27 @@ internal sealed class Evaluator
     /// <summary>The sign behind a number that stands here and goes on with the angle, or null if there is none.</summary>
     private string? NextPartOfAngle(string sign)
     {
+        var end = EndOfNumber();
+        return end > _place && end < _items.Count && _items[end] is Symbol next && Entry.ContinuesAngle(sign, next.Text)
+            ? next.Text
+            : null;
+    }
+
+    /// <summary>The place behind the number that stands here with its sign of TYPE, or this place if there is no number.</summary>
+    private int EndOfNumber()
+    {
         var end = _place;
         while (end < _items.Count && _items[end] is Symbol part
             && (part.IsNumberPart || (part.Text == Symbol.Negative && end > _place && _items[end - 1] is Symbol { Text: Symbol.Exponent })))
         {
             end++;
+            if (part.BaseSign is not null)
+            {
+                break;
+            }
         }
 
-        return end > _place && end < _items.Count && _items[end] is Symbol next && Entry.ContinuesAngle(sign, next.Text)
-            ? next.Text
-            : null;
+        return end;
     }
 
     /// <summary>Level 1: numbers, ans, π and e, rand, the variables, the elements of the lists, the values of the statistics, the physical constants, parentheses, functions, and the templates before their argument.</summary>
@@ -628,7 +681,7 @@ internal sealed class Evaluator
         var item = Next ?? throw new Ti30xException(Ti30xError.Syntax);
         switch (item)
         {
-            case Symbol symbol when symbol.IsDigit || symbol.Text == Symbol.Point:
+            case Symbol { StartsNumber: true }:
                 return Number();
             case Symbol { Text: Symbol.Answer }:
                 _place++;
@@ -676,6 +729,9 @@ internal sealed class Evaluator
             case Symbol { Text: Symbol.RandomInteger } symbol:
                 _place++;
                 return Function(symbol, (arguments, _) => Probability.RandomInteger(arguments[0], arguments[1], _surroundings.Random), 2);
+            case Symbol { IsComplement: true } symbol:
+                _place++;
+                return Function(symbol, (arguments, _) => BitwiseLogic.Complement(symbol.Text, arguments[0], IsLogicLimited), 1);
             case Symbol { TableFunction: { } function } symbol:
                 _place++;
                 return Function(symbol, (arguments, _) => ValueOf(function, arguments[0]), 1);
@@ -724,8 +780,8 @@ internal sealed class Evaluator
     /// <exception cref="Ti30xException">Argument, Syntax, or what the function itself throws.</exception>
     private Value Function(Symbol symbol, Symbol.Calculation calculate, int count)
     {
-        var arguments = new List<Value> { Sum() };
-        for (; NextIs(Symbol.Comma); arguments.Add(Sum()))
+        var arguments = new List<Value> { Logic() };
+        for (; NextIs(Symbol.Comma); arguments.Add(Logic()))
         {
             _place++;
         }
@@ -755,13 +811,14 @@ internal sealed class Evaluator
 
     /// <summary>
     /// The value of f or g as if its text stood here in parentheses, with the argument for x; all other variables are the
-    /// same as outside. Its steps count as those of a term, so that a long calculation ends, but a call outside of a sum is
+    /// same as outside. Its numbers are read in DEC (own choice of story 24). Its steps count as those of a term, so that a long calculation ends, but a call outside of a sum is
     /// no term itself: a sum in the text does not take its place.
     /// </summary>
     private Value ValueOf(int function, Value x) => EvaluateRow(_surroundings.Functions![function].Items, _surroundings with
     {
         Variables = name => name == Symbol.RunningVariable[0] ? x : _surroundings.Variables(name),
         Term = _surroundings.Term ?? new TermCount.Term { HoldsLoop = true },
+        Base = NumberBase.Decimal,
     });
 
     /// <summary>
@@ -935,7 +992,7 @@ internal sealed class Evaluator
     /// <summary>The rest of a parenthesis that <c>(</c> or <c>√(</c> opened. A comma in it is a syntax error.</summary>
     private Value InParentheses()
     {
-        var value = Sum();
+        var value = Logic();
         Close();
         return value;
     }
@@ -964,8 +1021,43 @@ internal sealed class Evaluator
         Arithmetic.Multiply(left, right),
         WorkOfStep + (left.Form is Surd a && right.Form is Surd b ? a.Terms.Count * b.Terms.Count * WorkOfPair : 0));
 
-    /// <summary>A number of digits, a point, and an exponent after E with its negative sign.</summary>
+    /// <summary>
+    /// A number, read in the base of the sign of TYPE behind it, else in the set base (p. 52, 53). Nothing of a further number
+    /// may follow the sign (own choice).
+    /// </summary>
     private Value Number()
+    {
+        var end = EndOfNumber();
+        var sign = ((Symbol)_items[end - 1]).BaseSign;
+        var @base = sign ?? _surroundings.Base;
+        var value = @base == NumberBase.Decimal ? DecimalNumber() : WholeNumber(@base, sign is null ? end : end - 1);
+        _place += sign is null ? 0 : 1;
+        return Next is Symbol { IsNumberPart: true } ? throw new Ti30xException(Ti30xError.Syntax) : value;
+    }
+
+    /// <summary>A whole number in HEX, BIN, or OCT; a point or E gives Syntax there (own choice).</summary>
+    private Value WholeNumber(NumberBase @base, int end)
+    {
+        var digits = "";
+        for (; _place < end; _place++)
+        {
+            digits += _items[_place] is Symbol symbol && (symbol.IsDigit || symbol.HexDigit is not null)
+                ? symbol.ToText()
+                : throw new Ti30xException(Ti30xError.Syntax);
+        }
+
+        if (_surroundings.IsCheck)
+        {
+            // The range is no matter of the syntax.
+            NumberBases.CheckDigits(@base, digits);
+            return One;
+        }
+
+        return Value.Exact(Rational.FromInteger(NumberBases.Read(@base, digits)));
+    }
+
+    /// <summary>A number of digits, a point, and an exponent after E with its negative sign.</summary>
+    private Value DecimalNumber()
     {
         var mantissa = BigInteger.Zero;
         var digits = 0;
@@ -1019,7 +1111,7 @@ internal sealed class Evaluator
             exponent = isNegative ? -exponent : exponent;
         }
 
-        if (Next is Symbol { IsNumberPart: true })
+        if (Next is Symbol { IsNumberPart: true, BaseSign: null })
         {
             throw new Ti30xException(Ti30xError.Syntax);
         }

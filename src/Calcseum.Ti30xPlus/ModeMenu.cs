@@ -16,19 +16,18 @@ internal enum ComplexFormat
     Polar,
 }
 
-/// <summary>What the MODE menu sets. The default is DEGREE, NORMAL, FLOAT, REAL, and MATHPRINT (p. 4, 11).</summary>
+/// <summary>What the MODE menu sets. The default is DEGREE, NORMAL, FLOAT, REAL, DEC, and MATHPRINT (p. 4, 11).</summary>
 /// <param name="IsClassic">CLASSIC is set: entries and results stand in one line each (p. 5).</param>
 /// <param name="Complex">The format of complex results.</param>
-internal readonly record struct ModeSettings(AngleUnit Angle, NumberFormat Format, bool IsClassic, ComplexFormat Complex = ComplexFormat.Real);
+/// <param name="Base">The base in which numbers are read and results are shown (p. 5).</param>
+internal readonly record struct ModeSettings(
+    AngleUnit Angle, NumberFormat Format, bool IsClassic, ComplexFormat Complex = ComplexFormat.Real, NumberBase Base = NumberBase.Decimal);
 
 /// <param name="IsSet">The item is inverted with these settings.</param>
-/// <param name="Set">What enter makes of the settings; null for an item whose story is not built yet.</param>
-internal sealed record ModeItem(string Label, Func<ModeSettings, bool> IsSet, Func<ModeSettings, ModeSettings>? Set);
+/// <param name="Set">What enter makes of the settings.</param>
+internal sealed record ModeItem(string Label, Func<ModeSettings, bool> IsSet, Func<ModeSettings, ModeSettings> Set);
 
-/// <summary>
-/// The rows of the MODE menu (p. 4): four on the first page, two on the second. The number bases come with story 24; until
-/// then the first item of their row stays set.
-/// </summary>
+/// <summary>The rows of the MODE menu (p. 4): four on the first page, two on the second.</summary>
 internal static class ModeMenu
 {
     /// <summary>The rows of the first page.</summary>
@@ -40,7 +39,7 @@ internal static class ModeMenu
         [Notation("NORMAL", Ti30xPlus.Notation.Normal), Notation("SCI", Ti30xPlus.Notation.Scientific), Notation("ENG", Ti30xPlus.Notation.Engineering)],
         [Decimals("FLOAT", null), .. Enumerable.Range(0, 10).Select(count => Decimals(count.ToString(CultureInfo.InvariantCulture), count))],
         [Complex("REAL", ComplexFormat.Real), Complex("a+bi", ComplexFormat.Rectangular), Complex("r∠θ", ComplexFormat.Polar)],
-        NotBuilt("DEC", "HEX", "BIN", "OCT"),
+        [Base("DEC", NumberBase.Decimal), Base("HEX", NumberBase.Hexadecimal), Base("BIN", NumberBase.Binary), Base("OCT", NumberBase.Octal)],
         [EntryForm("MATHPRINT", isClassic: false), EntryForm("CLASSIC", isClassic: true)],
     ];
 
@@ -59,6 +58,6 @@ internal static class ModeMenu
     private static ModeItem EntryForm(string label, bool isClassic) =>
         new(label, settings => settings.IsClassic == isClassic, settings => settings with { IsClassic = isClassic });
 
-    private static ImmutableArray<ModeItem> NotBuilt(params string[] labels) =>
-        [.. labels.Select((label, place) => new ModeItem(label, _ => place == 0, Set: null))];
+    private static ModeItem Base(string label, NumberBase @base) =>
+        new(label, settings => settings.Base == @base, settings => settings with { Base = @base });
 }

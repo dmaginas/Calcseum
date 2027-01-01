@@ -6,7 +6,7 @@ using Avalonia.Threading;
 namespace Calcseum.Ti30xPlus.Plugin;
 
 /// <summary>
-/// The display of 192 × 72 dots: the status line with 2ND, FIX, SCI or ENG, DEG, RAD, or GRAD, ▸ of the
+/// The display of 192 × 72 dots: the status line with 2ND, FIX, H, B, or O, SCI or ENG, DEG, RAD, or GRAD, ▸ of the
 /// multi-tap, ▲, and ▼ as text and the marks L1 to L3 of the data editor, and the dots of the engine with the cursor over them. A chequered cursor stays for about two seconds (own choice; the engine has
 /// no clock).
 /// </summary>
@@ -108,14 +108,15 @@ public sealed class DotDisplay : Control
     }
 
     /// <summary>
-    /// The signs of the status line that are shown. Each has its own place, FIX to RAD as on p. 5, 13, and 24; that of GRAD
-    /// is an own choice. 2ND stands to the right of the mark L1 while the marks are shown.
+    /// The signs of the status line that are shown. Each has its own place, FIX to RAD as on p. 5, 13, 24, 53, and 54; those of GRAD and O
+    /// are own choices. 2ND stands to the right of the mark L1 while the marks are shown.
     /// </summary>
     internal static List<StatusSign> PlaceSigns(Ti30xScreen screen)
     {
         (bool IsShown, string Label, double X)[] signs =
         [
             (screen.Second, "2ND", screen.ListMarks ? 56 : 30), (screen.Fix, "FIX", 102),
+            (screen.Base == NumberBase.Hexadecimal, "H", 43 * Dot), (screen.Base == NumberBase.Binary, "B", 47.5 * Dot), (screen.Base == NumberBase.Octal, "O", 51.5 * Dot),
             (screen.Notation == Notation.Scientific, "SCI", 240), (screen.Notation == Notation.Engineering, "ENG", 282),
             (screen.Angle == AngleUnit.Degree, "DEG", 332), (screen.Angle == AngleUnit.Radian, "RAD", 378),
             (screen.Angle == AngleUnit.Gradian, "GRAD", 464), (screen.MultiTap, "▸", 510), (screen.MoreAbove, "▲", 540),

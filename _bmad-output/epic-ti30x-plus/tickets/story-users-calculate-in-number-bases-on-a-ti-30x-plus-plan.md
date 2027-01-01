@@ -3,14 +3,14 @@ title: 'Users calculate in number bases on a TI-30X Plus'
 type: feature
 ticket: '24'
 created: '2027-01-01'
-status: ready-for-dev
-baseline_revision: ''
+status: built
+baseline_revision: '653c331db6d80b1f657bcbe6b5cf2d9c0d80a926'
 route: 'full'
 route_source: 'auto'
 risk: 'medium'
-review: ''
-review_source: ''
-lenses_ran: []
+review: 'quick'
+review_source: 'pinned'
+lenses_ran: ['quick']
 review_loop_iteration: 0
 context: ['_bmad-output/epic-ti30x-plus/ti30x-behaviour.md', '_bmad-output/epic-ti30x-plus/tickets/story-users-calculate-in-number-bases-on-a-ti-30x-plus.md']
 ---
@@ -78,13 +78,13 @@ Paths without a folder are in `src/Calcseum.Ti30xPlus/`.
 ## Tasks & Acceptance
 
 **Execution:**
-- [ ] `NumberBase.cs` (new), `ModeMenu.cs`, `Items.cs`, `Evaluator.cs`, `Ti30xResult.cs`, `Ti30xCalculator.cs` -- tracer bullet: HEX, BIN, OCT set, digits A to F, numbers read in the base, results with sign and two's complement, Overflow and Syntax -- REQ-20
-- [ ] `MathMenu.cs`, `Ti30xCalculator.cs`, `Screens.cs`, `Items.cs`, `Evaluator.cs` -- the menu base n; the signs of TYPE, the conversions of CONVR, and the operators of LOGIC with their levels -- REQ-20
-- [ ] `Ti30xCalculator.cs`, `Ti30xError.cs`, `Screens.cs` -- Change mode to DEC. at the five keys, also from the history; RECALL VAR, ◂▸≈, `op=`, f( and g( -- REQ-20
-- [ ] `Entry.cs`, `ClassicForm.cs`, `StoredOperation.cs` -- numbers with letters and signs as one operand; the operators beside templates in one line -- REQ-20
-- [ ] `Ti30xScreen.cs`, `DotFont.cs`, `Layout.cs`, `DotDisplay.cs` of the plugin -- H, B, O, the bold digits A to F, the signs of TYPE -- REQ-20
-- [ ] `tests/cases/ti-30x-plus.json`, `tests/Calcseum.Ti30xPlus.Tests/`, `tests/Calcseum.Ti30xPlus.Plugin.Tests/` -- each row of Examples, Verification, and the matrix with its source; the three earlier cases; layout tests with the measures; a click test of `2's(FF)` -- proof
-- [ ] `ti30x-behaviour.md`, `CLAUDE.md`, `README.md` -- further own choices, state of the model -- documentation
+- [x] `NumberBase.cs` (new), `ModeMenu.cs`, `Items.cs`, `Evaluator.cs`, `Ti30xResult.cs`, `Ti30xCalculator.cs` -- tracer bullet: HEX, BIN, OCT set, digits A to F, numbers read in the base, results with sign and two's complement, Overflow and Syntax -- REQ-20
+- [x] `MathMenu.cs`, `Ti30xCalculator.cs`, `Screens.cs`, `Items.cs`, `Evaluator.cs` -- the menu base n; the signs of TYPE, the conversions of CONVR, and the operators of LOGIC with their levels -- REQ-20
+- [x] `Ti30xCalculator.cs`, `Ti30xError.cs`, `Screens.cs` -- Change mode to DEC. at the five keys, also from the history; RECALL VAR, ◂▸≈, `op=`, f( and g( -- REQ-20
+- [x] `Entry.cs`, `ClassicForm.cs`, `StoredOperation.cs` -- numbers with letters and signs as one operand; the operators beside templates in one line -- REQ-20
+- [x] `Ti30xScreen.cs`, `DotFont.cs`, `Layout.cs`, `DotDisplay.cs` of the plugin -- H, B, O, the bold digits A to F, the signs of TYPE -- REQ-20
+- [x] `tests/cases/ti-30x-plus.json`, `tests/Calcseum.Ti30xPlus.Tests/`, `tests/Calcseum.Ti30xPlus.Plugin.Tests/` -- each row of Examples, Verification, and the matrix with its source; the three earlier cases; layout tests with the measures; a click test of `2's(FF)` -- proof
+- [x] `ti30x-behaviour.md`, `CLAUDE.md`, `README.md` -- further own choices, state of the model -- documentation
 
 **Acceptance Criteria:**
 - REQ-20: WHEN the user follows the examples of p. 52 to 54, the TI-30X Plus shall show their printed results.
@@ -93,9 +93,20 @@ Paths without a folder are in `src/Calcseum.Ti30xPlus/`.
 
 ## Implementation Notes
 
+- `NumberBase.cs` holds the enum and `NumberBases` with the range, reading, and writing; `BitwiseLogic.cs` (new, not in the Code Map) holds the operators. The evaluator has the levels `Logic` (11) and `Conjunction` (10) above `Sum`.
+- A digit A to F is a symbol whose text is one private character, which the font draws as a bold letter; `ToText` gives the plain letter. A sign of TYPE counts as a part of its number, so that templates, CLASSIC, and the stored operation take it with the digits without rules of their own.
+- A result in a base is `IsExact`, so that FIX, SCI, and ENG leave it alone and ◂▸≈ in DEC makes it decimal. A variable stores it without its sign.
+- The check of the five keys stands in `Press`, before the home screen and the history. Design Notes say that no open page needs a check; the page `op=` can be opened in HEX, and the same check covers it.
+- Further own choices are recorded under "The build added" of story 24.
+
 ## Plan Change Log
 
 ## Review Triage Log
+
+| Finding | Verdict | Route | Evidence |
+| --- | --- | --- | --- |
+| `Evaluator.WholeNumber`: a typed number outside its range gives Overflow in the check of the syntax alone | medium | patch | `NumberBases.Read` runs before the test of `IsCheck`, while `DecimalNumber` returns before its range; `TableSetup`, `DataEditor.SetFormula`, and `Functions.Check` then show Overflow in place of Syntax, Formula, or `Error` in a cell |
+| `Ti30xResult.InBase` and `BitwiseLogic.Whole` use the 13 digits of a value, not the 10 shown | low | patch | Real, and the same as iPart, which also takes the 13 digits; the rule stays, but ti30x-behaviour.md did not state it and no case showed it |
 
 ## Design Notes
 

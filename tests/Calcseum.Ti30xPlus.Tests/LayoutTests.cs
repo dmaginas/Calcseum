@@ -615,6 +615,59 @@ public class LayoutTests
     [InlineData("5 2nd complex 5", "5▸a+bi")]
     public void ComplexSignsTakeOnePlace(string keys, string places) => AssertPlaces(Press(keys), places, line: 0);
 
+    /// <summary>
+    /// REQ-20, Measures of the number bases: an operator has a free place on each side, every character of a function, a
+    /// conversion, and a sign takes one place, and A to F are letters of their own.
+    /// </summary>
+    [Theory]
+    [InlineData("1111 2nd base n ◀ 1 1010", "1111 and 1010")]
+    [InlineData("11111 2nd base n ◀ 4 101", "11111 xnor 101")]
+    [InlineData("2nd base n ◀ 6 1", "2's(1")]
+    [InlineData("2nd base n ◀ 5 1 )", "not(1)")]
+    [InlineData("127 2nd base n 1", "127▸Hex")]
+    [InlineData("1 2nd base n ▶ 1 + 1 2nd base n ▶ 2", "1ʰ+1ᵇ")]
+    [InlineData("1 2nd base n ▶ 3 + 1 2nd base n ▶ 4", "1ᵈ+1ᵒ")]
+    [InlineData("2nd A 2nd B 2nd C 2nd D 2nd E 2nd F", "\uE020\uE021\uE022\uE023\uE024\uE025")]
+    public void SignsOfTheBasesTakeTheirPlaces(string keys, string places) => AssertPlaces(Press(keys), places, line: 0);
+
+    /// <summary>REQ-20, Measures of the number bases: A to F are bolder than the other letters, and the signs are drawn as h, b, d, and o.</summary>
+    [Fact]
+    public void HexadecimalDigitsAreBold()
+    {
+        for (var i = 0; i < 6; i++)
+        {
+            Assert.True(CountDots((char)(Symbol.FirstHexDigit + i)) > CountDots((char)('A' + i)), $"{(char)('A' + i)} is not bold");
+        }
+
+        foreach (var (sign, letter) in new[] { ('ʰ', 'h'), ('ᵇ', 'b'), ('ᵈ', 'd'), ('ᵒ', 'o') })
+        {
+            Assert.All(
+                Enumerable.Range(0, DotFont.GlyphRows * DotFont.GlyphColumns),
+                dot => Assert.Equal(
+                    DotFont.IsSet(letter, dot % DotFont.GlyphColumns, dot / DotFont.GlyphColumns),
+                    DotFont.IsSet(sign, dot % DotFont.GlyphColumns, dot / DotFont.GlyphColumns)));
+        }
+
+        static int CountDots(char character) => Enumerable.Range(0, DotFont.GlyphRows * DotFont.GlyphColumns)
+            .Count(dot => DotFont.IsSet(character, dot % DotFont.GlyphColumns, dot / DotFont.GlyphColumns));
+    }
+
+    /// <summary>REQ-20, p. 52, 53: the menu of the number bases, and a value of HEX in RECALL VAR with its bold digits.</summary>
+    [Fact]
+    public void BaseMenuHasItsPlaces()
+    {
+        var menu = Press("2nd base n");
+        AssertPlaces(menu, "CONVR", line: 0, isInverted: true, hasCursor: false);
+        Assert.True(ShowsGlyph(menu, 'C', place: 11 + 4, line: 0, isInverted: false));
+        Assert.True(ShowsGlyph(menu, '1', place: 0, line: 1, isInverted: true));
+        Assert.True(ShowsGlyph(menu, '▸', place: 2, line: 1, isInverted: false));
+        Assert.Null(menu.Cursor);
+
+        var recall = Press("10 sto→ x enter mode ▼ ▼ ▼ ▼ ▶ enter clear 2nd recall");
+        Assert.True(ShowsGlyph(recall, (char)Symbol.FirstHexDigit, place: 4, line: 1, isInverted: false));
+        Assert.True(ShowsGlyph(recall, 'h', place: 5, line: 1, isInverted: false));
+    }
+
     /// <summary>REQ-21, Own choice Wide result: a complex result wider than the screen breaks before the sign of its imaginary part, both lines at the right.</summary>
     [Fact]
     public void WideComplexResultTakesTwoLines()

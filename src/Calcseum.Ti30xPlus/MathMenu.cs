@@ -49,6 +49,28 @@ internal static class MathMenu
         new(symbol, symbol, CreateTemplate: createTemplate);
 }
 
+/// <summary>The menu of 2nd [base n] with its three tabs (section Number bases, p. 52, 53).</summary>
+internal static class BaseMenu
+{
+    public static readonly ImmutableArray<MathTab> Tabs =
+    [
+        new("CONVR", [Sign(Symbol.ConvertToHex), Sign(Symbol.ConvertToBinary), Sign(Symbol.ConvertToDecimal), Sign(Symbol.ConvertToOctal)]),
+        new("TYPE", [new("h", Symbol.HexSign), new("b", Symbol.BinarySign), new("d", Symbol.DecimalSign), new("o", Symbol.OctalSign)]),
+        new("LOGIC",
+        [
+            Sign(Symbol.And), Sign(Symbol.Or), Sign(Symbol.Xor), Sign(Symbol.Xnor),
+            new(Symbol.Not, Symbol.Not), new(Symbol.TwosComplement, Symbol.TwosComplement), Sign(Symbol.Nand),
+        ]),
+    ];
+
+    /// <summary>The tabs as the screen shows them.</summary>
+    public static readonly ImmutableArray<MenuTab> Titles =
+        [.. Tabs.Select(tab => new MenuTab(tab.Title, [.. tab.Items.Select(item => item.Label)]))];
+
+    /// <summary>On an empty line, ans stands before it (Own choices of story 24: Menu); the menu leaves out the blanks of an operator.</summary>
+    private static MathItem Sign(string symbol) => new(symbol.Trim(), symbol, FollowsAnswer: true);
+}
+
 /// <summary>The menu of 2nd [complex] with its eight items (section Complex numbers, p. 60).</summary>
 internal static class ComplexMenu
 {

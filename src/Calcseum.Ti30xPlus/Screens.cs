@@ -164,6 +164,7 @@ internal static partial class Screens
             Ti30xError.Argument => ["", "Argument", ""],
             Ti30xError.Bounds => ["Bounds:", "Enter", "LOWER≤UPPER"],
             Ti30xError.Break => ["", "Break", ""],
+            Ti30xError.ChangeMode => ["Change mode", "to DEC.", ""],
             Ti30xError.Deviation => ["", "Enter sigma>0", ""],
             Ti30xError.DimensionMismatch => ["Dimension", "mismatch", ""],
             Ti30xError.DivisionByZero => ["Division", "by 0", ""],
@@ -809,7 +810,12 @@ internal static partial class Screens
     private static string InDotFont(string number) => number.Replace('-', '⁻').Replace('E', 'ᴇ');
 
     /// <summary>The signs of a number as tests write them.</summary>
-    private static string InTestForm(string text) => text.Replace('⁻', '-').Replace('ᴇ', 'E');
+    private static string InTestForm(string text) => string.Concat(text.Select(character => character switch
+    {
+        '⁻' => "-",
+        'ᴇ' => "E",
+        _ => $"{new Symbol($"{character}").HexDigit ?? character}",
+    }));
 
     /// <summary>
     /// The three items shown of a longer menu, below its title, of which the chosen one has its number inverted (p. 12).

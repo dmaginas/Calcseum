@@ -4,11 +4,11 @@ namespace Calcseum.Ti30xPlus;
 
 /// <summary>
 /// The TI-30X Plus MathPrint after its guidebook and the readings of the device (ti30x-behaviour.md), as far as the
-/// stories 1 to 5 and 9 to 23 of its epic go: the entry in MathPrint and in Classic, the order of operations, the history,
+/// stories 1 to 5 and 9 to 24 of its epic go: the entry in MathPrint and in Classic, the order of operations, the history,
 /// fractions, powers, and roots, exact roots and multiples of π, the toggle ◂▸≈, the eight variables with sto→, RECALL VAR, and CLEAR VAR,
 /// the MODE menu with the angle unit, SCI, ENG, FIX, and CLASSIC, the trigonometric and hyperbolic functions with the
 /// tabs DMS and R◂▸P of the menu math, logarithms and powers of e and 10, the tabs MATH and NUM, and factorials, combinations,
-/// permutations, random numbers, the data editor with its three lists, their formulas, and their sorts, sequences, and sums, the statistics of one or two of them, nine regressions, the distributions, the functions f(x) and g(x) with their table, the stored operation, 20 physical constants, the conversions of units, the evaluation of an expression for asked values, and complex numbers. The keys of later stories do
+/// permutations, random numbers, the data editor with its three lists, their formulas, and their sorts, sequences, and sums, the statistics of one or two of them, nine regressions, the distributions, the functions f(x) and g(x) with their table, the stored operation, 20 physical constants, the conversions of units, the evaluation of an expression for asked values, complex numbers, and the number bases with the operators of LOGIC. The keys of later stories do
 /// nothing. It has no clock, no random source, and no state outside itself (INV-3).
 /// </summary>
 public sealed class Ti30xCalculator
@@ -42,6 +42,10 @@ public sealed class Ti30xCalculator
     /// <summary>The open tab of the menu math, and the chosen item in it.</summary>
     private int _mathTab;
     private ListChoice _mathChoice;
+
+    /// <summary>The open tab of the menu of the number bases, and the chosen item in it.</summary>
+    private int _baseTab;
+    private ListChoice _baseChoice;
 
     /// <summary>The open tab of the menu of the constants, and the chosen item in it.</summary>
     private int _constantTab;
@@ -171,6 +175,9 @@ public sealed class Ti30xCalculator
 
         /// <summary>The menu of 2nd [complex] (p. 60).</summary>
         ComplexMenu,
+
+        /// <summary>The menu of 2nd [base n] (p. 52).</summary>
+        BaseMenu,
         DataMenu,
         NamesMenu,
         StatMenu,
@@ -273,6 +280,10 @@ public sealed class Ti30xCalculator
         {
             switch (_mode)
             {
+                case Mode.Home or Mode.History when _settings.Base != NumberBase.Decimal && NeedsDecimal(key, isSecond):
+                    Entry.IsInserting = false;
+                    ShowError(Ti30xError.ChangeMode);
+                    break;
                 case Mode.Home when tapping is not null && !isSecond && key == Ti30xKey.Right:
                     // ▶ only ends the multi-tap and keeps the symbol (p. 6, 12, D25, D27).
                     break;
@@ -308,6 +319,9 @@ public sealed class Ti30xCalculator
                     break;
                 case Mode.ComplexMenu:
                     PressInComplexMenu(key, isSecond);
+                    break;
+                case Mode.BaseMenu:
+                    PressInBaseMenu(key, isSecond);
                     break;
                 case Mode.DataMenu:
                     PressInDataMenu(key, isSecond);
@@ -366,6 +380,10 @@ public sealed class Ti30xCalculator
 
         Screen = BuildScreen();
     }
+
+    /// <summary>expr-eval, table, convert, stat-reg/distr, or data, which work only in DEC (p. 62).</summary>
+    private static bool NeedsDecimal(Ti30xKey key, bool isSecond) =>
+        key is Ti30xKey.Table or Ti30xKey.Data || (isSecond && key == Ti30xKey.Digit8);
 
     /// <summary>
     /// Whatever typed something, also an item of a menu, starts to change the highlighted cell; in a list with a formula it
@@ -691,6 +709,15 @@ public sealed class Ti30xCalculator
                 _pageChoice = default;
                 _mode = Mode.ConversionsMenu;
                 break;
+            case Ti30xKey.Digit9:
+                // It opens on CONVR (p. 52) where the menu math opens, and insert stays on (Own choices of story 24: Menu).
+                (_baseTab, _baseChoice) = (0, default);
+                _mode = Mode.BaseMenu;
+                break;
+            case var _ when ItemNumber(key) is >= 1 and <= 6 and var number:
+                // A to F stand above 1 to 6 (D1).
+                Type(Symbol.OfDigit((char)('A' + number - 1)).Text);
+                break;
         }
     }
 
@@ -820,20 +847,36 @@ public sealed class Ti30xCalculator
 
     /// <summary>
     /// Pastes the value of a variable at the cursor of the entry as it was: an exact one as it is shown (D28), a decimal
-    /// one as NORMAL and FLOAT show it, in every mode (p. 13).
+    /// one as NORMAL and FLOAT show it, in every mode (p. 13). In HEX, BIN, and OCT, a value that cannot be shown there is
+    /// typed as the name of its variable, because its digits would be read in this base (Own choices of story 24).
     /// </summary>
     private void Recall(int variable)
     {
         _mode = Mode.Home;
+        var value = _variables[variable];
+        var inBase = InSetBase(value);
+        if (inBase is null && _settings.Base != NumberBase.Decimal)
+        {
+            Type($"{Symbol.Variables[variable]}");
+            return;
+        }
+
         try
         {
-            Refuse(Entry.Paste(ForPaste(_variables[variable].In(_settings.Complex, _settings.Angle).Shown)));
+            Refuse(Entry.Paste(ForPaste((inBase ?? value.In(_settings.Complex, _settings.Angle)).Shown)));
         }
         catch (Ti30xException exception)
         {
             ShowError(exception.Error);
         }
     }
+
+    /// <summary>A whole value within the range of the set base, with its sign; null for any other value and in DEC.</summary>
+    private Ti30xResult? InSetBase(Ti30xResult variable) =>
+        _settings.Base != NumberBase.Decimal && variable.Answer is { IsComplex: false, Form: null } value
+        && value.Number.IsWhole && NumberBases.Holds(_settings.Base, value.Number.Numerator)
+            ? Ti30xResult.InBase(value, _settings.Base)
+            : null;
 
     /// <summary>
     /// CLEAR VAR, like the menu RESET: 1 sets the eight variables to 0, 2 leaves them (p. 12); both go back to the
@@ -941,7 +984,7 @@ public sealed class Ti30xCalculator
 
     /// <summary>
     /// MODE: the arrow keys choose an item, ▼ and ▲ the first one of the next row, also across the pages; enter sets it,
-    /// and the menu stays open (p. 4, 28). An item that is not built yet leaves the settings as they are. clear and 2nd
+    /// and the menu stays open (p. 4, 28). clear and 2nd
     /// [quit] go back to the home screen with the entry; everything else, also after 2nd, does nothing (own choice).
     /// </summary>
     private void PressInModeMenu(Ti30xKey key, bool isSecond)
@@ -972,7 +1015,7 @@ public sealed class Ti30xCalculator
                 break;
             case Ti30xKey.Enter:
                 var wasClassic = _settings.IsClassic;
-                _settings = ModeMenu.Rows[_modeRow][_modeItem].Set?.Invoke(_settings) ?? _settings;
+                _settings = ModeMenu.Rows[_modeRow][_modeItem].Set(_settings);
                 if (_settings.IsClassic && !wasClassic)
                 {
                     // The unfinished entry too stands in one line then, with the cursor at its end (own choice).
@@ -1010,6 +1053,15 @@ public sealed class Ti30xCalculator
         else if (ChooseInTabs(key, MathMenu.Titles, ref _mathTab, ref _mathChoice) is { } item)
         {
             TypeItem(MathMenu.Tabs[_mathTab].Items[item]);
+        }
+    }
+
+    /// <summary>The menu of the number bases works as the menu math (Own choices of story 24: Menu).</summary>
+    private void PressInBaseMenu(Ti30xKey key, bool isSecond)
+    {
+        if (!LeavesMenu(key, isSecond) && !isSecond && ChooseInTabs(key, BaseMenu.Titles, ref _baseTab, ref _baseChoice) is { } item)
+        {
+            TypeItem(BaseMenu.Tabs[_baseTab].Items[item]);
         }
     }
 
@@ -2419,7 +2471,7 @@ public sealed class Ti30xCalculator
         _mode = Mode.ModeMenu;
     }
 
-    /// <summary>Types an item of the menu math at the cursor: abs, sum, and prod as templates in MATHPRINT (p. 21, 22).</summary>
+    /// <summary>Types an item of the menu math, COMPLEX, or the number bases at the cursor: abs, sum, and prod as templates in MATHPRINT (p. 21, 22).</summary>
     private void TypeItem(MathItem item)
     {
         _mode = Mode.Home;
@@ -2578,7 +2630,8 @@ public sealed class Ti30xCalculator
 
     /// <summary>
     /// ◂▸≈ on an empty line: a new line with the last result as it is shown and ◂▸, and its other form as the result,
-    /// which becomes <c>ans</c> (p. 8, D18, D19). Before the first result it does nothing (own choice).
+    /// which becomes <c>ans</c> (p. 8, D18, D19). Before the first result it does nothing (own choice). In HEX, BIN, and OCT, a result with a sign is
+    /// shown again, and any other one in this base (own choices of story 24).
     /// </summary>
     private void ToggleLast()
     {
@@ -2589,7 +2642,9 @@ public sealed class Ti30xCalculator
 
         try
         {
-            var toggled = Ti30xResult.Toggle(last);
+            var toggled = _settings.Base == NumberBase.Decimal
+                ? Ti30xResult.Toggle(last)
+                : last.Base is null ? Ti30xResult.InBase(last.Value, _settings.Base) : last;
             var entry = InSetFormat(last.Shown);
             entry.Add(new Symbol(Symbol.Toggle));
             AddToHistory(entry, toggled);
@@ -2652,7 +2707,7 @@ public sealed class Ti30xCalculator
         {
             var (result, store) = Evaluator.Evaluate(
                 entry, _answer, ValueOf, _settings.Angle, _random, isAnswerMixed: _last is { IsMixed: true },
-                statistics: _statistics?.Values, functions: _functions, complex: _settings.Complex);
+                statistics: _statistics?.Values, functions: _functions, complex: _settings.Complex, @base: _settings.Base);
 
             Store(result, store);
             AddToHistory(line, result, count);
@@ -2674,7 +2729,8 @@ public sealed class Ti30xCalculator
 
     /// <summary>
     /// →v stores the result into v, and the line shows it as its result (p. 12); →rand starts the random numbers there
-    /// (p. 43), or gives Domain before anything has changed. A variable keeps a complex value too (p. 11, 59).
+    /// (p. 43), or gives Domain before anything has changed. A variable keeps a complex value too (p. 11, 59),
+    /// but not the base in which the line shows it.
     /// </summary>
     /// <param name="target">What stands behind →; null without it.</param>
     /// <exception cref="Ti30xException">Domain, or Invalid data type for a complex start (own choice of story 5).</exception>
@@ -2686,7 +2742,7 @@ public sealed class Ti30xCalculator
         }
         else if (target is { } variable)
         {
-            _variables[Symbol.Variables.IndexOf(variable.Text, StringComparison.Ordinal)] = result;
+            _variables[Symbol.Variables.IndexOf(variable.Text, StringComparison.Ordinal)] = result.WithoutBase();
         }
     }
 
@@ -2741,12 +2797,13 @@ public sealed class Ti30xCalculator
             Mode.ResetMenu => Screens.ResetMenu(picture, _resetChoice, _second),
             Mode.MemoryCleared => Screens.MemoryCleared(picture),
             Mode.RecallMenu => Screens.RecallMenu(
-                picture, _variables.Select(result => result.In(_settings.Complex, _settings.Angle).In(_settings.Format)).ToList(), _recallChoice, _second),
+                picture, _variables.Select(result => InSetBase(result) ?? result.In(_settings.Complex, _settings.Angle).In(_settings.Format)).ToList(), _recallChoice, _second),
             Mode.ClearVarMenu => Screens.Menu(picture, "CLEAR VAR", ["1:Yes", "2:No"], _clearChoice, _second),
             Mode.RandomMenu => Screens.Menu(
                 picture, "RANDOM", [$"1:{Symbol.Random}", $"2:{Symbol.RandomInteger}"], _randomChoice, _second),
             Mode.ComplexMenu => Screens.ComplexMenu(picture, _complexChoice, _second),
             Mode.MathMenu => Screens.TabMenu(picture, MathMenu.Titles, _mathTab, _mathChoice, _second),
+            Mode.BaseMenu => Screens.TabMenu(picture, BaseMenu.Titles, _baseTab, _baseChoice, _second, namesChoice: true),
             Mode.ModeMenu => Screens.Mode(picture, _settings, _modeRow, _modeItem, _second),
             Mode.TableMenu => Screens.TableMenu(picture, _tableChoice, _second),
             Mode.ConstantsMenu => Screens.ConstantsMenu(picture, _constantTab, _constantChoice, _second),
@@ -2783,6 +2840,7 @@ public sealed class Ti30xCalculator
             Angle = _settings.Angle,
             Notation = _settings.Format.Notation,
             Fix = _settings.Format.Decimals is not null,
+            Base = _settings.Base,
         };
     }
 }
