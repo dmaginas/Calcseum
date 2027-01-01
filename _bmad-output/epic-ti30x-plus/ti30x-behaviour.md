@@ -846,7 +846,7 @@ What no source shows, story 15 chose as follows. A test that relies on one names
 - **rand:** each rand and each randint( takes the next number of the sequence, in the order in which the entry is evaluated, also in each term of a sum. enter on an empty line evaluates the entry again and so gives a new number. An entry that ends with an error does not give its numbers back.
 - **Start:** a stored number is taken modulo 2147483563. If this gives 0, the start is 12345. Each new calculator in the app starts with a random number; without one, for tests, the engine starts as after `0→rand`.
 - **Storing into rand:** anything but a whole number of 0 or more gives Domain, and the sequence goes on as before. →rand ends the entry as →x does, with the same errors, and a conversion may stand before it. sto→ on an empty line gives `ans→rand`.
-- **reset and CLEAR VAR:** the sequence goes on. Whether it is kept after the app is closed is the matter of story 6.
+- **reset and CLEAR VAR:** the sequence goes on. It is kept after the app is closed (Own choices of story 6).
 - **randint:** A and B are whole numbers, also below 0, else Domain; A above B gives Domain too. If both are exact, the result is exact. In a range of more than 2147483562 numbers, not every one of them can come.
 - **Errors:** Argument for randint with one or three arguments. Syntax for a missing number before or after nCr and nPr, for `!` without a number before it, for an empty argument, and for i, until story 5.
 - **From MathPrint into one line:** a power before `!` gets parentheses with its base, `(2^3)!`; so does a fraction, a mixed number, 1/x, or an n-th root. Beside nCr and nPr, none of them needs any.
@@ -2007,6 +2007,35 @@ The build added:
 - **Menu:** insert stays on, as for the menu math. In the text form, `›` stands before the chosen item, as in COMPLEX.
 - **Status line:** H, B, and O stand with their middle over the measured columns.
 - **Earlier cases:** 2nd [base n] has a function now, so the two cases of a key of a later story no longer press it.
+
+## Keys of story 6
+
+| Key | Function |
+|---|---|
+| on | switches the calculator on (p. 1) |
+| 2nd [off] | switches the calculator off (p. 1) |
+
+## Power and kept memory (p. 1, 8, 11)
+
+- on switches the calculator on, 2nd [off] switches it off. 2nd [off] clears the display, but the history, the settings, and the memory stay (p. 1).
+- The calculator switches itself off when no key was pressed for about 3 minutes (APD). on then brings back the display, the pending operations, the settings, and the memory (p. 1).
+- `ans` stays after the calculator is switched off (p. 8).
+- The guidebook has no example for it, and its pictures show no screen that is off.
+
+## Own choices of story 6
+
+What no source shows, story 6 chose as follows. A test that relies on one names it as `Own choice`.
+
+- **While it is off:** the display is empty, also its status line. Only on works; every other key does nothing, also 2nd.
+- **2nd [off]:** it works wherever 2nd works: on the home screen, in the history, in menus, at an error, in the data editor, on the pages, and in the table. It closes what is open as 2nd [quit] does, so an unfinished cell or field is dropped, and a function keeps its text. After on, the home screen is empty, with an empty entry; ▲ shows the history again, as after clear on an empty line.
+- **Three minutes:** exactly 3 minutes after the last key. Every key starts the time again, also one that does nothing. The time also runs while the window of the app is hidden.
+- **on after the three minutes:** the screen is as it was: an unfinished entry with its cursor, a menu, a page, the table, or an error. Only 2nd and a multi-tap have ended, as with any other key. on does nothing else then.
+- **Closing the app:** it counts as 2nd [off], and so does the change to another model, whatever was open. When the calculator is opened again, it is on, with the empty home screen. An unfinished entry is not kept.
+- **What is kept:** all that 2nd [reset] 2 clears: the settings of the MODE menu, the eight variables, `ans`, the last result for ◂▸≈, the history with its counters, the three lists with their formulas, the last statistics or regression, f(x) and g(x), TABLE SETUP, the stored operation, and the kept expression of 2nd [expr-eval]. Exact values stay exact, and decimal ones keep their 13 digits.
+- **Random numbers:** the sequence goes on where it was, so a start from `5→rand` still counts after the app was closed. Only a calculator without a kept state starts with a random number.
+- **When it is written:** after each key that changes what is kept, so a crash of the app loses only the unfinished entry. A write that fails goes unnoticed, and the next change tries again.
+- **Damaged state:** if any part of it cannot be read or does not fit, for example a list with 51 elements or an entry with five levels, none of it is used. The calculator then starts as after 2nd [reset] 2, without the screen MEMORY CLEARED and without a message. The same holds for a missing file and for a state of a later format.
+- **Text form:** the screen that is off is `<off>`. Two words in the steps of a case are no keys: `wait` lets the 3 minutes pass, and `reopen` closes the calculator and opens it again from its kept state.
 
 ## Readings of the device
 
