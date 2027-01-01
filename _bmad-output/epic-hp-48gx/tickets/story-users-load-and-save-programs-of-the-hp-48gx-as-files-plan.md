@@ -3,7 +3,7 @@ title: 'Users load and save programs of the HP 48GX as files'
 type: feature
 ticket: '4'
 created: '2026-12-27'
-status: built
+status: done
 baseline_revision: 'f3f21e66961fbd57134d5c3c5ef3190c8ba59b01'
 route: 'full'
 route_source: 'auto'

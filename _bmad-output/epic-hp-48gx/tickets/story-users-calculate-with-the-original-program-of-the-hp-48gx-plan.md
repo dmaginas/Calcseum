@@ -3,7 +3,7 @@ title: 'Users calculate with the original program of the HP 48GX'
 type: feature
 ticket: '1'
 created: '2026-12-27'
-status: built
+status: done
 baseline_revision: '4781f38683f98e558e5c0d05ba2fa739772dbf5b'
 route: 'full'
 route_source: 'auto'

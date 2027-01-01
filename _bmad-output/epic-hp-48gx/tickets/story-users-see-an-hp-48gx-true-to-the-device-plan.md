@@ -3,7 +3,7 @@ title: 'Users see an HP 48GX true to the device'
 type: feature
 ticket: '3'
 created: '2026-12-27'
-status: built
+status: done
 baseline_revision: '2ba77077f4824d0dba0b1e3fd0dbecb0f10f86bf'
 route: 'full'
 route_source: 'auto'

@@ -3,7 +3,7 @@ title: 'The processor of the HP 48GX executes its instructions'
 type: feature
 ticket: '11'
 created: '2026-12-27'
-status: built
+status: done
 baseline_revision: 'b1ca7d96897b3a8b502c297e802560a9b052acf7'
 route: 'full'
 route_source: 'auto'

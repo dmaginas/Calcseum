@@ -3,7 +3,7 @@ title: 'Users remove an invalid ROM file in the browser'
 type: feature
 ticket: '15'
 created: '2026-12-28'
-status: built
+status: done
 baseline_revision: 'fd992afed3e9a2b44ae980bc83189a770e7eae20'
 route: 'oneshot'
 route_source: 'auto'

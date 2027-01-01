@@ -3,7 +3,7 @@ title: 'Users hear the HP 48GX in the browser'
 type: feature
 ticket: '16'
 created: '2026-12-28'
-status: built
+status: done
 baseline_revision: '62f826bea8c2aeb7f0ee1815a4d66d23ae331fb7'
 route: 'full'
 route_source: 'auto'

@@ -3,7 +3,7 @@ title: 'Users find their programs again in the HP 48GX'
 type: feature
 ticket: '2'
 created: '2026-12-27'
-status: built
+status: done
 baseline_revision: '6d4b673ce58c72a8fbcf858c0a929c4993d1455b'
 route: 'full'
 route_source: 'auto'

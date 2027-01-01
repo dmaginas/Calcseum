@@ -3,7 +3,7 @@ title: 'Users see an HP 48GX true to the device in the browser'
 type: feature
 ticket: '14'
 created: '2026-12-27'
-status: built
+status: done
 baseline_revision: '8f02a54c724b41ff08de535f22709c67a7c15d50'
 route: 'full'
 route_source: 'auto'

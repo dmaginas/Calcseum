@@ -3,7 +3,7 @@ title: 'Users hear the HP 48GX'
 type: feature
 ticket: '5'
 created: '2026-12-27'
-status: built
+status: done
 baseline_revision: '6c4bd602f6fb7a6a455098cf81666b6d5fa071a3'
 route: 'full'
 route_source: 'auto'

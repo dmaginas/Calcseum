@@ -3,7 +3,7 @@ title: 'The processor of the HP 48GX executes its instructions in the browser'
 type: feature
 ticket: '13'
 created: '2026-12-27'
-status: built
+status: done
 baseline_revision: 'c01902044f0959744fb5c4c743ce2682a2ae8843' # calcseum-models; Calcseum: 234ae71ae767b866092fccda64caa9bdcf92505d
 route: 'full'
 route_source: 'auto'

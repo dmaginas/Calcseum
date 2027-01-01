@@ -3,7 +3,7 @@ title: 'Users find their ROM file again in the browser'
 type: feature
 ticket: '12'
 created: '2026-12-27'
-status: built
+status: done
 baseline_revision: 'b45b3bf55d6ae620e44a0122e7681d012560c19c'
 route: 'full'
 route_source: 'auto'

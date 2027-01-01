@@ -1,5 +1,6 @@
 ---
 type: epic
+status: done
 title: "Calcseum is ready to be public"
 okrs: []
 invariants: ["INV-1", "INV-2", "INV-3"]
@@ -106,3 +107,4 @@ The owner can make the repository public at any time, with each known legal risk
 - Decision: 2026-12-24, The guide is also made as a PDF file. The Markdown file stays the only source.
 - Decision: 2026-12-24, The owner turned off pull requests on GitHub, and found the apps with access to the account in order.
 - Decision: 2026-12-24, The history of Git stays as it is. The owner has decided each point of the check.
+- Decision: 2027-01-01, The epic is marked as closed; all of its stories have been done and version 1.0.0 has been out since 2026-12-24.

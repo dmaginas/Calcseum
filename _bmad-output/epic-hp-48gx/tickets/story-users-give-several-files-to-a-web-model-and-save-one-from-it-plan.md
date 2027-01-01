@@ -3,7 +3,7 @@ title: 'Users give several files to a web model and save one from it'
 type: feature
 ticket: '9'
 created: '2026-12-28'
-status: built
+status: done
 baseline_revision: 'bcc7404083606ee15428a3163db3b6da33424434'
 route: 'full'
 route_source: 'auto'

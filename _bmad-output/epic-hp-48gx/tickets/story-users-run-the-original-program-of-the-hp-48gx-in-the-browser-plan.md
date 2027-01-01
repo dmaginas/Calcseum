@@ -3,7 +3,7 @@ title: 'Users run the original program of the HP 48GX in the browser'
 type: feature
 ticket: '7'
 created: '2026-12-27'
-status: built
+status: done
 baseline_revision: 'b9137bc260231dd9302b66ad43d14bfa13cafa92'
 route: 'full'
 route_source: 'auto'

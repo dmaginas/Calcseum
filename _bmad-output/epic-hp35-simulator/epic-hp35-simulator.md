@@ -1,5 +1,6 @@
 ---
 type: epic
+status: done
 title: "Users calculate on an HP-35 as in 1972"
 okrs: []
 invariants: ["INV-1", "INV-2", "INV-3"]
@@ -92,3 +93,4 @@ The user works through the examples of the original manual on the simulated HP-3
 - Decision: 2026-12-23, The package is a zip file with one executable, without an installer.
 - Decision: 2026-12-23, A result exactly between two 10-digit numbers is rounded away from zero.
 - Decision: 2026-12-23, The engine receives single key presses. Key down, key up, and time follow with the first emulator.
+- Decision: 2027-01-01, The epic is marked as closed; all of its stories are done.

@@ -3,7 +3,7 @@ title: 'Users load and save programs of the HP 48GX in the browser'
 type: feature
 ticket: '10'
 created: '2026-12-28'
-status: built
+status: done
 baseline_revision: '6cc5d6e860acfdcc455d42a00bdf20c52a71e73a'
 route: 'full'
 route_source: 'auto'

@@ -3,7 +3,7 @@ title: 'Users insert memory cards into the HP 48GX'
 type: feature
 ticket: '6'
 created: '2026-12-27'
-status: built
+status: done
 baseline_revision: '431ffc9923bb9914e9a1915fff1c3379ee6c0754'
 route: 'full'
 route_source: 'auto'

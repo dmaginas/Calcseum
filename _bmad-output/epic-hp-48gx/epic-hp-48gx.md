@@ -1,5 +1,6 @@
 ---
 type: epic
+status: done
 title: "Users run the original program of the HP 48GX"
 okrs: []
 invariants: ["INV-1", "INV-2", "INV-3", "INV-4", "INV-5", "INV-6"]
@@ -148,3 +149,4 @@ The user supplies a ROM file and calculates, plots, and programs on the HP 48GX,
 - Decision: 2026-12-28, Story 10 is split in two: story 10 brings objects as files to the browser, story 17 the memory cards. Objects come first, because the cards change the kept state and have the higher risk.
 - Decision: 2026-12-28, The web HP 48GX shows the reason of a refusal in a message over the calculator, inside its own page. The web app gets no message for models. Declined: the line about the engine, which is seen only in the open menu.
 - Decision: 2026-12-28, The menu of the web HP 48GX shows the card slots as a flat list with only the entries that fit. Declined: submenus in the web app.
+- Decision: 2027-01-01, The epic is closed; this was forgotten after story 17, the last one, which the user had tested on a computer and a phone on 2026-12-28. There was no retrospective. The open points in `_bmad-output/deferred-work.md` stay.
