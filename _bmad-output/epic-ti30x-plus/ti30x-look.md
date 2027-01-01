@@ -103,7 +103,8 @@ The half circles of the contrast keys are 20 wide and open at one side, with a s
 ## Display
 
 - The 192 × 72 dots of ti30x-behaviour.md: each 3.04 wide and 3.0 high, the first one at (108, 380), so the picture ends at (692, 596). B shows no gaps between the dots.
-- The signs of the status line are made of the same dots (B, F): letters 5 dots high and 3 to 4 wide, bold; ▲ and ▼ are 5 wide and 3 high. Their places stay those of ti30x-behaviour.md; B (DEG) and F (RAD) confirm them. The letters are our own (INV-1).
+- The signs of the status line are made of the same dots: bold letters 5 dots high and 3 or 4 wide, one dot apart, in the rows 0 to 4; ▲ in the rows 0 to 2 and ▼ in the rows 2 to 4. The letters are our own (INV-1).
+- Columns of the signs: 2ND 3–15, or 12–24 beside the mark L1; FIX 27–37; H 41–44, B 46–49, O 50–53; SCI 72–82; ENG 84–96; DEG 98–109 (B); RAD 113–126 (F); GRAD 139–157; ▸ 162–164; ▲ 172–176 and ▼ 180–184 (B). All others stand around the places that the stories 1 to 24 took from the guidebook. The marks L1 to L3 keep their places.
 - Signs that are not lit are invisible (own choice, see Decisions). When the calculator is off, the display is empty.
 
 ## Colours
