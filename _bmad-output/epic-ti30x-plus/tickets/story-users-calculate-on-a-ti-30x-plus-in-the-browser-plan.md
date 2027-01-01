@@ -3,14 +3,14 @@ title: 'Users calculate on a TI-30X Plus in the browser'
 type: feature
 ticket: '8'
 created: '2027-01-01'
-status: ready-for-dev
-baseline_revision: ''
+status: built
+baseline_revision: 'c39da2f8596fa28fe9890c3bfc217d72976bb194'
 route: 'full'
 route_source: 'auto'
 risk: 'medium'
-review: ''
-review_source: ''
-lenses_ran: []
+review: 'quick'
+review_source: 'pinned'
+lenses_ran: ['quick']
 review_loop_iteration: 0
 context: ['_bmad-output/epic-ti30x-plus/ti30x-behaviour.md', '_bmad-output/epic-ti30x-plus/ti30x-look.md', '_bmad-output/epic-ti30x-plus/tickets/story-users-calculate-on-a-ti-30x-plus-in-the-browser.md']
 ---
@@ -76,16 +76,16 @@ All rows of the table Verification of the story are binding. Beyond them:
 ## Tasks & Acceptance
 
 **Execution** (after task 1, several agents build tasks 2 to 5 at the same time):
-- [ ] 1. `M/{key,screen,rational,ti30x-number,ti30x-error}.ts` -- keys, screen, and numbers: what all parts share; measure sums of 10,000 fractions here first -- REQ-31
-- [ ] 2. `M/` layer numbers with its unit tests -- REQ-32
-- [ ] 3. `M/` layer calculator, with `cases/ti-30x-plus.json` (copy), `shared-cases.ts`, and its unit tests -- REQ-32
-- [ ] 4. `M/` layer screens with its unit tests -- REQ-32
-- [ ] 5. `M/` drawing: glyphs with licences, labels, places, dot display, status font, `*.svelte`, `computer-keyboard.ts`, unit tests -- REQ-26, REQ-27
-- [ ] 6. All shared cases pass; the longest sums measured in Chromium, the times noted below -- REQ-31, REQ-32
-- [ ] 7. `M/{Ti30x.svelte,main.ts,index.html,state-store.ts}` -- joins the parts, with time and storage -- REQ-23, REQ-24, REQ-25
-- [ ] 8. `web/public/models.json` -- year `2018`, address `…/ti-30x-plus/`, width 800, height 1702, startHeight 790, last in the list -- REQ-31
-- [ ] 9. `M/{page.ts,operation.e2e.ts,look.e2e.ts}`, `W/tests/*` -- the browser rows, the copy named -- proof
-- [ ] 10. READMEs of both repositories and of the model, `BUILD.md`, `CLAUDE.md`, `ti30x-behaviour.md` (new section Web version with the decisions) -- REQ-29
+- [x] 1. `M/{key,screen,rational,ti30x-number,ti30x-error}.ts` -- keys, screen, and numbers: what all parts share; measure sums of 10,000 fractions here first -- REQ-31
+- [x] 2. `M/` layer numbers with its unit tests -- REQ-32
+- [x] 3. `M/` layer calculator, with `cases/ti-30x-plus.json` (copy), `shared-cases.ts`, and its unit tests -- REQ-32
+- [x] 4. `M/` layer screens with its unit tests -- REQ-32
+- [x] 5. `M/` drawing: glyphs with licences, labels, places, dot display, status font, `*.svelte`, `computer-keyboard.ts`, unit tests -- REQ-26, REQ-27
+- [x] 6. All shared cases pass; the longest sums measured in Chromium, the times noted below -- REQ-31, REQ-32
+- [x] 7. `M/{Ti30x.svelte,main.ts,index.html,state-store.ts}` -- joins the parts, with time and storage -- REQ-23, REQ-24, REQ-25
+- [x] 8. `web/public/models.json` -- year `2018`, address `…/ti-30x-plus/`, width 800, height 1702, startHeight 790, last in the list -- REQ-31
+- [x] 9. `M/{page.ts,operation.e2e.ts,look.e2e.ts}`, `W/tests/*` -- the browser rows, the copy named -- proof
+- [x] 10. READMEs of both repositories and of the model, `BUILD.md`, `CLAUDE.md`, `ti30x-behaviour.md` (new section Web version with the decisions) -- REQ-29
 
 **Acceptance Criteria:**
 - REQ-32: Each engine case in the test code of `T` shall have a TypeScript test with the same source, except checks that read .NET types or files.
@@ -95,9 +95,34 @@ All rows of the table Verification of the story are binding. Beyond them:
 
 ## Implementation Notes
 
+- Baseline of `calcseum-models`: `6d096fbb343d042f835502986eb2ac098fb92838`.
+- The longest sums of `NumberFunctionTests.HeavyEntriesEnd`, in Chromium on the owner's computer, 2027-01-01, built code, no other work beside it:
+
+  | Entry | Time |
+  |---|---|
+  | (Σ√x to 50)^1000; (Σ√x to 80)²²²; Σ(Σ√x)^1000 | below 0.05 s |
+  | product of five sums of roots ÷ 400, ^1000 | 0.04 s |
+  | Σ(√x + √(x+1)) to 10000 | 0.5 s |
+  | Σ(336 nCr 168 ÷ 1E99) to 10000 | 0.5 s |
+  | Σ with 24 × 336 nCr 168; Σ with 40 × 69!, both Break | 0.3 s; 0.2 s |
+  | Σ x% with 150 ×, Break; sum( with 100 × n/d in Classic, Break | 0.5 s; 0.6 s |
+  | both factorials that overflow | below 0.01 s |
+
+- The first measurement gave up to 8.3 s. What helped, without a change of a limit or a result: a fraction whose denominator divides a power of ten is reduced by 2 and 5 only (`commonDecimalDivisor`), the binary and decimal digits are counted without text, the greatest common divisor uses the algorithm of Lehmer, and powers of sums of roots use one common denominator.
+- `screen` is drawn only when it is read. The C# engine draws it after each key.
+- `arcTangent` halves with fixed-point numbers of 55 places; the 13 digits of the results stay the same.
+- Not ported, because they read .NET types: `EngineHasNoStaticFieldThatCanChange`, `EngineHasNoUserInterfaceAndNoStaticState`, and `ValueHasAText`.
+- Compared once with the C# engine on 2027-01-01: 4000 key sequences, spliced from the shared cases and changed at random, gave the same lines, dots, cursor, and signs after each of about 226,000 keys, and the same kept state.
+- By hand on 2027-01-01: with a changed display in the copy, and without the copy, `tests/shared-cases.test.ts` failed.
+
 ## Plan Change Log
 
 ## Review Triage Log
+
+| Finding | Verdict | Evidence | Route |
+|---|---|---|---|
+| `Ti30x.svelte`: `performance.now()` can stand still while the device sleeps, so the calculator stays on | medium | All three checks read this clock; a locked phone is an everyday case of REQ-23 | patch: `Date.now()`, in place of the clock in the Design Notes, with a browser test |
+| `ti30x-behaviour.md` l. 3 names only the stories 1 to 6 and 9 to 24 | low | The sentence contradicts the new section Web version | patch: sentence corrected |
 
 ## Design Notes
 

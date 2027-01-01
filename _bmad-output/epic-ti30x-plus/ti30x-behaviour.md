@@ -1,6 +1,6 @@
 # Behaviour of the TI-30X Plus MathPrint
 
-As of 2027-01-01. This document covers the stories 1 to 6 and 9 to 24; each later story adds its sections. The user owns a device. The owner takes no more readings since 2026-12-30; what no source shows is an own choice of the story that needs it.
+As of 2027-01-01. This document covers all stories, 1 to 24. The user owns a device. The owner takes no more readings since 2026-12-30; what no source shows is an own choice of the story that needs it.
 
 ## Sources, in the order of their rank
 
@@ -2078,6 +2078,23 @@ The build added:
 - **Random list:** the kept values of a formula with rand stay as they are; nothing is calculated again when the state is read. The next change of a list in the formula calculates it again.
 - **Limits of the check:** parts that fit each on their own are not compared with each other, except the value of a result with its `ans`. So a file that somebody changed by hand can show a number that differs from its value, or statistics that no calculation gives.
 - **Empty start:** the display shows no ▲ after on if the history is empty, and ▲ for hidden lines if it is not.
+
+## Web version
+
+The web model is in the repository `calcseum-models`, in the folder `models/ti-30x-plus`. It passes the same cases and shows the same displays. Only this is different; the owner decided it on 2027-01-01:
+
+| Subject | Desktop | Web |
+|---|---|---|
+| 2nd on the computer keyboard | Tab | Z; Tab moves the focus, so that the menu stays reachable without a mouse |
+| Gap beside a key | nothing | a finger presses the nearest key, the mouse nothing; beside the arrow pad the arrow key of this quarter |
+| Kept state | a file | the same text in the storage of the browser, with the name `ti-30x-plus.state` |
+| Two windows | – | the last change stays |
+| Storage refused | no message | no message; the calculator keeps its values until the page is closed |
+
+- The state is written after each key that changed it. The unfinished entry is not part of it, so a page that is opened again has an empty home screen.
+- The three minutes also pass on a hidden page. The page checks them each second, when it is visible again, and before each key, because browsers slow the timers of hidden pages. It reads the time of day, which goes on while the computer or the phone sleeps.
+- The limits for Break are those of the desktop, and the longest sums take at most 5 seconds in Chromium on the computer of the owner; the plan of story 8 has the measured times.
+- The state is not exchanged with the desktop.
 
 ## Readings of the device
 
